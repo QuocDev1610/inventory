@@ -1,0 +1,237 @@
+
+    import java.io.*;
+import java.net.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+    public class CT090335_Assign4 {
+
+        public static void main(String[] args) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("=== BÀI TẬP LẬP TRÌNH MẠNG ===");
+            System.out.println("1. Chạy TCP Server (Bài 1)");
+            System.out.println("2. Chạy TCP Client (Bài 1)");
+            System.out.println("3. Chạy UDP Server (Bài 2)");
+            System.out.println("4. Chạy UDP Client (Bài 2)");
+            System.out.print("Nhập lựa chọn của bạn (1-4): ");
+
+            int choice = 0;
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Đầu vào không hợp lệ!");
+                return;
+            }
+
+            System.out.println("------------------------------\n");
+
+            switch (choice) {
+                case 1:
+                    TCPServerApp.run();
+                    break;
+                case 2:
+                    TCPClientApp.run();
+                    break;
+                case 3:
+                    UDPServerApp.run();
+                    break;
+                case 4:
+                    UDPClientApp.run();
+                    break;
+                default:
+                    System.out.println("Lựa chọn không hợp lệ. Vui lòng chạy lại chương trình.");
+            }
+        }
+    }
+
+// ==========================================
+// BÀI 1: ỨNG DỤNG CHAT TCP
+// ==========================================
+
+    class TCPServerApp {
+        public static void run() {
+            try (ServerSocket serverSocket = new ServerSocket(8080)) {
+                System.out.println("[TCP Server] Đang chạy ở port 8080. Chờ client kết nối...");
+                Socket socket = serverSocket.accept();
+                System.out.println("[TCP Server] Client đã kết nối!");
+
+                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+                Scanner scanner = new Scanner(System.in);
+
+                String clientMessage, serverMessage;
+
+                while (true) {
+                    clientMessage = in.readLine();
+                    if (clientMessage == null || clientMessage.equalsIgnoreCase("Goodbye")) {
+                        System.out.println("Client đã ngắt kết nối (Goodbye).");
+                        break;
+                    }
+                    System.out.println("Client: " + clientMessage);
+
+                    System.out.print("Server: ");
+                    serverMessage = scanner.nextLine();
+                    out.println(serverMessage);
+
+                    if (serverMessage.equalsIgnoreCase("Goodbye")) {
+                        System.out.println("Đã đóng kết nối chat.");
+                        break;
+                    }
+                }
+                socket.close();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    class TCPClientApp {
+        public static void run() {
+            try (Socket socket = new Socket("localhost", 8080)) {
+                System.out.println("[TCP Client] Đã kết nối tới Server. Bắt đầu chat (Gõ 'Goodbye' để thoát).");
+
+                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+                Scanner scanner = new Scanner(System.in);
+
+                String clientMessage, serverMessage;
+
+                while (true) {
+                    System.out.print("Client: ");
+                    clientMessage = scanner.nextLine();
+                    out.println(clientMessage);
+
+                    if (clientMessage.equalsIgnoreCase("Goodbye")) {
+                        System.out.println("Đã rời phòng chat.");
+                        break;
+                    }
+
+                    serverMessage = in.readLine();
+                    if (serverMessage == null || serverMessage.equalsIgnoreCase("Goodbye")) {
+                        System.out.println("Server đã ngắt kết nối (Goodbye).");
+                        break;
+                    }
+                    System.out.println("Server: " + serverMessage);
+                }
+            } catch (IOException e) {
+                System.out.println("Không thể kết nối tới server. Vui lòng chạy lựa chọn 1 (TCP Server) trước!");
+            }
+        }
+    }
+
+// ==========================================
+// BÀI 2: HỆ THỐNG PING/MONITOR UDP
+// ==========================================
+
+    class UDPServerApp {
+        public static void run() {
+            try (DatagramSocket socket = new DatagramSocket(9090)) {
+                byte[] receiveData = new byte[1024];
+                System.out.println("[UDP Server] Đang lắng nghe trên port 9090...");
+
+                while (true) {
+                    DatagramPacket receivePacket = new DatagramPacket(receiveData, receiveData.length);
+                    socket.receive(receivePacket);
+
+                    String message = new String(receivePacket.getData(), 0, receivePacket.getLength());
+
+                    if (message.startsWith("PING")) {
+                        String[] parts = message.split(" ");
+                        if (parts.length == 3) {
+                            String seq = parts[1];
+                            String timestamp = parts[2];
+
+                            String response = "PONG " + seq + " " + timestamp;
+                            byte[] sendData = response.getBytes();
+
+                            InetAddress IPAddress = receivePacket.getAddress();
+                            int port = receivePacket.getPort();
+
+                            DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, IPAddress, port);
+                            socket.send(sendPacket);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    class UDPClientApp {
+        public static void run() {
+            try (DatagramSocket socket = new DatagramSocket()) {
+                socket.setSoTimeout(2000); // Timeout 2 giây theo yêu cầu
+                InetAddress IPAddress = InetAddress.getByName("localhost");
+
+                int packetsSent = 10;
+                int packetsReceived = 0;
+                List<Long> rttList = new ArrayList<>();
+
+                System.out.println("[UDP Client] Bắt đầu PING tới localhost...\n");
+
+                for (int seq = 1; seq <= packetsSent; seq++) {
+                    long sendTime = System.nanoTime();
+                    String message = "PING " + seq + " " + sendTime;
+                    byte[] sendData = message.getBytes();
+
+                    DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, IPAddress, 9090);
+                    socket.send(sendPacket);
+
+                    try {
+                        byte[] receiveData = new byte[1024];
+                        DatagramPacket receivePacket = new DatagramPacket(receiveData, receiveData.length);
+
+                        socket.receive(receivePacket);
+                        long receiveTime = System.nanoTime();
+
+                        String response = new String(receivePacket.getData(), 0, receivePacket.getLength());
+
+                        if (response.startsWith("PONG")) {
+                            long rttNano = receiveTime - sendTime;
+                            double rttMs = rttNano / 1_000_000.0;
+                            rttList.add(rttNano);
+
+                            System.out.printf("Received %s, RTT: %.2f ms%n", response, rttMs);
+                            packetsReceived++;
+                        }
+                    } catch (SocketTimeoutException e) {
+                        System.out.println("Request timeout for seq " + seq);
+                    }
+
+                    if (seq < packetsSent) {
+                        Thread.sleep(1000); // Nghỉ 1 giây giữa các lần ping
+                    }
+                }
+
+                System.out.println("\n--- Ping Statistics ---");
+                int packetsLost = packetsSent - packetsReceived;
+                double lossRate = (packetsLost / (double) packetsSent) * 100;
+
+                System.out.printf("Packets: Sent = %d, Received = %d, Lost = %d (%.0f%% loss)%n",
+                        packetsSent, packetsReceived, packetsLost, lossRate);
+
+                if (!rttList.isEmpty()) {
+                    long minRtt = rttList.get(0);
+                    long maxRtt = rttList.get(0);
+                    long sumRtt = 0;
+
+                    for (long rtt : rttList) {
+                        if (rtt < minRtt) minRtt = rtt;
+                        if (rtt > maxRtt) maxRtt = rtt;
+                        sumRtt += rtt;
+                    }
+
+                    double avgRtt = (sumRtt / (double) rttList.size()) / 1_000_000.0;
+                    double minRttMs = minRtt / 1_000_000.0;
+                    double maxRttMs = maxRtt / 1_000_000.0;
+
+                    System.out.printf("RTT (ms): min = %.2f, avg = %.2f, max = %.2f%n", minRttMs, avgRtt, maxRttMs);
+                }
+
+            } catch (Exception e) {
+                System.out.println("Có lỗi xảy ra. Hãy chắc chắn bạn đã chạy lựa chọn 3 (UDP Server) trước!");
+            }
+        }
+
+}
