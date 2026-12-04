@@ -1,197 +1,175 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" class="layout-wide" data-assets-path="/assets/" data-template="vertical-menu-template-free">
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-
-    <title>Cập nhật thông tin tài khoản</title>
-    <meta name="description" content="" />
-
-    <link rel="icon" type="image/x-icon" th:href="@{/assets/img/favicon/favicon.ico}" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
-
-    <link rel="stylesheet" th:href="@{/assets/vendor/fonts/iconify-icons.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/core.css}" />
-    <link rel="stylesheet" th:href="@{/assets/css/demo.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/pages/page-misc.css}" />
-
-    <script th:src="@{/assets/vendor/js/helpers.js}"></script>
-    <script th:src="@{/assets/js/config.js}"></script>
+  <title th:text="${titleForm != null} ? ${titleForm} : 'Thông tin sản phẩm'">Thông tin sản phẩm</title>
 </head>
-
 <body>
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
+  <div layout:fragment="content">
+    <div class="ui-page-header app-form-header">
+      <div>
+        <h1 class="ui-page-title" th:text="${titleForm != null} ? ${titleForm} : 'Thông tin sản phẩm'">Thông tin sản phẩm</h1>
+        <p class="ui-page-subtitle">Cập nhật mã hàng, danh mục, định mức tồn tối thiểu và hình ảnh đại diện.</p>
+      </div>
+      <div class="ui-page-actions">
+        <a th:href="@{/product-info/list}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
+      </div>
+    </div>
 
-        <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="card ui-card ui-form-card">
+      <div class="card-body p-4">
+        <form th:action="@{/product-info/save}" th:object="${model}" method="post" enctype="multipart/form-data" novalidate>
+          <input type="hidden" id="id" th:field="*{id}" />
+          <input type="hidden" th:field="*{createDate}" />
+          <input type="hidden" th:field="*{updateDate}" />
+          <input type="hidden" th:field="*{activeFlag}" />
+          <input type="hidden" id="imgUrlHidden" th:field="*{imgUrl}" />
 
-        <div class="layout-page">
+          <div class="ui-form-section-title">Thông tin sản phẩm</div>
 
-            <div th:replace="~{fragments/navbar :: navbar}"></div>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="cateId" class="form-label">Danh mục <span class="text-danger">*</span></label>
+              <select id="cateId" class="form-select" th:field="*{cate.id}" th:disabled="${viewOnly}" required>
+                <option value="">-- Chọn danh mục --</option>
+                <option th:each="entry : ${categoryList}" th:value="${entry.key}" th:text="${entry.value}"></option>
+              </select>
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('cate.id')}" th:errors="*{cate.id}"></div>
+            </div>
 
-            <div class="content-wrapper">
+            <div class="col-12 col-md-6">
+              <label for="code" class="form-label">Mã sản phẩm <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="text"
+                       id="code"
+                       class="form-control font-monospace"
+                       th:field="*{code}"
+                       th:readonly="${viewOnly}"
+                       placeholder="VD: SP-1001"
+                       required />
+                <button th:if="${!viewOnly}"
+                        type="button"
+                        id="btnSearch"
+                        class="btn btn-ui-secondary">
+                  Kiểm tra mã
+                </button>
+              </div>
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+              <div id="codeCheckFeedback"></div>
+            </div>
 
-                <div class="container-xxl flex-grow-1 container-p-y">
-                    <div class="">
-                        <div class="page-title">
-                            <div class="title_left">
-                                <h4 class="form-title" th:text="${titleForm}">Tiêu đề trang mặc định</h4>
-                            </div>
-                        </div>
-                        <div class="clearfix"></div>
+            <div class="col-12 col-md-8">
+              <label for="name" class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="name"
+                     class="form-control"
+                     th:field="*{name}"
+                     th:readonly="${viewOnly}"
+                     placeholder="VD: Máy quét mã vạch không dây"
+                     required />
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
 
-                        <div class="card mb-4">
-                            <form class="card-body" th:object="${model}" th:action="@{/product-info/save}" method="post" enctype="multipart/form-data">
-                                <input type="hidden" th:field="*{id}" />
-                                <input type="hidden" th:field="*{createDate}" />
-                                <input type="hidden" th:field="*{updateDate}" />
-                                <input type="hidden" th:field="*{activeFlag}" />
+            <div class="col-12 col-md-4">
+              <label for="minStock" class="form-label">Định mức cảnh báo tối thiểu</label>
+              <input type="number"
+                     id="minStock"
+                     min="0"
+                     class="form-control ui-num"
+                     th:field="*{minStock}"
+                     th:readonly="${viewOnly}"
+                     placeholder="Mặc định: 10" />
+            </div>
 
-                                <div class="row mb-6">
-                                    <label class="col-sm-3 col-form-label" for="category">Category <span class="text-danger">*</span></label>
-                                    <div class="col-sm-9">
+            <div class="col-12">
+              <label for="description" class="form-label">Mô tả sản phẩm <span class="text-danger">*</span></label>
+              <textarea id="description"
+                        rows="3"
+                        class="form-control"
+                        th:field="*{description}"
+                        th:readonly="${viewOnly}"
+                        placeholder="Thông số kỹ thuật, quy cách đóng gói hoặc ghi chú..."
+                        required></textarea>
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
 
-                                        <select id="category" class="form-select" th:field="*{cate.id}">
+            <div class="col-12">
+              <label for="multipartFile" class="form-label">Hình ảnh sản phẩm</label>
+              <div class="ui-upload-box">
+                <img id="productPreview"
+                     th:src="*{imgUrl != null and !#strings.isEmpty(imgUrl)} ? *{imgUrl} : ''"
+                     th:classappend="*{imgUrl == null or #strings.isEmpty(imgUrl)} ? 'd-none'"
+                     alt="Ảnh xem trước sản phẩm"
+                     class="ui-upload-preview" />
 
-                                            <option value="">-- Chọn Category --</option>
-
-                                            <option th:each="tl : ${categoryList}"
-                                                    th:value="${tl.key}"
-                                                    th:text="${tl.value}">
-                                            </option>
-
-                                        </select>
-                                </div> </div>
-
-                                <div class="row mb-6">
-                                    <label class="col-sm-3 col-form-label" for="code">Code</label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group input-group-merge">
-                                            <input type="text" id="code" class="form-control" th:field="*{code}" placeholder="Nhập mã code...">
-                                            <button type="button" class="btn btn-outline-primary" id="btnSearch">
-                                                <i class="bx bx-search"></i>
-                                            </button>
-                                        </div>
-                                        <p th:if="${#fields.hasErrors('code')}" th:errors="*{code}" class="text-danger mt-1 mb-0"></p>
-                                    </div>
-                                </div>
-
-                                <div class="row mb-6">
-                                    <label class="col-sm-3 col-form-label" for="name">Username</label>
-                                    <div class="col-sm-9">
-                                        <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="..." autofocus>
-                                        <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-danger mt-1 mb-0"></p>
-                                    </div>
-                                </div>
-
-                                <div class="row mb-6">
-                                    <label class="col-sm-3 col-form-label" for="description">Description</label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group input-group-merge">
-                                            <input type="text" id="description" class="form-control" th:field="*{description}" placeholder="...">
-                                        </div>
-                                        <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-danger mt-1 mb-0"></p>
-                                    </div>
-                                </div>
-
-                                <div class="form-group row mb-6" th:if="${!viewOnly}">
-                                    <label for="multipartFile" class="control-label col-sm-3 col-form-label">Image Upload</label>
-                                    <div class="col-sm-9">
-                                        <input type="file"
-                                               id="multipartFile"
-                                               th:field="*{multipartFile}"
-                                               class="form-control" />
-                                        <div class="has-error" th:if="${#fields.hasErrors('multipartFile')}">
-                                            <span class="text-danger small" th:errors="*{multipartFile}">Thông báo lỗi mặc định</span>
-                                        </div>
-                                    </div>
-                                </div> <div class="pt-6">
-                                <div class="row justify-content-end">
-                                    <div class="col-sm-9">
-                                        <button type="submit" class="btn btn-primary me-3">Submit</button>
-                                        <a th:href="@{/product-info/list}" class="btn btn-label-secondary">Cancel</a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            </form>
-
-                        </div>
-                    </div>
+                <div class="flex-grow-1" th:if="${!viewOnly}">
+                  <input type="file"
+                         id="multipartFile"
+                         class="form-control"
+                         th:field="*{multipartFile}"
+                         accept="image/*" />
+                  <div class="form-text mt-1">Hỗ trợ PNG, JPG, WEBP. Chọn ảnh để xem trước ngay trước khi lưu.</div>
                 </div>
-            </div> <div th:replace="~{fragments/footer :: footer}"></div>
-            <div class="content-backdrop fade"></div>
 
-        </div> </div> </div> <div class="layout-overlay layout-menu-toggle"></div>
-</div> <script th:src="@{/assets/vendor/libs/jquery/jquery.js}"></script>
-<script th:src="@{/assets/vendor/libs/popper/popper.js}"></script>
-<script th:src="@{/assets/vendor/js/bootstrap.js}"></script>
-<script th:src="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js}"></script>
-<script th:src="@{/assets/vendor/js/menu.js}"></script>
-<script th:src="@{/assets/js/main.js}"></script>
-<script async defer src="https://buttons.github.io/buttons.js"></script>
-<script type="text/javascript">
-    $(document).ready(function() {
-        // 1. Lấy URL hiện tại (VD: /category/add)
-        var currentUrl = window.location.pathname;
+                <div class="small text-muted" th:if="${viewOnly and (model.imgUrl == null or #strings.isEmpty(model.imgUrl))}">
+                  Sản phẩm chưa có hình ảnh.
+                </div>
+              </div>
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('multipartFile')}" th:errors="*{multipartFile}"></div>
+            </div>
+          </div>
 
-        // 2. Cắt lấy phần gốc của URL hiện tại (VD: /category)
-        var currentBase = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
+          <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a th:href="@{/product-info/list}" class="btn btn-ui-secondary">Đóng</a>
+            <button th:if="${!viewOnly}" type="submit" class="btn btn-primary px-4">
+              Lưu sản phẩm
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
-        $('.menu-inner .menu-link').each(function() {
-            var menuUrl = $(this).attr('href'); // Lấy link trong menu (VD: /category/list)
+  <th:block layout:fragment="scripts">
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.InventoryUI) return;
 
-            if (menuUrl) {
-                // Cắt lấy phần gốc của menu (VD: /category)
-                var menuBase = menuUrl.substring(0, menuUrl.lastIndexOf('/'));
+        window.InventoryUI.bindImagePreview('#multipartFile', '#productPreview');
 
-                // 3. Khớp lệnh: Trùng link 100% HOẶC cùng chung phần gốc module
-                if (currentUrl === menuUrl || (menuBase !== '' && currentBase === menuBase && menuUrl !== '/')) {
+        window.InventoryUI.bindCodeLookup({
+          buttonSelector: '#btnSearch',
+          inputSelector: '#code',
+          feedbackSelector: '#codeCheckFeedback',
+          endpoint: '/api/check-code',
+          foundMessage: 'Đã tìm thấy sản phẩm tương ứng và nạp dữ liệu vào biểu mẫu.',
+          onFound: function (data) {
+            var idEl = document.getElementById('id');
+            var codeEl = document.getElementById('code');
+            var nameEl = document.getElementById('name');
+            var descEl = document.getElementById('description');
+            var cateEl = document.getElementById('cateId');
+            var minStockEl = document.getElementById('minStock');
+            var imgHidden = document.getElementById('imgUrlHidden');
+            var previewEl = document.getElementById('productPreview');
 
-                    // Làm sáng menu con
-                    $(this).parent('li').addClass('active');
-
-                    // Mở rộng và làm sáng thư mục cha
-                    $(this).closest('.menu-item').parents('.menu-item').addClass('active open');
-                }
+            if (idEl && data.id != null) idEl.value = data.id;
+            if (codeEl && data.code != null) codeEl.value = data.code;
+            if (nameEl && data.name != null) nameEl.value = data.name;
+            if (descEl) descEl.value = data.description || '';
+            if (cateEl && data.cateId != null) cateEl.value = String(data.cateId);
+            if (minStockEl && data.minStock != null) minStockEl.value = data.minStock;
+            if (imgHidden && data.imgUrl) imgHidden.value = data.imgUrl;
+            if (previewEl && data.imgUrl) {
+              previewEl.src = data.imgUrl;
+              previewEl.classList.remove('d-none');
             }
+          }
         });
-    });
-</script>
-<script>
-    $(document).ready(function() {
-        $('#btnSearch').on('click', function() {
-            var code = $('#code').val();
-            if(!code) { alert("Vui lòng nhập code!"); return; }
-
-            $.ajax({
-                    url: '/api/check-code',
-                    type: 'GET',
-                    data: { code: code },
-                    success: function(data) {
-                    if (confirm("Mã code này đã tồn tại, bạn có muốn điền thông tin vào form để sửa không?")) {
-                            // Điền dữ liệu vào form
-                            $('#id').val(data.id);
-                        $('#name').val(data.name);
-                        $('#description').val(data.description);
-                        // Đổi tiêu đề form nếu cần
-                        $('.form-title').text("Edit Category");
-                    }
-                },
-                error: function() {
-                alert("Mã code này chưa tồn tại, bạn có thể thêm mới.");
-
-                $('#code').val('');
-                $('#name').val('');
-                $('#description').val('');
-            }
-        });
-    });
-    });
-</script>
+      });
+    </script>
+  </th:block>
 </body>
 </html>

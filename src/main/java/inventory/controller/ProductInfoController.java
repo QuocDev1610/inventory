@@ -6,8 +6,8 @@ import inventory.model.paging;
 import inventory.service.ProductService;
 import inventory.utils.constant;
 import inventory.validate.ProductInfoValidator;
-import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -22,168 +22,158 @@ import java.util.*;
 
 @Controller
 public class ProductInfoController {
-    @Autowired
-    private ProductService productService;
-    @Autowired
-    private ProductInfoValidator productInfoValidator;
-    private static final Logger logger = Logger.getLogger(ProductInfoController.class);
+    private static final Logger log = LoggerFactory.getLogger(ProductInfoController.class);
+    private final ProductService productService;
+    private final ProductInfoValidator productInfoValidator;
+
+    public ProductInfoController(ProductService productService, ProductInfoValidator productInfoValidator) {
+        this.productService = productService;
+        this.productInfoValidator = productInfoValidator;
+    }
+
     @InitBinder
     protected void initBinder(WebDataBinder binder) {
-        if (binder.getTarget() != null &&
-                binder.getTarget().getClass() == inventory.dao.entity.ProductInfo.class) {
+        if (binder.getTarget() != null && binder.getTarget().getClass() == ProductInfo.class) {
             binder.addValidators(productInfoValidator);
         }
     }
-    @RequestMapping(value={"/product-info/list","product-info/list/"})
-    public String redirect(){
+
+    @RequestMapping(value = {"/product-info/list", "/product-info/list/"})
+    public String redirect() {
         return "redirect:/product-info/list/1";
-
     }
-    @RequestMapping(value="/product-info/list/{page}")
-    public String ProductInfoList(Model model, HttpSession session, @ModelAttribute("searchForm") ProductInfo ProductInfo1, @PathVariable("page") int page ) {
-        logger.info("Getting ProductInfo list");
-        paging paging= new paging(4);
+
+    @RequestMapping(value = "/product-info/list/{page}")
+    public String productInfoList(Model model, HttpSession session,
+                                  @ModelAttribute("searchForm") ProductInfo searchForm,
+                                  @PathVariable("page") int page) {
+        paging paging = new paging(10);
         paging.setCurrentPage(page);
-        model.addAttribute("products", productService.FindAllProduct(ProductInfo1,paging));
-        if (session.getAttribute(constant.MSG_SUCCESS) != null) {
-            model.addAttribute(constant.MSG_SUCCESS,session.getAttribute(constant.MSG_SUCCESS));
-            session.removeAttribute(constant.MSG_SUCCESS);
-        } if (session.getAttribute(constant.MSG_ERROR) != null) {
-            model.addAttribute(constant.MSG_ERROR,session.getAttribute(constant.MSG_ERROR));
-            session.removeAttribute(constant.MSG_ERROR);
-        }  model.addAttribute("paging", paging);
+        model.addAttribute("products", productService.FindAllProduct(searchForm, paging));
+        transferFlashMessages(model, session);
+        model.addAttribute("paging", paging);
         return "ProductInfo-List";
     }
+
     @GetMapping("/product-info/add")
-    public String ProductInfoAdd(Model model) {
-        logger.info("Getting ProductInfo add");
+    public String productInfoAdd(Model model) {
         model.addAttribute("model", new ProductInfo());
-        List<Category> categoryList = productService.FindAll(null,null);
-        Map<String, String> map = new HashMap<>();
-        Set<String> seenNames = new HashSet<>();
-
-        for (Category category : categoryList) {
-            String categoryName = category.getName();
-
-            if (!seenNames.contains(categoryName)) {
-                seenNames.add(categoryName);
-                map.put(String.valueOf(category.getId()), categoryName);
-            }
-        }
-
-        model.addAttribute("categoryList", map);
-        model.addAttribute("titleForm", "Add ProductInfo");
-        model.addAttribute("viewOnly",false);
-        return "product-action";
-    }
-    @GetMapping("product-info/edit/{id}")
-    public String ProductInfoEdit(Model model, @PathVariable int id) {
-        logger.info("Getting ProductInfo edit form for ID: " + id);
-
-
-        ProductInfo ProductInfo = productService.FindByIdProduct(id);
-
-
-        if (ProductInfo == null) {
-            return "redirect:/product-info/list";
-        }
-        List<Category> categoryList=productService.FindAll(null,null);
-        Map<String,String> map=new HashMap<>();
-        for(Category category:categoryList){
-            map.put(String.valueOf(category.getId()),category.getName());
-        }
-        model.addAttribute("categoryList",map);
-        model.addAttribute("titleForm", "Edit ProductInfo");
+        model.addAttribute("categoryList", buildCategoryMap());
+        model.addAttribute("titleForm", "Thêm Sản phẩm");
         model.addAttribute("viewOnly", false);
-
-        model.addAttribute("model", ProductInfo);
-        model.addAttribute("Viewonly", false);
-
         return "product-action";
     }
-    @GetMapping("product-info/view/{id}")
-    public String ProductInfoView(Model model, @PathVariable int id) {
-        logger.info("Getting ProductInfo view");
-        ProductInfo ProductInfo = productService.FindByIdProduct(id);
-        if (ProductInfo == null) {
+
+    @GetMapping("/product-info/edit/{id}")
+    public String productInfoEdit(Model model, @PathVariable int id) {
+        ProductInfo productInfo = productService.FindByIdProduct(id);
+        if (productInfo == null) {
             return "redirect:/product-info/list";
         }
-        model.addAttribute("titleForm", "view ProductInfo");
-        model.addAttribute("model", ProductInfo);
-        model.addAttribute("Viewonly", true);
-        return "ProductInfo-List";
+        model.addAttribute("categoryList", buildCategoryMap());
+        model.addAttribute("titleForm", "Chỉnh sửa Sản phẩm");
+        model.addAttribute("model", productInfo);
+        model.addAttribute("viewOnly", false);
+        return "product-action";
     }
-    @PostMapping("product-info/save")
-    public String ProductInfoSave(Model springModel, @Valid @ModelAttribute("model") ProductInfo ProductInfo, BindingResult bindingResult, HttpSession session) {
-        if(bindingResult.hasErrors()) {
-            if(ProductInfo.getId()!=null) {
-                springModel.addAttribute("titleForm", "edit ProductInfo");
-            }
-            else springModel.addAttribute("titleForm", "add ProductInfo");
-            List<Category> categoryList = productService.FindAll(null,null);
-            Map<String, String> map = new HashMap<>();
-            Set<String> seenNames = new HashSet<>();
 
-            for (Category category : categoryList) {
-                String categoryName = category.getName();
+    @GetMapping("/product-info/view/{id}")
+    public String productInfoView(Model model, @PathVariable int id) {
+        ProductInfo productInfo = productService.FindByIdProduct(id);
+        if (productInfo == null) {
+            return "redirect:/product-info/list";
+        }
+        model.addAttribute("categoryList", buildCategoryMap());
+        model.addAttribute("titleForm", "Chi tiết Sản phẩm");
+        model.addAttribute("model", productInfo);
+        model.addAttribute("viewOnly", true);
+        return "product-action"; // ĐÃ SỬA: trả về product-action thay vì ProductInfo-List
+    }
 
-                if (!seenNames.contains(categoryName)) {
-                    seenNames.add(categoryName);
-                    map.put(String.valueOf(category.getId()), categoryName);
-                }
-            }
-
-            springModel.addAttribute("categoryList", map);
-            springModel.addAttribute("model", ProductInfo);
-            springModel.addAttribute("Viewonly", false);
+    @PostMapping("/product-info/save")
+    public String productInfoSave(Model springModel,
+                                  @Valid @ModelAttribute("model") ProductInfo productInfo,
+                                  BindingResult bindingResult,
+                                  HttpSession session) {
+        boolean isEdit = productInfo.getId() != null && productInfo.getId() != 0;
+        if (bindingResult.hasErrors()) {
+            springModel.addAttribute("titleForm", isEdit ? "Chỉnh sửa Sản phẩm" : "Thêm Sản phẩm");
+            springModel.addAttribute("categoryList", buildCategoryMap());
+            springModel.addAttribute("model", productInfo);
+            springModel.addAttribute("viewOnly", false); // ĐÃ SỬA: đúng chữ viewOnly
             return "product-action";
         }
-        if(ProductInfo.getId() != null && ProductInfo.getId() != 0) {
-            try {
-                productService.Update(ProductInfo);
-                session.setAttribute(constant.MSG_SUCCESS, "Update success!!!");
-            } catch (Exception e) {
-                logger.info("Error updating ProductInfo: " + e.getMessage());
-                session.setAttribute(constant.MSG_ERROR, "Error updating ProductInfo !!!");
+
+        try {
+            if (isEdit) {
+                productService.Update(productInfo);
+                session.setAttribute(constant.MSG_SUCCESS, "Cập nhật sản phẩm thành công!");
+            } else {
+                productService.saveProductInfo(productInfo);
+                session.setAttribute(constant.MSG_SUCCESS, "Thêm sản phẩm thành công!");
             }
-        } else {
-            // Trường hợp INSERT (Thêm mới)
-            try {
-                productService.saveProductInfo(ProductInfo);
-                session.setAttribute(constant.MSG_SUCCESS, "Insert success!!!");
-            } catch (Exception e) {
-                logger.info("Error updating ProductInfo: " + e.getMessage());
-                session.setAttribute(constant.MSG_ERROR, "Error Inserting ProductInfo !!!");
-            }}
+        } catch (Exception e) {
+            log.error("Error saving product", e);
+            session.setAttribute(constant.MSG_ERROR, "Lỗi lưu sản phẩm: " + e.getMessage());
+        }
         return "redirect:/product-info/list";
-
-
     }
-    @GetMapping("product-info/delete/{id}")
-    public String ProductInfoDelete(HttpSession session, @PathVariable int id) {
-        logger.info("Getting ProductInfo delete");
-        ProductInfo ProductInfo = productService.FindByIdProduct(id);
-        if (ProductInfo == null) {
+
+    @GetMapping("/product-info/delete/{id}")
+    public String productInfoDelete(HttpSession session, @PathVariable int id) {
+        ProductInfo productInfo = productService.FindByIdProduct(id);
+        if (productInfo == null) {
             return "redirect:/product-info/list";
         }
         try {
-            productService.delete(ProductInfo);
-            session.setAttribute(constant.MSG_SUCCESS, "Delete success!!!");
+            productService.delete(productInfo);
+            session.setAttribute(constant.MSG_SUCCESS, "Xóa sản phẩm thành công!");
         } catch (Exception e) {
-            logger.info("Error deleting ProductInfo: " + e.getMessage());
-            session.setAttribute(constant.MSG_ERROR, "Error deleting ProductInfo !!!");
+            log.error("Error deleting product id={}", id, e);
+            session.setAttribute(constant.MSG_ERROR, "Lỗi xóa sản phẩm: " + e.getMessage());
         }
-
         return "redirect:/product-info/list";
     }
+
     @GetMapping("/api/check-code")
     @ResponseBody
-    public ResponseEntity<?> checkCategory(@RequestParam String code) {
-        java.util.List<ProductInfo> results = productService.FindByCodeProduct(code);
+    public ResponseEntity<?> checkProductCode(@RequestParam String code) {
+        List<ProductInfo> results = productService.FindByCodeProduct(code.trim());
         if (results != null && !results.isEmpty()) {
-            return ResponseEntity.ok(results.get(0));
+            ProductInfo p = results.get(0);
+            Map<String, Object> dto = new LinkedHashMap<>();
+            dto.put("id", p.getId());
+            dto.put("code", p.getCode());
+            dto.put("name", p.getName());
+            dto.put("description", p.getDescription());
+            dto.put("imgUrl", p.getImgUrl());
+            dto.put("minStock", p.getEffectiveMinStock());
+            if (p.getCate() != null) {
+                dto.put("cateId", p.getCate().getId());
+            }
+            return ResponseEntity.ok(dto);
         }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Chưa tồn tại");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("success", false, "message", "Mã sản phẩm chưa tồn tại"));
     }
 
+    private Map<String, String> buildCategoryMap() {
+        List<Category> categoryList = productService.FindAll(null, null);
+        Map<String, String> map = new LinkedHashMap<>();
+        for (Category category : categoryList) {
+            map.put(String.valueOf(category.getId()), category.getName());
+        }
+        return map;
+    }
+
+    private void transferFlashMessages(Model model, HttpSession session) {
+        if (session.getAttribute(constant.MSG_SUCCESS) != null) {
+            model.addAttribute(constant.MSG_SUCCESS, session.getAttribute(constant.MSG_SUCCESS));
+            session.removeAttribute(constant.MSG_SUCCESS);
+        }
+        if (session.getAttribute(constant.MSG_ERROR) != null) {
+            model.addAttribute(constant.MSG_ERROR, session.getAttribute(constant.MSG_ERROR));
+            session.removeAttribute(constant.MSG_ERROR);
+        }
+    }
 }

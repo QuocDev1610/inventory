@@ -1,196 +1,204 @@
 package inventory.controller;
 
-
-import inventory.dao.UserDAO;
 import inventory.dao.entity.Role;
 import inventory.dao.entity.User;
+import inventory.dao.entity.UserRole;
 import inventory.model.paging;
+import inventory.service.RoleService;
 import inventory.service.UserService;
 import inventory.utils.constant;
 import inventory.validate.UserValidator;
-import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 import java.util.*;
 
-
 @Controller
 public class UserController {
-        @Autowired
-        private UserService userService;
-        @Autowired
-        private UserValidator UserValidator;
-        @Autowired
-        private UserDAO UserDAO;
-        private static final Logger logger = Logger.getLogger(inventory.controller.UserController.class);
-        @InitBinder
-        protected void initBinder(WebDataBinder binder) {
-            if (binder.getTarget() != null &&
-                    binder.getTarget().getClass() == User.class) {
-                binder.addValidators(UserValidator);
-            }
-        }
-        @RequestMapping(value={"/user/list","/user/list/"})
-        public String redirect(){
-            return "redirect:/user/list/1";
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
 
-        }
-        @RequestMapping(value="/user/list/{page}")
-        public String UserList(Model model, HttpSession session, @ModelAttribute("searchForm") User user, @PathVariable("page") int page ) {
-            logger.info("Getting User list");
-            paging paging= new paging(4);
-            paging.setCurrentPage(page);
-           List<User> x=userService.findAll(user,paging);
-            for (User u : x) {
+    private final UserService userService;
+    private final RoleService roleService;
+    private final UserValidator userValidator;
 
-                if (u.getUserRoles() != null && !u.getUserRoles().isEmpty()) {
+    public UserController(UserService userService, RoleService roleService, UserValidator userValidator) {
+        this.userService = userService;
+        this.roleService = roleService;
+        this.userValidator = userValidator;
+    }
 
-                    String roleName = u.getUserRoles().iterator().next().getRole().getRoleName();
-                    String desc = u.getUserRoles().iterator().next().getRole().getDescription();
-                    u.setNameRole(roleName);
-                    u.setDescriptionRole(desc);
-
-                } else {
-                    u.setNameRole("Chưa phân quyền");
-                    u.setDescriptionRole("");
-                }
-            }
-            model.addAttribute("users", x);
-            if (session.getAttribute(constant.MSG_SUCCESS) != null) {
-                model.addAttribute(constant.MSG_SUCCESS,session.getAttribute(constant.MSG_SUCCESS));
-                session.removeAttribute(constant.MSG_SUCCESS);
-            } if (session.getAttribute(constant.MSG_ERROR) != null) {
-                model.addAttribute(constant.MSG_ERROR,session.getAttribute(constant.MSG_ERROR));
-                session.removeAttribute(constant.MSG_ERROR);
-            }  model.addAttribute("paging", paging);
-            return "User-list";
-        }
-        @GetMapping("/user/add")
-        public String UserAdd(Model model) {
-            logger.info("Getting user add");
-            model.addAttribute("model", new User());
-            model.addAttribute("mapRole", mapProduct());
-            model.addAttribute("titleForm", "Add user");
-            model.addAttribute("Viewonly",false);
-            model.addAttribute("editMode",false);
-            return "User-action";
-        }
-        @GetMapping("/user/edit/{id}")
-        public String UserEdit(Model model, @PathVariable int id) {
-            logger.info("Getting User edit form for ID: " + id);
-
-
-            User User =userService.FindByProperty("id", id).get(0);
-
-
-            if (User == null) {
-                return "redirect:/user/list";
-            }
-
-            model.addAttribute("titleForm", "Edit user!");
-            model.addAttribute("mapRole", mapProduct());
-            model.addAttribute("model", User);
-            model.addAttribute("Viewonly", false);
-            model.addAttribute("editMode",true);
-
-            return "User-action";
-        }
-        @GetMapping("/user/view/{id}")
-        public String UserView(Model model, @PathVariable int id) {
-            logger.info("Getting User view");
-            User User = userService.FindByProperty("id",id).get(0);
-            if (User == null) {
-                return "redirect:/user/list";
-            }
-            model.addAttribute("titleForm", "view user!");
-            model.addAttribute("model", User);
-            model.addAttribute("Viewonly", true);
-            model.addAttribute("editMode",false);
-            return "User-action";
-        }
-        @PostMapping("/user/save")
-        public String UserSave(Model springModel, @Valid @ModelAttribute("model") User user, BindingResult bindingResult, HttpSession session) {
-            if(bindingResult.hasErrors()) {
-                if(user.getId()!=null) {
-                    springModel.addAttribute("titleForm", "edit Users!");
-                }
-                else springModel.addAttribute("titleForm", "add Users!");
-                springModel.addAttribute("mapRole", mapProduct());
-                springModel.addAttribute("model", user);
-                springModel.addAttribute("Viewonly", false);
-                return "User-action";
-            }
-            if(user.getId() != null && user.getId() != 0) {
-                try {
-                    userService.UpdateUser(user);
-                    session.setAttribute(constant.MSG_SUCCESS, "Update success!!!");
-                } catch (Exception e) {
-                    logger.info("Error updating User: " + e.getMessage());
-                    session.setAttribute(constant.MSG_ERROR, "Error updating User !!!");
-                }
-            } else {
-                // Trường hợp INSERT (Thêm mới)
-                try {
-                    userService.SaveUser(user);
-                    session.setAttribute(constant.MSG_SUCCESS, "Insert success!!!");
-                } catch (Exception e) {
-                    logger.info("Error updating User: " + e.getMessage());
-                    session.setAttribute(constant.MSG_ERROR, "Error Inserting User !!!");
-                }}
-            return "redirect:/user/list";
-
-
-        }
-        @GetMapping("/user/delete/{id}")
-        public String UserDelete(HttpSession session, @PathVariable int id) {
-            logger.info("Getting User delete");
-            User User = userService.FindByProperty("id",id).get(0);
-            if (User == null) {
-                return "redirect:/user/list";
-            }
-            try {
-                userService.DeleteUser(User);
-                session.setAttribute(constant.MSG_SUCCESS, "Delete success!!!");
-            } catch (Exception e) {
-                logger.info("Error deleting User: " + e.getMessage());
-                session.setAttribute(constant.MSG_ERROR, "Error deleting User !!!");
-            }
-
-            return "redirect:/user/list";
-        }
-        @GetMapping("/api/user/check")
-        @ResponseBody
-        public ResponseEntity<?> checkUser(@RequestParam String code) {
-            java.util.List<User> results = userService.FindByProperty("username",code);
-            if (results != null && !results.isEmpty()) {
-                return ResponseEntity.ok(results.get(0));
-            }
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Chưa tồn tại");
-        }
-
-        private Map<String,String> mapProduct() {
-            List<User> users = userService.findAll(null, null);
-            Map<String, String> map = new HashMap<>();
-            Set<String> role = new HashSet<>();
-
-            for (User user : users) {
-                String roleName = user.getUserRoles().iterator().next().getRole().getRoleName();
-
-                if (!role.contains(roleName)) {
-                    role.add(roleName);
-                    map.put(String.valueOf(user.getUserRoles().iterator().next().getId()), roleName);
-                }
-            } return map;
+    @InitBinder
+    protected void initBinder(WebDataBinder binder) {
+        if (binder.getTarget() != null && binder.getTarget().getClass() == User.class) {
+            binder.addValidators(userValidator);
         }
     }
 
+    @RequestMapping(value = {"/user/list", "/user/list/"})
+    public String redirect() {
+        return "redirect:/user/list/1";
+    }
 
+    @RequestMapping(value = "/user/list/{page}")
+    public String userList(Model model, HttpSession session,
+                           @ModelAttribute("searchForm") User user,
+                           @PathVariable("page") int page) {
+        paging paging = new paging(4);
+        paging.setCurrentPage(page);
+        List<User> users = userService.findAll(user, paging);
+        for (User u : users) {
+            if (u.getUserRoles() != null && !u.getUserRoles().isEmpty()) {
+                UserRole ur = u.getUserRoles().iterator().next();
+                u.setNameRole(ur.getRole().getRoleName());
+                u.setDescriptionRole(ur.getRole().getDescription());
+            } else {
+                u.setNameRole("Chưa phân quyền");
+                u.setDescriptionRole("");
+            }
+        }
+        model.addAttribute("users", users);
+        transferFlashMessages(model, session);
+        model.addAttribute("paging", paging);
+        return "User-list";
+    }
+
+    @GetMapping("/user/add")
+    public String userAdd(Model model) {
+        model.addAttribute("model", new User());
+        model.addAttribute("mapRole", mapRoles());
+        model.addAttribute("titleForm", "Thêm Người dùng");
+        model.addAttribute("Viewonly", false);
+        model.addAttribute("editMode", false);
+        return "User-action";
+    }
+
+    @GetMapping("/user/edit/{id}")
+    public String userEdit(Model model, @PathVariable int id) {
+        User user = userService.findById(id);
+        if (user == null) {
+            return "redirect:/user/list";
+        }
+        // Nạp sẵn roleID hiện tại để dropdown Role tự chọn đúng
+        if (user.getUserRoles() != null && !user.getUserRoles().isEmpty()) {
+            user.setRoleID(user.getUserRoles().iterator().next().getRole().getId());
+        }
+        model.addAttribute("titleForm", "Chỉnh sửa Người dùng");
+        model.addAttribute("mapRole", mapRoles());
+        model.addAttribute("model", user);
+        model.addAttribute("Viewonly", false);
+        model.addAttribute("editMode", true);
+        return "User-action";
+    }
+
+    @GetMapping("/user/view/{id}")
+    public String userView(Model model, @PathVariable int id) {
+        User user = userService.findById(id);
+        if (user == null) {
+            return "redirect:/user/list";
+        }
+        if (user.getUserRoles() != null && !user.getUserRoles().isEmpty()) {
+            user.setRoleID(user.getUserRoles().iterator().next().getRole().getId());
+        }
+        model.addAttribute("titleForm", "Chi tiết Người dùng");
+        model.addAttribute("mapRole", mapRoles());
+        model.addAttribute("model", user);
+        model.addAttribute("Viewonly", true);
+        model.addAttribute("editMode", true);
+        return "User-action";
+    }
+
+    @PostMapping("/user/save")
+    public String userSave(Model springModel, @Valid @ModelAttribute("model") User user,
+                           BindingResult bindingResult, HttpSession session) {
+        boolean isEdit = user.getId() != null && user.getId() != 0;
+        if (bindingResult.hasErrors()) {
+            springModel.addAttribute("titleForm", isEdit ? "Chỉnh sửa Người dùng" : "Thêm Người dùng");
+            springModel.addAttribute("mapRole", mapRoles());
+            springModel.addAttribute("model", user);
+            springModel.addAttribute("Viewonly", false);
+            springModel.addAttribute("editMode", isEdit); // ĐÃ BỔ SUNG tránh crash Thymeleaf
+            return "User-action";
+        }
+
+        try {
+            if (isEdit) {
+                userService.UpdateUser(user);
+                session.setAttribute(constant.MSG_SUCCESS, "Cập nhật người dùng thành công!");
+            } else {
+                userService.SaveUser(user);
+                session.setAttribute(constant.MSG_SUCCESS, "Thêm người dùng thành công!");
+            }
+        } catch (Exception e) {
+            log.error("Error saving user", e);
+            session.setAttribute(constant.MSG_ERROR, "Lỗi lưu người dùng: " + e.getMessage());
+        }
+        return "redirect:/user/list";
+    }
+
+    @RequestMapping(value = "/user/delete/{id}", method = {RequestMethod.POST, RequestMethod.GET})
+    public String userDelete(HttpSession session, @PathVariable int id) {
+        User user = userService.findById(id);
+        if (user == null) {
+            return "redirect:/user/list";
+        }
+        try {
+            userService.DeleteUser(user);
+            session.setAttribute(constant.MSG_SUCCESS, "Xóa người dùng thành công!");
+        } catch (Exception e) {
+            log.error("Error deleting user id={}", id, e);
+            session.setAttribute(constant.MSG_ERROR, "Lỗi xóa người dùng: " + e.getMessage());
+        }
+        return "redirect:/user/list";
+    }
+
+    @GetMapping("/api/user/check")
+    @ResponseBody
+    public ResponseEntity<?> checkUser(@RequestParam String code) {
+        // ĐÃ SỬA: đúng tên field "userName" & chỉ trả DTO an toàn (không lộ password)
+        List<User> results = userService.FindByProperty("userName", code.trim());
+        if (results != null && !results.isEmpty()) {
+            User u = results.get(0);
+            Map<String, Object> dto = new LinkedHashMap<>();
+            dto.put("id", u.getId());
+            dto.put("userName", u.getUserName());
+            dto.put("name", u.getName());
+            dto.put("email", u.getEmail());
+            if (u.getUserRoles() != null && !u.getUserRoles().isEmpty()) {
+                dto.put("roleID", u.getUserRoles().iterator().next().getRole().getId());
+            }
+            return ResponseEntity.ok(dto);
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("success", false, "message", "Tên đăng nhập chưa tồn tại"));
+    }
+
+    // ĐÃ SỬA: lấy danh sách Role trực tiếp từ RoleService (đúng role.getId())
+    private Map<String, String> mapRoles() {
+        List<Role> roles = roleService.findAll(null, null);
+        Map<String, String> map = new LinkedHashMap<>();
+        for (Role role : roles) {
+            map.put(String.valueOf(role.getId()), role.getRoleName());
+        }
+        return map;
+    }
+
+    private void transferFlashMessages(Model model, HttpSession session) {
+        if (session.getAttribute(constant.MSG_SUCCESS) != null) {
+            model.addAttribute(constant.MSG_SUCCESS, session.getAttribute(constant.MSG_SUCCESS));
+            session.removeAttribute(constant.MSG_SUCCESS);
+        }
+        if (session.getAttribute(constant.MSG_ERROR) != null) {
+            model.addAttribute(constant.MSG_ERROR, session.getAttribute(constant.MSG_ERROR));
+            session.removeAttribute(constant.MSG_ERROR);
+        }
+    }
+}

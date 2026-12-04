@@ -1,49 +1,71 @@
 package inventory.validate;
 
-import inventory.dao.entity.Category;
 import inventory.dao.entity.ProductInfo;
 import inventory.service.ProductService;
 import org.apache.commons.io.FilenameUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
 @Component
 public class ProductInfoValidator implements Validator {
-   @Autowired
-   private ProductService productService;
-        @Override
-        public boolean supports(Class<?> aClass) {
-            return ProductInfo.class.isAssignableFrom(aClass);
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp");
+    private static final Set<String> ALLOWED_MIME_TYPES = Set.of("image/jpeg", "image/png", "image/gif", "image/webp");
+    private static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024; // 5MB
+
+    private final ProductService productService;
+
+    public ProductInfoValidator(ProductService productService) {
+        this.productService = productService;
+    }
+
+    @Override
+    public boolean supports(Class<?> aClass) {
+        return ProductInfo.class.isAssignableFrom(aClass);
+    }
+
+    @Override
+    public void validate(Object target, Errors errors) {
+        ProductInfo productInfo = (ProductInfo) target;
+        ValidationUtils.rejectIfEmptyOrWhitespace(errors, "name", "msg.required");
+        ValidationUtils.rejectIfEmptyOrWhitespace(errors, "code", "msg.required");
+        ValidationUtils.rejectIfEmptyOrWhitespace(errors, "description", "msg.required");
+
+        if (productInfo.getCate() == null || productInfo.getCate().getId() == null) {
+            errors.rejectValue("cate.id", "msg.required", "Vui lòng chọn danh mục.");
         }
 
-        @Override
-        public void validate(Object target, Errors errors) {
-            ProductInfo ProductInfo = (ProductInfo) target;
-            ValidationUtils.rejectIfEmptyOrWhitespace(errors, "name", "msg.required");
-            ValidationUtils.rejectIfEmptyOrWhitespace(errors, "code", "msg.required");
-            ValidationUtils.rejectIfEmptyOrWhitespace(errors, "description", "msg.required");
-
-            if(ProductInfo.getCode()!=null && !ProductInfo.getCode().isEmpty()){
-                List<ProductInfo> results= productService.FindByCodeProduct(ProductInfo.getCode());
-                if(results!=null && !results.isEmpty()) {
-                    ProductInfo existingCategory = results.get(0);
-                    if (ProductInfo.getId() == null || !ProductInfo.getId().equals(existingCategory.getId())) {
-                        errors.rejectValue("code", "msg.code.exist");
-                    }
+        if (productInfo.getCode() != null && !productInfo.getCode().isBlank()) {
+            List<ProductInfo> results = productService.FindByCodeProduct(productInfo.getCode().trim());
+            if (results != null && !results.isEmpty()) {
+                ProductInfo existing = results.get(0);
+                if (productInfo.getId() == null || !productInfo.getId().equals(existing.getId())) {
+                    errors.rejectValue("code", "msg.code.exist");
                 }
             }
-            if(ProductInfo.getMultipartFile()!=null && !ProductInfo.getMultipartFile().isEmpty()){
-                String ext = FilenameUtils.getExtension(ProductInfo.getMultipartFile().getOriginalFilename());
-                if(!ext.equals("jpg") && !ext.equals("png") && !ext.equals("gif")){
-                    errors.rejectValue("multipartFile", "msg.wrong.multipartfile");
-                }
+        }
 
+        MultipartFile file = productInfo.getMultipartFile();
+        if (file != null && !file.isEmpty()) {
+            String originalName = file.getOriginalFilename();
+            String ext = (originalName != null)
+                    ? FilenameUtils.getExtension(originalName).toLowerCase(Locale.ROOT)
+                    : "";
+            String contentType = file.getContentType();
 
+            if (!ALLOWED_EXTENSIONS.contains(ext) || contentType == null || !ALLOWED_MIME_TYPES.contains(contentType)) {
+                errors.rejectValue("multipartFile", "msg.wrong.multipartfile",
+                        "Chỉ hỗ trợ ảnh định dạng JPG, JPEG, PNG, GIF, WEBP.");
+            } else if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+                errors.rejectValue("multipartFile", "msg.wrong.multipartfile",
+                        "Kích thước ảnh tối đa là 5MB.");
             }
-        }}
-
-
+        }
+    }
+}

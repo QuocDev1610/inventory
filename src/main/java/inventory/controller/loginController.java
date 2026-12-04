@@ -1,11 +1,15 @@
 package inventory.controller;
 
-
-import inventory.dao.entity.*;
+import inventory.dao.entity.Auth;
+import inventory.dao.entity.Menu;
+import inventory.dao.entity.Role;
+import inventory.dao.entity.User;
+import inventory.dao.entity.UserRole;
+import inventory.service.UserService;
 import inventory.utils.constant;
 import inventory.validate.loginValidator;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
@@ -13,128 +17,133 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import inventory.service.UserService;
-import org.springframework.web.servlet.FlashMapManager;
 
-
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
-import static java.util.Collections.sort;
-
+import java.util.*;
 
 @Controller
 public class loginController {
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private loginValidator loginValidator;
-    @Autowired
-    private FlashMapManager flashMapManager;
+    private final UserService userService;
+    private final loginValidator loginValidator;
 
-    @InitBinder
+    public loginController(UserService userService, loginValidator loginValidator) {
+        this.userService = userService;
+        this.loginValidator = loginValidator;
+    }
+
+    @InitBinder  // tự động chạy hàm này trc
     public void initBinder(WebDataBinder binder) {
-        if (binder.getTarget() == null) {
-            return;
-        }
-        if (binder.getTarget().getClass() == User.class) {
+        if (binder.getTarget() != null && binder.getTarget().getClass() == User.class) {
             binder.setValidator(loginValidator);
         }
     }
 
     @GetMapping("/login")
     public String showLoginForm(Model model) {
-        User userObject = new User();
-        model.addAttribute("user", userObject);
+        model.addAttribute("user", new User());
         return "login";
     }
 
+    @Transactional(readOnly = true)
     @PostMapping("/login")
     public String processLogin(@Valid @ModelAttribute("user") User user,
                                BindingResult bindingResult,
-                               Model model, HttpSession session) {
-
-        // 1. Kiểm tra xem loginValidator (được gắn ở @InitBinder) có bắt được lỗi nào không?
+                               HttpServletRequest request) {
         if (bindingResult.hasErrors()) {
-            bindingResult.getAllErrors().forEach(error -> System.out.println(error.getDefaultMessage()));
             return "login";
         }
-        User user1 = userService.FindByProperty("userName", user.getUserName()).get(0);
-        UserRole userRole = null;
 
-
-        Set<UserRole> roles = user1.getUserRoles();
-
-
-        if (roles != null && !roles.isEmpty()) {
-
-            userRole = roles.iterator().next();
+        List<User> users = userService.FindByProperty("userName", user.getUserName().trim());
+        if (users == null || users.isEmpty()) {
+            bindingResult.rejectValue("password", "login.invalid", "Tài khoản hoặc mật khẩu không chính xác.");
+            return "login";
         }
-        List<Menu> menuList = new ArrayList<>(); // Giỏ chứa Menu Cha
-        List<Menu> menuChildList = new ArrayList<>(); // Giỏ chứa Menu Con
-        Role role = userRole.getRole();
 
-        if (role != null && role.getAuths() != null) {
+        User userInDb = users.get(0);
+        Set<UserRole> roles = userInDb.getUserRoles();
 
-            // BƯỚC 1: Sàng lọc và chia giỏ (1 vòng lặp duy nhất)
-            for (Auth auth : role.getAuths()) {
-                Menu menu = auth.getMenu();
+        Map<Integer, Menu> parentMap = new LinkedHashMap<>();
+        Map<Integer, Menu> childMap = new LinkedHashMap<>();
+        Set<String> allowedUrls = new HashSet<>();
+        Set<String> deniedUrls = new HashSet<>();
+        Role primaryRole = null;
 
-                // Gộp toàn bộ điều kiện bảo mật vào 1 biến boolean cho dễ đọc
-                boolean isMenuValid = menu.getOrderIndex() != -1
-                        && menu.getActiveFlag() == 1
-                        && auth.getPermission() == 1
-                        && auth.getActiveFlag() == 1;
+        if (roles != null) {
+            for (UserRole ur : roles) {
+                if (ur.getActiveFlag() != null && ur.getActiveFlag() == 0) continue;
+                Role role = ur.getRole();
+                if (role == null || (role.getActiveFlag() != null && role.getActiveFlag() == 0)) continue;
+                if (primaryRole == null) primaryRole = role;
 
-                if ( isMenuValid) {
-                    // Tạo ID động cho hiệu ứng Collapse trên Sneat
-                    menu.setIdMenu(menu.getUrl().replace("/", "") + "Id");
-                    if (menu.getParentId() == 0) {
-                        menuList.add(menu);
-                    } else {
-                        menuChildList.add(menu);
+                if (role.getAuths() != null) {
+                    for (Auth auth : role.getAuths()) {
+                        Menu menu = auth.getMenu();
+                        if (menu == null || menu.getActiveFlag() == null || menu.getActiveFlag() == 0) continue;
+                        if (auth.getActiveFlag() == null || auth.getActiveFlag() == 0) continue;
+
+                        if (menu.getUrl() != null && !menu.getUrl().isBlank()) {
+                            if (Integer.valueOf(1).equals(auth.getPermission())) {
+                                allowedUrls.add(menu.getUrl().trim());
+                            } else {
+                                deniedUrls.add(menu.getUrl().trim());
+                            }
+                        }
+
+                        boolean showInSidebar = menu.getOrderIndex() != null
+                                && menu.getOrderIndex() != -1
+                                && Integer.valueOf(1).equals(auth.getPermission());
+                        if (showInSidebar) {
+                            menu.setIdMenu(menu.getUrl().replace("/", "") + "Id");
+                            if (menu.getParentId() != null && menu.getParentId() == 0) {
+                                parentMap.putIfAbsent(menu.getId(), menu);
+                            } else {
+                                childMap.putIfAbsent(menu.getId(), menu);
+                            }
+                        }
                     }
                 }
             }
-
-            // BƯỚC 2: Sắp xếp theo thứ tự Order Index (Tránh việc Menu lộn xộn)
-            menuList.sort((m1, m2) -> m1.getOrderIndex().compareTo(m2.getOrderIndex()));
-            menuChildList.sort((m1, m2) -> m1.getOrderIndex().compareTo(m2.getOrderIndex()));
-
-
-            for (Menu parent : menuList) {
-                List<Menu> childList = new ArrayList<>();
-                for (Menu child : menuChildList) {
-                    // Ép kiểu hoặc dùng equals để so sánh an toàn
-                    if (child.getParentId().equals(parent.getId())) {
-                        childList.add(child);
-                    }
-                }
-                parent.setChildren(childList);
-            }
         }
 
-session.setAttribute(constant.roleName, role);
-        session.setAttribute(constant.MENU_SEASION, menuList);
-        session.setAttribute(constant.userInf, user1);
+        List<Menu> menuList = new ArrayList<>(parentMap.values());
+        List<Menu> menuChildList = new ArrayList<>(childMap.values());
+        menuList.sort(Comparator.comparing(Menu::getOrderIndex, Comparator.nullsLast(Integer::compareTo)));
+        menuChildList.sort(Comparator.comparing(Menu::getOrderIndex, Comparator.nullsLast(Integer::compareTo)));
+
+        for (Menu parent : menuList) {
+            List<Menu> children = new ArrayList<>();
+            for (Menu child : menuChildList) {
+                if (Objects.equals(child.getParentId(), parent.getId())) {
+                    children.add(child);
+                }
+            }
+            parent.setChildren(children);
+        }
+
+        HttpSession oldSession = request.getSession(false);
+        if (oldSession != null) {
+            oldSession.invalidate();
+        }
+        HttpSession newSession = request.getSession(true);
+        newSession.setAttribute(constant.roleName, primaryRole);
+        newSession.setAttribute(constant.MENU_SEASION, menuList);
+        newSession.setAttribute(constant.ALLOWED_URLS, allowedUrls);
+        newSession.setAttribute(constant.DENIED_URLS, deniedUrls);
+        newSession.setAttribute(constant.userInf, userInDb);
+
         return "redirect:/dashboard";
     }
+
     @GetMapping("/access-denied")
     public String accessDenied() {
         return "access-denied";
     }
+
     @GetMapping("/logout")
     public String logout(HttpSession session) {
-        // 1. Xóa thông tin user đã lưu trong session (nếu có)
-        session.removeAttribute(constant.userInf);
-        session.removeAttribute(constant.roleName);
-        session.removeAttribute(constant.MENU_SEASION);
         session.invalidate();
-
-        // 2. Chuyển hướng về trang login
         return "redirect:/login";
     }
 }

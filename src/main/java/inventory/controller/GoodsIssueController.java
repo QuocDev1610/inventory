@@ -101,7 +101,8 @@ public class GoodsIssueController {
             if (GoodsIssue == null) {
                 return "redirect:/goods-issue/list";
             }
-            model.addAttribute("titleForm", "view Invoice!");
+            model.addAttribute("titleForm", "Chi tiết phiếu xuất kho");
+            model.addAttribute("mapProduct", mapProduct());
             model.addAttribute("model", GoodsIssue);
             model.addAttribute("Viewonly", true);
             return "GoodsIssue-action";
@@ -124,7 +125,7 @@ public class GoodsIssueController {
                     session.setAttribute(constant.MSG_SUCCESS, "Update success!!!");
                 } catch (Exception e) {
                     logger.info("Error updating GoodsIssue: " + e.getMessage());
-                    session.setAttribute(constant.MSG_ERROR, "Error updating GoodsIssue !!!");
+                    session.setAttribute(constant.MSG_ERROR, "Không thể cập nhật phiếu xuất: " + e.getMessage());
                 }
             } else {
                 // Trường hợp INSERT (Thêm mới)
@@ -133,7 +134,7 @@ public class GoodsIssueController {
                     session.setAttribute(constant.MSG_SUCCESS, "Insert success!!!");
                 } catch (Exception e) {
                     logger.info("Error updating GoodsIssue: " + e.getMessage());
-                    session.setAttribute(constant.MSG_ERROR, "Error Inserting GoodsIssue !!!");
+                    session.setAttribute(constant.MSG_ERROR, "Không thể tạo phiếu xuất: " + e.getMessage());
                 }}
             return "redirect:/goods-issue/list";
 
@@ -159,11 +160,19 @@ public class GoodsIssueController {
         @GetMapping("/api/goods-issue/check")
         @ResponseBody
         public ResponseEntity<?> checkGoodsIssue(@RequestParam String code) {
-            java.util.List<Invoice> results = InvoiceService.FindByProperties(code);
+            List<Invoice> results = InvoiceService.FindByProperties(code.trim());
             if (results != null && !results.isEmpty()) {
-                return ResponseEntity.ok(results.get(0));
+                Invoice inv = results.get(0);
+                Map<String, Object> dto = new LinkedHashMap<>();
+                dto.put("id", inv.getId());
+                dto.put("code", inv.getCode());
+                dto.put("qty", inv.getQty());
+                dto.put("price", inv.getPrice());
+                if (inv.getProduct() != null) dto.put("productId", inv.getProduct().getId());
+                return ResponseEntity.ok(dto);
             }
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Chưa tồn tại");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("success", false, "message", "Mã phiếu chưa tồn tại"));
         }
         @GetMapping("/goods-issue/export")
         public void exportReport(HttpServletResponse response) {

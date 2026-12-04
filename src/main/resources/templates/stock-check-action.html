@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+<head>
+  <title th:text="${titleForm != null} ? ${titleForm} : 'Phiếu kiểm kê kho'">Phiếu kiểm kê kho</title>
+</head>
+<body>
+  <div layout:fragment="content">
+    <div class="ui-page-header app-form-header">
+      <div>
+        <h1 class="ui-page-title" th:text="${titleForm != null} ? ${titleForm} : 'Phiếu kiểm kê kho'">Phiếu kiểm kê kho</h1>
+        <p class="ui-page-subtitle">Ghi nhận số lượng thực tế trong kho và tự động điều chỉnh tồn kho khả dụng.</p>
+      </div>
+      <div class="ui-page-actions">
+        <a th:href="@{/stock-check/list}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
+      </div>
+    </div>
+
+    <div class="card ui-card ui-form-card">
+      <div class="card-body p-4">
+        <form th:action="@{/stock-check/save}" th:object="${model}" method="post" novalidate>
+          <input type="hidden" th:field="*{id}" />
+
+          <div class="ui-form-section-title">Chi tiết kiểm đếm</div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-5">
+              <label for="code" class="form-label">Mã phiếu kiểm kê <span class="text-danger">*</span></label>
+              <input type="text" id="code" class="form-control font-monospace"
+                     th:field="*{code}" th:readonly="${Viewonly}" required />
+            </div>
+
+            <div class="col-12 col-md-7">
+              <label for="productId" class="form-label">Sản phẩm kiểm kê <span class="text-danger">*</span></label>
+              <select id="productId" name="product.id" class="form-select" th:disabled="${Viewonly}" required>
+                <option value="">-- Chọn sản phẩm --</option>
+                <option th:each="entry : ${mapProduct}"
+                        th:value="${entry.key}"
+                        th:text="${entry.value}"
+                        th:selected="${model.product != null and model.product.id != null and #strings.toString(model.product.id) == entry.key}"></option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="systemQty" class="form-label">Tồn kho hệ thống</label>
+              <input type="number" id="systemQty" class="form-control ui-num"
+                     th:field="*{systemQty}" readonly />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="actualQty" class="form-label">Số lượng thực tế <span class="text-danger">*</span></label>
+              <input type="number" id="actualQty" min="0" class="form-control ui-num"
+                     th:field="*{actualQty}" th:readonly="${Viewonly}" required />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label">Chênh lệch điều chỉnh</label>
+              <div class="ui-summary-strip">
+                <span class="small text-muted">Thực tế &minus; Hệ thống</span>
+                <span id="diffPreview" class="fw-bold ui-num"
+                      th:text="${model.differenceQty != null} ? (${model.differenceQty > 0} ? '+' + ${model.differenceQty} : ${model.differenceQty}) : '0'">0</span>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="reason" class="form-label">Lý do / Ghi chú chênh lệch</label>
+              <textarea id="reason" rows="3" class="form-control"
+                        th:field="*{reason}" th:readonly="${Viewonly}"
+                        placeholder="VD: Kiểm kê định kỳ quý, hàng hư hỏng, sai lệch nhập liệu..."></textarea>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a th:href="@{/stock-check/list}" class="btn btn-ui-secondary">Đóng</a>
+            <button th:if="${!Viewonly}" type="submit" class="btn btn-primary px-4">
+              Xác nhận &amp; Cân bằng tồn
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <th:block layout:fragment="scripts">
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var productSelect = document.getElementById('productId');
+        var sysEl = document.getElementById('systemQty');
+        var actEl = document.getElementById('actualQty');
+        var diffEl = document.getElementById('diffPreview');
+
+        function updateDiff() {
+          if (!sysEl || !actEl || !diffEl) return;
+          var sys = parseInt(sysEl.value || '0', 10);
+          var act = parseInt(actEl.value || '0', 10);
+          var diff = act - sys;
+          diffEl.textContent = diff > 0 ? '+' + diff : String(diff);
+          diffEl.className = 'fw-bold ui-num ' + (diff > 0 ? 'text-success' : (diff < 0 ? 'text-danger' : 'text-muted'));
+        }
+
+        if (actEl) actEl.addEventListener('input', updateDiff);
+
+        if (productSelect && !productSelect.disabled) {
+          productSelect.addEventListener('change', function () {
+            var productId = productSelect.value;
+            if (!productId) {
+              if (sysEl) sysEl.value = 0;
+              updateDiff();
+              return;
+            }
+            fetch('/api/stock-check/product-qty?productId=' + encodeURIComponent(productId), {
+              headers: { 'Accept': 'application/json' }
+            })
+              .then(function (res) { return res.json(); })
+              .then(function (data) {
+                if (data && typeof data.systemQty === 'number') {
+                  if (sysEl) sysEl.value = data.systemQty;
+                  updateDiff();
+                }
+              });
+          });
+        }
+        updateDiff();
+      });
+    </script>
+  </th:block>
+</body>
+</html>

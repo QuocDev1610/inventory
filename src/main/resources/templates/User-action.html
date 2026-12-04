@@ -1,220 +1,140 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" class="layout-wide" data-assets-path="/assets/" data-template="vertical-menu-template-free">
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-
-    <title>Cập nhật thông tin tài khoản</title>
-    <meta name="description" content="" />
-
-    <link rel="icon" type="image/x-icon" th:href="@{/assets/img/favicon/favicon.ico}" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
-
-    <link rel="stylesheet" th:href="@{/assets/vendor/fonts/iconify-icons.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/core.css}" />
-    <link rel="stylesheet" th:href="@{/assets/css/demo.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/pages/page-misc.css}" />
-
-    <script th:src="@{/assets/vendor/js/helpers.js}"></script>
-    <script th:src="@{/assets/js/config.js}"></script>
+  <title th:text="${titleForm != null} ? ${titleForm} : 'Thông tin tài khoản'">Thông tin tài khoản</title>
 </head>
-
 <body>
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
+  <div layout:fragment="content">
+    <!-- Page Header -->
+    <div class="ui-page-header app-form-header">
+      <div>
+        <h1 class="ui-page-title" th:text="${titleForm != null} ? ${titleForm} : 'Thông tin tài khoản'">Thông tin tài khoản</h1>
+        <p class="ui-page-subtitle">Thiết lập thông tin cá nhân, mật khẩu và phân vai trò sử dụng hệ thống.</p>
+      </div>
+      <div class="ui-page-actions">
+        <a th:href="@{/user/list}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
+      </div>
+    </div>
 
-        <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <!-- Form Card -->
+    <div class="card ui-card ui-form-card">
+      <div class="card-body p-4">
+        <form th:action="@{/user/save}" th:object="${model}" method="post" novalidate>
+          <input type="hidden" id="id" th:field="*{id}" />
+          <input type="hidden" th:field="*{createDate}" />
+          <input type="hidden" th:field="*{updateDate}" />
+          <input type="hidden" th:field="*{activeFlag}" />
 
-        <div class="layout-page">
+          <div class="ui-form-section-title">Thông tin tài khoản</div>
 
-            <div th:replace="~{fragments/navbar :: navbar}"></div>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="userName" class="form-label">Tên đăng nhập <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="text"
+                       id="userName"
+                       class="form-control font-monospace"
+                       th:field="*{userName}"
+                       th:readonly="${Viewonly or editMode}"
+                       autocomplete="off"
+                       placeholder="VD: nva_kho"
+                       required />
+                <button th:if="${!Viewonly and !editMode}" type="button" id="btnSearch" class="btn btn-ui-secondary">
+                  Kiểm tra
+                </button>
+              </div>
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('userName')}" th:errors="*{userName}"></div>
+              <div id="codeCheckFeedback"></div>
+            </div>
 
-            <div class="content-wrapper">
+            <div class="col-12 col-md-6">
+              <label for="roleID" class="form-label">Vai trò hệ thống <span class="text-danger">*</span></label>
+              <select id="roleID" class="form-select" th:field="*{roleID}" th:disabled="${Viewonly}" required>
+                <option value="">-- Chọn vai trò --</option>
+                <option th:each="entry : ${mapRole}" th:value="${entry.key}" th:text="${entry.value}"></option>
+              </select>
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('roleID')}" th:errors="*{roleID}"></div>
+            </div>
 
-                <div class="container-xxl flex-grow-1 container-p-y">
-                    <div class="">
-                        <div class="page-title">
-                            <div class="title_left">
-                                <h4 class="form-title" th:text="${titleForm}">Tiêu đề trang mặc định</h4>
-                            </div>
-                        </div>
-                        <div class="clearfix"></div>
+            <div class="col-12 col-md-6">
+              <label for="name" class="form-label">Họ và tên <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="name"
+                     class="form-control"
+                     th:field="*{name}"
+                     th:readonly="${Viewonly}"
+                     placeholder="VD: Nguyễn Văn A"
+                     required />
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
 
-                        <div class="card mb-4">
-                            <form class="card-body" th:object="${model}" th:action="@{/user/save}" method="post" enctype="multipart/form-data">
-                                <input type="hidden" th:field="*{id}" />
-                                <input type="hidden" th:field="*{createDate}" />
-                                <input type="hidden" th:field="*{updateDate}" />
-                                <input type="hidden" th:field="*{activeFlag}" />
+            <div class="col-12 col-md-6">
+              <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+              <input type="email"
+                     id="email"
+                     class="form-control"
+                     th:field="*{email}"
+                     th:readonly="${Viewonly}"
+                     placeholder="name@company.com"
+                     required />
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
 
-                                <div class="row mb-6">
-                                    <div class="row mb-6">
-                                        <label class="col-sm-3 col-form-label" for="email">Name</label>
-                                        <div class="col-sm-9">
-                                            <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="Name..." autofocus>
-                                            <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-danger mt-1 mb-0"></p>
-                                        </div>
-                                    </div>
-                                    <label class="col-sm-3 col-form-label" for="category">Role <span class="text-danger">*</span></label>
-                                    <div class="col-sm-9">
-                                        <select id="category" class="form-select" th:field="*{roleID}">
+            <div class="col-12 col-md-6" th:if="${!Viewonly}">
+              <label for="password" class="form-label">
+                Mật khẩu
+                <span th:if="${!editMode}" class="text-danger">*</span>
+              </label>
+              <input type="password"
+                     id="password"
+                     class="form-control"
+                     th:field="*{password}"
+                     autocomplete="new-password"
+                     th:placeholder="${editMode} ? 'Để trống nếu giữ nguyên mật khẩu hiện tại' : 'Nhập mật khẩu khởi tạo'" />
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            </div>
+          </div>
 
-                                            <option value="">-- chọn Role --</option>
+          <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a th:href="@{/user/list}" class="btn btn-ui-secondary">Đóng</a>
+            <button th:if="${!Viewonly}" type="submit" class="btn btn-primary px-4">
+              Lưu tài khoản
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
-                                            <option th:each="tl : ${mapRole}"
-                                                    th:value="${tl.key}"
-                                                    th:text="${tl.value}">
-                                            </option>
-
-                                        </select>
-                                    </div> </div>
-
-                                <div class="row mb-6">
-                                    <label class="col-sm-3 col-form-label" for="userName">UserName</label>
-                                    <div class="col-sm-9">
-                                        <div class="input-group input-group-merge">
-                                            <input type="text" id="userName" class="form-control" th:field="*{userName}" placeholder="Nhập tên đăng nhập...">
-                                            <button type="button" class="btn btn-outline-primary" id="btnSearch">
-                                                <i class="bx bx-search"></i>
-                                            </button>
-                                        </div>
-                                        <p th:if="${#fields.hasErrors('userName')}" th:errors="*{userName}" class="text-danger mt-1 mb-0"></p>
-                                    </div>
-                                </div>
-
-                                <div class="row mb-6">
-                                    <label class="col-sm-3 col-form-label" for="email">Email</label>
-                                    <div class="col-sm-9">
-                                        <input type="text" id="email" th:field="*{email}" class="form-control" placeholder="Email..." autofocus>
-                                        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-danger mt-1 mb-0"></p>
-                                    </div>
-                                </div>
-
-                                <div class="form-group row mb-6" th:if="${!editMode}">
-                                    <div class="row mb-6">
-                                        <label class="col-sm-3 col-form-label" for="password1">Password</label>
-                                        <div class="col-sm-9">
-                                            <div class="input-group input-group-merge">
-                                                <input type="text" id="password1" class="form-control" th:field="*{password}" placeholder="...">
-                                            </div>
-                                            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger mt-1 mb-0"></p>
-                                        </div>
-                                    </div>
-                                </div> <div class="pt-6">
-                                <div class="row justify-content-end">
-                                    <div class="col-sm-9">
-                                        <button type="submit" class="btn btn-primary me-3">Submit</button>
-                                        <a th:href="@{/user/list}" class="btn btn-label-secondary">Cancel</a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            </form>
-
-                        </div>
-                    </div>
-                </div>
-            </div> <div th:replace="~{fragments/footer :: footer}"></div>
-            <div class="content-backdrop fade"></div>
-
-        </div> </div> </div> <div class="layout-overlay layout-menu-toggle"></div>
-</div> <script th:src="@{/assets/vendor/libs/jquery/jquery.js}"></script>
-<script th:src="@{/assets/vendor/libs/popper/popper.js}"></script>
-<script th:src="@{/assets/vendor/js/bootstrap.js}"></script>
-<script th:src="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js}"></script>
-<script th:src="@{/assets/vendor/js/menu.js}"></script>
-<script th:src="@{/assets/js/main.js}"></script>
-<script async defer src="https://buttons.github.io/buttons.js"></script>
-<script type="text/javascript">
-    $(document).ready(function() {
-        // 1. Lấy URL hiện tại (VD: /category/add)
-        var currentUrl = window.location.pathname;
-
-        // 2. Cắt lấy phần gốc của URL hiện tại (VD: /category)
-        var currentBase = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
-
-        $('.menu-inner .menu-link').each(function() {
-            var menuUrl = $(this).attr('href'); // Lấy link trong menu (VD: /category/list)
-
-            if (menuUrl) {
-                // Cắt lấy phần gốc của menu (VD: /category)
-                var menuBase = menuUrl.substring(0, menuUrl.lastIndexOf('/'));
-
-                // 3. Khớp lệnh: Trùng link 100% HOẶC cùng chung phần gốc module
-                if (currentUrl === menuUrl || (menuBase !== '' && currentBase === menuBase && menuUrl !== '/')) {
-
-                    // Làm sáng menu con
-                    $(this).parent('li').addClass('active');
-
-                    // Mở rộng và làm sáng thư mục cha
-                    $(this).closest('.menu-item').parents('.menu-item').addClass('active open');
-                }
-            }
+  <th:block layout:fragment="scripts">
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.InventoryUI) return;
+        window.InventoryUI.bindCodeLookup({
+          buttonSelector: '#btnSearch',
+          inputSelector: '#userName',
+          feedbackSelector: '#codeCheckFeedback',
+          endpoint: '/api/user/check',
+          emptyMessage: 'Vui lòng nhập tên đăng nhập cần kiểm tra.',
+          foundMessage: 'Tài khoản đã tồn tại trong hệ thống, thông tin đã được điền.',
+          onFound: function (data) {
+            var idEl = document.getElementById('id');
+            var userEl = document.getElementById('userName');
+            var nameEl = document.getElementById('name');
+            var emailEl = document.getElementById('email');
+            var roleEl = document.getElementById('roleID');
+            if (idEl && data.id != null) idEl.value = data.id;
+            if (userEl && data.userName != null) userEl.value = data.userName;
+            if (nameEl && data.name != null) nameEl.value = data.name;
+            if (emailEl && data.email != null) emailEl.value = data.email;
+            if (roleEl && data.roleID != null) roleEl.value = String(data.roleID);
+          }
         });
-    });
-</script>
-<script>
-    $(document).ready(function() {
-        $('#btnSearch').on('click', function() {
-            var code = $('#code').val();
-            if(!code) { alert("Vui lòng nhập code!"); return; }
-
-            $.ajax({
-                url: '/api/check-code',
-                type: 'GET',
-                data: { code: code },
-                success: function(data) {
-                    if (confirm("Mã code này đã tồn tại, bạn có muốn điền thông tin vào form để sửa không?")) {
-                        // Điền dữ liệu vào form
-                        $('#id').val(data.id);
-                        $('#name').val(data.name);
-                        $('#description').val(data.description);
-                        // Đổi tiêu đề form nếu cần
-                        $('.form-title').text("Edit Category");
-                    }
-                },
-                error: function() {
-                    alert("Mã code này chưa tồn tại, bạn có thể thêm mới.");
-
-                    $('#code').val('');
-                    $('#name').val('');
-                    $('#description').val('');
-                }
-            });
-        });
-    });
-</script>
-<script type="text/javascript">
-    $(document).ready(function() {
-        // 1. Lấy URL hiện tại (VD: /Invoice/add)
-        var currentUrl = window.location.pathname;
-
-        // 2. Cắt lấy phần gốc của URL hiện tại (VD: /Invoice)
-        var currentBase = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
-
-        $('.menu-inner .menu-link').each(function() {
-            var menuUrl = $(this).attr('href'); // Lấy link trong menu (VD: /Invoice/list)
-
-            if (menuUrl) {
-                // Cắt lấy phần gốc của menu (VD: /Invoice)
-                var menuBase = menuUrl.substring(0, menuUrl.lastIndexOf('/'));
-
-                // 3. Khớp lệnh: Trùng link 100% HOẶC cùng chung phần gốc module
-                if (currentUrl === menuUrl || (menuBase !== '' && currentBase === menuBase && menuUrl !== '/')) {
-
-                    // Làm sáng menu con
-                    $(this).parent('li').addClass('active');
-
-                    // Mở rộng và làm sáng thư mục cha
-                    $(this).closest('.menu-item').parents('.menu-item').addClass('active open');
-                }
-            }
-        });
-    });
-</script>
+      });
+    </script>
+  </th:block>
 </body>
 </html>

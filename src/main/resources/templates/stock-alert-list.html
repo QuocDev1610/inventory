@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+<head>
+  <title>Dự báo nhu cầu &amp; Cảnh báo tồn kho (ML)</title>
+</head>
+<body>
+  <div layout:fragment="content">
+    <!-- Page Header -->
+    <div class="ui-page-header">
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <h1 class="ui-page-title mb-0" data-breadcrumb="Dự báo &amp; Cảnh báo tồn kho">Dự báo nhu cầu &amp; Gợi ý nhập bù (ML)</h1>
+          <span class="ui-badge ui-badge-primary">OLS Linear Regression + Holt Smoothing</span>
+        </div>
+        <p class="ui-page-subtitle">
+          Tự động tính tốc độ xuất hàng, số ngày còn lại trước khi hết hàng (Days of Supply) và đề xuất số lượng nhập tối ưu theo dữ liệu 6 tháng.
+        </p>
+      </div>
+      <div class="ui-page-actions">
+        <a th:href="@{/api/dashboard/demand-forecast(horizonDays=${horizonDays}, leadTimeDays=${leadTimeDays})}"
+           target="_blank"
+           rel="noopener"
+           class="btn btn-ui-secondary">
+          Xem JSON API
+        </a>
+        <a th:href="@{/goods-receipt/add}" class="btn btn-primary">+ Tạo phiếu nhập</a>
+      </div>
+    </div>
+
+    <!-- 4 ML Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border shadow-none app-kpi-card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-medium text-muted">Nguy cấp / Nhập ngay</span>
+              <span class="ui-badge ui-badge-danger"><span class="ui-badge-dot"></span>&le; <span th:text="${leadTimeDays}">5</span> ngày</span>
+            </div>
+            <div class="h3 fw-bold mb-1 app-num text-danger" th:text="${forecast.criticalCount}">0</div>
+            <div class="small text-muted">Hết hàng hoặc không đủ bán trong thời gian giao hàng</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border shadow-none app-kpi-card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-medium text-muted">Cần đặt hàng sớm</span>
+              <span class="ui-badge ui-badge-warning"><span class="ui-badge-dot"></span>Dưới ROP động</span>
+            </div>
+            <div class="h3 fw-bold mb-1 app-num text-warning" th:text="${forecast.warningCount}">0</div>
+            <div class="small text-muted">Nên lập phiếu nhập trước hạn để tránh đứt hàng</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border shadow-none app-kpi-card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-medium text-muted">Tổng SL gợi ý nhập</span>
+              <span class="ui-badge ui-badge-primary">Chu kỳ <span th:text="${horizonDays}">30</span> ngày</span>
+            </div>
+            <div class="h3 fw-bold mb-1 app-num text-primary" th:text="${forecast.totalSuggestedUnits}">0</div>
+            <div class="small text-muted">Đã tính kèm tồn kho an toàn (Safety Stock 95%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border shadow-none app-kpi-card h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-medium text-muted">Ngân sách nhập dự kiến</span>
+              <span class="ui-badge ui-badge-success"><span class="ui-badge-dot"></span>Tự ước tính</span>
+            </div>
+            <div class="h4 fw-bold mb-1 app-num text-body"
+                 th:text="${#numbers.formatDecimal(forecast.totalEstimatedBudget, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+            <div class="small text-muted">Dựa trên đơn giá nhập hiện hành từng SKU</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive ML Parameters & Filter Card -->
+    <div class="card ui-card ui-filter-card mb-4">
+      <div class="card-body">
+        <form th:action="@{/stock-alert/list}" method="get" class="row g-3 align-items-end">
+          <div class="col-12 col-md-6 col-lg-3">
+            <label for="keyword" class="form-label">Mã hoặc tên sản phẩm</label>
+            <input type="text" id="keyword" name="keyword" class="form-control"
+                   th:value="${keyword}" placeholder="VD: IP16, iPad, MacBook..." />
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <label for="severity" class="form-label">Mức độ rủi ro</label>
+            <select id="severity" name="severity" class="form-select">
+              <option value="all" th:selected="${severity == 'all'}">Tất cả sản phẩm</option>
+              <option value="action" th:selected="${severity == 'action'}">Cần nhập hàng (Nguy cấp + Sớm)</option>
+              <option value="critical" th:selected="${severity == 'critical'}">Chỉ mức Nguy cấp / Hết hàng</option>
+              <option value="warning" th:selected="${severity == 'warning'}">Chỉ mức Cần đặt sớm</option>
+              <option value="safe" th:selected="${severity == 'safe'}">Đang an toàn</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <label for="horizonDays" class="form-label">Chu kỳ dự báo</label>
+            <select id="horizonDays" name="horizonDays" class="form-select">
+              <option value="15" th:selected="${horizonDays == 15}">15 ngày tới</option>
+              <option value="30" th:selected="${horizonDays == 30}">30 ngày tới</option>
+              <option value="45" th:selected="${horizonDays == 45}">45 ngày tới</option>
+              <option value="60" th:selected="${horizonDays == 60}">60 ngày tới</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <label for="leadTimeDays" class="form-label">Giao hàng NCC</label>
+            <select id="leadTimeDays" name="leadTimeDays" class="form-select">
+              <option value="3" th:selected="${leadTimeDays == 3}">3 ngày (Nhanh)</option>
+              <option value="5" th:selected="${leadTimeDays == 5}">5 ngày (Tiêu chuẩn)</option>
+              <option value="7" th:selected="${leadTimeDays == 7}">7 ngày</option>
+              <option value="10" th:selected="${leadTimeDays == 10}">10 ngày</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-4 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Chạy dự báo</button>
+            <a th:href="@{/stock-alert/list}" class="btn btn-ui-secondary" title="Mặc định" aria-label="Đặt lại tham số">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ML Visual Simulation & Top-SKU Overview Charts -->
+    <div class="row g-4 mb-4" th:if="${forecast.items != null and !#lists.isEmpty(forecast.items)}">
+      <!-- Interactive Dark ML Time-Series Simulation Showcase -->
+      <div class="col-12 col-xl-7">
+        <div class="ml-sim-card h-100 d-flex flex-column">
+          <div class="ml-sim-header">
+            <div>
+              <h2 class="ml-sim-title">Mô phỏng trực quan chuỗi thời gian ML (T-5 &rarr; T+1)</h2>
+              <div class="ml-sim-sub">Đường hồi quy OLS &amp; làm mượt Holt bám theo lượng xuất thực tế 6 tháng</div>
+            </div>
+            <select id="simProductSelect" class="form-select form-select-sm ml-sim-select" aria-label="Chọn sản phẩm mô phỏng">
+              <option th:each="item : ${forecast.items}"
+                      th:value="${item.product.id}"
+                      th:text="${item.product.code + ' — ' + item.product.name}">SKU</option>
+            </select>
+          </div>
+
+          <div class="ml-sim-metrics">
+            <div class="ml-sim-stat">
+              <div class="ml-sim-stat-lbl">Dự báo T+1 (Ensemble)</div>
+              <div id="simPredVal" class="ml-sim-stat-val text-success">0 / tháng</div>
+            </div>
+            <div class="ml-sim-stat">
+              <div class="ml-sim-stat-lbl">Xu hướng OLS (Slope)</div>
+              <div id="simSlopeVal" class="ml-sim-stat-val text-warning">+0.00 / tháng</div>
+            </div>
+            <div class="ml-sim-stat">
+              <div class="ml-sim-stat-lbl">Độ khớp (R&sup2; / Tin cậy)</div>
+              <div id="simR2Val" class="ml-sim-stat-val text-info">0.00 / 90%</div>
+            </div>
+            <div class="ml-sim-stat">
+              <div class="ml-sim-stat-lbl">Tồn / ROP động</div>
+              <div id="simStockVal" class="ml-sim-stat-val">0 / 10</div>
+            </div>
+          </div>
+
+          <div class="ml-sim-stage flex-grow-1">
+            <div id="mlSimulationChart" th:attr="data-simulations=${forecastSimJson}"></div>
+          </div>
+
+          <div class="ml-sim-legend">
+            <div class="ml-sim-legend-items">
+              <span><span class="ml-sim-dot is-bar"></span>Thực tế xuất 6 tháng</span>
+              <span><span class="ml-sim-dot is-pred"></span>T+1 (Dự báo)</span>
+              <span><span class="ml-sim-dot is-ols"></span>OLS Linear</span>
+              <span><span class="ml-sim-dot is-holt"></span>Holt Smoothing</span>
+              <span><span class="ml-sim-dot is-rop"></span>ROP động</span>
+            </div>
+            <span class="text-muted small">Nhấp vào dòng trong bảng để đổi SKU</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ML Demand vs Current Stock Comparison Chart -->
+      <div class="col-12 col-xl-5">
+        <div class="card ui-card h-100 d-flex flex-column">
+          <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h2 class="h6 fw-semibold mb-0">Tồn hiện tại vs Dự báo (<span th:text="${horizonDays}">30</span> ngày)</h2>
+              <span class="small text-muted">Top 8 SKU ưu tiên (40% OLS + 60% Holt)</span>
+            </div>
+            <span class="ui-badge ui-badge-info">Lead time: <span th:text="${leadTimeDays}">5</span> ngày</span>
+          </div>
+          <div class="card-body d-flex flex-column justify-content-center flex-grow-1">
+            <div id="mlForecastChart"
+                 th:attr="data-labels=${forecastLabelsJson},
+                          data-stock=${forecastStockJson},
+                          data-demand=${forecastDemandJson},
+                          data-suggested=${forecastSuggestedJson}"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actionable ML Recommendations Table -->
+    <div class="card ui-card ui-table-card">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h2 class="h6 fw-semibold mb-0">Bảng đề xuất nhập hàng thông minh theo từng SKU</h2>
+          <span class="small text-muted">Bấm nút "+ Nhập ..." để tạo phiếu nhập với số lượng &amp; đơn giá được ML điền sẵn</span>
+        </div>
+        <span class="small text-muted ui-num">
+          Hiển thị <strong class="text-body" th:text="${#lists.size(forecast.items)}">0</strong> sản phẩm
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table ui-table align-middle">
+          <thead>
+            <tr>
+              <th>Sản phẩm</th>
+              <th class="text-end col-w-qty">Tồn / ROP động</th>
+              <th class="text-end col-w-stock">Xuất dự báo (ML)</th>
+              <th class="text-center col-w-status">Còn lại (Ngày)</th>
+              <th>Đề xuất hành động (ML)</th>
+              <th class="text-end col-w-stock-actions">Thao tác nhanh</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="item : ${forecast.items}"
+                class="ml-sim-row"
+                th:attr="data-sim-product-id=${item.product.id}">
+              <td>
+                <div class="ui-prod-cell">
+                  <img th:if="${item.product.imgUrl != null and !#strings.isEmpty(item.product.imgUrl)}"
+                       th:src="${item.product.imgUrl}"
+                       th:alt="${item.product.name}"
+                       class="ui-thumb" />
+                  <span th:if="${item.product.imgUrl == null or #strings.isEmpty(item.product.imgUrl)}"
+                        class="ui-thumb-placeholder" aria-hidden="true">SP</span>
+                  <div class="ui-prod-cell-info">
+                    <div class="ui-prod-cell-name" th:text="${item.product.name}">Sản phẩm</div>
+                    <div class="ui-prod-cell-meta">
+                      <span class="ui-code-badge" th:text="${item.product.code}">SP001</span>
+                      <span class="small text-muted"
+                            th:text="${item.product.cate != null} ? ${item.product.cate.name} : ''">Danh mục</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <td class="text-end ui-num">
+                <div class="fw-bold"
+                     th:classappend="${item.riskLevel == 'CRITICAL'} ? 'text-danger' : (${item.riskLevel == 'WARNING'} ? 'text-warning' : 'text-success')">
+                  <span th:text="${item.currentQty}">0</span>
+                  <span class="text-muted fw-normal small">/ ROP <span th:text="${item.dynamicReorderPoint}">10</span></span>
+                </div>
+                <div class="small text-muted">
+                  Min cố định: <span th:text="${item.minStock}">10</span>
+                </div>
+              </td>
+
+              <td class="text-end ui-num">
+                <div class="fw-semibold">
+                  <span th:text="${#numbers.formatDecimal(item.predictedDailyDemand, 1, 2)}">0.00</span>
+                  <span class="small text-muted fw-normal">/ ngày</span>
+                </div>
+                <div class="d-inline-flex align-items-center gap-1 mt-1">
+                  <span th:if="${item.trendDirection == 'UP'}" class="ui-badge ui-badge-danger">↗ Tăng</span>
+                  <span th:if="${item.trendDirection == 'DOWN'}" class="ui-badge ui-badge-info">↘ Giảm</span>
+                  <span th:if="${item.trendDirection == 'STABLE'}" class="ui-badge ui-badge-neutral">→ Ổn định</span>
+                </div>
+                <div class="small text-muted mt-1"
+                     th:title="'OLS: ' + ${item.olsMonthlyForecast} + '/tháng | Holt: ' + ${item.holtMonthlyForecast} + '/tháng'">
+                  ~<span th:text="${#numbers.formatDecimal(item.predictedMonthlyDemand, 1, 1)}">0.0</span> / tháng
+                </div>
+              </td>
+
+              <td class="text-center ui-num">
+                <span th:if="${item.daysUntilStockout != null and item.daysUntilStockout == 0}"
+                      class="ui-badge ui-badge-danger">
+                  <span class="ui-badge-dot"></span>0 ngày (Hết)
+                </span>
+                <span th:if="${item.daysUntilStockout != null and item.daysUntilStockout > 0 and item.riskLevel == 'CRITICAL'}"
+                      class="ui-badge ui-badge-danger">
+                  <span class="ui-badge-dot"></span><span th:text="${item.daysUntilStockout} + ' ngày'">3 ngày</span>
+                </span>
+                <span th:if="${item.daysUntilStockout != null and item.riskLevel == 'WARNING'}"
+                      class="ui-badge ui-badge-warning">
+                  <span class="ui-badge-dot"></span><span th:text="${item.daysUntilStockout} + ' ngày'">10 ngày</span>
+                </span>
+                <span th:if="${item.daysUntilStockout != null and item.riskLevel == 'SAFE'}"
+                      class="ui-badge ui-badge-success">
+                  <span class="ui-badge-dot"></span><span th:text="${item.daysUntilStockout} + ' ngày'">45 ngày</span>
+                </span>
+                <span th:if="${item.daysUntilStockout == null}"
+                      class="ui-badge ui-badge-neutral">
+                  Chưa xuất
+                </span>
+              </td>
+
+              <td>
+                <div class="fw-semibold text-body" th:text="${item.recommendationText}">Đề xuất</div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-1 small text-muted ui-num">
+                  <span>Độ tin cậy: <strong class="text-body" th:text="${item.confidencePct} + '%'">80%</strong></span>
+                  <span>&middot;</span>
+                  <span>Safety Stock: <strong class="text-body" th:text="${item.safetyStock}">3</strong></span>
+                  <th:block th:if="${item.suggestedOrderQty > 0 and item.estimatedOrderCost != null and item.estimatedOrderCost > 0}">
+                    <span>&middot;</span>
+                    <span>Dự chi: <strong class="text-primary"
+                          th:text="${#numbers.formatDecimal(item.estimatedOrderCost, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong></span>
+                  </th:block>
+                </div>
+              </td>
+
+              <td class="text-end">
+                <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                  <a th:if="${item.suggestedOrderQty > 0}"
+                     th:href="@{/goods-receipt/add(productId=${item.product.id}, qty=${item.suggestedOrderQty}, price=${item.unitPrice})}"
+                     class="ui-action-pill is-primary">
+                    + Nhập <span th:text="${item.suggestedOrderQty}">10</span> SP
+                  </a>
+                  <a th:href="@{/stock-check/add(productId=${item.product.id})}"
+                     class="ui-action-pill">
+                    Kiểm kê
+                  </a>
+                </div>
+              </td>
+            </tr>
+
+            <tr th:if="${forecast.items == null or #lists.isEmpty(forecast.items)}">
+              <td colspan="6">
+                <div class="ui-empty-state">
+                  <div class="fw-semibold text-body mb-1">Không tìm thấy sản phẩm phù hợp bộ lọc</div>
+                  <div class="small">Thử đổi mức rủi ro về "Tất cả sản phẩm" hoặc xóa từ khóa tìm kiếm.</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <th:block layout:fragment="scripts">
+    <script src="/assets/vendor/libs/apex-charts/apexcharts.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (typeof window.ApexCharts === 'undefined') return;
+
+        // 1. Biểu đồ mô phỏng trực quan chuỗi thời gian T-5 -> T+1 cho từng SKU
+        var simEl = document.getElementById('mlSimulationChart');
+        var selectEl = document.getElementById('simProductSelect');
+        var simList = [];
+        var simById = {};
+        var simChart = null;
+
+        if (simEl) {
+          try {
+            simList = JSON.parse(simEl.getAttribute('data-simulations') || '[]');
+          } catch (e) {
+            simList = [];
+          }
+          simList.forEach(function (item) {
+            simById[String(item.productId)] = item;
+          });
+        }
+
+        function updateSimMetrics(item) {
+          var predEl = document.getElementById('simPredVal');
+          var slopeEl = document.getElementById('simSlopeVal');
+          var r2El = document.getElementById('simR2Val');
+          var stockEl = document.getElementById('simStockVal');
+
+          if (predEl) {
+            predEl.textContent = Number(item.predictedMonthlyDemand || 0).toFixed(2) + ' / tháng';
+          }
+          if (slopeEl) {
+            var sl = Number(item.trendSlope || 0);
+            slopeEl.textContent = (sl >= 0 ? '+' : '') + sl.toFixed(2) + ' / tháng';
+            slopeEl.className = 'ml-sim-stat-val ' + (sl > 0.45 ? 'text-warning' : (sl < -0.45 ? 'text-info' : 'text-white'));
+          }
+          if (r2El) {
+            r2El.textContent = Number(item.rSquared || 0).toFixed(2) + ' / ' + (item.confidencePct || 0) + '%';
+          }
+          if (stockEl) {
+            stockEl.textContent = (item.currentQty != null ? item.currentQty : 0) + ' / ' + (item.dynamicReorderPoint || 0);
+          }
+
+          document.querySelectorAll('.ml-sim-row').forEach(function (tr) {
+            tr.classList.toggle('is-selected', tr.getAttribute('data-sim-product-id') === String(item.productId));
+          });
+        }
+
+        function renderSimulationForProduct(productId) {
+          var item = simById[String(productId)] || simList[0];
+          if (!item || !simEl) return;
+
+          if (selectEl && selectEl.value !== String(item.productId)) {
+            selectEl.value = String(item.productId);
+          }
+          updateSimMetrics(item);
+
+          var categories = ['T-5', 'T-4', 'T-3', 'T-2', 'T-1', 'T (Nay)', 'T+1 (Dự báo)'];
+          var actuals = Array.isArray(item.monthlyHistory) ? item.monthlyHistory.slice(0, 6) : [0, 0, 0, 0, 0, 0];
+          while (actuals.length < 6) actuals.unshift(0);
+
+          var predNext = Number(item.predictedMonthlyDemand || 0);
+          var barValues = actuals.concat([predNext]);
+
+          var olsLine = Array.isArray(item.olsSeries) && item.olsSeries.length === 7
+            ? item.olsSeries : [0, 0, 0, 0, 0, 0, predNext];
+          var holtLine = Array.isArray(item.holtSeries) && item.holtSeries.length === 7
+            ? item.holtSeries : [0, 0, 0, 0, 0, 0, predNext];
+
+          var maxVal = Math.max.apply(null, actuals.concat([predNext, Number(item.dynamicReorderPoint || 0)], olsLine, holtLine, [5]));
+          var yAxisMax = Math.ceil((maxVal * 1.24) / 3) * 3;
+
+          var options = {
+            chart: {
+              type: 'line',
+              height: 315,
+              background: 'transparent',
+              toolbar: { show: false },
+              fontFamily: "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+              animations: { enabled: true, speed: 420 }
+            },
+            theme: { mode: 'dark' },
+            series: [
+              { name: 'Xuất thực tế / Dự báo T+1', type: 'column', data: barValues },
+              { name: 'Hồi quy OLS (Tuyến tính)', type: 'line', data: olsLine },
+              { name: 'Làm mượt Holt (Level+Trend)', type: 'line', data: holtLine }
+            ],
+            colors: [
+              function (ctx) {
+                return ctx.dataPointIndex === 6 ? '#10B981' : '#6366F1';
+              },
+              '#F59E0B',
+              '#22D3EE'
+            ],
+            stroke: {
+              width: [0, 2.5, 2.5],
+              curve: 'straight'
+            },
+            plotOptions: {
+              bar: {
+                columnWidth: '46%',
+                borderRadius: 6,
+                borderRadiusApplication: 'end',
+                dataLabels: {
+                  position: 'top'
+                }
+              }
+            },
+            fill: {
+              type: ['gradient', 'solid', 'solid'],
+              gradient: {
+                shade: 'dark',
+                type: 'vertical',
+                shadeIntensity: 0.35,
+                opacityFrom: 0.96,
+                opacityTo: 0.56,
+                stops: [0, 100]
+              }
+            },
+            dataLabels: {
+              enabled: true,
+              enabledOnSeries: [0],
+              offsetY: -22,
+              background: { enabled: false },
+              style: {
+                fontSize: '11.5px',
+                fontWeight: 700,
+                colors: [function (opts) {
+                  return opts.dataPointIndex === 6 ? '#34D399' : '#E2E8F0';
+                }]
+              },
+              formatter: function (val, opts) {
+                return opts.dataPointIndex === 6 ? Number(val).toFixed(2) : Math.round(val);
+              }
+            },
+            markers: {
+              size: [0, 0, 0],
+              colors: ['#6366F1', '#F59E0B', '#22D3EE'],
+              strokeWidth: 0
+            },
+            annotations: {
+              points: [
+                {
+                  x: categories[6],
+                  y: predNext,
+                  marker: {
+                    size: 6,
+                    fillColor: '#34D399',
+                    strokeColor: '#064E3B',
+                    strokeWidth: 2
+                  },
+                  label: { text: '' }
+                }
+              ],
+              xaxis: [
+                {
+                  x: categories[6],
+                  borderColor: 'rgba(16, 185, 129, 0.5)',
+                  strokeDashArray: 4,
+                  borderWidth: 1.5,
+                  label: { text: '' }
+                }
+              ],
+              yaxis: [
+                {
+                  y: Number(item.dynamicReorderPoint || 0),
+                  borderColor: '#C084FC',
+                  strokeDashArray: 4,
+                  borderWidth: 1.5,
+                  label: {
+                    text: 'ROP động: ' + (item.dynamicReorderPoint || 0) + ' SP',
+                    position: 'left',
+                    textAnchor: 'start',
+                    offsetX: 6,
+                    style: {
+                      color: '#F3E8FF',
+                      background: 'rgba(88, 28, 135, 0.72)',
+                      fontSize: '10.5px',
+                      padding: { left: 6, right: 6, top: 2, bottom: 2 }
+                    }
+                  }
+                }
+              ]
+            },
+            xaxis: {
+              categories: categories,
+              axisBorder: { color: '#334155' },
+              axisTicks: { show: false },
+              labels: {
+                style: {
+                  fontSize: '11.5px',
+                  fontWeight: 600,
+                  colors: ['#94A3B8', '#94A3B8', '#94A3B8', '#94A3B8', '#94A3B8', '#CBD5E1', '#34D399']
+                }
+              }
+            },
+            yaxis: {
+              min: 0,
+              max: yAxisMax,
+              tickAmount: 5,
+              labels: {
+                style: { colors: '#94A3B8', fontSize: '11.5px' },
+                formatter: function (v) { return Math.round(v); }
+              }
+            },
+            grid: {
+              borderColor: 'rgba(148, 163, 184, 0.14)',
+              strokeDashArray: 3
+            },
+            legend: { show: false },
+            tooltip: {
+              shared: true,
+              intersect: false,
+              theme: 'dark',
+              y: {
+                formatter: function (val, opts) {
+                  if (val == null) return '';
+                  return opts.seriesIndex === 0 && opts.dataPointIndex < 6
+                    ? Math.round(val) + ' chiếc'
+                    : Number(val).toFixed(2) + ' chiếc/tháng';
+                }
+              }
+            }
+          };
+
+          if (simChart) {
+            simChart.updateOptions(options, true, true);
+          } else {
+            simChart = new window.ApexCharts(simEl, options);
+            simChart.render();
+          }
+        }
+
+        if (simList.length > 0) {
+          // Ưu tiên chọn mặc định sản phẩm đầu tiên có dữ liệu xuất nhiều/tăng để biểu đồ trực quan ngay
+          var defaultItem = simList.find(function (x) { return (x.totalIssued6m || 0) > 0; }) || simList[0];
+          renderSimulationForProduct(defaultItem.productId);
+
+          if (selectEl) {
+            selectEl.addEventListener('change', function () {
+              renderSimulationForProduct(selectEl.value);
+            });
+          }
+
+          document.querySelectorAll('.ml-sim-row').forEach(function (tr) {
+            tr.addEventListener('click', function (e) {
+              if (e.target.closest('a, button')) return;
+              var pid = tr.getAttribute('data-sim-product-id');
+              if (pid) {
+                renderSimulationForProduct(pid);
+                if (simEl) simEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
+            });
+          });
+        }
+
+        // 2. Biểu đồ cột so sánh Top 8 SKU: Tồn hiện tại vs Dự báo nhu cầu vs Gợi ý nhập bù
+        var el = document.getElementById('mlForecastChart');
+        if (!el) return;
+
+        var labels = [], stock = [], demand = [], suggested = [];
+        try {
+          labels = JSON.parse(el.getAttribute('data-labels') || '[]');
+          stock = JSON.parse(el.getAttribute('data-stock') || '[]');
+          demand = JSON.parse(el.getAttribute('data-demand') || '[]');
+          suggested = JSON.parse(el.getAttribute('data-suggested') || '[]');
+        } catch (e) {
+          return;
+        }
+
+        if (!labels.length) return;
+
+        var chart = new window.ApexCharts(el, {
+          chart: {
+            type: 'bar',
+            height: 365,
+            toolbar: { show: false },
+            fontFamily: "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+          },
+          series: [
+            { name: 'Tồn hiện tại', data: stock },
+            { name: 'Dự báo nhu cầu (ML)', data: demand },
+            { name: 'Gợi ý nhập bù', data: suggested }
+          ],
+          colors: ['#94A3B8', '#4F46E5', '#F59E0B'],
+          plotOptions: {
+            bar: {
+              borderRadius: 5,
+              columnWidth: '62%'
+            }
+          },
+          dataLabels: { enabled: false },
+          stroke: { show: true, width: 2, colors: ['transparent'] },
+          xaxis: {
+            categories: labels,
+            axisBorder: { show: false },
+            axisTicks: { show: false },
+            labels: {
+              rotate: -28,
+              style: { colors: '#475569', fontSize: '11px', fontWeight: 500 }
+            }
+          },
+          yaxis: {
+            labels: { style: { colors: '#64748B', fontSize: '12px' } }
+          },
+          grid: {
+            borderColor: '#E2E8F0',
+            strokeDashArray: 4
+          },
+          legend: {
+            position: 'top',
+            horizontalAlign: 'right',
+            fontSize: '12px',
+            markers: { radius: 4 }
+          },
+          tooltip: {
+            y: {
+              formatter: function (val) {
+                return val + ' sản phẩm';
+              }
+            }
+          }
+        });
+        chart.render();
+      });
+    </script>
+  </th:block>
+</body>
+</html>

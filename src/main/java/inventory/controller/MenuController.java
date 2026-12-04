@@ -7,7 +7,10 @@ import inventory.dao.entity.Role;
 import inventory.dao.entity.User;
 import inventory.model.paging;
 import inventory.service.MenuService;
+import inventory.dao.AuthDAO;
 import inventory.service.RoleService;
+import java.time.Instant;
+import java.util.HashMap;
 import inventory.utils.constant;
 
 import org.apache.log4j.Logger;
@@ -36,6 +39,8 @@ public class MenuController {
 
         @Autowired
         private RoleService RoleService;
+        @Autowired
+        private AuthDAO authDAO;
         private static final Logger logger = Logger.getLogger(inventory.controller.MenuController.class);
         @RequestMapping(value={"/menu/list","/menu/list/"})
         public String redirect(){
@@ -74,6 +79,45 @@ public class MenuController {
             }  model.addAttribute("paging", paging);
             return "Menu-list";
         }
+    @PostMapping("/menu/toggle-auth")
+    @ResponseBody
+    public ResponseEntity<?> toggleAuth(@RequestParam int roleId, @RequestParam int menuId) {
+        Role role = RoleService.findRoleById(roleId);
+        Menu menu = MenuService.findById(menuId);
+        if (role == null || menu == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("success", false, "message", "Không tìm thấy vai trò hoặc menu tương ứng."));
+        }
+        List<Auth> existing = authDAO.findByRoleAndMenu(roleId, menuId);
+        Instant now = Instant.now();
+        int newPermission;
+        if (existing != null && !existing.isEmpty()) {
+            Auth auth = existing.get(0);
+            newPermission = Integer.valueOf(1).equals(auth.getPermission()) ? 0 : 1;
+            auth.setPermission(newPermission);
+            auth.setActiveFlag(1);
+            auth.setUpdateDate(now);
+            authDAO.update(auth);
+        } else {
+            newPermission = 1;
+            Auth auth = new Auth();
+            auth.setRole(role);
+            auth.setMenu(menu);
+            auth.setPermission(1);
+            auth.setActiveFlag(1);
+            auth.setCreateDate(now);
+            auth.setUpdateDate(now);
+            authDAO.save(auth);
+        }
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("roleId", roleId);
+        result.put("menuId", menuId);
+        result.put("permission", newPermission);
+        result.put("message", newPermission == 1 ? "Đã cấp quyền truy cập menu." : "Đã thu hồi quyền truy cập menu.");
+        return ResponseEntity.ok(result);
+    }
+
     @GetMapping("/menu/change-status/{id}")
     public String change(Model model, @PathVariable int id,HttpSession session) {
         logger.info("Changing Menu status for ID: " + id);

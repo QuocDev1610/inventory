@@ -1,68 +1,145 @@
-<!DOCTYPE html>
-<html lang="en"
-      class="light-style layout-menu-fixed layout-compact layout-menu-expanded"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+<!doctype html>
+<html lang="vi"
+      class="layout-menu-fixed layout-compact layout-menu-expanded"
       data-assets-path="/assets/"
-      data-template="vertical-menu-template-free">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-    <meta charset="utf-8" />
-    <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title layout:title-pattern="$CONTENT_TITLE | Inventory Pro">Inventory Pro</title>
 
-    <title>Inventory Management System</title>
+  <link rel="icon" type="image/x-icon" href="/assets/img/favicon/favicon.ico" />
 
-    <meta name="description" content="" />
+  <!-- Vietnamese Enterprise Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-    <link rel="icon" type="image/x-icon" th:href="@{/assets/img/favicon/favicon.ico}" />
+  <!-- Core Styles & Unified Theme -->
+  <link rel="stylesheet" href="/assets/vendor/fonts/iconify-icons.css" />
+  <link rel="stylesheet" href="/assets/vendor/css/core.css" />
+  <link rel="stylesheet" href="/assets/css/demo.css" />
+  <link rel="stylesheet" href="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+  <link rel="stylesheet" href="/assets/css/custom-theme.css?v=5" />
+  <link rel="stylesheet" href="/assets/css/dashboard-clean.css?v=5" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-            href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
-            rel="stylesheet" />
+  <th:block layout:fragment="styles"></th:block>
 
-    <link rel="stylesheet" th:href="@{/assets/vendor/fonts/iconify-icons.css}" />
-
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/core.css}" />
-    <link rel="stylesheet" th:href="@{/assets/css/demo.css}" />
-
-    <link rel="stylesheet" th:href="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/libs/apex-charts/apex-charts.css}" />
-
-    <script th:src="@{/assets/vendor/js/helpers.js}"></script>
-    <script th:src="@{/assets/js/config.js}"></script>
+  <script src="/assets/vendor/js/helpers.js"></script>
+  <script src="/assets/js/config.js"></script>
 </head>
 
 <body>
-<div class="layout-wrapper layout-content-navbar">
+  <!-- Floating Toast Notification Stack -->
+  <div id="uiToastContainer" class="ui-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="layout-wrapper layout-content-navbar">
     <div class="layout-container">
-        <div th:replace="~{fragments/sidebar :: sidebar}"></div>
-        <div class="layout-page">
-            <div th:replace="~{fragments/navbar :: navbar}"></div>
-            <div class="content-wrapper">
-                <div layout:fragment="content"></div>
-                <div th:replace="~{fragments/footer :: footer}"></div>
-                <div class="content-backdrop fade"></div>
+      <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+      <div class="layout-page">
+        <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+        <div class="content-wrapper">
+          <div class="container-fluid app-fluid-wrap py-4">
+            <!-- Global Flash Alerts -->
+            <div th:if="${success != null}" class="alert alert-success alert-dismissible ui-auto-dismiss mb-4" role="alert">
+              <span id="uiFlashSuccessText" th:text="${success}">Thao tác thành công.</span>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
+
+            <div th:if="${error != null}" class="alert alert-danger alert-dismissible ui-auto-dismiss mb-4" role="alert">
+              <span id="uiFlashErrorText" th:text="${error}">Đã có lỗi xảy ra.</span>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+
+            <!-- Page Content -->
+            <div layout:fragment="content"></div>
+          </div>
+
+          <div th:replace="~{fragments/footer :: footer}"></div>
+          <div class="content-backdrop fade"></div>
         </div>
+      </div>
     </div>
 
     <div class="layout-overlay layout-menu-toggle"></div>
-</div>
-<script th:src="@{/assets/vendor/libs/jquery/jquery.js}"></script>
-<script th:src="@{/assets/vendor/libs/popper/popper.js}"></script>
-<script th:src="@{/assets/vendor/js/bootstrap.js}"></script>
-<script th:src="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js}"></script>
-<script th:src="@{/assets/vendor/js/menu.js}"></script>
+  </div>
 
-<script th:src="@{/assets/vendor/libs/apex-charts/apexcharts.js}"></script>
+  <!-- Shared Confirmation Modal -->
+  <div class="modal fade" id="uiConfirmModal" tabindex="-1" aria-labelledby="uiConfirmModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-body p-4">
+          <div class="d-flex align-items-start gap-3">
+            <span class="ui-confirm-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                <path d="M12 9v4"/>
+                <path d="M12 17h.01"/>
+              </svg>
+            </span>
+            <div>
+              <h5 class="h6 fw-semibold mb-1" id="uiConfirmModalTitle">Xác nhận thao tác</h5>
+              <p class="small text-muted mb-0" id="uiConfirmModalBody">Bạn có chắc muốn thực hiện thao tác này?</p>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="button" class="btn btn-sm btn-danger px-3" id="uiConfirmModalSubmit">Xác nhận</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<script th:src="@{/assets/js/main.js}"></script>
+  <!-- Khung Trợ lý AI phụ trợ (Chỉ mở khi bấm nút icon trên Topbar) -->
+  <section id="uiAiDrawer" class="ui-ai-drawer" aria-label="Trợ lý AI quản lý kho">
+    <header class="ui-ai-header">
+      <div class="d-flex align-items-center gap-2">
+        <span class="ui-ai-brand-mark" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </span>
+        <div>
+          <div class="fw-semibold small text-body">Trợ lý Kho AI</div>
+          <div class="text-muted ui-micro-text">Hỗ trợ tra cứu &amp; quy trình kho</div>
+        </div>
+      </div>
+      <button id="uiAiClose" type="button" class="btn-close btn-sm" aria-label="Đóng"></button>
+    </header>
 
-<script th:src="@{/assets/js/dashboards-analytics.js}"></script>
-<script async defer src="https://buttons.github.io/buttons.js"></script>
+    <div id="uiAiMessages" class="ui-ai-messages">
+      <div class="ui-ai-msg is-bot">Xin chào! Tôi có thể tra cứu nhanh tồn kho, hàng sắp hết hoặc hướng dẫn thao tác Nhập / Xuất / Kiểm kê kho.</div>
+    </div>
 
+    <div class="px-3 py-2 border-top bg-light d-flex flex-wrap gap-1">
+      <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" data-ai-prompt="Tóm tắt tình hình tồn kho hiện tại">Tóm tắt kho</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" data-ai-prompt="Sản phẩm nào đang sắp hết hoặc hết hàng?">Hàng sắp hết</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" data-ai-prompt="Hướng dẫn tạo phiếu kiểm kê kho">Kiểm kê kho</button>
+    </div>
+
+    <form id="uiAiForm" class="ui-ai-footer">
+      <div class="input-group">
+        <input id="uiAiInput" type="text" class="form-control form-control-sm" placeholder="Nhập câu hỏi..." autocomplete="off" />
+        <button id="uiAiSendBtn" type="submit" class="btn btn-primary btn-sm px-3">Gửi</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Core Scripts -->
+  <script src="/assets/vendor/libs/jquery/jquery.js"></script>
+  <script src="/assets/vendor/libs/popper/popper.js"></script>
+  <script src="/assets/vendor/js/bootstrap.js"></script>
+  <script src="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+  <script src="/assets/vendor/js/menu.js"></script>
+  <script src="/assets/js/main.js"></script>
+  <script src="/assets/js/inventory-ui.js?v=3"></script>
+
+  <th:block layout:fragment="scripts"></th:block>
 </body>
 </html>

@@ -36,3 +36,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Local IDE, Logs & Bundled Maven ###
+.idea/
+src/.idea/
+logs/
+*.log
+.mvn/maven/

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+<head>
+  <title th:text="${titleForm != null} ? ${titleForm} : 'Nhà cung cấp'">Nhà cung cấp</title>
+</head>
+<body>
+  <div layout:fragment="content">
+    <div class="ui-page-header app-form-header">
+      <div>
+        <h1 class="ui-page-title" th:text="${titleForm != null} ? ${titleForm} : 'Nhà cung cấp'">Nhà cung cấp</h1>
+        <p class="ui-page-subtitle">Cập nhật hồ sơ pháp lý và thông tin liên hệ đối tác cung ứng.</p>
+      </div>
+      <div class="ui-page-actions">
+        <a th:href="@{/supplier/list}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
+      </div>
+    </div>
+
+    <div class="card ui-card ui-form-card">
+      <div class="card-body p-4">
+        <form th:action="@{/supplier/save}" th:object="${model}" method="post" novalidate>
+          <input type="hidden" id="id" th:field="*{id}" />
+          <input type="hidden" th:field="*{createDate}" />
+          <input type="hidden" th:field="*{updateDate}" />
+          <input type="hidden" th:field="*{activeFlag}" />
+
+          <div class="ui-form-section-title">Thông tin đối tác</div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-5">
+              <label for="code" class="form-label">Mã nhà cung cấp <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="text" id="code" class="form-control font-monospace"
+                       th:field="*{code}" th:readonly="${Viewonly}" placeholder="VD: NCC-001" required />
+                <button th:if="${!Viewonly}" type="button" id="btnSearch" class="btn btn-ui-secondary">
+                  Kiểm tra mã
+                </button>
+              </div>
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+              <div id="codeCheckFeedback"></div>
+            </div>
+
+            <div class="col-12 col-md-7">
+              <label for="name" class="form-label">Tên nhà cung cấp <span class="text-danger">*</span></label>
+              <input type="text" id="name" class="form-control"
+                     th:field="*{name}" th:readonly="${Viewonly}" placeholder="VD: Công ty TNHH Thiết Bị Việt" required />
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="contactPerson" class="form-label">Người liên hệ</label>
+              <input type="text" id="contactPerson" class="form-control"
+                     th:field="*{contactPerson}" th:readonly="${Viewonly}" placeholder="Họ tên đầu mối" />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="phone" class="form-label">Số điện thoại</label>
+              <input type="text" id="phone" class="form-control ui-num"
+                     th:field="*{phone}" th:readonly="${Viewonly}" placeholder="09xx xxx xxx" />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" id="email" class="form-control"
+                     th:field="*{email}" th:readonly="${Viewonly}" placeholder="contact@supplier.com" />
+              <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="taxCode" class="form-label">Mã số thuế</label>
+              <input type="text" id="taxCode" class="form-control font-monospace"
+                     th:field="*{taxCode}" th:readonly="${Viewonly}" placeholder="Mã số thuế" />
+            </div>
+
+            <div class="col-12 col-md-8">
+              <label for="address" class="form-label">Địa chỉ</label>
+              <input type="text" id="address" class="form-control"
+                     th:field="*{address}" th:readonly="${Viewonly}" placeholder="Địa chỉ trụ sở / kho giao nhận" />
+            </div>
+
+            <div class="col-12">
+              <label for="notes" class="form-label">Ghi chú hợp tác</label>
+              <textarea id="notes" rows="3" class="form-control"
+                        th:field="*{notes}" th:readonly="${Viewonly}" placeholder="Điều khoản thanh toán, thời gian giao hàng..."></textarea>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a th:href="@{/supplier/list}" class="btn btn-ui-secondary">Đóng</a>
+            <button th:if="${!Viewonly}" type="submit" class="btn btn-primary px-4">Lưu nhà cung cấp</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <th:block layout:fragment="scripts">
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.InventoryUI) return;
+        window.InventoryUI.bindCodeLookup({
+          buttonSelector: '#btnSearch',
+          inputSelector: '#code',
+          feedbackSelector: '#codeCheckFeedback',
+          endpoint: '/api/supplier/check',
+          foundMessage: 'Đã tìm thấy nhà cung cấp hiện có và nạp thông tin.',
+          onFound: function (data) {
+            ['id', 'code', 'name', 'phone', 'email', 'address', 'taxCode', 'contactPerson', 'notes'].forEach(function (field) {
+              var el = document.getElementById(field);
+              if (el && data[field] !== undefined && data[field] !== null) {
+                el.value = data[field];
+              }
+            });
+          }
+        });
+      });
+    </script>
+  </th:block>
+</body>
+</html>

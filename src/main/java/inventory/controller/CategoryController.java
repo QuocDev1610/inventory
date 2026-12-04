@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 public class CategoryController {
@@ -146,11 +148,18 @@ public String categoryAdd(Model model) {
     @GetMapping("/api/category/check")
     @ResponseBody
     public ResponseEntity<?> checkCategory(@RequestParam String code) {
-        java.util.List<Category> results = productService.FindByCode(code);
-       if (results != null && !results.isEmpty()) {
-          return ResponseEntity.ok(results.get(0));
-      }
-       return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Chưa tồn tại");
-  }
+        List<Category> results = productService.FindByCode(code.trim());
+        if (results != null && !results.isEmpty()) {
+            Category c = results.get(0);
+            return ResponseEntity.ok(Map.of(
+                    "id", c.getId(),
+                    "code", c.getCode(),
+                    "name", c.getName(),
+                    "description", c.getDescription() != null ? c.getDescription() : ""
+            ));
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("success", false, "message", "Mã danh mục chưa tồn tại"));
+    }
 
 }

@@ -8,6 +8,7 @@ import inventory.model.paging;
 import inventory.service.GoodsReceiptReport;
 import inventory.service.InvoiceService;
 import inventory.service.ProductService;
+import inventory.service.SupplierService;
 import inventory.utils.DateUtils;
 import inventory.utils.constant;
 import inventory.validate.CategoryValidator;
@@ -44,6 +45,8 @@ public class GoodsReceiptController {
     private ProductService ProductService;
     @Autowired
     private InvoiceValidator InvoiceValidator;
+    @Autowired
+    private SupplierService supplierService;
     private static final Logger logger = Logger.getLogger(GoodsReceiptController.class);
     @InitBinder
     protected void initBinder(WebDataBinder binder) {
@@ -75,11 +78,20 @@ invoice.setType(constant.MSG_GOODS_RECIEPT);
         return "GoodsReceipt-list";
     }
     @GetMapping("/goods-receipt/add")
-    public String GoodsReceiptAdd(Model model) {
+    public String GoodsReceiptAdd(Model model, @RequestParam(required = false) Integer productId, @RequestParam(required = false) Integer qty, @RequestParam(required = false) java.math.BigDecimal price) {
         logger.info("Getting Invoice add");
-        model.addAttribute("model", new Invoice());
+        Invoice invoice = new Invoice();
+        if (productId != null) {
+            ProductInfo preProduct = new ProductInfo();
+            preProduct.setId(productId);
+            invoice.setProduct(preProduct);
+        }
+        if (qty != null && qty > 0) { invoice.setQty(qty); }
+        if (price != null && price.compareTo(java.math.BigDecimal.ZERO) > 0) { invoice.setPrice(price); }
+        model.addAttribute("model", invoice);
+        model.addAttribute("mapSupplier", supplierService.buildSupplierMap());
         model.addAttribute("mapProduct", mapProduct());
-        model.addAttribute("titleForm", "Add Invoice");
+        model.addAttribute("titleForm", "Tạo phiếu nhập kho");
         model.addAttribute("Viewonly",false);
         return "GoodsReceipt-action";
     }
@@ -95,7 +107,8 @@ invoice.setType(constant.MSG_GOODS_RECIEPT);
             return "redirect:/goods-receipt/list";
         }
 
-        model.addAttribute("titleForm", "Edit Invoice!");
+        model.addAttribute("titleForm", "Chỉnh sửa phiếu nhập kho");
+        model.addAttribute("mapSupplier", supplierService.buildSupplierMap());
 model.addAttribute("mapProduct", mapProduct());
         model.addAttribute("model", GoodsReceipt);
         model.addAttribute("Viewonly", false);
@@ -109,7 +122,9 @@ model.addAttribute("mapProduct", mapProduct());
         if (GoodsReceipt == null) {
             return "redirect:/goods-receipt/list";
         }
-        model.addAttribute("titleForm", "view Invoice!");
+        model.addAttribute("titleForm", "Chi tiết phiếu nhập kho");
+        model.addAttribute("mapProduct", mapProduct());
+        model.addAttribute("mapSupplier", supplierService.buildSupplierMap());
         model.addAttribute("model", GoodsReceipt);
         model.addAttribute("Viewonly", true);
         return "GoodsReceipt-action";
@@ -124,6 +139,7 @@ model.addAttribute("mapProduct", mapProduct());
             springModel.addAttribute("mapProduct", mapProduct());
             springModel.addAttribute("model", Invoice);
             springModel.addAttribute("Viewonly", false);
+            springModel.addAttribute("mapSupplier", supplierService.buildSupplierMap());
             return "GoodsReceipt-action";
         }     Invoice.setType(constant.MSG_GOODS_RECIEPT);
         if(Invoice.getId() != null && Invoice.getId() != 0) {
@@ -132,7 +148,7 @@ model.addAttribute("mapProduct", mapProduct());
                 session.setAttribute(constant.MSG_SUCCESS, "Update success!!!");
             } catch (Exception e) {
                 logger.info("Error updating GoodsReceipt: " + e.getMessage());
-                session.setAttribute(constant.MSG_ERROR, "Error updating GoodsReceipt !!!");
+                session.setAttribute(constant.MSG_ERROR, "Lỗi cập nhật phiếu nhập: " + e.getMessage());
             }
         } else {
             // Trường hợp INSERT (Thêm mới)
@@ -141,7 +157,7 @@ model.addAttribute("mapProduct", mapProduct());
                 session.setAttribute(constant.MSG_SUCCESS, "Insert success!!!");
             } catch (Exception e) {
                 logger.info("Error updating GoodsReceipt: " + e.getMessage());
-                session.setAttribute(constant.MSG_ERROR, "Error Inserting GoodsReceipt !!!");
+                session.setAttribute(constant.MSG_ERROR, "Lỗi tạo phiếu nhập: " + e.getMessage());
             }}
         return "redirect:/goods-receipt/list";
 
@@ -167,11 +183,20 @@ model.addAttribute("mapProduct", mapProduct());
     @GetMapping("/api/goods-receipt/check")
     @ResponseBody
     public ResponseEntity<?> checkGoodsReceipt(@RequestParam String code) {
-        java.util.List<Invoice> results = InvoiceService.FindByProperties(code);
+        List<Invoice> results = InvoiceService.FindByProperties(code.trim());
         if (results != null && !results.isEmpty()) {
-            return ResponseEntity.ok(results.get(0));
+            Invoice inv = results.get(0);
+            Map<String, Object> dto = new LinkedHashMap<>();
+            dto.put("id", inv.getId());
+            dto.put("code", inv.getCode());
+            dto.put("qty", inv.getQty());
+            dto.put("price", inv.getPrice());
+            if (inv.getProduct() != null) dto.put("productId", inv.getProduct().getId());
+            if (inv.getSupplier() != null) dto.put("supplierId", inv.getSupplier().getId());
+            return ResponseEntity.ok(dto);
         }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Chưa tồn tại");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("success", false, "message", "Mã phiếu chưa tồn tại"));
     }
     @GetMapping("/goods-receipt/export")
     public void exportReport(HttpServletResponse response) {

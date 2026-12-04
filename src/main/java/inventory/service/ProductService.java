@@ -1,150 +1,232 @@
 package inventory.service;
 
 import inventory.dao.CategoryDAO;
-import inventory.dao.UserDAO;
 import inventory.dao.entity.Category;
 import inventory.dao.entity.ProductInfo;
 import inventory.dao.productInfoDA0;
 import inventory.model.paging;
-import inventory.utils.configLoader;
-import org.apache.log4j.Logger;
-import org.hibernate.boot.cfgxml.internal.ConfigLoader;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.apache.commons.io.FilenameUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.Instant;
+import java.util.*;
 
 @Service
 @Transactional
-
 public class ProductService {
-    @Autowired
-    private UserDAO userDAO;
-    @Autowired
-    private CategoryDAO categoryDAO;
-    @Autowired
-    private productInfoDA0 productInfoDAO;
-    final static  Logger logger = Logger.getLogger(ProductService.class);
+    private static final Logger log = LoggerFactory.getLogger(ProductService.class);
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp");
+    private static final Set<String> ALLOWED_MIME_TYPES = Set.of("image/jpeg", "image/png", "image/gif", "image/webp");
 
-    public void save(Category category) throws Exception {
-        logger.info("Insert category: " + category);
+    private final CategoryDAO categoryDAO;
+    private final productInfoDA0 productInfoDAO;
+
+    @Value("${app.upload.dir:D:/upload}")
+    private String uploadDir;
+
+    public ProductService(CategoryDAO categoryDAO, productInfoDA0 productInfoDAO) {
+        this.categoryDAO = categoryDAO;
+        this.productInfoDAO = productInfoDAO;
+    }
+
+    // ==================== CATEGORY ====================
+
+    public void save(Category category) {
+        Instant now = Instant.now();
         category.setActiveFlag(1);
-        category.setCreateDate(new Date().toInstant());
-        category.setUpdateDate(new Date().toInstant());
-        categoryDAO.save(category);}
-    public void Update(Category category) throws Exception {
-        logger.info("Update category: " + category);
-        category.setUpdateDate(new Date().toInstant());
-        categoryDAO.update(category);
+        category.setCreateDate(now);
+        category.setUpdateDate(now);
+        categoryDAO.save(category);
     }
-    public void delete(Category category) throws Exception {
-        logger.info("Delete category: " + category);
-        category.setActiveFlag(0);
-        categoryDAO.update(category);
+
+    public void Update(Category category) {
+        Category existing = FindById(category.getId());
+        if (existing == null) {
+            throw new IllegalArgumentException("Danh mục không tồn tại.");
+        }
+        existing.setCode(category.getCode());
+        existing.setName(category.getName());
+        existing.setDescription(category.getDescription());
+        existing.setUpdateDate(Instant.now());
+        categoryDAO.update(existing);
     }
+
+    public void delete(Category category) {
+        Category existing = FindById(category.getId());
+        if (existing == null) return;
+        existing.setActiveFlag(0);
+        existing.setUpdateDate(Instant.now());
+        categoryDAO.update(existing);
+    }
+
+    @Transactional(readOnly = true)
     public List<Category> FindByCode(String code) {
-        logger.info("Finding category: " + code);
         return categoryDAO.findByProperty("code", code);
-
     }
+
+    @Transactional(readOnly = true)
     public List<Category> FindAll(Category category, paging paging) {
-        logger.info("Finding all categories");
-        StringBuffer query = new StringBuffer();
-        Map<String, Object> params = new java.util.HashMap<>();
-        if(category != null){
-            if (category.getId()!=null && category.getId()!=0){
-                query.append(" and model.id=:id");
-                params.put("id",category.getId());
+        StringBuilder query = new StringBuilder();
+        Map<String, Object> params = new HashMap<>();
+        if (category != null) {
+            if (category.getId() != null && category.getId() != 0) {
+                query.append(" and model.id = :id");
+                params.put("id", category.getId());
             }
-            if (category.getCode() != null && !category.getCode().isEmpty()) {
-                query.append(" and model.code = :code");
-                params.put("code", category.getCode());
+            if (category.getCode() != null && !category.getCode().isBlank()) {
+                query.append(" and model.code like :code");
+                params.put("code", "%" + category.getCode().trim() + "%");
             }
-
-            if (category.getName() != null && !category.getName().isEmpty()) {
-                // Tương tự cho trường Name (Có thể dùng 'like' để tìm kiếm gần đúng)
+            if (category.getName() != null && !category.getName().isBlank()) {
                 query.append(" and model.name like :name");
-                params.put("name", "%" + category.getName() + "%");
+                params.put("name", "%" + category.getName().trim() + "%");
+            }
+            if (category.getDescription() != null && !category.getDescription().isBlank()) {
+                query.append(" and model.description like :description");
+                params.put("description", "%" + category.getDescription().trim() + "%");
             }
         }
-        return categoryDAO.findAll(query.toString(),params,paging);
+        return categoryDAO.findAll(query.toString(), params, paging);
     }
+
+    @Transactional(readOnly = true)
     public Category FindById(int id) {
-        logger.info("Finding category: " + id);
-        return categoryDAO.findByProperty("id", id).get(0);
+        Category c = categoryDAO.findById(Category.class, id);
+        return (c != null && Integer.valueOf(1).equals(c.getActiveFlag())) ? c : null;
     }
 
-    //PRODUCT
+    // ==================== PRODUCT ====================
 
-    public void saveProductInfo(ProductInfo productInfo) throws Exception {
-        logger.info("Insert Product: " + productInfo);
+    public void saveProductInfo(ProductInfo productInfo) throws IOException {
+        if (productInfo.getCate() != null && productInfo.getCate().getId() != null) {
+            Category cate = FindById(productInfo.getCate().getId());
+            if (cate == null) throw new IllegalArgumentException("Danh mục không hợp lệ.");
+            productInfo.setCate(cate);
+        }
+
+        if (productInfo.getMultipartFile() != null && !productInfo.getMultipartFile().isEmpty()) {
+            String safeFilename = saveUploadedImage(productInfo.getMultipartFile());
+            productInfo.setImgUrl("/upload/" + safeFilename);
+        } else {
+            productInfo.setImgUrl("");
+        }
+
+        Instant now = Instant.now();
+        if (productInfo.getMinStock() == null || productInfo.getMinStock() < 0) { productInfo.setMinStock(10); }
         productInfo.setActiveFlag(1);
-        String filename=System.currentTimeMillis() + "_" + productInfo.getMultipartFile().getOriginalFilename();
-        productInfo.setImgUrl("/upload/"+ filename);
-        processUploadFile(productInfo.getMultipartFile(),filename);
-        productInfo.setCreateDate(new Date().toInstant());
-        productInfo.setUpdateDate(new Date().toInstant());
-        productInfoDAO.save(productInfo);}
-    public void Update(ProductInfo ProductInfo) throws Exception {
-        logger.info("Update ProductInfo: " + ProductInfo);
-        if(ProductInfo.getMultipartFile()!=null && !ProductInfo.getMultipartFile().isEmpty()){
-            String filename=System.currentTimeMillis() + "_" + ProductInfo.getMultipartFile().getOriginalFilename();
-            ProductInfo.setImgUrl("/upload/"+ filename);
-            processUploadFile(ProductInfo.getMultipartFile(),filename);}
-        ProductInfo.setUpdateDate(new Date().toInstant());
-        productInfoDAO.update(ProductInfo);
+        productInfo.setCreateDate(now);
+        productInfo.setUpdateDate(now);
+        productInfoDAO.save(productInfo);
+        log.info("Inserted product code={}", productInfo.getCode());
     }
-    public void delete(ProductInfo ProductInfo) throws Exception {
-        logger.info("Delete ProductInfo: " + ProductInfo);
-        ProductInfo.setActiveFlag(0);
-        productInfoDAO.update(ProductInfo);
+
+    public void Update(ProductInfo formProduct) throws IOException {
+        ProductInfo existing = FindByIdProduct(formProduct.getId());
+        if (existing == null) {
+            throw new IllegalArgumentException("Sản phẩm không tồn tại.");
+        }
+
+        existing.setCode(formProduct.getCode());
+        existing.setName(formProduct.getName());
+        existing.setDescription(formProduct.getDescription());
+        if (formProduct.getMinStock() != null && formProduct.getMinStock() >= 0) {
+            existing.setMinStock(formProduct.getMinStock());
+        } else if (existing.getMinStock() == null) {
+            existing.setMinStock(10);
+        }
+
+        if (formProduct.getCate() != null && formProduct.getCate().getId() != null) {
+            Category cate = FindById(formProduct.getCate().getId());
+            if (cate == null) throw new IllegalArgumentException("Danh mục không hợp lệ.");
+            existing.setCate(cate);
+        }
+
+        // Chỉ đổi ảnh nếu người dùng thực sự tải lên ảnh mới; nếu không -> GIỮ NGUYÊN ảnh cũ!
+        if (formProduct.getMultipartFile() != null && !formProduct.getMultipartFile().isEmpty()) {
+            String safeFilename = saveUploadedImage(formProduct.getMultipartFile());
+            existing.setImgUrl("/upload/" + safeFilename);
+        }
+
+        existing.setUpdateDate(Instant.now());
+        productInfoDAO.update(existing);
+        log.info("Updated product id={}", existing.getId());
     }
+
+    public void delete(ProductInfo productInfo) {
+        ProductInfo existing = FindByIdProduct(productInfo.getId());
+        if (existing == null) return;
+        existing.setActiveFlag(0);
+        existing.setUpdateDate(Instant.now());
+        productInfoDAO.update(existing);
+    }
+
+    @Transactional(readOnly = true)
     public List<ProductInfo> FindByCodeProduct(String code) {
-        logger.info("Finding ProductInfo: " + code);
         return productInfoDAO.findByProperty("code", code);
-
     }
-    public List<ProductInfo> FindAllProduct(ProductInfo ProductInfo, paging paging) {
-        logger.info("Finding all categories");
-        StringBuffer query = new StringBuffer();
-        Map<String, Object> params = new java.util.HashMap<>();
-        if(ProductInfo != null){
-            if (ProductInfo.getId()!=null && ProductInfo.getId()!=0){
-                query.append(" and model.id=:id");
-                params.put("id",ProductInfo.getId());
-            }
-            if (ProductInfo.getCode() != null && !ProductInfo.getCode().isEmpty()) {
-                query.append(" and model.code = :code");
-                params.put("code", ProductInfo.getCode());
-            }
 
-            if (ProductInfo.getName() != null && !ProductInfo.getName().isEmpty()) {
-                // Tương tự cho trường Name (Có thể dùng 'like' để tìm kiếm gần đúng)
+    @Transactional(readOnly = true)
+    public List<ProductInfo> FindAllProduct(ProductInfo productInfo, paging paging) {
+        StringBuilder query = new StringBuilder();
+        Map<String, Object> params = new HashMap<>();
+        if (productInfo != null) {
+            if (productInfo.getId() != null && productInfo.getId() != 0) {
+                query.append(" and model.id = :id");
+                params.put("id", productInfo.getId());
+            }
+            if (productInfo.getCode() != null && !productInfo.getCode().isBlank()) {
+                query.append(" and model.code like :code");
+                params.put("code", "%" + productInfo.getCode().trim() + "%");
+            }
+            if (productInfo.getName() != null && !productInfo.getName().isBlank()) {
                 query.append(" and model.name like :name");
-                params.put("name", "%" + ProductInfo.getName() + "%");
+                params.put("name", "%" + productInfo.getName().trim() + "%");
+            }
+            if (productInfo.getDescription() != null && !productInfo.getDescription().isBlank()) {
+                query.append(" and model.description like :description");
+                params.put("description", "%" + productInfo.getDescription().trim() + "%");
             }
         }
-        return productInfoDAO.findAll(query.toString(),params,paging);
+        return productInfoDAO.findAll(query.toString(), params, paging);
     }
-    public ProductInfo FindByIdProduct(int id) {
-        logger.info("Finding ProductInfo: " + id);
-        return productInfoDAO.findByProperty("id", id).get(0);
-    }
-    private void processUploadFile(MultipartFile file,String filename) throws IOException {
-        String path = configLoader.getInstance().getProperty("upload.location");
-        if (file != null && !file.isEmpty()) {
 
-            File dest= new File(path);
-            if (!dest.exists()) {
-                dest.mkdirs();
-            }
-            File destFile = new File(path, filename);
-            file.transferTo(destFile);}
+    @Transactional(readOnly = true)
+    public ProductInfo FindByIdProduct(int id) {
+        ProductInfo p = productInfoDAO.findById(ProductInfo.class, id);
+        return (p != null && Integer.valueOf(1).equals(p.getActiveFlag())) ? p : null;
+    }
+
+    private String saveUploadedImage(MultipartFile file) throws IOException {
+        String original = file.getOriginalFilename();
+        String ext = (original != null)
+                ? FilenameUtils.getExtension(original).toLowerCase(Locale.ROOT)
+                : "";
+        String contentType = file.getContentType();
+
+        if (!ALLOWED_EXTENSIONS.contains(ext) || contentType == null || !ALLOWED_MIME_TYPES.contains(contentType)) {
+            throw new IllegalArgumentException("Chỉ chấp nhận ảnh JPG, JPEG, PNG, GIF, WEBP.");
+        }
+
+        // Tạo tên file ngẫu nhiên bằng UUID -> triệt tiêu hoàn toàn Path Traversal (../../) & trùng tên
+        String safeFilename = UUID.randomUUID() + "." + ext;
+        Path rootDir = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Files.createDirectories(rootDir);
+
+        Path targetPath = rootDir.resolve(safeFilename).normalize();
+        if (!targetPath.startsWith(rootDir)) {
+            throw new SecurityException("Đường dẫn tệp không hợp lệ.");
+        }
+
+        file.transferTo(targetPath.toFile());
+        return safeFilename;
     }
 }

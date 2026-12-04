@@ -3,14 +3,15 @@ package inventory.model;
 public class paging {
     private long totalRows;
     private int totalPages;
-    private int recordPerPage=10;
-    private int currentPage;
+    private int recordPerPage = 10;
+    private int currentPage = 1;
     private int previousPage;
     private int nextPage;
     private int offset;
     private int limit;
-    public paging(int recordPerPage ) {
-        this.recordPerPage=recordPerPage;
+
+    public paging(int recordPerPage) {
+        this.recordPerPage = Math.max(1, recordPerPage);
     }
 
     public long getTotalRows() {
@@ -18,13 +19,18 @@ public class paging {
     }
 
     public void setTotalRows(Long totalRows) {
-        this.totalRows = totalRows;
+        this.totalRows = (totalRows != null && totalRows > 0) ? totalRows : 0L;
+        this.totalPages = (int) Math.ceil((double) this.totalRows / this.recordPerPage);
+        if (this.totalPages > 0 && this.currentPage > this.totalPages) {
+            this.currentPage = this.totalPages;
+        }
     }
 
     public int getTotalPages() {
-        if (totalRows >0) {
-            totalPages = Math.ceil((double) totalRows / recordPerPage) > 0 ? (int) Math.ceil((double) totalRows / recordPerPage) : 1;
-
+        if (totalRows > 0) {
+            totalPages = (int) Math.ceil((double) totalRows / recordPerPage);
+        } else {
+            totalPages = 0;
         }
         return totalPages;
     }
@@ -38,7 +44,7 @@ public class paging {
     }
 
     public void setRecordPerPage(int recordPerPage) {
-        this.recordPerPage = recordPerPage;
+        this.recordPerPage = Math.max(1, recordPerPage);
     }
 
     public int getCurrentPage() {
@@ -46,11 +52,11 @@ public class paging {
     }
 
     public void setCurrentPage(int currentPage) {
-        this.currentPage = currentPage;
+        this.currentPage = Math.max(1, currentPage);
     }
 
     public int getPreviousPage() {
-        return previousPage;
+        return Math.max(1, currentPage - 1);
     }
 
     public void setPreviousPage(int previousPage) {
@@ -58,7 +64,7 @@ public class paging {
     }
 
     public int getNextPage() {
-        return nextPage;
+        return (totalPages > 0) ? Math.min(totalPages, currentPage + 1) : 1;
     }
 
     public void setNextPage(int nextPage) {
@@ -66,15 +72,12 @@ public class paging {
     }
 
     public int getOffset() {
-        if(currentPage > 0) {
-            offset = (currentPage - 1) * recordPerPage;//bat dau tu dau
-        }
-        return offset;
+        this.offset = (Math.max(1, currentPage) - 1) * recordPerPage;
+        return this.offset;
     }
 
     public void setOffset(int offset) {
-
-        this.offset = offset;
+        this.offset = Math.max(0, offset);
     }
 
     public int getLimit() {

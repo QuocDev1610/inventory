@@ -32,7 +32,7 @@ public class ProductInStockController {
     @RequestMapping(value="/product-in-stock/list/{page}")
     public String ProductInfoList(Model model, HttpSession session, @ModelAttribute("searchForm") ProductInStock ProductInfo1, @PathVariable("page") int page ) {
         logger.info("Getting ProductInStock list");
-        paging paging= new paging(4);
+        paging paging = new paging(10);
         paging.setCurrentPage(page);
         model.addAttribute("products", productService.findAllProduct(ProductInfo1,paging));
         model.addAttribute("paging", paging);

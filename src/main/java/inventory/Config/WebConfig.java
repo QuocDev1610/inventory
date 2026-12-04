@@ -1,42 +1,54 @@
 package inventory.Config;
 
 import inventory.security.FilterSystem;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.nio.file.Paths;
 
-@Configuration // Báo cho Spring đây là file cấu hình
+@Configuration
 public class WebConfig implements WebMvcConfigurer {
+    private final FilterSystem filterSystem;
 
-    @Autowired
-    private FilterSystem filterSystem;
+    @Value("${app.upload.dir:D:/upload}")
+    private String uploadDir;
 
-    // 1. CẤU HÌNH BỘ LỌC (INTERCEPTOR)
+    @Value("${app.cors.allowed-origins:http://localhost:8080}")
+    private String[] allowedOrigins;
+
+    public WebConfig(FilterSystem filterSystem) {
+        this.filterSystem = filterSystem;
+    }
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(filterSystem)
-                .addPathPatterns("/**")  // Bắt buộc kiểm tra TẤT CẢ các đường dẫn
-                .excludePathPatterns(    // NGOẠI TRỪ các đường dẫn dưới đây (cho phép đi qua tự do)
-                        "/login",        // Trang đăng nhập
-                        "/logout",       // Trang đăng xuất
-                        "/access-denied",// Trang báo lỗi không có quyền
-                        "/assets/**",    // Cho phép tải CSS, JS
-                        "/category/add",
-                        "/upload/**"     // <--- THÊM DÒNG NÀY ĐỂ KHÔNG CHẶN ẢNH NỮA
+                .addPathPatterns("/**")
+                .excludePathPatterns(
+                        "/login", "/logout", "/access-denied", "/error",
+                        "/favicon.ico", "/assets/**", "/upload/**"
                 );
     }
 
-
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Tự động generate đường dẫn chuẩn đến ổ D
-        String uploadPath = Paths.get("D:/upload").toUri().toString();
+        String uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize().toUri().toString();
+        if (!uploadPath.endsWith("/")) uploadPath += "/";
+        registry.addResourceHandler("/upload/**").addResourceLocations(uploadPath);
+        registry.addResourceHandler("/assets/**").addResourceLocations("classpath:/static/assets/");
+    }
 
-        registry.addResourceHandler("/upload/**")
-                .addResourceLocations(uploadPath);
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/api/**")
+                .allowedOrigins(allowedOrigins)
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("Content-Type", "Authorization", "X-Requested-With")
+                .allowCredentials(true)
+                .maxAge(3600);
     }
 }

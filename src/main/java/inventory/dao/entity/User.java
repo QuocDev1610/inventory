@@ -2,7 +2,7 @@ package inventory.dao.entity;
 
 import javax.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -18,7 +18,8 @@ public class User {
     @Column(name = "USER_NAME", nullable = false, length = 50)
     private String userName;
 
-    @Column(name = "PASSWORD", nullable = false, length = 50)
+    @JsonIgnore
+    @Column(name = "PASSWORD", nullable = false, length = 100)
     private String password;
 
     @Column(name = "EMAIL", length = 100)
@@ -39,9 +40,9 @@ public class User {
     @Column(name = "UPDATE_DATE", nullable = false)
     private Instant updateDate;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "user")
     private Set<UserRole> userRoles = new LinkedHashSet<>();
-
     @Transient
     private Integer roleID;
 

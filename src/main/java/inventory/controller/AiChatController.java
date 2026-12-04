@@ -2,8 +2,8 @@ package inventory.controller;
 
 import inventory.model.AiChatResponse;
 import inventory.model.AlRequests;
+import inventory.model.ApiResponse;
 import inventory.service.AiChatService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,12 +12,15 @@ import javax.validation.Valid;
 @RestController
 @RequestMapping("/api/ai")
 public class AiChatController {
-   @Autowired
-   private AiChatService aiChatService;
+    private final AiChatService aiChatService;
+
+    public AiChatController(AiChatService aiChatService) {
+        this.aiChatService = aiChatService;
+    }
 
     @PostMapping("/chat")
-    public ResponseEntity<?> chat(@Valid @RequestBody AlRequests request) {
+    public ResponseEntity<ApiResponse<AiChatResponse>> chat(@Valid @RequestBody AlRequests request) {
         String answer = aiChatService.ask(request.getMessage());
-        return ResponseEntity.ok(new AiChatResponse(answer));
+        return ResponseEntity.ok(ApiResponse.ok(new AiChatResponse(answer)));
     }
 }

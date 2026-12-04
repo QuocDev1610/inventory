@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Tinh chỉnh giao diện Dashboard & App Shell (Hiện đại, chuẩn Bootstrap 5)
+   ========================================================================== */
+
+/* 1. Biến màu tổng thể và căn chỉnh chữ số thẳng hàng */
+:root {
+  --app-canvas-bg: #F8FAFC;
+  --app-surface-bg: #FFFFFF;
+  --app-border-color: #E2E8F0;
+  --app-accent: #4F46E5;
+}
+
+.app-num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* 2. Bố cục Fluid toàn màn hình (24px-32px padding) & Topbar full chiều ngang */
+.app-fluid-wrap {
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(1.5rem, 2vw, 2rem);
+}
+
+#layout-navbar.app-topbar-full {
+  width: 100% !important;
+  max-width: none !important;
+  block-size: 3.875rem;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid var(--app-border-color) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: none !important;
+  padding-inline: clamp(1.5rem, 2vw, 2rem);
+}
+
+/* 3. Giữ Footer sát ngay dưới nội dung & căn giữa form trên màn hình rộng */
+.layout-page .content-wrapper {
+  justify-content: flex-start !important;
+}
+
+.content-footer.app-footer-compact {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--app-border-color);
+  background-color: transparent;
+}
+
+.app-form-header {
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+/* 4. Nút Trợ lý AI nhỏ gọn trên Topbar & khung trượt thả xuống khi mở */
+.ui-ai-drawer {
+  top: 4.35rem !important;
+  bottom: auto !important;
+  right: 1.5rem !important;
+  height: min(480px, calc(100vh - 5.5rem)) !important;
+}
+
+/* 5. Tinh chỉnh KPI, mã sản phẩm & thanh tiến độ tồn kho */
+.app-kpi-card {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-kpi-card:hover {
+  border-color: #CBD5E1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+
+.app-kpi-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-stock-progress {
+  height: 5px;
+  background-color: #E2E8F0;
+}
+
+.app-code-tag {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background-color: #F1F5F9;
+  border: 1px solid var(--app-border-color);
+  border-radius: 0.375rem;
+  padding: 0.15rem 0.45rem;
+  color: #0F172A;
+}
+
+@media (max-width: 767.98px) {
+  .app-fluid-wrap,
+  #layout-navbar.app-topbar-full {
+    padding-inline: 1rem;
+  }
+
+  .ui-ai-drawer {
+    right: 0.75rem !important;
+    width: calc(100vw - 1.5rem) !important;
+  }
+}

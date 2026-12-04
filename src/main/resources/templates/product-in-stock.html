@@ -1,254 +1,361 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" class="layout-wide" data-assets-path="/assets/" data-template="vertical-menu-template-free">
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-
-    <title>Quản lý Sản phẩm</title>
-    <meta name="description" content="" />
-
-    <link rel="icon" type="image/x-icon" th:href="@{/assets/img/favicon/favicon.ico}" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
-
-    <link rel="stylesheet" th:href="@{/assets/vendor/fonts/iconify-icons.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/core.css}" />
-    <link rel="stylesheet" th:href="@{/assets/css/demo.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css}" />
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/pages/page-misc.css}" />
-
-    <script th:src="@{/assets/vendor/js/helpers.js}"></script>
-    <script th:src="@{/assets/js/config.js}"></script>
+  <title>Hàng tồn kho</title>
 </head>
-
 <body>
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
-
-        <div th:replace="~{fragments/sidebar :: sidebar}"></div>
-
-        <div class="layout-page">
-
-            <div th:replace="~{fragments/navbar :: navbar}"></div>
-
-            <div class="content-wrapper">
-
-                <div class="container-xxl flex-grow-1 container-p-y">
-
-
-
-                    <div class="card mb-4">
-                        <div class="card-header pb-2">
-                            <h5 class="mb-0"><i class="bx bx-filter-alt me-2"></i>Bộ lọc tìm kiếm</h5>
-                        </div>
-
-                        <div th:if="${searchForm != null and ((searchForm?.product?.code != null and searchForm?.product?.code!= '') or (searchForm?.product?.name != null and searchForm?.product?.name  != '') or (searchForm?.product?.cate?.name != null and searchForm?.product?.cate?.name != ''))}"
-
-                             class="alert alert-secondary d-flex align-items-center mb-4" role="alert">
-
-                            <i class="bx bx-check-shield me-2"></i>
-                            <span class="fw-semibold me-2">Đang lọc kết quả theo: </span>
-                            <span th:if="${searchForm?.getProduct()?.getCate()?.getName() != null and searchForm?.getProduct()?.getCate()?.getName() != ''}" class="badge bg-info me-2">
-                                Category: [[${searchForm.product.cate.name}]]
-                            </span>
-                            <span th:if="${searchForm?.getProduct()?.code  != null and searchForm?.getProduct()?.code  != ''}" class="badge bg-primary me-2">
-                                Mã: [[${searchForm.product.code}]]
-                            </span>
-
-                            <span th:if="${searchForm?.getProduct()?.getName()!= null and searchForm?.getProduct()?.getName()!= ''}" class="badge bg-warning text-dark me-2">
-                                Tên: [[${searchForm.product.name}]]
-                            </span>
-
-
-
-                            <a th:href="@{/product-in-stock/list/1}" class="text-danger ms-auto fw-bold" style="text-decoration: none;">
-                                <i class="bx bx-x"></i> Hủy lọc
-                            </a>
-                        </div>
-
-                        <div class="card-body">
-                            <form id="searchForm" th:object="${searchForm}" th:action="@{/product-in-stock/list/1}" method="post" class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label" for="category">Category</label>
-                                    <input type="text" id="category" class="form-control" th:field="*{product.cate.name}" placeholder="Nhập Category...">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label" for="code">Mã Code</label>
-                                    <input type="text" id="code" class="form-control" th:field="*{product.code}" placeholder="Nhập mã code cần tìm...">
-                                </div>
-
-                                <div class="col-md-4">
-                                    <label class="form-label" for="name">Tên Sản phẩm</label>
-                                    <input type="text" id="name" class="form-control" th:field="*{product.name}" placeholder="Nhập tên...">
-                                </div>
-
-
-
-                                <div class="col-12 mt-4 text-end">
-                                    <button type="submit" class="btn btn-primary me-2">
-                                        <i class="bx bx-search me-1"></i> Tìm kiếm
-                                    </button>
-                                    <a th:href="@{/product-in-stock/list}" class="btn btn-outline-secondary">
-                                        <i class="bx bx-refresh me-1"></i> Làm mới
-                                    </a>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div class="card">
-
-
-                        <div class="table-responsive text-nowrap">
-                            <table class="table table-hover">
-                                <thead>
-                                <tr>
-                                    <th>STT</th>
-                                    <th>Code</th>
-                                    <th>Name</th>
-                                    <th>Category</th>
-                                    <th>Img</th>
-                                    <th>Qty</th>
-                                    <th>Price</th>
-                                </tr>
-                                </thead>
-
-                                <tbody class="table-border-bottom-0">
-                                <tr th:each="item, stat : ${products}">
-                                    <td><strong th:text="${stat.count}">1</strong></td>
-                                    <td>
-                                        <span class="badge bg-label-secondary" th:text="${item.product.code}">Code</span>
-                                    </td>
-                                    <td>
-                                        <i class="icon-base bx bx-category icon-md text-primary me-2"></i>
-                                        <strong th:text="${item.product.name}">Tên sản phẩm</strong>
-                                    </td>
-                                    <td th:text="${item.product.cate.name}">Ca</td>
-                                    <td>
-                                        <img th:if="${item.product.imgUrl != null and item.product.imgUrl != ''}"
-                                             th:src="@{${item.product.imgUrl}}"
-                                             alt="Ảnh sản phẩm"
-                                             style="width: 60px; height: 60px; object-fit: cover;"
-                                             class="rounded" />
-
-                                        <span th:unless="${item.product.imgUrl != null and item.product.imgUrl != ''}" class="text-muted">
-        Không có ảnh
-    </span>
-                                    </td>
-                                    <td>
-                                        <span th:if="${item.qty!=null}" class="badge bg-label-success me-1">Qty</span>
-
-                                    </td>
-                                    <td>
-                                        <span th:if="${item.price != null}" class="badge bg-label-success me-1" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
-
-                                    </td>
-                                    <td>
-                                    </td>
-                                </tr>
-                                <tr th:if="${products == null or #lists.isEmpty(products)}">
-                                    <td colspan="7" class="text-center text-muted py-4">
-                                        Không tìm thấy dữ liệu phù hợp.
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-
-                            <div class="card-footer d-flex justify-content-center">
-                                <nav aria-label="Page navigation">
-                                    <ul class="pagination mb-0" th:if="${paging.totalPages > 0}">
-
-                                        <li class="page-item" th:classappend="${paging.currentPage == 1 ? 'disabled' : ''}">
-                                            <a class="page-link" th:href="@{/product-in-stock/list/{page}(page=${paging.currentPage - 1}, code=${searchForm?.product?.code}, name=${searchForm?.product?.name}, category=${searchForm?.product?.cate?.name})}" aria-label="Previous">
-                                                <i class="tf-icon bx bx-chevron-left"></i>
-                                            </a>
-                                        </li>
-
-                                        <li class="page-item" th:each="i : ${#numbers.sequence(1, paging.totalPages)}" th:classappend="${paging.currentPage == i ? 'active' : ''}">
-                                            <a class="page-link" th:href="@{/product-in-stock/list/{page}(page=${i}, code=${searchForm?.product?.code}, name=${searchForm?.product?.name}, category=${searchForm?.product?.cate?.name})}" th:text="${i}">1</a>
-                                        </li>
-
-                                        <li class="page-item" th:classappend="${paging.currentPage == paging.totalPages ? 'disabled' : ''}">
-                                            <a class="page-link" th:href="@{/product-in-stock/list/{page}(page=${paging.currentPage + 1}, code=${searchForm?.product?.code}, name=${searchForm?.product?.name}, category=${searchForm?.product?.cate?.name})}" aria-label="Next">
-                                                <i class="tf-icon bx bx-chevron-right"></i>
-                                            </a>
-                                        </li>
-
-                                    </ul>
-                                </nav>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div th:replace="~{fragments/footer :: footer}"></div>
-                <div class="content-backdrop fade"></div>
-
-            </div>
-        </div>
+  <div layout:fragment="content">
+    <!-- Page Header -->
+    <div class="ui-page-header">
+      <div>
+        <h1 class="ui-page-title">Tồn kho hiện tại</h1>
+        <p class="ui-page-subtitle">Theo dõi số lượng tồn khả dụng so với định mức tối thiểu, đơn giá bình quân và giá trị từng mặt hàng.</p>
+      </div>
+      <div class="ui-page-actions">
+        <a th:href="@{/stock-alert/list}" class="btn btn-outline-secondary">Cảnh báo tồn thấp</a>
+        <a th:href="@{/goods-issue/add}" class="btn btn-ui-secondary">+ Xuất hàng</a>
+        <a th:href="@{/goods-receipt/add}" class="btn btn-primary">+ Nhập hàng</a>
+      </div>
     </div>
-    <div class="layout-overlay layout-menu-toggle"></div>
-</div>
 
-<script th:src="@{/assets/vendor/libs/jquery/jquery.js}"></script>
-<script th:src="@{/assets/vendor/libs/popper/popper.js}"></script>
-<script th:src="@{/assets/vendor/js/bootstrap.js}"></script>
-<script th:src="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js}"></script>
-<script th:src="@{/assets/vendor/js/menu.js}"></script>
-<script th:src="@{/assets/js/main.js}"></script>
+    <!-- Filter Card -->
+    <div class="card ui-card ui-filter-card mb-4">
+      <div class="card-body">
+        <form th:action="@{/product-in-stock/list/1}" method="get" class="row g-3 align-items-end">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <label for="filterCode" class="form-label">Mã sản phẩm</label>
+            <input type="text"
+                   id="filterCode"
+                   name="product.code"
+                   class="form-control"
+                   th:value="${searchForm?.product?.code}"
+                   placeholder="VD: IP16PM..." />
+          </div>
+          <div class="col-12 col-sm-6 col-lg-4">
+            <label for="filterName" class="form-label">Tên sản phẩm</label>
+            <input type="text"
+                   id="filterName"
+                   name="product.name"
+                   class="form-control"
+                   th:value="${searchForm?.product?.name}"
+                   placeholder="Nhập tên sản phẩm..." />
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <label for="filterCategory" class="form-label">Danh mục</label>
+            <input type="text"
+                   id="filterCategory"
+                   name="product.cate.name"
+                   class="form-control"
+                   th:value="${searchForm?.product?.cate?.name}"
+                   placeholder="VD: iPhone, iPad, MacBook..." />
+          </div>
+          <div class="col-12 col-sm-6 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Lọc tồn kho</button>
+            <a th:href="@{/product-in-stock/list/1}" class="btn btn-ui-secondary" title="Xóa bộ lọc" aria-label="Xóa bộ lọc">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
 
-<script type="text/javascript">
-    $(document).ready(function() {
-        // 1. Lấy URL hiện tại và chuẩn hóa (loại bỏ dấu '/' ở cuối nếu có)
-        var currentUrl = window.location.pathname.replace(/\/$/, "");
+    <!-- View Mode Toolbar + Quick Category Filter Pills -->
+    <div class="ui-view-toolbar" th:if="${products != null and !#lists.isEmpty(products)}">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div id="uiCategoryTabs" class="ui-cate-tabs" role="group" aria-label="Lọc nhanh theo danh mục">
+          <span class="small text-muted ui-num">
+            Hiển thị <span class="fw-semibold text-body" th:text="${#lists.size(products)}">0</span> /
+            <span class="fw-semibold text-body" th:text="${paging != null ? paging.totalRows : #lists.size(products)}">0</span> mặt hàng tồn kho
+          </span>
+        </div>
+      </div>
+      <div class="ui-view-switch" role="group" aria-label="Chế độ hiển thị sản phẩm">
+        <button type="button" class="ui-view-switch-btn is-active" data-view-mode="grid" aria-pressed="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="7" height="7" x="3" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="3" rx="1"/>
+            <rect width="7" height="7" x="14" y="14" rx="1"/>
+            <rect width="7" height="7" x="3" y="14" rx="1"/>
+          </svg>
+          Thẻ sản phẩm
+        </button>
+        <button type="button" class="ui-view-switch-btn" data-view-mode="table" aria-pressed="false">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" x2="21" y1="6" y2="6"/>
+            <line x1="8" x2="21" y1="12" y2="12"/>
+            <line x1="8" x2="21" y1="18" y2="18"/>
+            <line x1="3" x2="3.01" y1="6" y2="6"/>
+            <line x1="3" x2="3.01" y1="12" y2="12"/>
+            <line x1="3" x2="3.01" y1="18" y2="18"/>
+          </svg>
+          Bảng chi tiết
+        </button>
+      </div>
+    </div>
 
-        // Cắt lấy phần gốc của URL hiện tại (VD: /category/add -> /category)
-        var currentBase = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
+    <!-- Empty State (Shared) -->
+    <div class="card ui-card" th:if="${products == null or #lists.isEmpty(products)}">
+      <div class="ui-empty-state">
+        <div class="ui-empty-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          </svg>
+        </div>
+        <div class="fw-semibold text-body mb-1">Không có dữ liệu tồn kho</div>
+        <div class="small mb-3">Thử bỏ bộ lọc hoặc tạo phiếu nhập hàng để cập nhật tồn kho.</div>
+        <a th:href="@{/goods-receipt/add}" class="btn btn-sm btn-primary">+ Tạo phiếu nhập kho</a>
+      </div>
+    </div>
 
-        $('.menu-inner .menu-link').each(function() {
-            var menuHref = $(this).attr('href');
+    <!-- VIEW 1: Modern Product Showcase Grid -->
+    <div id="uiProductGridView"
+         data-view-key="inventory_stock_view"
+         th:if="${products != null and !#lists.isEmpty(products)}">
+      <div class="ui-prod-grid">
+        <div th:each="item : ${products}"
+             th:attr="data-product-category=${item.product != null and item.product.cate != null ? item.product.cate.name : 'Khác'}"
+             th:with="minReq=${item.product != null ? item.product.effectiveMinStock : 10},
+                      qtyVal=${item.qty != null ? item.qty : 0},
+                      pct=${minReq > 0 ? (qtyVal * 100 / minReq) : 100},
+                      barWidth=${pct > 100 ? 100 : (pct < 4 ? 4 : pct)},
+                      totalVal=${item.price != null ? item.price * qtyVal : 0}">
+          <div class="ui-prod-card">
+            <!-- Full-Bleed Studio Product Photo Stage -->
+            <a th:href="${item.product != null} ? @{/product-info/view/{id}(id=${item.product.id})} : '#'"
+               class="ui-prod-media">
+              <img th:if="${item.product != null and item.product.imgUrl != null and !#strings.isEmpty(item.product.imgUrl)}"
+                   th:src="${item.product.imgUrl}"
+                   th:alt="${item.product.name}"
+                   loading="lazy" />
+              <div th:if="${item.product == null or item.product.imgUrl == null or #strings.isEmpty(item.product.imgUrl)}"
+                   class="ui-prod-media-placeholder">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                  <circle cx="9" cy="9" r="2"/>
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                </svg>
+                <span>Chưa có ảnh</span>
+              </div>
 
-            // Bỏ qua các menu không có link thực tế (menu cha để mở dropdown)
-            if (!menuHref || menuHref === '#' || menuHref.startsWith('javascript')) {
-                return; // continue sang thẻ tiếp theo
-            }
+              <!-- Overlay Category & Status Pills -->
+              <div class="ui-prod-overlay-top">
+                <span class="ui-prod-cate-pill"
+                      th:text="${item.product != null and item.product.cate != null} ? ${item.product.cate.name} : 'Sản phẩm'">iPhone</span>
 
-            // Đảm bảo chỉ lấy phần path, đề phòng href chứa cả http://domain
-            var menuUrl = menuHref;
-            if (menuHref.startsWith('http')) {
-                try {
-                    menuUrl = new URL(menuHref).pathname;
-                } catch (e) {}
-            }
+                <span th:if="${qtyVal <= 0}" class="ui-badge ui-badge-danger">
+                  <span class="ui-badge-dot"></span>Hết hàng
+                </span>
+                <span th:if="${qtyVal > 0 and qtyVal <= minReq}" class="ui-badge ui-badge-warning">
+                  <span class="ui-badge-dot"></span>Sắp hết
+                </span>
+                <span th:if="${qtyVal > minReq}" class="ui-badge ui-badge-success">
+                  <span class="ui-badge-dot"></span>Sẵn sàng
+                </span>
+              </div>
+            </a>
 
-            // Chuẩn hóa URL của menu (loại bỏ '/' ở cuối)
-            menuUrl = menuUrl.replace(/\/$/, "");
+            <!-- Card Content -->
+            <div class="ui-prod-body">
+              <div class="ui-prod-sku-row">
+                <span class="ui-code-badge" th:text="${item.product != null} ? ${item.product.code} : '—'">SP001</span>
+              </div>
 
-            // Lấy phần gốc của menu (VD: /category/list -> /category)
-            var menuBase = menuUrl.substring(0, menuUrl.lastIndexOf('/'));
+              <h3 class="ui-prod-title"
+                  th:title="${item.product != null} ? ${item.product.name} : ''">
+                <a th:href="${item.product != null} ? @{/product-info/view/{id}(id=${item.product.id})} : '#'"
+                   th:text="${item.product != null} ? ${item.product.name} : 'Không xác định'">Sản phẩm</a>
+              </h3>
 
-            // 3. Phân chia các điều kiện khớp:
-            // CĐ 1: Khớp chính xác 100%
-            var isExactMatch = (currentUrl === menuUrl);
+              <div class="ui-prod-price-block">
+                <span class="ui-prod-price"
+                      th:text="${item.price != null} ? ${#numbers.formatDecimal(item.price, 1, 'COMMA', 0, 'POINT')} + ' ₫' : '0 ₫'">0 ₫</span>
+                <span class="ui-prod-total-sub"
+                      th:text="${qtyVal > 0} ? 'Giá trị tồn: ' + ${#numbers.formatDecimal(totalVal, 1, 'COMMA', 0, 'POINT')} + ' ₫' : 'Cần nhập bổ sung ngay'">Giá trị tồn: 0 ₫</span>
+              </div>
 
-            // CĐ 2: Cùng chung phần base (VD: current: /category/add, menu: /category/list)
-            var isBaseMatch = (currentBase !== '' && currentBase === menuBase && menuUrl !== '/');
+              <!-- Stock Meter -->
+              <div class="ui-prod-stock-box">
+                <div class="d-flex justify-content-between align-items-center small mb-1 ui-num">
+                  <span class="text-muted">Tồn / Định mức</span>
+                  <span class="fw-semibold">
+                    <span th:classappend="${qtyVal <= 0} ? 'text-danger' : (${qtyVal <= minReq} ? 'text-warning' : 'text-success')"
+                          th:text="${qtyVal}">0</span>
+                    <span class="text-muted">/ <span th:text="${minReq}">10</span></span>
+                  </span>
+                </div>
+                <div class="progress app-stock-progress" aria-hidden="true">
+                  <div class="progress-bar"
+                       th:classappend="${qtyVal <= 0} ? 'bg-danger' : (${qtyVal <= minReq} ? 'bg-warning' : 'bg-success')"
+                       th:style="|width: ${barWidth}%;|"></div>
+                </div>
+              </div>
+            </div>
 
-            // CĐ 3: Menu là module gốc (VD: menu: /category, current: /category/add)
-            var isModuleMatch = (menuUrl !== '/' && currentUrl.startsWith(menuUrl + '/'));
+            <!-- Card Quick Actions -->
+            <div class="ui-prod-footer" th:if="${item.product != null}">
+              <a th:href="@{/goods-receipt/add(productId=${item.product.id})}"
+                 class="ui-action-pill is-primary flex-grow-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14"/>
+                  <path d="M5 12h14"/>
+                </svg>
+                Nhập thêm
+              </a>
+              <a th:href="@{/stock-check/add(productId=${item.product.id})}"
+                 class="ui-action-pill flex-grow-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                Kiểm kê
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-            if (isExactMatch || isBaseMatch || isModuleMatch) {
-                // Làm sáng menu con
-                $(this).parent('li').addClass('active');
+    <!-- VIEW 2: Refined Pro Data Table -->
+    <div id="uiProductTableView"
+         class="card ui-card ui-table-card d-none"
+         th:if="${products != null and !#lists.isEmpty(products)}">
+      <div class="table-responsive">
+        <table class="table ui-table align-middle">
+          <thead>
+            <tr>
+              <th class="col-w-idx">#</th>
+              <th>Sản phẩm</th>
+              <th>Danh mục</th>
+              <th class="text-end col-w-stock">Tồn / Định mức</th>
+              <th class="text-end col-w-price">Đơn giá</th>
+              <th class="text-end col-w-price">Giá trị tồn</th>
+              <th class="text-center col-w-status">Tình trạng</th>
+              <th class="text-end col-w-stock-actions">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="item, iter : ${products}"
+                th:attr="data-product-category=${item.product != null and item.product.cate != null ? item.product.cate.name : 'Khác'}"
+                th:with="minReq=${item.product != null ? item.product.effectiveMinStock : 10},
+                         qtyVal=${item.qty != null ? item.qty : 0},
+                         pct=${minReq > 0 ? (qtyVal * 100 / minReq) : 100},
+                         barWidth=${pct > 100 ? 100 : (pct < 4 ? 4 : pct)},
+                         totalVal=${item.price != null ? item.price * qtyVal : 0}">
+              <td class="ui-num text-muted" th:text="${paging.offset + iter.index + 1}">1</td>
+              <td>
+                <div class="ui-prod-cell">
+                  <img th:if="${item.product != null and item.product.imgUrl != null and !#strings.isEmpty(item.product.imgUrl)}"
+                       th:src="${item.product.imgUrl}"
+                       th:alt="${item.product.name}"
+                       class="ui-thumb-lg" />
+                  <span th:if="${item.product == null or item.product.imgUrl == null or #strings.isEmpty(item.product.imgUrl)}"
+                        class="ui-thumb-placeholder"
+                        aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                      <circle cx="9" cy="9" r="2"/>
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                    </svg>
+                  </span>
+                  <div class="ui-prod-cell-info">
+                    <div class="ui-prod-cell-name" th:text="${item.product != null} ? ${item.product.name} : 'Không xác định'">Sản phẩm</div>
+                    <div class="ui-prod-cell-meta">
+                      <span class="ui-code-badge" th:text="${item.product != null} ? ${item.product.code} : '—'">SP001</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="ui-badge ui-badge-neutral"
+                      th:text="${item.product != null and item.product.cate != null} ? ${item.product.cate.name} : '—'">Danh mục</span>
+              </td>
+              <td class="text-end ui-num">
+                <div class="fw-semibold">
+                  <span th:classappend="${qtyVal <= 0} ? 'text-danger' : (${qtyVal <= minReq} ? 'text-warning' : 'text-body')"
+                        th:text="${qtyVal}">0</span>
+                  <span class="text-muted small">/ <span th:text="${minReq}">10</span></span>
+                </div>
+                <div class="progress app-stock-progress mt-1" aria-hidden="true">
+                  <div class="progress-bar"
+                       th:classappend="${qtyVal <= 0} ? 'bg-danger' : (${qtyVal <= minReq} ? 'bg-warning' : 'bg-success')"
+                       th:style="|width: ${barWidth}%;|"></div>
+                </div>
+              </td>
+              <td class="text-end ui-num fw-medium"
+                  th:text="${item.price != null} ? ${#numbers.formatDecimal(item.price, 1, 'COMMA', 0, 'POINT')} + ' ₫' : '0 ₫'">0 ₫</td>
+              <td class="text-end ui-num fw-semibold text-primary"
+                  th:text="${#numbers.formatDecimal(totalVal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+              <td class="text-center">
+                <span th:if="${qtyVal <= 0}" class="ui-badge ui-badge-danger">
+                  <span class="ui-badge-dot"></span>Hết hàng
+                </span>
+                <span th:if="${qtyVal > 0 and qtyVal <= minReq}" class="ui-badge ui-badge-warning">
+                  <span class="ui-badge-dot"></span>Sắp hết
+                </span>
+                <span th:if="${qtyVal > minReq}" class="ui-badge ui-badge-success">
+                  <span class="ui-badge-dot"></span>Sẵn sàng
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex align-items-center justify-content-end gap-2" th:if="${item.product != null}">
+                  <a th:href="@{/goods-receipt/add(productId=${item.product.id})}" class="ui-action-pill is-primary" title="Nhập thêm hàng">
+                    + Nhập
+                  </a>
+                  <a th:href="@{/stock-check/add(productId=${item.product.id})}" class="ui-action-pill" title="Kiểm kê thực tế">
+                    Kiểm kê
+                  </a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
-                // Mở rộng và làm sáng các menu cha (nếu có cấp bậc)
-                $(this).closest('.menu-item').parents('.menu-item').addClass('active open');
-            }
-        });
-    });
-</script>
-<script async defer src="https://buttons.github.io/buttons.js"></script>
+    <!-- Shared Pagination Bar -->
+    <div class="ui-prod-grid-pager" th:if="${paging != null and paging.totalRows > 0}">
+      <div class="small text-muted ui-num">
+        Trang <span class="fw-semibold text-body" th:text="${paging.currentPage}">1</span> /
+        <span th:text="${paging.totalPages}">1</span> &middot;
+        Tổng <span class="fw-semibold text-body" th:text="${paging.totalRows}">0</span> mặt hàng tồn
+      </div>
+
+      <nav aria-label="Phân trang tồn kho" th:if="${paging.totalPages > 1}">
+        <ul class="ui-pagination">
+          <li class="page-item" th:classappend="${paging.currentPage <= 1} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/product-in-stock/list/{page}(page=${paging.previousPage}, 'product.code'=${searchForm?.product?.code}, 'product.name'=${searchForm?.product?.name}, 'product.cate.name'=${searchForm?.product?.cate?.name})}"
+               aria-label="Trang trước">&lsaquo;</a>
+          </li>
+          <li class="page-item"
+              th:each="p : ${#numbers.sequence(1, paging.totalPages)}"
+              th:classappend="${p == paging.currentPage} ? 'active'">
+            <a class="page-link"
+               th:text="${p}"
+               th:href="@{/product-in-stock/list/{page}(page=${p}, 'product.code'=${searchForm?.product?.code}, 'product.name'=${searchForm?.product?.name}, 'product.cate.name'=${searchForm?.product?.cate?.name})}">1</a>
+          </li>
+          <li class="page-item" th:classappend="${paging.currentPage >= paging.totalPages} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/product-in-stock/list/{page}(page=${paging.nextPage}, 'product.code'=${searchForm?.product?.code}, 'product.name'=${searchForm?.product?.name}, 'product.cate.name'=${searchForm?.product?.cate?.name})}"
+               aria-label="Trang sau">&rsaquo;</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
 </body>
 </html>

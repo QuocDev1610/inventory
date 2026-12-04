@@ -1,848 +1,989 @@
 <!doctype html>
-
-<html
-        lang="vi"
-        class="layout-wide customizer-hide"
-        th:data-assets-path="@{/assets/}"
-        data-template="vertical-menu-template-free"
-        xmlns:th="http://www.thymeleaf.org"
-        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
-    <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập | Inventory Pro — Kho iPhone &amp; Thiết bị Apple</title>
 
-    <title>Đăng nhập | Hệ thống Quản Lí Kho Hàng</title>
+    <link rel="icon" type="image/x-icon" href="/assets/img/favicon/favicon.ico" />
 
-    <meta name="description" content="Trang đăng nhập hệ thống" />
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" th:href="@{/assets/img/favicon/favicon.ico}" />
-
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-            href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
-            rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
-    <link rel="stylesheet" th:href="@{/assets/vendor/fonts/iconify-icons.css}" />
+    <link rel="stylesheet" href="/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="/assets/css/custom-theme.css?v=6" />
 
-    <!-- Core CSS -->
-    <!-- build:css assets/vendor/css/theme.css  -->
-
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/core.css}" />
-    <link rel="stylesheet" th:href="@{/assets/css/demo.css}" />
-
-    <!-- Vendors CSS -->
-
-    <link rel="stylesheet" th:href="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css}" />
-
-    <!-- endbuild -->
-
-    <!-- Page CSS -->
-    <!-- Page -->
-    <link rel="stylesheet" th:href="@{/assets/vendor/css/pages/page-auth.css}" />
-
-    <!-- Helpers -->
-    <script th:src="@{/assets/vendor/js/helpers.js}"></script>
-    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
-
-    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
-
-    <script th:src="@{/assets/js/config.js}"></script>
-
-    <!-- Custom Login Styles -->
     <style>
-        * {
-            margin: 0;
-            padding: 0;
+        /* ==========================================================================
+           1. DESIGN TOKENS (Chỉnh màu & font toàn trang tại đây)
+           ========================================================================== */
+        :root {
+            --auth-font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --auth-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+            --auth-bg: #f3f5f9;
+            --auth-surface: #ffffff;
+            --auth-text: #0f172a;
+            --auth-text-muted: #64748b;
+            --auth-border: #dce3ec;
+
+            --auth-primary: #0071e3;
+            --auth-primary-hover: #005bb5;
+            --auth-primary-ring: rgba(0, 113, 227, 0.16);
+            --auth-dark: #111827;
+
+            --auth-ok: #10b981;
+            --auth-warn-bg: #fef3c7;
+            --auth-warn-text: #b45309;
+            --auth-err-bg: #fef2f2;
+            --auth-err-border: #fecaca;
+            --auth-err-text: #b91c1c;
+        }
+
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
-        :root {
-            --primary-gradient: linear-gradient(135deg, #1e5a96 0%, #2980b9 100%);
-            --secondary-gradient: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
-            --inventory-dark: #1a3a52;
-            --inventory-light: #2980b9;
-        }
-
-        body {
-            background: linear-gradient(135deg, #0f3650 0%, #1e5a96 25%, #2980b9 50%, #16a085 75%, #0f3650 100%);
-            background-size: 400% 400%;
-            background-position: 0% 50%;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Public Sans', sans-serif;
+        /* ==========================================================================
+           2. NỀN HIỂN THỊ CHUYỂN ĐỘNG CAO CẤP (Apple Keynote Showcase Wall + Aurora)
+           ========================================================================== */
+        body.auth-page {
             position: relative;
-            overflow: visible;
-            animation: gradientShift 15s ease infinite;
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--auth-font-sans);
+            color: var(--auth-text);
+            background-color: #050814;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        /* Animated gradient background */
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        /* Multiple floating layers */
-        body::before,
-        body::after {
-            content: '';
+        /* Tường ảnh iPhone & thiết bị Apple nghiêng chạy vô tận 60fps */
+        .auth-bg-stage {
             position: fixed;
-            width: 200%;
-            height: 200%;
-            top: -50%;
-            left: -50%;
-            pointer-events: none;
+            inset: 0;
             z-index: 0;
-        }
-
-        body::before {
-            background:
-                radial-gradient(circle at 20% 30%, rgba(52, 211, 153, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 80% 70%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 40% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
-            animation: float1 20s ease-in-out infinite;
-        }
-
-        body::after {
-            background:
-                radial-gradient(circle at 80% 20%, rgba(243, 156, 18, 0.12) 0%, transparent 50%),
-                radial-gradient(circle at 20% 60%, rgba(30, 90, 150, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 60% 40%, rgba(22, 160, 133, 0.12) 0%, transparent 50%);
-            animation: float2 25s ease-in-out infinite reverse;
-        }
-
-        @keyframes float1 {
-            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
-            25% { transform: translateY(30px) translateX(-20px) rotate(90deg); }
-            50% { transform: translateY(60px) translateX(30px) rotate(180deg); }
-            75% { transform: translateY(30px) translateX(-30px) rotate(270deg); }
-        }
-
-        @keyframes float2 {
-            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
-            25% { transform: translateY(-40px) translateX(30px) rotate(-90deg); }
-            50% { transform: translateY(-60px) translateX(-20px) rotate(-180deg); }
-            75% { transform: translateY(-30px) translateX(40px) rotate(-270deg); }
-        }
-
-        /* Animated shapes - top left */
-        .shape-blob-1 {
-            position: fixed;
-            top: -100px;
-            left: -100px;
-            width: 300px;
-            height: 300px;
-            background: linear-gradient(135deg, rgba(41, 128, 185, 0.3), rgba(22, 160, 133, 0.2));
-            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
-            filter: blur(40px);
-            animation: blobMove1 15s ease-in-out infinite;
-            z-index: 0;
+            overflow: hidden;
             pointer-events: none;
+            user-select: none;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
 
-        /* Animated shapes - bottom right */
-        .shape-blob-2 {
-            position: fixed;
-            bottom: -150px;
-            right: -150px;
-            width: 400px;
-            height: 400px;
-            background: linear-gradient(135deg, rgba(243, 156, 18, 0.25), rgba(41, 128, 185, 0.2));
-            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-            filter: blur(50px);
-            animation: blobMove2 20s ease-in-out infinite;
-            z-index: 0;
-            pointer-events: none;
+        .auth-bg-wall {
+            position: absolute;
+            inset: -24% -16%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+            transform: rotate(-10deg) scale(1.08);
         }
 
-        /* Animated shapes - center */
-        .shape-blob-3 {
-            position: fixed;
-            top: 50%;
-            right: -50px;
-            width: 350px;
-            height: 350px;
-            background: linear-gradient(135deg, rgba(22, 160, 133, 0.2), rgba(243, 156, 18, 0.15));
-            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-            filter: blur(45px);
-            animation: blobMove3 18s ease-in-out infinite;
-            z-index: 0;
-            pointer-events: none;
+        .auth-bg-row {
+            display: flex;
+            overflow: hidden;
+            width: 100%;
         }
 
-        @keyframes blobMove1 {
-            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-            33% { transform: translate(50px, -30px) rotate(120deg) scale(1.1); }
-            66% { transform: translate(-30px, 40px) rotate(240deg) scale(0.95); }
+        .auth-bg-track {
+            display: flex;
+            flex-shrink: 0;
+            gap: 20px;
+            padding-right: 20px;
+            will-change: transform;
+            animation: authMarqueeLeft 46s linear infinite;
         }
 
-        @keyframes blobMove2 {
-            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-            33% { transform: translate(-40px, 30px) rotate(-120deg) scale(1.05); }
-            66% { transform: translate(60px, -20px) rotate(-240deg) scale(0.98); }
+        .auth-bg-row.is-reverse .auth-bg-track {
+            animation: authMarqueeRight 54s linear infinite;
         }
 
-        @keyframes blobMove3 {
-            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-            33% { transform: translate(-50px, 20px) rotate(110deg) scale(1.08); }
-            66% { transform: translate(40px, -35px) rotate(240deg) scale(0.93); }
+        .auth-bg-row.is-fast .auth-bg-track {
+            animation-duration: 38s;
         }
 
-        /* Particle effect */
-        .particle {
-            position: fixed;
-            pointer-events: none;
-            z-index: 1;
-            font-size: 2rem;
-            opacity: 0.15;
-            animation: float-particle linear infinite;
+        @keyframes authMarqueeLeft {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
         }
 
-        @keyframes float-particle {
-            to {
-                transform: translate(0, 100vh) rotate(360deg);
-                opacity: 0;
-            }
+        @keyframes authMarqueeRight {
+            0% { transform: translate3d(-50%, 0, 0); }
+            100% { transform: translate3d(0, 0, 0); }
         }
 
-        /* Shine/gloss overlay */
-        .shine-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
+        .auth-bg-tile {
+            width: clamp(190px, 16vw, 270px);
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.58);
+        }
+
+        .auth-bg-tile img {
             width: 100%;
             height: 100%;
-            background: linear-gradient(
-                45deg,
-                rgba(255, 255, 255, 0) 0%,
-                rgba(255, 255, 255, 0.05) 50%,
-                rgba(255, 255, 255, 0) 100%
-            );
-            background-size: 200% 200%;
-            pointer-events: none;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 3 Quầng sáng Aurora trôi mượt kiểu Apple Keynote */
+        .auth-aurora {
+            position: fixed;
             z-index: 1;
-            animation: shineSweep 3s ease-in-out infinite;
+            border-radius: 50%;
+            filter: blur(88px);
+            pointer-events: none;
+            will-change: transform, opacity;
         }
 
-        @keyframes shineSweep {
-            0% {
-                background-position: -200% 0;
-            }
-            100% {
-                background-position: 200% 0;
-            }
+        .auth-aurora.is-blue {
+            width: 560px;
+            height: 560px;
+            top: -140px;
+            left: -100px;
+            background: radial-gradient(circle, rgba(0, 113, 227, 0.5) 0%, transparent 70%);
+            animation: authOrbA 15s ease-in-out infinite alternate;
         }
 
-        body > * {
-            position: relative;
+        .auth-aurora.is-cyan {
+            width: 520px;
+            height: 520px;
+            bottom: -150px;
+            right: -90px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.38) 0%, transparent 70%);
+            animation: authOrbB 18s ease-in-out infinite alternate;
+        }
+
+        .auth-aurora.is-indigo {
+            width: 440px;
+            height: 440px;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.34) 0%, transparent 68%);
+            animation: authOrbPulse 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes authOrbA {
+            0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.78; }
+            100% { transform: translate3d(110px, 70px, 0) scale(1.18); opacity: 1; }
+        }
+
+        @keyframes authOrbB {
+            0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+            100% { transform: translate3d(-100px, -65px, 0) scale(1.16); opacity: 0.96; }
+        }
+
+        @keyframes authOrbPulse {
+            0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.65; }
+            100% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+        }
+
+        /* Màn phủ kính mờ tinh tế giúp nổi bật thẻ đăng nhập trung tâm */
+        .auth-bg-veil {
+            position: fixed;
+            inset: 0;
             z-index: 2;
+            background:
+                    radial-gradient(ellipse at 50% 48%, rgba(6, 11, 26, 0.68) 0%, rgba(10, 18, 38, 0.44) 55%, rgba(5, 8, 20, 0.8) 100%),
+                    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 44px 44px, 44px 44px;
+            backdrop-filter: blur(1.8px);
+            -webkit-backdrop-filter: blur(1.8px);
+            pointer-events: none;
         }
 
-        .authentication-wrapper {
-            padding: 2rem 1rem !important;
+        /* Topbar nổi kính mờ */
+        .auth-topbar {
             position: relative;
-            z-index: 2;
-        }
-
-        .authentication-inner {
-            max-width: 450px;
+            z-index: 4;
             width: 100%;
+            max-width: 1280px;
             margin: 0 auto;
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        .card {
+        .auth-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            padding: 6px 14px 6px 7px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+        }
+
+        .auth-brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #0071e3, #0050a8);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px -4px rgba(0, 113, 227, 0.65);
+            flex-shrink: 0;
+        }
+
+        .auth-brand-name {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .auth-brand-tag {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            margin-top: 1px;
+        }
+
+        .auth-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.54);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-family: var(--auth-font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            letter-spacing: 0.03em;
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+        }
+
+        .auth-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28);
+            flex-shrink: 0;
+        }
+
+        /* ==========================================================================
+           3. THẺ ĐĂNG NHẬP TRUNG TÂM
+           ========================================================================== */
+        .auth-center {
+            position: relative;
+            z-index: 4;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px 28px;
+        }
+
+        .auth-card {
+            position: relative;
+            width: 100%;
+            max-width: 444px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(26px) saturate(160%);
+            -webkit-backdrop-filter: blur(26px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 24px;
+            padding: 36px 34px 32px;
+            box-shadow:
+                    0 36px 80px -18px rgba(0, 0, 0, 0.66),
+                    0 12px 34px -10px rgba(0, 113, 227, 0.35),
+                    inset 0 1px 0 rgba(255, 255, 255, 1);
+            overflow: hidden;
+            animation: authFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .auth-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent 0%, #0071e3 35%, #38bdf8 65%, transparent 100%);
+        }
+
+        @keyframes authFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-card-head {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .auth-emblem {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 14px;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+            border: 1px solid #cbd5e1;
+            color: var(--auth-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 1px 0 #ffffff;
+        }
+
+        .auth-portal-chip {
+            display: inline-block;
+            font-family: var(--auth-font-mono);
+            font-size: 0.69rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--auth-primary);
+            background: rgba(0, 113, 227, 0.08);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .auth-title {
+            margin: 0 0 6px;
+            font-size: 1.46rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--auth-text);
+        }
+
+        .auth-sub {
+            margin: 0;
+            font-size: 0.87rem;
+            line-height: 1.55;
+            color: var(--auth-text-muted);
+        }
+
+        /* ==========================================================================
+           4. CẢNH BÁO LỖI & Ô NHẬP LIỆU
+           ========================================================================== */
+        .auth-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 11px 14px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            background: var(--auth-err-bg);
+            border: 1px solid var(--auth-err-border);
+            color: var(--auth-err-text);
+            font-size: 0.83rem;
+            line-height: 1.45;
+        }
+
+        .auth-alert svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .auth-field {
+            margin-bottom: 18px;
+        }
+
+        .auth-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 7px;
+        }
+
+        .auth-label {
+            margin: 0;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .auth-capslock {
+            font-size: 0.71rem;
+            font-weight: 600;
+            color: var(--auth-warn-text);
+            background: var(--auth-warn-bg);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .auth-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .auth-input-icon {
+            position: absolute;
+            left: 14px;
+            color: #94a3b8;
+            display: inline-flex;
+            pointer-events: none;
+            transition: color 0.16s ease;
+        }
+
+        .auth-input {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px 0 42px;
+            font-family: var(--auth-font-sans);
+            font-size: 0.92rem;
+            color: var(--auth-text);
+            background: #f8fafc;
+            border: 1.5px solid var(--auth-border);
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .auth-input.has-toggle {
+            padding-right: 46px;
+        }
+
+        .auth-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .auth-input:hover {
+            border-color: #cbd5e1;
+        }
+
+        .auth-input:focus {
+            background: #ffffff;
+            border-color: var(--auth-primary);
+            box-shadow: 0 0 0 4px var(--auth-primary-ring);
+        }
+
+        .auth-input-wrap:focus-within .auth-input-icon {
+            color: var(--auth-primary);
+        }
+
+        .auth-input.is-invalid {
+            border-color: #ef4444;
+            background: #fffafa;
+        }
+
+        .auth-eye-btn {
+            position: absolute;
+            right: 7px;
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--auth-text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .auth-eye-btn:hover {
+            background: #e2e8f0;
+            color: var(--auth-text);
+        }
+
+        .auth-field-error {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--auth-err-text);
+        }
+
+        /* Nút Submit chính */
+        .auth-submit-btn {
+            width: 100%;
+            height: 48px;
+            margin-top: 4px;
             border: none;
             border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
-        }
-
-        .card-body {
-            padding: 3rem 2rem;
-        }
-
-        /* Logo Section */
-        .app-brand {
-            margin-bottom: 2.5rem;
-            display: flex;
+            background: linear-gradient(180deg, #0077ed 0%, #0066cc 100%);
+            color: #ffffff;
+            font-family: var(--auth-font-sans);
+            font-size: 0.94rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            display: inline-flex;
+            align-items: center;
             justify-content: center;
-            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -6px rgba(0, 113, 227, 0.5);
+            transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease;
         }
 
-        .app-brand-link {
-            text-decoration: none !important;
+        .auth-submit-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #006be0 0%, #0058b3 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px -6px rgba(0, 113, 227, 0.58);
+        }
+
+        .auth-submit-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .auth-submit-btn:disabled {
+            opacity: 0.78;
+            cursor: not-allowed;
+        }
+
+        .auth-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: authSpin 0.7s linear infinite;
+        }
+
+        @keyframes authSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .auth-security-note {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #eef2f6;
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            transition: all 0.3s ease;
-        }
-
-        .app-brand-link:hover {
-            transform: scale(1.05);
-        }
-
-        .app-brand-logo svg {
-            width: 35px;
-            height: auto;
-        }
-
-        .app-brand-text {
-            font-size: 1.75rem;
-            background: linear-gradient(135deg, #1e5a96 0%, #f39c12 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-weight: 700 !important;
-        }
-
-        /* Title and Description */
-        .card-body h4 {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: #2d3748;
-            margin-bottom: 0.5rem;
-        }
-
-        .card-body > p {
-            color: #718096;
-            font-size: 0.95rem;
-            margin-bottom: 2rem;
-        }
-
-        /* Form Labels */
-        .form-label {
-            font-weight: 600;
-            color: #2d3748;
-            font-size: 0.9rem;
-            margin-bottom: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* Form Controls */
-        .form-control,
-        .input-group-text {
-            border: 1.5px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 0.75rem 1rem;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            background-color: #f7fafc;
-        }
-
-        .form-control:focus,
-        .input-group-text:focus-within {
-            border-color: #2980b9;
-            background-color: #fff;
-            box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.1);
-        }
-
-        .form-control::placeholder {
-            color: #a0aec0;
-        }
-
-        .form-control {
-            height: 45px;
-        }
-
-        .input-group {
-            display: flex;
-        }
-
-        .input-group-text {
-            border: 1.5px solid #e2e8f0;
-            background-color: #f7fafc;
-            color: #718096;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-left: none;
-        }
-
-        .input-group-text:hover {
-            color: #2980b9;
-            background-color: #edf2f7;
-        }
-
-        /* Form Password Toggle */
-        .form-password-toggle .input-group-text {
-            padding: 0 1.25rem;
-        }
-
-        .password-toggle-icon {
-            display: inline-block;
-            cursor: pointer;
-            transition: color 0.2s ease;
-        }
-
-        /* Error Messages */
-        .text-danger {
-            color: #e53e3e !important;
-            font-size: 0.85rem;
-            font-weight: 500;
-            margin-top: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        .text-danger::before {
-            content: "⚠";
-            font-size: 0.9rem;
-        }
-
-        /* Form Check (Remember Me) */
-        .form-check-input {
-            width: 1.25rem;
-            height: 1.25rem;
-            border: 1.5px solid #cbd5e0;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 0.25rem;
-        }
-
-        .form-check-input:checked {
-            background-color: #2980b9;
-            border-color: #2980b9;
-            box-shadow: 0 0 0 2px rgba(41, 128, 185, 0.1);
-        }
-
-        .form-check-input:focus {
-            border-color: #2980b9;
-            box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.1);
-        }
-
-        .form-check-label {
-            color: #4a5568;
-            font-weight: 500;
-            cursor: pointer;
-            user-select: none;
-            font-size: 0.9rem;
-        }
-
-        /* Form Actions Row */
-        .form-check-group {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            gap: 1rem;
-        }
-
-        .form-check-group a {
-            color: #2980b9;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .form-check-group a:hover {
-            color: #1e5a96;
-            text-decoration: underline;
-        }
-
-        /* Submit Button */
-        .btn-primary {
-            background: linear-gradient(135deg, #2980b9 0%, #1e5a96 100%);
-            border: none;
-            border-radius: 8px;
-            padding: 0.75rem 1.5rem;
-            font-weight: 600;
-            font-size: 1rem;
-            height: 45px;
-            transition: all 0.3s ease;
-            color: #fff;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            box-shadow: 0 4px 15px rgba(41, 128, 185, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(41, 128, 185, 0.4);
-            background: linear-gradient(135deg, #1e5a96 0%, #16a085 100%);
-        }
-
-        .btn-primary:active,
-        .btn-primary:focus {
-            box-shadow: 0 4px 15px rgba(41, 128, 185, 0.3);
-        }
-
-        /* Auth Footer */
-        .auth-footer {
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--auth-text-muted);
             text-align: center;
-            margin-top: 2rem;
-            padding-top: 2rem;
-            border-top: 1px solid #e2e8f0;
         }
 
-        .auth-footer p {
-            color: #718096;
-            font-size: 0.95rem;
-            margin: 0;
+        .auth-security-note svg {
+            color: var(--auth-ok);
+            flex-shrink: 0;
         }
 
-        .auth-footer a {
-            color: #2980b9;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s ease;
+        /* Dải cam kết vận hành kính mờ bên dưới thẻ */
+        .auth-trust-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 20px;
+            margin-top: 22px;
+            padding: 9px 20px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-size: 0.78rem;
+            color: #f1f5f9;
+            box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
         }
 
-        .auth-footer a:hover {
-            color: #1e5a96;
-            text-decoration: underline;
+        .auth-trust-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
         }
 
-        /* Responsive */
-        @media (max-width: 576px) {
-            .card-body {
-                padding: 2rem 1.5rem;
-            }
+        .auth-footer {
+            position: relative;
+            z-index: 4;
+            text-align: center;
+            padding: 14px 20px 20px;
+            font-size: 0.76rem;
+            color: rgba(226, 232, 240, 0.88);
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+        }
 
-            .card-body h4 {
-                font-size: 1.5rem;
-            }
-
-            .form-label {
-                font-size: 0.85rem;
-            }
-
-            .form-check-group {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .form-check-group a {
-                align-self: flex-end;
-            }
-
-            .app-brand-link {
-                flex-direction: column;
-            }
-
-            .app-brand-text {
-                font-size: 1.5rem;
+        @media (prefers-reduced-motion: reduce) {
+            .auth-bg-track,
+            .auth-aurora,
+            .auth-card {
+                animation: none !important;
             }
         }
 
-        @media (max-width: 360px) {
-            .card-body {
-                padding: 1.5rem 1rem;
-            }
+        .d-none {
+            display: none !important;
+        }
 
-            .card-body h4 {
-                font-size: 1.25rem;
+        /* ==========================================================================
+           5. RESPONSIVE MOBILE
+           ========================================================================== */
+        @media (max-width: 520px) {
+            .auth-topbar {
+                padding: 16px;
+            }
+            .auth-status-pill {
+                display: none;
+            }
+            .auth-card {
+                padding: 28px 22px 24px;
+                border-radius: 18px;
             }
         }
     </style>
 </head>
+<body class="auth-page">
 
-<body>
-<!-- Animated background elements -->
-<div class="shape-blob-1"></div>
-<div class="shape-blob-2"></div>
-<div class="shape-blob-3"></div>
-<div class="shine-overlay"></div>
-
-<!-- Content -->
-
-<div class="container-xxl">
-    <div class="authentication-wrapper authentication-basic container-p-y">
-        <div class="authentication-inner">
-            <!-- Register -->
-            <div class="card px-sm-6 px-0">
-                <div class="card-body">
-                    <!-- Logo -->
-                    <div class="app-brand justify-content-center">
-                        <a th:href="index.html" class="app-brand-link gap-2">
-                  <span class="app-brand-logo demo">
-                    <span class="text-primary">
-                      <svg
-                              width="25"
-                              viewBox="0 0 25 42"
-                              version="1.1"
-                              xmlns="http://www.w3.org/2000/svg"
-                              xmlns:xlink="http://www.w3.org/1999/xlink">
-                        <defs>
-                          <path
-                                  d="M13.7918663,0.358365126 L3.39788168,7.44174259 C0.566865006,9.69408886 -0.379795268,12.4788597 0.557900856,15.7960551 C0.68998853,16.2305145 1.09562888,17.7872135 3.12357076,19.2293357 C3.8146334,19.7207684 5.32369333,20.3834223 7.65075054,21.2172976 L7.59773219,21.2525164 L2.63468769,24.5493413 C0.445452254,26.3002124 0.0884951797,28.5083815 1.56381646,31.1738486 C2.83770406,32.8170431 5.20850219,33.2640127 7.09180128,32.5391577 C8.347334,32.0559211 11.4559176,30.0011079 16.4175519,26.3747182 C18.0338572,24.4997857 18.6973423,22.4544883 18.4080071,20.2388261 C17.963753,17.5346866 16.1776345,15.5799961 13.0496516,14.3747546 L10.9194936,13.4715819 L18.6192054,7.984237 L13.7918663,0.358365126 Z"
-                                  id="path-1"></path>
-                          <path
-                                  d="M5.47320593,6.00457225 C4.05321814,8.216144 4.36334763,10.0722806 6.40359441,11.5729822 C8.61520715,12.571656 10.0999176,13.2171421 10.8577257,13.5094407 L15.5088241,14.433041 L18.6192054,7.984237 C15.5364148,3.11535317 13.9273018,0.573395879 13.7918663,0.358365126 C13.5790555,0.511491653 10.8061687,2.3935607 5.47320593,6.00457225 Z"
-                                  id="path-3"></path>
-                          <path
-                                  d="M7.50063644,21.2294429 L12.3234468,23.3159332 C14.1688022,24.7579751 14.397098,26.4880487 13.008334,28.506154 C11.6195701,30.5242593 10.3099883,31.790241 9.07958868,32.3040991 C5.78142938,33.4346997 4.13234973,34 4.13234973,34 C4.13234973,34 2.75489982,33.0538207 2.37032616e-14,31.1614621 C-0.55822714,27.8186216 -0.55822714,26.0572515 -4.05231404e-15,25.8773518 C0.83734071,25.6075023 2.77988457,22.8248993 3.3049379,22.52991 C3.65497346,22.3332504 5.05353963,21.8997614 7.50063644,21.2294429 Z"
-                                  id="path-4"></path>
-                          <path
-                                  d="M20.6,7.13333333 L25.6,13.8 C26.2627417,14.6836556 26.0836556,15.9372583 25.2,16.6 C24.8538077,16.8596443 24.4327404,17 24,17 L14,17 C12.8954305,17 12,16.1045695 12,15 C12,14.5672596 12.1403557,14.1461923 12.4,13.8 L17.4,7.13333333 C18.0627417,6.24967773 19.3163444,6.07059163 20.2,6.73333333 C20.3516113,6.84704183 20.4862915,6.981722 20.6,7.13333333 Z"
-                                  id="path-5"></path>
-                        </defs>
-                        <g id="g-app-brand" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                          <g id="Brand-Logo" transform="translate(-27.000000, -15.000000)">
-                            <g id="Icon" transform="translate(27.000000, 15.000000)">
-                              <g id="Mask" transform="translate(0.000000, 8.000000)">
-                                <mask id="mask-2" fill="white">
-                                  <use xlink:href="#path-1"></use>
-                                </mask>
-                                <use fill="currentColor" xlink:href="#path-1"></use>
-                                <g id="Path-3" mask="url(#mask-2)">
-                                  <use fill="currentColor" xlink:href="#path-3"></use>
-                                  <use fill-opacity="0.2" fill="#FFFFFF" xlink:href="#path-3"></use>
-                                </g>
-                                <g id="Path-4" mask="url(#mask-2)">
-                                  <use fill="currentColor" xlink:href="#path-4"></use>
-                                  <use fill-opacity="0.2" fill="#FFFFFF" xlink:href="#path-4"></use>
-                                </g>
-                              </g>
-                              <g
-                                      id="Triangle"
-                                      transform="translate(19.000000, 11.000000) rotate(-300.000000) translate(-19.000000, -11.000000) ">
-                                <use fill="currentColor" xlink:href="#path-5"></use>
-                                <use fill-opacity="0.2" fill="#FFFFFF" xlink:href="#path-5"></use>
-                              </g>
-                            </g>
-                          </g>
-                        </g>
-                      </svg>
-                    </span>
-                  </span>
-                            <span class="app-brand-text demo text-heading fw-bold">Inventory</span>
-                        </a>
-                    </div>
-                    <!-- /Logo -->
-                    <h4 class="mb-1">Welcome to Inventory! 👋</h4>
-                    <p class="mb-6">Please sign-in to your account and start the adventure</p>
-
-                    <form id="formAuthenication" class="mb-6" th:action="@{/login}" th:object="${user}" method="post">
-                        <!-- Username Field -->
-                        <div class="mb-4">
-                            <label for="formAuthenication" class="form-label">Account or Username</label>
-                            <input
-                                    type="text"
-                                    class="form-control"
-                                    th:field="*{userName}"
-                                    placeholder="Enter your username"
-                                    autofocus />
-                            <p th:if="${#fields.hasErrors('userName')}" th:errors="*{userName}" class="text-danger mt-1"></p>
-                        </div>
-
-                        <!-- Password Field -->
-                        <div class="mb-4 form-password-toggle">
-                            <label class="form-label" for="password">Password</label>
-                            <div class="input-group input-group-merge">
-                                <input
-                                        type="password"
-                                        id="password"
-                                        class="form-control"
-                                        th:field="*{password}"
-                                        placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
-                                        aria-describedby="password" />
-                                <span class="input-group-text cursor-pointer"><i class="icon-base bx bx-hide"></i></span>
-                            </div>
-                            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger mt-1"></p>
-                        </div>
-
-                        <!-- Remember Me & Forgot Password -->
-                        <div class="form-check-group mb-6">
-                            <div class="form-check mb-0">
-                                <input class="form-check-input" type="checkbox" id="remember-me" name="remember-me" />
-                                <label class="form-check-label" for="remember-me"> Remember Me </label>
-                            </div>
-                            <a th:href="@{/forgot-password}" class="text-decoration-none">
-                                Forgot Password?
-                            </a>
-                        </div>
-
-                        <!-- Submit Button -->
-                        <div class="mb-6">
-                            <button class="btn btn-primary d-grid w-100" type="submit">Sign In</button>
-                        </div>
-                    </form>
-
-                    <!-- Registration Link -->
-                    <div class="auth-footer">
-    <p>
-        <span>Don't have an account?</span>
-        <a th:href="@{/register}">Create one</a>
-    </p>
-
-    <div class="divider my-4">
-        <div class="divider-text">hoặc</div>
-    </div>
-
-    <button id="btn-login-google" class="btn btn-outline-primary d-grid w-100" type="button">
-        Đăng nhập bằng Google (Nango)
-    </button>
-
-    <p id="status-message" class="mt-3 mb-0" style="font-weight: 600;"></p>
-</div>
-
-                </div>
+<!-- Nền chuyển động 3 hàng sản phẩm iPhone / Apple + Quầng sáng Aurora -->
+<div id="authParallaxStage" class="auth-bg-stage" aria-hidden="true">
+    <div class="auth-bg-wall">
+        <div class="auth-bg-row">
+            <div class="auth-bg-track">
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-max.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-blue.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/macbook-air-m3.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pink.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/ipad-pro-m4.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-max.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-blue.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/macbook-air-m3.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pink.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/ipad-pro-m4.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro.jpg" alt="" /></div>
             </div>
-            <!-- /Register -->
+        </div>
+        <div class="auth-bg-row is-reverse">
+            <div class="auth-bg-track">
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pro-max.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/ipad-air-m2.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/magsafe-case-16pm.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-max.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/apple-charger-20w.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-blue.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pro-max.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/ipad-air-m2.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/magsafe-case-16pm.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-max.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/apple-charger-20w.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-blue.jpg" alt="" /></div>
+            </div>
+        </div>
+        <div class="auth-bg-row is-fast">
+            <div class="auth-bg-track">
+                <div class="auth-bg-tile"><img src="/assets/img/products/macbook-air-m3.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pink.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/ipad-pro-m4.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pro-max.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/magsafe-case-16pm.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/macbook-air-m3.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pink.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/ipad-pro-m4.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pro-max.jpg" alt="" /></div>
+                <div class="auth-bg-tile"><img src="/assets/img/products/magsafe-case-16pm.jpg" alt="" /></div>
+            </div>
         </div>
     </div>
 </div>
+<div class="auth-aurora is-blue" aria-hidden="true"></div>
+<div class="auth-aurora is-cyan" aria-hidden="true"></div>
+<div class="auth-aurora is-indigo" aria-hidden="true"></div>
+<div class="auth-bg-veil" aria-hidden="true"></div>
 
-<!-- / Content -->
+<!-- Minimal Floating Topbar -->
+<header class="auth-topbar">
+    <div class="auth-brand">
+      <span class="auth-brand-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="14" height="20" x="5" y="2" rx="3" ry="3"/>
+          <path d="M10 5h4"/>
+          <path d="M12 18h.01"/>
+        </svg>
+      </span>
+        <div>
+            <div class="auth-brand-name">Inventory Pro</div>
+            <div class="auth-brand-tag">Apple &amp; iPhone Warehouse Suite</div>
+        </div>
+    </div>
 
+    <span class="auth-status-pill">
+      <span class="auth-live-dot" aria-hidden="true"></span>
+      APPLE WAREHOUSE &middot; ONLINE
+    </span>
+</header>
 
+<!-- Single Centered Elevated Login Card -->
+<main class="auth-center">
+    <section class="auth-card" aria-label="Đăng nhập hệ thống">
+        <div class="auth-card-head">
+            <div class="auth-emblem" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="20" x="5" y="2" rx="3" ry="3"/>
+                    <path d="M10 5h4"/>
+                    <path d="M12 18h.01"/>
+                </svg>
+            </div>
+            <span class="auth-portal-chip">APPLE WAREHOUSE PORTAL</span>
+            <h1 class="auth-title">Đăng nhập hệ thống</h1>
+            <p class="auth-sub">
+                Điều phối nhập xuất, kiểm kê thực tế và cảnh báo tồn kho thiết bị Apple.
+            </p>
+        </div>
 
-<!-- Core JS -->
+        <!-- Backend Error Message -->
+        <div th:if="${error != null}" class="auth-alert" role="alert" aria-live="polite">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="8" y2="12"/>
+                <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            <span th:text="${error}">Tên đăng nhập hoặc mật khẩu không đúng.</span>
+        </div>
 
-<!-- Core JS -->
-<script th:src="@{/assets/vendor/libs/jquery/jquery.js}"></script>
-<script th:src="@{/assets/vendor/libs/popper/popper.js}"></script>
-<script th:src="@{/assets/vendor/js/bootstrap.js}"></script>
-<script th:src="@{/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js}"></script>
-<script th:src="@{/assets/vendor/js/menu.js}"></script>
+        <!-- Client-side Empty Check Alert -->
+        <div id="clientErrorAlert" class="auth-alert d-none" role="alert" aria-live="polite">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="8" y2="12"/>
+                <line x1="12" x2="12.01" y1="16" y2="16"/>
+            </svg>
+            <span id="clientErrorText">Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.</span>
+        </div>
 
-<!-- Main JS -->
-<script th:src="@{/assets/js/main.js}"></script>
+        <form id="formAuthentication" th:action="@{/login}" th:object="${user}" method="post" novalidate>
+            <div class="auth-field">
+                <div class="auth-label-row">
+                    <label for="userName" class="auth-label">Tên đăng nhập</label>
+                </div>
+                <div class="auth-input-wrap">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </span>
+                    <input type="text"
+                           class="auth-input"
+                           id="userName"
+                           th:field="*{userName}"
+                           placeholder="Nhập tài khoản nhân viên"
+                           autocomplete="username"
+                           autofocus
+                           required />
+                </div>
+                <div class="auth-field-error" th:if="${#fields.hasErrors('userName')}" th:errors="*{userName}"></div>
+            </div>
 
-<!-- GitHub widget, không liên quan login -->
-<script async defer src="https://buttons.github.io/buttons.js"></script>
+            <div class="auth-field">
+                <div class="auth-label-row">
+                    <label for="password" class="auth-label">Mật khẩu</label>
+                    <span id="capsLockHint" class="auth-capslock d-none" aria-live="polite">Đang bật Caps Lock</span>
+                </div>
+                <div class="auth-input-wrap">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+                    <input type="password"
+                           id="password"
+                           class="auth-input has-toggle"
+                           th:field="*{password}"
+                           placeholder="Nhập mật khẩu của bạn"
+                           autocomplete="current-password"
+                           required />
+                    <button class="auth-eye-btn"
+                            type="button"
+                            id="togglePassword"
+                            aria-label="Hiện mật khẩu"
+                            aria-pressed="false">
+                        <svg id="eyeShowIcon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg id="eyeHideIcon" class="d-none" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+                            <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+                            <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+                            <path d="m2 2 20 20"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="auth-field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            </div>
 
-<script type="module">
-    const NANGO_PUBLIC_KEY = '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';
-    const NANGO_INTEGRATION_ID = 'google'; // Đổi thành 'google-test' nếu đó là Integration ID trong Nango Dashboard
-    const NANGO_CONNECTION_ID = 'user-test-123';
-    const NANGO_SDK_URL = 'https://cdn.jsdelivr.net/npm/@nangohq/frontend@0.70.6/+esm';
+            <button id="btnSubmitLogin" class="auth-submit-btn" type="submit">
+                <span>Đăng nhập hệ thống</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                </svg>
+            </button>
+        </form>
 
-    let nango = null;
+        <div class="auth-security-note">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>
+          Bảo mật mật khẩu chuẩn <strong>BCrypt</strong> &amp; phân quyền theo vai trò.
+        </span>
+        </div>
+    </section>
 
-    function setStatus(element, message, color) {
-        if (!element) return;
-        element.textContent = message;
-        element.style.color = color;
-    }
+    <div class="auth-trust-row">
+        <span class="auth-trust-item"><span class="auth-live-dot" aria-hidden="true"></span>Đồng bộ tồn kho theo SKU</span>
+        <span class="auth-trust-item"><span class="auth-live-dot" aria-hidden="true"></span>Kiểm soát nhập xuất ACID</span>
+        <span class="auth-trust-item"><span class="auth-live-dot" aria-hidden="true"></span>Cảnh báo tồn tối thiểu</span>
+    </div>
+</main>
 
-    function generateParticles() {
-        const particleIcons = ['📦', '📫', '📊', '🚚', '📈', '💼', '🏭', '📋'];
+<footer class="auth-footer">
+    &copy; 2026 Inventory Pro &middot; Cần cấp tài khoản hoặc đặt lại mật khẩu? Liên hệ Quản trị viên hệ thống.
+</footer>
 
-        document.querySelectorAll('.particle').forEach(function(particle) {
-            particle.remove();
-        });
+<script>
+    (function () {
+        var toggleBtn = document.getElementById('togglePassword');
+        var userInput = document.getElementById('userName');
+        var passwordInput = document.getElementById('password');
+        var showIcon = document.getElementById('eyeShowIcon');
+        var hideIcon = document.getElementById('eyeHideIcon');
+        var capsHint = document.getElementById('capsLockHint');
+        var form = document.getElementById('formAuthentication');
+        var submitBtn = document.getElementById('btnSubmitLogin');
+        var clientAlert = document.getElementById('clientErrorAlert');
+        var clientAlertText = document.getElementById('clientErrorText');
+        var defaultBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+        var isCapsLockOn = false;
 
-        for (let i = 0; i < 8; i++) {
-            const particle = document.createElement('div');
-            const randomIcon = particleIcons[Math.floor(Math.random() * particleIcons.length)];
-            const randomLeft = Math.random() * 100;
-            const randomDelay = Math.random() * 5;
-            const randomDuration = 8 + Math.random() * 4;
-
-            particle.className = 'particle';
-            particle.style.left = randomLeft + '%';
-            particle.style.top = '-50px';
-            particle.style.animation = 'float-particle ' + randomDuration + 's linear infinite';
-            particle.style.animationDelay = randomDelay + 's';
-            particle.style.opacity = Math.random() * 0.15 + 0.05;
-            particle.textContent = randomIcon;
-
-            document.body.appendChild(particle);
-        }
-    }
-
-    function onReady(callback) {
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', callback);
-        } else {
-            callback();
-        }
-    }
-
-    onReady(function() {
-        generateParticles();
-
-        const passwordField = document.getElementById('password');
-        const toggleBtn = document.querySelector('.form-password-toggle .input-group-text');
-        const btnLoginGoogle = document.getElementById('btn-login-google');
-        const statusMessage = document.getElementById('status-message');
-
-        if (toggleBtn && passwordField) {
-            toggleBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-
-                if (passwordField.type === 'password') {
-                    passwordField.type = 'text';
-                    toggleBtn.innerHTML = '<i class="icon-base bx bx-show"></i>';
-                } else {
-                    passwordField.type = 'password';
-                    toggleBtn.innerHTML = '<i class="icon-base bx bx-hide"></i>';
+        // 1. Ẩn / hiện mật khẩu + cập nhật trạng thái accessibility
+        if (toggleBtn && passwordInput) {
+            toggleBtn.addEventListener('click', function () {
+                var showPlain = passwordInput.getAttribute('type') === 'password';
+                passwordInput.setAttribute('type', showPlain ? 'text' : 'password');
+                toggleBtn.setAttribute('aria-pressed', String(showPlain));
+                toggleBtn.setAttribute('aria-label', showPlain ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+                if (showIcon && hideIcon) {
+                    showIcon.classList.toggle('d-none', showPlain);
+                    hideIcon.classList.toggle('d-none', !showPlain);
                 }
             });
         }
 
-        if (!btnLoginGoogle) {
-            console.error('Không tìm thấy #btn-login-google');
-            return;
+        // 2. Nhận diện Caps Lock xuyên suốt cả trang (báo ngay khi vừa focus vào ô mật khẩu)
+        function updateCapsLockState(e) {
+            if (e && typeof e.getModifierState === 'function') {
+                isCapsLockOn = e.getModifierState('CapsLock');
+            }
+            if (capsHint && document.activeElement === passwordInput) {
+                capsHint.classList.toggle('d-none', !isCapsLockOn);
+            }
         }
 
-        btnLoginGoogle.disabled = true;
-        setStatus(statusMessage, 'Đang tải Nango SDK...', '#718096');
+        window.addEventListener('keydown', updateCapsLockState);
+        window.addEventListener('keyup', updateCapsLockState);
 
-        import(NANGO_SDK_URL)
-            .then(function(module) {
-                const Nango = module.default;
-                nango = new Nango({
-                    publicKey: NANGO_PUBLIC_KEY, // Sửa lại: Dùng trực tiếp biến đã khai báo ở trên cùng
-                    debug: true
-                });
+        if (passwordInput && capsHint) {
+            passwordInput.addEventListener('focus', function () {
+                capsHint.classList.toggle('d-none', !isCapsLockOn);
+            });
+            passwordInput.addEventListener('blur', function () {
+                capsHint.classList.add('d-none');
+            });
+        }
 
-                btnLoginGoogle.disabled = false;
-                setStatus(statusMessage, '', '');
-                console.log('Nango SDK đã sẵn sàng');
-            })
-            .catch(function(error) {
-                console.error('Không tải được Nango SDK:', error);
-                setStatus(statusMessage, 'Không tải được Nango SDK. Kiểm tra CDN hoặc mạng.', '#e53e3e');
-            })
-            .catch(function(error) {
-                console.error('Không tải được Nango SDK:', error);
-                setStatus(statusMessage, 'Không tải được Nango SDK. Kiểm tra CDN hoặc mạng.', '#e53e3e');
+        // 3. Kiểm tra nhanh trước khi gửi form (tránh xoay spinner vô ích nếu để trống)
+        function clearInvalid(input) {
+            if (input) input.classList.remove('is-invalid');
+            if (clientAlert) clientAlert.classList.add('d-none');
+        }
+
+        if (userInput) userInput.addEventListener('input', function () { clearInvalid(userInput); });
+        if (passwordInput) passwordInput.addEventListener('input', function () { clearInvalid(passwordInput); });
+
+        if (form && submitBtn) {
+            form.addEventListener('submit', function (e) {
+                var uVal = userInput ? userInput.value.trim() : '';
+                var pVal = passwordInput ? passwordInput.value : '';
+
+                if (!uVal || !pVal) {
+                    e.preventDefault();
+                    if (clientAlert && clientAlertText) {
+                        clientAlertText.textContent = !uVal
+                            ? 'Vui lòng nhập tên đăng nhập.'
+                            : 'Vui lòng nhập mật khẩu.';
+                        clientAlert.classList.remove('d-none');
+                    }
+                    if (!uVal && userInput) {
+                        userInput.classList.add('is-invalid');
+                        userInput.focus();
+                    } else if (passwordInput) {
+                        passwordInput.classList.add('is-invalid');
+                        passwordInput.focus();
+                    }
+                    return;
+                }
+
+                if (userInput) userInput.value = uVal;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="auth-spinner" aria-hidden="true"></span><span>Đang xác thực...</span>';
             });
 
-        btnLoginGoogle.addEventListener('click', async function(e) {
-            e.preventDefault();
+            // Khôi phục trạng thái nút khi người dùng bấm Back trên trình duyệt
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = defaultBtnHtml;
+                }
+            });
+        }
 
-            if (!nango) {
-                setStatus(statusMessage, 'Nango SDK chưa sẵn sàng, vui lòng thử lại.', '#e53e3e');
-                return;
-            }
-
-            setStatus(statusMessage, 'Đang mở cửa sổ xác thực...', '#2980b9');
-
-            try {
-                const result = await nango.auth(NANGO_INTEGRATION_ID, NANGO_CONNECTION_ID, {
-                    detectClosedAuthWindow: true
+        // 4. Hiệu ứng chiều sâu Parallax 3D nhẹ theo con trỏ chuột trên tường sản phẩm
+        var parallaxStage = document.getElementById('authParallaxStage');
+        if (parallaxStage && window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            var rafId = null;
+            window.addEventListener('mousemove', function (e) {
+                if (rafId) return;
+                rafId = window.requestAnimationFrame(function () {
+                    var xRatio = (e.clientX / window.innerWidth) - 0.5;
+                    var yRatio = (e.clientY / window.innerHeight) - 0.5;
+                    parallaxStage.style.transform = 'translate3d(' + (-xRatio * 20).toFixed(1) + 'px, ' + (-yRatio * 14).toFixed(1) + 'px, 0)';
+                    rafId = null;
                 });
-
-                console.log('Xác thực Nango thành công:', result);
-                setStatus(statusMessage, 'Xác thực thành công! Đang vào hệ thống...', '#16a085');
-
-                // window.location.href = '/dashboard';
-            } catch (error) {
-                console.error('Lỗi Nango:', error);
-                setStatus(statusMessage, 'Đăng nhập bị hủy hoặc gặp lỗi.', '#e53e3e');
-            }
-        });
-    });
+            }, { passive: true });
+        }
+    })();
 </script>
 </body>
 </html>
-

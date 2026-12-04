@@ -45,6 +45,10 @@ public class Invoice {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
     private ProductInfo product;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id", foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    private Supplier supplier;
 @Transient
 @DateTimeFormat(pattern = "yyyy-MM-dd")
 private Date Fromdate;
@@ -138,6 +142,22 @@ private Date Todate;
 
     public void setUpdateDate(Instant updateDate) {
         this.updateDate = updateDate;
+    }
+
+    public Supplier getSupplier() {
+        return supplier;
+    }
+
+    public void setSupplier(Supplier supplier) {
+        this.supplier = supplier;
+    }
+
+    @Transient
+    public BigDecimal getTotalAmount() {
+        if (price == null || qty == null) {
+            return BigDecimal.ZERO;
+        }
+        return price.multiply(BigDecimal.valueOf(qty));
     }
 
 }

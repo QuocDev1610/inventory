@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+<head>
+  <title>Hồ sơ &amp; Đổi mật khẩu</title>
+</head>
+<body>
+  <div layout:fragment="content">
+    <div class="ui-page-header">
+      <div>
+        <h1 class="ui-page-title">Tài khoản của tôi</h1>
+        <p class="ui-page-subtitle">Cập nhật thông tin cá nhân và thay đổi mật khẩu đăng nhập an toàn.</p>
+      </div>
+      <div class="ui-page-actions">
+        <a th:href="@{/dashboard}" class="btn btn-ui-secondary">&larr; Về bảng điều khiển</a>
+      </div>
+    </div>
+
+    <!-- Account Banner -->
+    <div class="card ui-card mb-4">
+      <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <span class="ui-avatar ui-avatar-lg"
+              th:text="${profileUser.name != null and !#strings.isEmpty(profileUser.name)} ? ${#strings.substring(profileUser.name, 0, 1)} : 'U'">U</span>
+        <div class="flex-grow-1">
+          <div class="h5 fw-bold mb-1" th:text="${profileUser.name}">Người dùng</div>
+          <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+            <span class="font-monospace" th:text="'@' + ${profileUser.userName}">@username</span>
+            <span>&middot;</span>
+            <span th:text="${profileUser.email}">email@company.com</span>
+            <span th:if="${session.roleName != null}" class="ui-badge ui-badge-primary ms-1"
+                  th:text="${session.roleName.roleName}">Quản trị viên</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Update Personal Info -->
+      <div class="col-12 col-lg-6">
+        <div class="card ui-card h-100">
+          <div class="card-header">
+            <h2 class="h6 fw-semibold mb-0">Thông tin cá nhân</h2>
+          </div>
+          <div class="card-body p-4">
+            <form th:action="@{/profile/update}" method="post" class="d-flex flex-column gap-3">
+              <div>
+                <label class="form-label">Tên đăng nhập</label>
+                <input type="text" class="form-control font-monospace" th:value="${profileUser.userName}" readonly />
+              </div>
+              <div>
+                <label for="profileName" class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                <input type="text" id="profileName" name="name" class="form-control"
+                       th:value="${profileUser.name}" required />
+              </div>
+              <div>
+                <label for="profileEmail" class="form-label">Địa chỉ Email <span class="text-danger">*</span></label>
+                <input type="email" id="profileEmail" name="email" class="form-control"
+                       th:value="${profileUser.email}" required />
+              </div>
+              <div class="pt-2">
+                <button type="submit" class="btn btn-primary">Cập nhật hồ sơ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="col-12 col-lg-6">
+        <div class="card ui-card h-100">
+          <div class="card-header">
+            <h2 class="h6 fw-semibold mb-0">Đổi mật khẩu</h2>
+          </div>
+          <div class="card-body p-4">
+            <form th:action="@{/profile/change-password}" method="post" class="d-flex flex-column gap-3">
+              <div>
+                <label for="currentPassword" class="form-label">Mật khẩu hiện tại <span class="text-danger">*</span></label>
+                <input type="password" id="currentPassword" name="currentPassword" class="form-control"
+                       autocomplete="current-password" required />
+              </div>
+              <div>
+                <label for="newPassword" class="form-label">Mật khẩu mới (tối thiểu 6 ký tự) <span class="text-danger">*</span></label>
+                <input type="password" id="newPassword" name="newPassword" minlength="6" class="form-control"
+                       autocomplete="new-password" required />
+              </div>
+              <div>
+                <label for="confirmPassword" class="form-label">Xác nhận mật khẩu mới <span class="text-danger">*</span></label>
+                <input type="password" id="confirmPassword" name="confirmPassword" minlength="6" class="form-control"
+                       autocomplete="new-password" required />
+              </div>
+              <div class="pt-2">
+                <button type="submit" class="btn btn-primary">Lưu mật khẩu mới</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

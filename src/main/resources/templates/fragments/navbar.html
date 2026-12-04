@@ -1,101 +1,127 @@
-<nav
-        class="layout-navbar container-xxl navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme"
-        id="layout-navbar"
-        th:fragment="navbar">
-    <div class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none">
-        <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)">
-            <i class="icon-base bx bx-menu icon-md"></i>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="layout-navbar navbar navbar-expand-xl align-items-center bg-navbar-theme app-topbar-full"
+     id="layout-navbar" th:fragment="navbar">
+  <!-- Mobile Sidebar Toggle -->
+  <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+    <a class="nav-item nav-link px-0 me-xl-2 d-inline-flex align-items-center" href="javascript:void(0)" aria-label="Mở menu">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" x2="20" y1="12" y2="12"/>
+        <line x1="4" x2="20" y1="6" y2="6"/>
+        <line x1="4" x2="20" y1="18" y2="18"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="navbar-nav-right d-flex align-items-center justify-content-between flex-grow-1" id="navbar-collapse">
+    <!-- Left Breadcrumb -->
+    <div class="d-flex align-items-center gap-2 small text-muted">
+      <a th:href="@{/dashboard}" class="text-muted text-decoration-none d-none d-sm-inline">Trang chủ</a>
+      <span class="text-muted d-none d-sm-inline">/</span>
+      <span id="uiBreadcrumbCurrent" class="fw-semibold text-body">Bảng điều khiển</span>
+    </div>
+
+    <!-- Right Controls: AI Icon Toggle + Low-stock Bell + User Menu -->
+    <ul class="navbar-nav flex-row align-items-center ms-auto gap-2">
+      <!-- Nút Trợ lý AI rõ ràng trên Topbar -->
+      <li class="nav-item">
+        <button id="uiAiFab"
+                type="button"
+                class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                title="Mở Trợ lý AI"
+                aria-label="Mở Trợ lý AI"
+                aria-expanded="false"
+                aria-controls="uiAiDrawer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8V4H8"/>
+            <rect width="16" height="12" x="4" y="8" rx="2"/>
+            <path d="M2 14h2"/>
+            <path d="M20 14h2"/>
+            <path d="M15 13v2"/>
+            <path d="M9 13v2"/>
+          </svg>
+          <span>Trợ lý AI</span>
+        </button>
+      </li>
+
+      <!-- Chuông cảnh báo tồn kho thấp -->
+      <li class="nav-item">
+        <a th:href="@{/stock-alert/list}" class="ui-bell-btn" title="Cảnh báo tồn kho thấp" aria-label="Cảnh báo tồn kho thấp">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span id="uiNavbarAlertCount" class="ui-bell-badge d-none">0</span>
         </a>
-    </div>
+      </li>
 
-    <div class="navbar-nav-right d-flex align-items-center justify-content-end" id="navbar-collapse">
-        <!-- Search -->
-        <div class="navbar-nav align-items-center me-auto">
-            <div class="nav-item d-flex align-items-center">
-                <span class="w-px-22 h-px-22"><i class="icon-base bx bx-search icon-md"></i></span>
-                <input
-                        type="text"
-                        class="form-control border-0 shadow-none ps-1 ps-sm-2 d-md-block d-none"
-                        placeholder="Search..."
-                        aria-label="Search..." />
-            </div>
-        </div>
-        <!-- /Search -->
+      <!-- Menu tài khoản -->
+      <li class="nav-item navbar-dropdown dropdown-user dropdown">
+        <a class="nav-link dropdown-toggle hide-arrow ui-user-trigger d-flex align-items-center gap-2"
+           href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false">
+          <span class="ui-avatar"
+                th:text="${session.userinf != null and session.userinf.name != null and !#strings.isEmpty(session.userinf.name)} ? ${#strings.substring(session.userinf.name, 0, 1)} : 'U'">U</span>
+          <span class="d-none d-sm-flex flex-column text-start lh-sm">
+            <span class="fw-semibold text-body small"
+                  th:text="${session.userinf != null} ? ${session.userinf.name} : 'Người dùng'">Người dùng</span>
+            <span class="text-muted ui-micro-text"
+                  th:text="${session.userinf != null} ? '@' + ${session.userinf.userName} : '@guest'">@user</span>
+          </span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted d-none d-sm-inline">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </a>
 
-        <ul class="navbar-nav flex-row align-items-center ms-md-auto">
-            <!-- Place this tag where you want the button to render. -->
-            <li class="nav-item lh-1 me-4">
-                <a
-                        class="github-button"
-                        href="https://github.com/themeselection/sneat-bootstrap-html-admin-template-free"
-                        data-icon="octicon-star"
-                        data-size="large"
-                        data-show-count="true"
-                        aria-label="Star themeselection/sneat-html-admin-template-free on GitHub"
-                >Star</a
-                >
-            </li>
-
-            <!-- User -->
-            <li class="nav-item navbar-dropdown dropdown-user dropdown">
-                <a
-                        class="nav-link dropdown-toggle hide-arrow p-0"
-                        href="javascript:void(0);"
-                        data-bs-toggle="dropdown">
-                    <div class="avatar avatar-online">
-                        <img src="/assets/img/avatars/1.png" alt class="w-px-40 h-auto rounded-circle" />
-                    </div>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                        <a class="dropdown-item" href="#">
-                            <div class="d-flex">
-                                <div class="flex-shrink-0 me-3">
-                                    <div class="avatar avatar-online">
-                                        <img src="/assets/img/avatars/1.png" alt class="w-px-40 h-auto rounded-circle" />
-                                    </div>
-                                </div>
-                                <div class="flex-grow-1" >
-                                    <h6 class="mb-0" th:text="${session.userinf.getName()}"> admin</h6>
-                                    <small class="text-body-secondary " th:text="${session.roleName.getRoleName()}">Admin</small>
-                                </div>
-                            </div>
-                        </a>
-                    </li>
-                    <li>
-                        <div class="dropdown-divider my-1"></div>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="#">
-                            <i class="icon-base bx bx-user icon-md me-3"></i><span>My Profile</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="#">
-                            <i class="icon-base bx bx-cog icon-md me-3"></i><span>Settings</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="#">
-                    <span class="d-flex align-items-center align-middle">
-                      <i class="flex-shrink-0 icon-base bx bx-credit-card icon-md me-3"></i
-                      ><span class="flex-grow-1 align-middle">Billing Plan</span>
-                      <span class="flex-shrink-0 badge rounded-pill bg-danger">4</span>
-                    </span>
-                        </a>
-                    </li>
-                    <li>
-                        <div class="dropdown-divider my-1"></div>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" th:href="@{/logout}">
-                            <i class="icon-base bx bx-power-off icon-md me-3"></i><span>Log Out</span>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            <!--/ User -->
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+          <li class="px-3 py-2 border-bottom">
+            <div class="fw-semibold small text-body"
+                 th:text="${session.userinf != null} ? ${session.userinf.name} : 'Tài khoản'">Tài khoản</div>
+            <div class="text-muted small"
+                 th:text="${session.roleName != null} ? ${session.roleName.roleName} : 'Thành viên'">Thành viên</div>
+          </li>
+          <li>
+            <a class="dropdown-item d-flex align-items-center gap-2 py-2" th:href="@{/profile}">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M20 21a8 8 0 0 0-16 0"/>
+              </svg>
+              <span>Hồ sơ &amp; Đổi mật khẩu</span>
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item d-flex align-items-center gap-2 py-2" th:href="@{/dashboard}">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="7" height="9" x="3" y="3" rx="1"/>
+                <rect width="7" height="5" x="14" y="3" rx="1"/>
+                <rect width="7" height="9" x="14" y="12" rx="1"/>
+                <rect width="7" height="5" x="3" y="16" rx="1"/>
+              </svg>
+              <span>Bảng điều khiển</span>
+            </a>
+          </li>
+          <li><hr class="dropdown-divider my-1" /></li>
+          <li>
+            <a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" th:href="@{/logout}">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" x2="9" y1="12" y2="12"/>
+              </svg>
+              <span>Đăng xuất</span>
+            </a>
+          </li>
         </ul>
-    </div>
+      </li>
+    </ul>
+  </div>
 </nav>
-
+</body>
+</html>

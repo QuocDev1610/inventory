@@ -35,6 +35,9 @@ public class ProductInfo {
     @Column(name = "img_url", nullable = false, length = 200)
     private String imgUrl;
 
+    @Column(name = "min_stock")
+    private Integer minStock;
+
     @ColumnDefault("1")
     @Column(name = "active_flag", nullable = false)
     private Integer activeFlag;
@@ -159,5 +162,18 @@ public class ProductInfo {
 
     public void setMultipartFile(MultipartFile multipartFile) {
         this.multipartFile = multipartFile;
+    }
+
+    public Integer getMinStock() {
+        return minStock;
+    }
+
+    public void setMinStock(Integer minStock) {
+        this.minStock = minStock;
+    }
+
+    @Transient
+    public int getEffectiveMinStock() {
+        return (minStock != null && minStock >= 0) ? minStock : 10;
     }
 }

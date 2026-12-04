@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+<head>
+  <title>Kiểm kê &amp; điều chỉnh tồn kho</title>
+</head>
+<body>
+  <div layout:fragment="content">
+    <div class="ui-page-header">
+      <div>
+        <h1 class="ui-page-title">Kiểm kê &amp; Điều chỉnh tồn kho</h1>
+        <p class="ui-page-subtitle">Đối chiếu tồn hệ thống với kiểm đếm thực tế và tự động cân bằng số lượng tồn.</p>
+      </div>
+      <div class="ui-page-actions">
+        <a th:href="@{/stock-check/add}" class="btn btn-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"/>
+            <path d="M5 12h14"/>
+          </svg>
+          Tạo phiếu kiểm kê
+        </a>
+      </div>
+    </div>
+
+    <div class="card ui-card ui-filter-card mb-4">
+      <div class="card-body">
+        <form th:action="@{/stock-check/list/1}" method="get" class="row g-3 align-items-end">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <label for="filterCode" class="form-label">Mã kiểm kê</label>
+            <input type="text" id="filterCode" name="code" class="form-control"
+                   th:value="${searchForm?.code}" placeholder="VD: KK-..." />
+          </div>
+          <div class="col-12 col-sm-6 col-lg-4">
+            <label for="filterProductName" class="form-label">Tên sản phẩm</label>
+            <input type="text" id="filterProductName" name="product.name" class="form-control"
+                   th:value="${searchForm?.product?.name}" placeholder="Nhập tên sản phẩm..." />
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <label for="filterReason" class="form-label">Lý do điều chỉnh</label>
+            <input type="text" id="filterReason" name="reason" class="form-control"
+                   th:value="${searchForm?.reason}" placeholder="Hư hỏng, thất thoát, kiểm định kỳ..." />
+          </div>
+          <div class="col-12 col-sm-6 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Tìm kiếm</button>
+            <a th:href="@{/stock-check/list/1}" class="btn btn-ui-secondary" title="Xóa bộ lọc" aria-label="Xóa bộ lọc">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card ui-card ui-table-card">
+      <div class="table-responsive">
+        <table class="table ui-table align-middle">
+          <thead>
+            <tr>
+              <th class="col-w-idx">#</th>
+              <th class="col-w-code">Mã phiếu</th>
+              <th>Sản phẩm</th>
+              <th class="text-end col-w-qty">Hệ thống</th>
+              <th class="text-end col-w-qty">Thực tế</th>
+              <th class="text-center col-w-qty">Chênh lệch</th>
+              <th>Lý do &amp; Người kiểm</th>
+              <th class="col-w-date">Ngày kiểm</th>
+              <th class="text-end col-w-actions">Xem</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="item, iter : ${checks}">
+              <td class="ui-num text-muted" th:text="${paging.offset + iter.index + 1}">1</td>
+              <td><span class="ui-code-badge" th:text="${item.code}">KK-001</span></td>
+              <td class="fw-semibold" th:text="${item.product != null} ? ${item.product.name} : '—'">Sản phẩm</td>
+              <td class="text-end ui-num text-muted" th:text="${item.systemQty}">0</td>
+              <td class="text-end ui-num fw-semibold" th:text="${item.actualQty}">0</td>
+              <td class="text-center ui-num">
+                <span class="ui-badge"
+                      th:classappend="${item.differenceQty > 0} ? 'ui-badge-success' : (${item.differenceQty < 0} ? 'ui-badge-danger' : 'ui-badge-neutral')"
+                      th:text="${item.differenceQty > 0} ? '+' + ${item.differenceQty} : ${item.differenceQty}">0</span>
+              </td>
+              <td>
+                <div th:text="${item.reason != null and !#strings.isEmpty(item.reason)} ? ${item.reason} : 'Kiểm kê định kỳ'">Kiểm kê</div>
+                <div class="small text-muted" th:text="${item.checkedBy != null} ? ${item.checkedBy} : '—'">Admin</div>
+              </td>
+              <td class="ui-num small text-muted"
+                  th:text="${item.checkDate != null} ? ${#temporals.format(item.checkDate, 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+              <td class="text-end">
+                <a th:href="@{/stock-check/view/{id}(id=${item.id})}" class="ui-icon-btn is-view" title="Xem chi tiết" aria-label="Xem chi tiết">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </a>
+              </td>
+            </tr>
+
+            <tr th:if="${checks == null or #lists.isEmpty(checks)}">
+              <td colspan="9">
+                <div class="ui-empty-state">
+                  <div class="fw-semibold text-body mb-1">Chưa có phiếu kiểm kê kho nào</div>
+                  <div class="small mb-3">Tạo phiếu kiểm kê để điều chỉnh sai lệch tồn kho thực tế và ghi lịch sử kiểm toán.</div>
+                  <a th:href="@{/stock-check/add}" class="btn btn-sm btn-primary">+ Tạo phiếu kiểm kê</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ui-table-footer" th:if="${paging != null and paging.totalRows > 0}">
+        <div class="small text-muted ui-num">
+          Trang <span class="fw-semibold text-body" th:text="${paging.currentPage}">1</span> /
+          <span th:text="${paging.totalPages}">1</span> &middot;
+          Tổng <span class="fw-semibold text-body" th:text="${paging.totalRows}">0</span> phiếu kiểm kê
+        </div>
+
+        <nav aria-label="Phân trang kiểm kê" th:if="${paging.totalPages > 1}">
+          <ul class="ui-pagination">
+            <li class="page-item" th:classappend="${paging.currentPage <= 1} ? 'disabled'">
+              <a class="page-link"
+                 th:href="@{/stock-check/list/{page}(page=${paging.previousPage}, code=${searchForm?.code}, 'product.name'=${searchForm?.product?.name}, reason=${searchForm?.reason})}"
+                 aria-label="Trang trước">&lsaquo;</a>
+            </li>
+            <li class="page-item"
+                th:each="p : ${#numbers.sequence(1, paging.totalPages)}"
+                th:classappend="${p == paging.currentPage} ? 'active'">
+              <a class="page-link"
+                 th:text="${p}"
+                 th:href="@{/stock-check/list/{page}(page=${p}, code=${searchForm?.code}, 'product.name'=${searchForm?.product?.name}, reason=${searchForm?.reason})}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${paging.currentPage >= paging.totalPages} ? 'disabled'">
+              <a class="page-link"
+                 th:href="@{/stock-check/list/{page}(page=${paging.nextPage}, code=${searchForm?.code}, 'product.name'=${searchForm?.product?.name}, reason=${searchForm?.reason})}"
+                 aria-label="Trang sau">&rsaquo;</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
