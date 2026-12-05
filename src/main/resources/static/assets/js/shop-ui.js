@@ -2485,10 +2485,124 @@
       if (localStorage.getItem('shop_xmas_snow') === '0') enabled = false;
     } catch (e) {}
 
+    // Pre-bake high-DPI offscreen snow sprites once for silky 60fps rendering
+    function createOrbSprite(iceTint) {
+      var sz = 32;
+      var c = document.createElement('canvas');
+      c.width = sz;
+      c.height = sz;
+      var g = c.getContext('2d');
+      var cx = sz / 2;
+      var grad = g.createRadialGradient(cx, cx, 1, cx, cx, cx - 2);
+      if (iceTint) {
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        grad.addColorStop(0.42, 'rgba(186, 230, 253, 0.78)');
+        grad.addColorStop(0.75, 'rgba(125, 211, 252, 0.24)');
+        grad.addColorStop(1, 'rgba(125, 211, 252, 0)');
+      } else {
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        grad.addColorStop(0.48, 'rgba(226, 238, 252, 0.72)');
+        grad.addColorStop(0.8, 'rgba(148, 163, 184, 0.16)');
+        grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+      }
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(cx, cx, cx - 2, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    }
+
+    function createCrystalSprite(variant) {
+      var sz = 44;
+      var c = document.createElement('canvas');
+      c.width = sz;
+      c.height = sz;
+      var g = c.getContext('2d');
+      var cx = sz / 2;
+      var arm = 16;
+
+      // Soft frosted halo behind crystal so it remains delicately visible on light & dark sections
+      var halo = g.createRadialGradient(cx, cx, 1, cx, cx, cx - 2);
+      halo.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+      halo.addColorStop(0.55, 'rgba(186, 230, 253, 0.22)');
+      halo.addColorStop(1, 'rgba(186, 230, 253, 0)');
+      g.fillStyle = halo;
+      g.beginPath();
+      g.arc(cx, cx, cx - 2, 0, Math.PI * 2);
+      g.fill();
+
+      g.translate(cx, cx);
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+
+      // Subtle cool shadow outline for contrast on white cards
+      g.strokeStyle = 'rgba(100, 145, 195, 0.36)';
+      g.lineWidth = 2.6;
+      for (var k = 0; k < 6; k++) {
+        g.save();
+        g.rotate((k * Math.PI) / 3);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -arm);
+        g.moveTo(0, -arm * 0.56);
+        g.lineTo(-4.4, -arm * 0.8);
+        g.moveTo(0, -arm * 0.56);
+        g.lineTo(4.4, -arm * 0.8);
+        if (variant === 1) {
+          g.moveTo(0, -arm * 0.3);
+          g.lineTo(-3.2, -arm * 0.48);
+          g.moveTo(0, -arm * 0.3);
+          g.lineTo(3.2, -arm * 0.48);
+        }
+        g.stroke();
+        g.restore();
+      }
+
+      // Crisp bright icy-white crystal core
+      g.strokeStyle = variant === 1 ? 'rgba(240, 249, 255, 0.98)' : 'rgba(255, 255, 255, 0.98)';
+      g.lineWidth = 1.45;
+      for (var i = 0; i < 6; i++) {
+        g.save();
+        g.rotate((i * Math.PI) / 3);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -arm);
+        g.moveTo(0, -arm * 0.56);
+        g.lineTo(-4.4, -arm * 0.8);
+        g.moveTo(0, -arm * 0.56);
+        g.lineTo(4.4, -arm * 0.8);
+        if (variant === 1) {
+          g.moveTo(0, -arm * 0.3);
+          g.lineTo(-3.2, -arm * 0.48);
+          g.moveTo(0, -arm * 0.3);
+          g.lineTo(3.2, -arm * 0.48);
+        }
+        g.stroke();
+        g.restore();
+      }
+
+      // Center diamond highlight
+      g.fillStyle = '#FFFFFF';
+      g.beginPath();
+      g.arc(0, 0, 1.9, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    }
+
+    var sprites = {
+      orbWhite: createOrbSprite(false),
+      orbIce: createOrbSprite(true),
+      crystalA: createCrystalSprite(0),
+      crystalB: createCrystalSprite(1)
+    };
+
     var width = 0;
     var height = 0;
     var flakes = [];
     var rafId = null;
+    var gustTime = 0;
+    var pointerBreeze = 0;
+    var targetBreeze = 0;
 
     function resize() {
       width = window.innerWidth;
@@ -2500,18 +2614,40 @@
     }
 
     function seedFlakes() {
-      var count = width < 768 ? 22 : 42;
+      var isMobile = width < 768;
+      var total = isMobile ? 34 : 68;
       flakes = [];
-      for (var i = 0; i < count; i++) {
+      for (var i = 0; i < total; i++) {
+        // 3 depth layers: 0 = far mist (45%), 1 = mid ice glow (33%), 2 = foreground rotating 6-point crystal (22%)
+        var roll = Math.random();
+        var layer = roll < 0.45 ? 0 : (roll < 0.78 ? 1 : 2);
+        var size = layer === 0
+          ? (4.5 + Math.random() * 3.5)
+          : (layer === 1 ? (7.5 + Math.random() * 5.0) : (12.5 + Math.random() * 7.5));
+        var vy = layer === 0
+          ? (0.35 + Math.random() * 0.4)
+          : (layer === 1 ? (0.65 + Math.random() * 0.55) : (0.95 + Math.random() * 0.75));
+        var sprite = layer === 2
+          ? (i % 2 === 0 ? sprites.crystalA : sprites.crystalB)
+          : (i % 3 === 0 ? sprites.orbIce : sprites.orbWhite);
+
         flakes.push({
+          layer: layer,
+          sprite: sprite,
           x: Math.random() * width,
           y: Math.random() * height,
-          r: 1.4 + Math.random() * 2.8,
-          vy: 0.45 + Math.random() * 0.95,
-          vx: (Math.random() - 0.5) * 0.45,
+          size: size,
+          vy: vy,
+          vx: (Math.random() - 0.5) * (layer === 2 ? 0.5 : 0.3),
+          swayAmp: 0.25 + Math.random() * (layer === 2 ? 0.65 : 0.4),
+          swaySpeed: 0.009 + Math.random() * 0.014,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.35 + Math.random() * 0.45,
-          tint: i % 5 === 0 ? 'rgba(186, 230, 253,' : 'rgba(255, 255, 255,'
+          shimmerPhase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * (layer === 2 ? 0.024 : 0.008),
+          alpha: layer === 0
+            ? (0.32 + Math.random() * 0.26)
+            : (layer === 1 ? (0.52 + Math.random() * 0.3) : (0.68 + Math.random() * 0.28))
         });
       }
     }
@@ -2522,26 +2658,45 @@
         return;
       }
       ctx.clearRect(0, 0, width, height);
+      gustTime += 0.008;
+      var windGust = Math.sin(gustTime) * 0.35 + Math.sin(gustTime * 0.43) * 0.22;
+      pointerBreeze += (targetBreeze - pointerBreeze) * 0.04;
+      targetBreeze *= 0.96;
+
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
-        f.phase += 0.015;
+        var depthScale = f.layer === 0 ? 0.45 : (f.layer === 1 ? 0.8 : 1.25);
+        f.phase += f.swaySpeed;
+        f.shimmerPhase += 0.028;
+        f.rot += f.rotSpeed;
         f.y += f.vy;
-        f.x += f.vx + Math.sin(f.phase) * 0.35;
-        if (f.y > height + 8) {
-          f.y = -8;
+        f.x += f.vx + Math.sin(f.phase) * f.swayAmp + (windGust + pointerBreeze) * depthScale;
+
+        var pad = f.size + 6;
+        if (f.y > height + pad) {
+          f.y = -pad;
           f.x = Math.random() * width;
         }
-        if (f.x > width + 8) f.x = -8;
-        if (f.x < -8) f.x = width + 8;
+        if (f.x > width + pad) f.x = -pad;
+        if (f.x < -pad) f.x = width + pad;
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = f.tint + f.alpha.toFixed(2) + ')';
-        ctx.shadowColor = 'rgba(148, 163, 184, 0.38)';
-        ctx.shadowBlur = 4;
-        ctx.fill();
+        // Soft fade near bottom edge + delicate crystalline twinkle
+        var edgeFade = f.y > height - 70 ? Math.max(0, (height - f.y) / 70) : 1;
+        var twinkle = 0.78 + 0.22 * Math.sin(f.shimmerPhase);
+        var drawAlpha = Math.max(0.05, Math.min(1, f.alpha * twinkle * edgeFade));
+
+        ctx.globalAlpha = drawAlpha;
+        if (f.layer === 2) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.drawImage(f.sprite, -f.size / 2, -f.size / 2, f.size, f.size);
+          ctx.restore();
+        } else {
+          ctx.drawImage(f.sprite, f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
+        }
       }
-      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
       rafId = window.requestAnimationFrame(step);
     }
 
@@ -2569,6 +2724,13 @@
       resize();
       seedFlakes();
     });
+
+    // Subtle wind breeze following horizontal mouse movement
+    window.addEventListener('pointermove', function (e) {
+      if (!enabled || width <= 0) return;
+      var ratio = (e.clientX / width) - 0.5;
+      targetBreeze = ratio * 0.9;
+    }, { passive: true });
 
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && enabled && !rafId) {
