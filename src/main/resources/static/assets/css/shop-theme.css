@@ -2584,6 +2584,11 @@ html {
   font-weight: 700;
 }
 
+/* Global Flex/Grid Overflow Guard */
+.min-w-0 {
+  min-width: 0 !important;
+}
+
 /* Recently Viewed Strip */
 .shop-recent-section {
   display: none;
@@ -2595,7 +2600,7 @@ html {
 
 .shop-recent-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 0.85rem;
 }
 
@@ -2603,6 +2608,9 @@ html {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   background: #ffffff;
   border: 1px solid var(--shop-border);
   border-radius: 14px;
@@ -2610,6 +2618,20 @@ html {
   text-decoration: none;
   color: var(--shop-ink);
   transition: var(--shop-transition);
+}
+
+.shop-recent-card > div {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.shop-recent-card .text-truncate {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .shop-recent-card:hover {
@@ -2620,13 +2642,12 @@ html {
 }
 
 .shop-recent-card img {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   border-radius: 10px;
   background: var(--shop-media-bg);
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  padding: 4px;
+  object-fit: cover;
+  padding: 0;
   flex-shrink: 0;
 }
 
