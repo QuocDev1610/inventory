@@ -422,7 +422,7 @@ body.shop-body {
 }
 
 .shop-hero-flagship {
-  padding: 2.35rem 2.5rem;
+  padding: 6.35rem 2.5rem 2.35rem;
 }
 
 .shop-hero-grid-bg {
@@ -1232,7 +1232,7 @@ body.shop-body {
 
 @media (max-width: 767.98px) {
   .shop-hero-flagship {
-    padding: 1.55rem 1.25rem;
+    padding: 4.9rem 1.25rem 1.55rem;
   }
   .shop-hero-kpis {
     grid-template-columns: 1fr;
@@ -4786,13 +4786,13 @@ html {
   .shop-santa-bob { animation: none !important; }
 }
 
-/* Animated Santa & Reindeer Sleigh across Hero Banner Sky */
+/* Animated Santa & Reindeer Sleigh across Hero Banner Sky (Illustrated v28) */
 .shop-hero-santa-sky {
   position: absolute;
-  top: 6px;
+  top: 2px;
   left: 0;
   right: 0;
-  height: 76px;
+  height: 126px;
   overflow: hidden;
   pointer-events: none;
   z-index: 1;
@@ -4801,49 +4801,107 @@ html {
 .shop-santa-track {
   position: absolute;
   top: 4px;
-  left: -230px;
+  left: -400px;
   will-change: transform;
-  animation: shopSantaFly 16s linear infinite;
+  animation: shopSantaFly 18s linear infinite;
 }
 
 .shop-santa-bob {
-  animation: shopSantaBob 2.4s ease-in-out infinite alternate;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
-  opacity: 0.92;
+  animation: shopSantaBob 2.2s ease-in-out infinite alternate;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.52));
+  opacity: 0.98;
 }
 
 .shop-santa-svg {
   display: block;
+  width: 380px;
+  height: 112px;
 }
 
+.shop-santa-arm {
+  transform-box: fill-box;
+  transform-origin: 18% 85%;
+  animation: shopSantaWave 1.1s ease-in-out infinite alternate;
+}
+
+.shop-deer-legs-front {
+  transform-box: fill-box;
+  transform-origin: 15% 15%;
+  animation: shopDeerFrontGallop 0.55s ease-in-out infinite alternate;
+}
+
+.shop-deer-legs-back {
+  transform-box: fill-box;
+  transform-origin: 80% 10%;
+  animation: shopDeerBackGallop 0.55s ease-in-out infinite alternate;
+}
+
+.shop-deer-legs-front.is-lead,
+.shop-deer-legs-back.is-lead {
+  animation-delay: 0.22s;
+}
+
+.shop-santa-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shopSparklePulse 1.35s ease-in-out infinite alternate;
+}
+
+.shop-santa-sparkle.is-d2 { animation-delay: 0.45s; }
+.shop-santa-sparkle.is-d3 { animation-delay: 0.9s; }
+
 .shop-rudolph-nose {
-  filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.95));
-  animation: shopRudolphGlow 1.1s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 8px rgba(255, 45, 32, 0.98));
+  animation: shopRudolphGlow 0.95s ease-in-out infinite alternate;
+}
+
+.shop-rudolph-halo {
+  animation: shopRudolphGlow 0.95s ease-in-out infinite alternate;
 }
 
 @keyframes shopSantaFly {
   0% {
-    transform: translateX(0) translateY(8px);
+    transform: translate3d(0, 10px, 0);
     opacity: 0;
   }
-  6% {
-    opacity: 0.95;
+  5% {
+    opacity: 1;
   }
   50% {
-    transform: translateX(calc(55vw + 120px)) translateY(-6px);
+    transform: translate3d(calc(55vw + 210px), -6px, 0);
   }
-  92% {
-    opacity: 0.95;
+  93% {
+    opacity: 1;
   }
   100% {
-    transform: translateX(calc(100vw + 280px)) translateY(6px);
+    transform: translate3d(calc(100vw + 460px), 8px, 0);
     opacity: 0;
   }
 }
 
 @keyframes shopSantaBob {
-  0% { transform: translateY(0px) rotate(-1.5deg); }
-  100% { transform: translateY(-7px) rotate(1.5deg); }
+  0% { transform: translateY(0px) rotate(-1.8deg); }
+  100% { transform: translateY(-8px) rotate(1.8deg); }
+}
+
+@keyframes shopSantaWave {
+  0% { transform: rotate(-10deg); }
+  100% { transform: rotate(12deg); }
+}
+
+@keyframes shopDeerFrontGallop {
+  0% { transform: rotate(-14deg); }
+  100% { transform: rotate(10deg); }
+}
+
+@keyframes shopDeerBackGallop {
+  0% { transform: rotate(12deg); }
+  100% { transform: rotate(-12deg); }
+}
+
+@keyframes shopSparklePulse {
+  0% { opacity: 0.35; transform: scale(0.72) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1.22) rotate(20deg); }
 }
 
 @keyframes shopRudolphGlow {
@@ -4852,9 +4910,12 @@ html {
 }
 
 @media (max-width: 767.98px) {
+  .shop-hero-santa-sky {
+    height: 92px;
+  }
   .shop-santa-svg {
-    width: 155px;
-    height: 43px;
+    width: 260px;
+    height: 77px;
   }
 }
 
