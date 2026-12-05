@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/shop-layout}">
+<head>
+  <title>Thanh toán &amp; Đặt hàng</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <!-- 3-Step Checkout Progress Bar -->
+  <div class="shop-panel p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-md-4">
+        <a th:href="@{/cart}" class="shop-step is-done d-block text-decoration-none">&#10003; 1. Giỏ hàng &amp; Mã ưu đãi</a>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="shop-step is-active">2. Giao nhận &amp; Thanh toán</div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="shop-step">3. Hoàn tất &amp; VietQR</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Xác nhận đặt hàng</h1>
+      <p class="small text-muted mb-0">Điền thông tin giao hàng, áp mã ưu đãi và chọn thanh toán COD hoặc chuyển khoản VietQR.</p>
+    </div>
+    <a th:href="@{/cart}" class="btn-shop-ghost">&larr; Quay lại giỏ hàng</a>
+  </div>
+
+  <form th:action="@{/checkout}" method="post">
+    <input type="hidden" id="hiddenVoucherCode" name="voucherCode" th:value="${voucherCode}" />
+
+    <div class="row g-4">
+      <!-- Left: Shipping & Payment -->
+      <div class="col-12 col-lg-7">
+        <div class="shop-panel p-4 mb-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 class="h6 fw-bold mb-0">1. Thông tin người nhận hàng</h2>
+            <button type="button" class="shop-sample-chip js-fill-checkout-sample"
+                    data-phone="0909123456"
+                    data-address="141 Chiến Thắng, Tân Triều, Thanh Trì, Hà Nội"
+                    data-note="Giao giờ hành chính, hỗ trợ kiểm tra nguyên seal khi nhận máy.">
+              Điền nhanh địa chỉ mẫu
+            </button>
+          </div>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="receiverName" class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+              <input type="text" id="receiverName" name="receiverName" class="form-control"
+                     th:value="${receiverName}" placeholder="Nguyễn Văn A" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="receiverPhone" class="form-label small fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+              <input type="tel" id="receiverPhone" name="receiverPhone" class="form-control shop-mono"
+                     th:value="${receiverPhone}" placeholder="VD: 0909123456" required />
+              <div id="checkoutPhoneFeedback" class="small mt-1"></div>
+            </div>
+            <div class="col-12">
+              <label for="shippingAddress" class="form-label small fw-semibold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+              <input type="text" id="shippingAddress" name="shippingAddress" class="form-control"
+                     th:value="${shippingAddress}" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required />
+            </div>
+            <div class="col-12">
+              <label for="orderNote" class="form-label small fw-semibold">Ghi chú cho cửa hàng / giao hàng</label>
+              <textarea id="orderNote" name="note" rows="2" class="form-control"
+                        th:text="${note}" placeholder="VD: Giao giờ hành chính, xuất hóa đơn điện tử..."></textarea>
+            </div>
+          </div>
+
+          <!-- Interactive Delivery Mode & Optional Company VAT E-Invoice -->
+          <div class="mt-3">
+            <div class="small fw-semibold mb-2">Hình thức nhận hàng</div>
+            <div class="shop-delivery-modes">
+              <button type="button" class="shop-delivery-mode is-active js-checkout-delivery" data-mode="Giao hỏa tốc 2H tận nơi">
+                <span class="fw-semibold">Giao hỏa tốc 2H (Miễn phí)</span>
+                <span class="small text-muted">Đồng kiểm nguyên seal tại nhà</span>
+              </button>
+              <button type="button" class="shop-delivery-mode js-checkout-delivery" data-mode="Nhận tại Showroom Inventory Pro Store">
+                <span class="fw-semibold">Nhận tại Showroom</span>
+                <span class="small text-muted">Hỗ trợ chuyển iCloud &amp; cài máy miễn phí</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-top">
+            <label class="form-check d-inline-flex align-items-center gap-2 small fw-semibold text-dark mb-0" style="cursor:pointer;">
+              <input type="checkbox" id="checkoutVatToggle" class="form-check-input mt-0" />
+              <span>Yêu cầu xuất hóa đơn VAT điện tử cho công ty</span>
+            </label>
+            <div id="checkoutVatFields" class="row g-2 mt-2 d-none">
+              <div class="col-12 col-md-7">
+                <input type="text" id="vatCompanyName" class="form-control form-control-sm" placeholder="Tên công ty trên hóa đơn VAT" />
+              </div>
+              <div class="col-12 col-md-5">
+                <input type="text" id="vatTaxCode" class="form-control form-control-sm shop-mono" placeholder="Mã số thuế (MST)" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="shop-panel p-4">
+          <h2 class="h6 fw-bold mb-3">2. Phương thức thanh toán</h2>
+          <div class="d-flex flex-column gap-3">
+            <label class="shop-pay-option">
+              <input type="radio" name="paymentMethod" value="COD" class="form-check-input mt-1"
+                     th:checked="${paymentMethod == null or paymentMethod == 'COD'}" />
+              <div>
+                <div class="fw-semibold">Thanh toán khi nhận hàng (COD)</div>
+                <div class="small text-muted">Kiểm tra nguyên seal sản phẩm trước khi thanh toán tiền mặt cho nhân viên giao hàng.</div>
+              </div>
+            </label>
+
+            <label class="shop-pay-option">
+              <input type="radio" name="paymentMethod" value="VIETQR" class="form-check-input mt-1"
+                     th:checked="${paymentMethod == 'VIETQR'}" />
+              <div>
+                <div class="fw-semibold">Chuyển khoản nhanh qua mã VietQR <span class="shop-badge shop-badge-info ms-1">Khuyên dùng</span></div>
+                <div class="small text-muted">Hệ thống tự động sinh mã QR đúng số tiền và mã đơn hàng ngay sau khi đặt, hỗ trợ mọi ứng dụng ngân hàng 24/7.</div>
+              </div>
+            </label>
+          </div>
+
+          <div id="checkoutQrPreview" class="shop-qr-box mt-3 d-none">
+            <div class="fw-semibold small text-primary mb-1">Hướng dẫn thanh toán VietQR</div>
+            <div class="small text-secondary">
+              Ngay khi bấm <strong>Xác nhận đặt hàng</strong>, mã VietQR kèm số tài khoản, số tiền chính xác và nội dung chuyển khoản sẽ hiển thị để bạn quét trực tiếp và xác nhận.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Order Summary with Product Thumbnails & Voucher -->
+      <div class="col-12 col-lg-5">
+        <div class="shop-panel p-4">
+          <h2 class="h6 fw-bold mb-3">3. Đơn hàng của bạn (<span class="shop-num" th:text="${cartCount}">0</span> SP)</h2>
+
+          <div class="shop-flash-hold-banner mb-3 small"
+               th:if="${cartItems.?[flashHoldActive].size() > 0}">
+            <strong>&#9889; Suất Flash Sale được giữ tối đa 15 phút:</strong> Hoàn tất đặt hàng trước khi hết giờ để chốt giá ưu đãi.
+          </div>
+
+          <div class="d-flex flex-column gap-2 mb-3">
+            <div class="d-flex justify-content-between align-items-center gap-2 small pb-2 border-bottom"
+                 th:each="ci : ${cartItems}">
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <img th:if="${ci.imgUrl != null and !#strings.isEmpty(ci.imgUrl)}"
+                     th:src="${ci.imgUrl}" th:alt="${ci.productName}" class="shop-order-thumb" />
+                <div class="min-w-0">
+                  <div class="fw-semibold text-dark text-truncate" th:text="${ci.productName}">Sản phẩm</div>
+                  <div th:if="${ci.hasVariant()}" class="mt-1">
+                    <span class="shop-variant-pill" th:text="${ci.variantLabel}">256GB · Titan Sa Mạc</span>
+                  </div>
+                  <div th:if="${ci.flashHoldActive}" class="mt-1">
+                    <span class="shop-flash-hold-pill js-flash-hold-countdown shop-num"
+                          th:attr="data-expires-at=${ci.flashHoldExpiresAtEpochMs}">
+                      &#9203; Giữ suất Flash Sale: 15:00
+                    </span>
+                  </div>
+                  <div class="text-muted shop-num">SL: <span th:text="${ci.qty}">1</span> &times;
+                    <span th:text="${#numbers.formatDecimal(ci.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fw-semibold text-dark shop-num text-nowrap ms-2"
+                   th:text="${#numbers.formatDecimal(ci.lineTotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+            </div>
+          </div>
+
+          <!-- Voucher Box -->
+          <div class="mb-3">
+            <label for="voucherCodeInput" class="form-label small fw-semibold">Mã giảm giá (Voucher)</label>
+            <div class="input-group input-group-sm">
+              <input type="text" id="voucherCodeInput" class="form-control shop-mono text-uppercase"
+                     th:value="${voucherCode}" placeholder="Nhập mã giảm giá..." />
+              <button type="button" id="btnApplyVoucher" class="btn btn-outline-primary text-nowrap"
+                      th:attr="data-subtotal=${subtotal}">Áp dụng</button>
+            </div>
+            <div id="voucherFeedbackWrap" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+              <div id="voucherFeedback" class="small fw-medium text-success"
+                   th:text="${voucherCode != null and !#strings.isEmpty(voucherCode)} ? 'Đang áp dụng mã ' + ${voucherCode} : ''"></div>
+              <button type="button" id="btnRemoveVoucher"
+                      class="btn btn-link btn-sm text-danger p-0 text-decoration-none small"
+                      th:classappend="${voucherCode == null or #strings.isEmpty(voucherCode)} ? 'd-none' : ''">
+                &times; Gỡ mã
+              </button>
+            </div>
+            <div class="shop-voucher-mini-list mt-2"
+                 th:if="${vouchers != null and !#lists.isEmpty(vouchers)}"
+                 th:with="subLong=${subtotal != null ? subtotal.longValue() : 0}">
+              <button type="button"
+                      th:each="v : ${vouchers}"
+                      th:with="minLong=${v.minOrderAmount != null ? v.minOrderAmount.longValue() : 0},
+                               eligible=${subLong >= minLong},
+                               isApplied=${voucherCode != null and voucherCode == v.code}"
+                      class="shop-voucher-mini-card js-copy-voucher"
+                      th:classappend="${isApplied} ? 'is-applied' : (${!eligible} ? 'is-locked' : '')"
+                      th:attr="data-voucher-code=${v.code}">
+                <div class="d-flex align-items-center justify-content-between gap-2 w-100">
+                  <span class="shop-mono fw-bold text-dark" th:text="${v.code}">APPLE10</span>
+                  <span class="shop-voucher-mini-off shop-num"
+                        th:text="${v.discountType == 'PERCENT'} ? ('-' + ${#numbers.formatDecimal(v.discountValue, 1, 'COMMA', 0, 'POINT')} + '%') : (${v.discountValue != null and v.discountValue.longValue() >= 1000} ? ('-' + ${#numbers.formatInteger(v.discountValue.longValue() / 1000, 1, 'COMMA')} + 'K') : ('-' + ${v.discountValue} + '₫'))">-10%</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between gap-2 w-100 mt-1" style="font-size:0.72rem;">
+                  <span class="text-muted shop-num"
+                        th:text="${minLong >= 1000000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000000, 1, 'COMMA')} + 'Tr') : (${minLong >= 1000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000, 1, 'COMMA')} + 'K') : 'Mọi đơn hàng')">Đơn từ 5Tr</span>
+                  <span class="fw-semibold js-vmini-status"
+                        th:classappend="${isApplied} ? 'text-primary' : (${eligible} ? 'text-success' : 'text-muted')"
+                        th:text="${isApplied} ? '✓ Đang dùng' : (${eligible} ? 'Áp dụng ngay' : 'Thêm ' + ${#numbers.formatInteger(minLong - subLong, 1, 'COMMA')} + '₫')">Áp dụng ngay</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <hr class="my-3" />
+
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Tạm tính</span>
+            <span class="fw-semibold shop-num" th:text="${#numbers.formatDecimal(subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2" th:if="${flashSavings != null and flashSavings.signum() > 0}">
+            <span class="text-muted">&#9889; Tiết kiệm Flash Sale</span>
+            <span class="fw-semibold text-success shop-num"
+                  th:text="'-' + ${#numbers.formatDecimal(flashSavings, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Giảm giá Voucher</span>
+            <span id="summaryDiscountVal" class="fw-semibold text-success shop-num"
+                  th:text="${discountAmount != null and discountAmount.signum() > 0} ? '-' + ${#numbers.formatDecimal(discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫' : '0 ₫'">0 ₫</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-3">
+            <span class="text-muted">Vận chuyển</span>
+            <span class="text-success fw-medium">Miễn phí</span>
+          </div>
+
+          <div id="summaryTotalSavingsWrap"
+               class="shop-savings-banner mb-3"
+               th:attr="data-flash-savings=${flashSavings != null ? flashSavings : 0}"
+               th:classappend="${totalSavings == null or totalSavings.signum() <= 0} ? 'd-none' : ''">
+            <span>&#10003; Tổng tiết kiệm đơn này:</span>
+            <strong id="summaryTotalSavingsVal" class="shop-num"
+                    th:text="${totalSavings != null ? #numbers.formatDecimal(totalSavings, 1, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">0 ₫</strong>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top mb-4">
+            <span class="fw-bold">Tổng thanh toán</span>
+            <span id="summaryFinalVal" class="shop-price shop-price-accent shop-num"
+                  th:text="${#numbers.formatDecimal(finalTotal != null ? finalTotal : subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            Xác nhận đặt hàng
+          </button>
+          <div class="small text-muted text-center mt-2">
+            &#128274; Thông tin đơn hàng &amp; bảo hành được mã hóa an toàn trên hệ thống.
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+</body>
+</html>

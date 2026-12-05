@@ -125,6 +125,305 @@
       </div>
     </div>
 
+    <!-- Khu vực Liên thông Thương mại & Dịch vụ Trực tuyến -->
+    <div class="card border shadow-none mb-4" th:if="${orderStats != null}">
+      <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h2 class="h6 fw-semibold mb-0">Liên thông Thương mại &amp; Dịch vụ Trực tuyến (Storefront)</h2>
+          <span class="small text-muted">Số liệu đơn đặt hàng, doanh thu bán lẻ &amp; bảo hành đồng bộ trực tiếp từ Gian hàng</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a th:href="@{/shop}" class="btn btn-sm btn-outline-secondary">Mở Gian hàng &rarr;</a>
+          <a th:href="@{/voucher/list/1}" class="btn btn-sm btn-outline-primary">Quản lý Voucher &amp; Banner</a>
+          <a th:href="@{/order/list/1}" class="btn btn-sm btn-primary">Quản lý Đơn hàng</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <a th:href="@{/order/list/1(status='PENDING')}" class="text-decoration-none app-ecom-kpi">
+              <span class="app-kpi-icon bg-label-warning flex-shrink-0" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <div>
+                <div class="small text-muted">Đơn chờ duyệt xuất kho</div>
+                <div class="h4 fw-bold mb-0 app-num"
+                     th:classappend="${orderStats.pendingCount > 0} ? 'text-warning' : 'text-body'"
+                     th:text="${orderStats.pendingCount}">0</div>
+              </div>
+            </a>
+          </div>
+          <div class="col-6 col-lg-3">
+            <a th:href="@{/order/list/1(status='APPROVED')}" class="text-decoration-none app-ecom-kpi">
+              <span class="app-kpi-icon bg-label-primary flex-shrink-0" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="13" x="1" y="3" rx="2"/><polygon points="17 8 21 8 23 11 23 16 17 16 17 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </span>
+              <div>
+                <div class="small text-muted">Đang xuất kho / giao hàng</div>
+                <div class="h4 fw-bold mb-0 app-num text-primary" th:text="${orderStats.approvedOrShippingCount}">0</div>
+              </div>
+            </a>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="app-ecom-kpi">
+              <span class="app-kpi-icon bg-label-success flex-shrink-0" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="small text-muted">Doanh thu bán lẻ hoàn thành</div>
+                <div class="h5 fw-bold mb-0 app-num text-success text-truncate"
+                     th:text="${#numbers.formatDecimal(orderStats.completedRevenue, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <a th:href="@{/service-ticket/list/1}" class="text-decoration-none app-ecom-kpi">
+              <span class="app-kpi-icon bg-label-info flex-shrink-0" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div>
+                <div class="small text-muted">Phiếu bảo hành đang mở</div>
+                <div class="h4 fw-bold mb-0 app-num text-body">
+                  <span th:text="${openWarrantyTickets != null ? openWarrantyTickets : 0}">0</span>
+                  <span class="small fw-normal text-muted ms-1"
+                        th:text="'· ' + ${activeVoucherCount != null ? activeVoucherCount : 0} + ' Voucher'">· 3 Voucher</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="table-responsive" th:if="${recentOrders != null and !#lists.isEmpty(recentOrders)}">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Mã đơn</th>
+                <th>Khách nhận hàng</th>
+                <th>Thanh toán</th>
+                <th class="text-end">Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Xử lý</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="ro : ${recentOrders}">
+                <td class="font-monospace fw-semibold text-nowrap" th:text="${ro.orderCode}">DH-2026</td>
+                <td>
+                  <span class="fw-medium" th:text="${ro.receiverName}">Khách</span>
+                  <span class="text-muted ms-1 font-monospace" th:text="${ro.receiverPhone}">0909</span>
+                </td>
+                <td class="text-nowrap">
+                  <span th:text="${ro.paymentMethodLabel}">COD</span>
+                  <span class="badge bg-label-info ms-1" th:text="${ro.paymentStatusLabel}">Chưa TT</span>
+                </td>
+                <td class="text-end fw-semibold app-num text-nowrap"
+                    th:text="${#numbers.formatDecimal(ro.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                <td class="text-nowrap">
+                  <span class="badge"
+                        th:classappend="${ro.status == 'COMPLETED'} ? 'bg-label-success' : (${ro.status == 'CANCELLED'} ? 'bg-label-danger' : (${ro.status == 'PENDING'} ? 'bg-label-warning' : 'bg-label-primary'))"
+                        th:text="${ro.statusLabel}">Chờ duyệt</span>
+                </td>
+                <td class="text-end text-nowrap">
+                  <a th:href="@{/order/view/{id}(id=${ro.id})}" class="btn btn-xs btn-outline-primary text-nowrap">
+                    Xem &amp; Duyệt &rarr;
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Khu vực Quản lý & Thiết lập Flash Sale Giờ Vàng (Storefront) -->
+    <div id="flashSaleControl" class="card border shadow-none mb-4">
+      <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h2 class="h6 fw-semibold mb-0">
+            <span class="badge bg-label-danger me-1">&#128293; FLASH SALE</span>
+            Thiết lập Thiết bị Flash Sale Giờ Vàng (Storefront)
+          </h2>
+          <span class="small text-muted">Chọn thiết bị, giá ưu đãi và giới hạn số suất. Khi khách nhấn mua, suất được giữ tối đa 15 phút (quá 15 phút chưa đặt đơn tự động hoàn suất); về 0 tự báo Đã bán hết.</span>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <form th:action="@{/dashboard/flash-sale/release-expired}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-outline-warning" title="Quét và hoàn trả ngay các suất giữ quá 15 phút">&#8635; Quét suất quá 15p</button>
+          </form>
+          <a th:href="@{/shop#flashDealsSection}" target="_blank" class="btn btn-sm btn-outline-primary">Xem trên Gian hàng &rarr;</a>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Live Flash Sale 3-Metric Mini KPI Strip -->
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="badge bg-label-success px-3 py-2 app-num"
+                th:text="'Đang mở bán: ' + ${flashOpenCount != null ? flashOpenCount : 0} + ' thiết bị'">Đang mở bán: 0 thiết bị</span>
+          <span class="badge bg-label-warning px-3 py-2 app-num"
+                th:text="'⏳ Đang giữ suất 15p: ' + ${flashHeldTotal != null ? flashHeldTotal : 0} + ' suất'">⏳ Đang giữ suất 15p: 0 suất</span>
+          <span class="badge bg-label-danger px-3 py-2 app-num"
+                th:text="'Đã bán hết: ' + ${flashSoldOutCount != null ? flashSoldOutCount : 0} + ' thiết bị'">Đã bán hết: 0 thiết bị</span>
+        </div>
+        <div th:if="${success != null}" class="alert alert-success alert-dismissible fade show py-2 small mb-3" role="alert">
+          <span th:text="${success}">Đã cập nhật!</span>
+          <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+        <div th:if="${error != null}" class="alert alert-danger alert-dismissible fade show py-2 small mb-3" role="alert">
+          <span th:text="${error}">Có lỗi xảy ra!</span>
+          <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
+
+        <!-- Form thêm / cập nhật thiết bị Flash Sale -->
+        <form th:action="@{/dashboard/flash-sale/save}" method="post" class="row g-2 align-items-end p-3 rounded-3 border bg-body-tertiary mb-3">
+          <div class="col-12 col-lg-5">
+            <label for="fsProductId" class="form-label small fw-semibold mb-1">Chọn thiết bị áp dụng Flash Sale</label>
+            <select id="fsProductId" name="productId" class="form-select form-select-sm" required>
+              <option value="">-- Chọn sản phẩm --</option>
+              <option th:each="p : ${allCatalogProducts}"
+                      th:value="${p.product.id}"
+                      th:attr="data-sell-price=${p.sellPrice}"
+                      th:text="${p.product.name} + ' — ' + ${#numbers.formatDecimal(p.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫ (Kho: ' + ${p.availableQty} + ')'">
+                iPhone 16 Pro Max
+              </option>
+            </select>
+          </div>
+          <div class="col-6 col-lg-3">
+            <label for="fsPrice" class="form-label small fw-semibold mb-1">Giá Flash Sale (₫) <span id="fsPriceHint" class="text-muted fw-normal">(để trống = giảm 6%)</span></label>
+            <input type="text" id="fsPrice" name="flashPrice" class="form-control form-control-sm app-num" placeholder="VD: 34990000" />
+          </div>
+          <div class="col-6 col-lg-2">
+            <label for="fsQty" class="form-label small fw-semibold mb-1">Số suất giới hạn</label>
+            <input type="number" id="fsQty" name="quotaQty" class="form-control form-control-sm app-num" value="5" min="1" max="500" required />
+          </div>
+          <div class="col-12 col-lg-2 d-flex flex-column gap-1">
+            <label class="form-check small mb-1 d-inline-flex align-items-center gap-1">
+              <input type="checkbox" id="fsResetSold" name="resetSold" value="true" class="form-check-input mt-0" checked />
+              <span>Reset đã bán = 0</span>
+            </label>
+            <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold">+ Lưu Flash Sale</button>
+          </div>
+        </form>
+
+        <!-- Bảng danh sách thiết bị đang chạy Flash Sale -->
+        <div class="table-responsive" th:if="${flashSales != null and !#lists.isEmpty(flashSales)}">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Thiết bị</th>
+                <th class="text-end">Giá niêm yết</th>
+                <th class="text-end">Giá Flash Sale</th>
+                <th style="min-width: 190px;">Tiến độ suất bán</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="fs : ${flashSales}">
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img th:if="${fs.product.imgUrl != null and !#strings.isEmpty(fs.product.imgUrl)}"
+                         th:src="${fs.product.imgUrl}" th:alt="${fs.product.name}"
+                         style="width:36px;height:36px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;" />
+                    <div class="min-w-0">
+                      <div class="fw-semibold text-truncate" style="max-width:250px;" th:text="${fs.product.name}">Sản phẩm</div>
+                      <div class="text-muted font-monospace" style="font-size:0.72rem;" th:text="${fs.product.code} + ' · Kho: ' + ${fs.availableQty}">SKU</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end text-muted text-decoration-line-through app-num text-nowrap"
+                    th:text="${#numbers.formatDecimal(fs.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                <td class="text-end fw-bold text-danger app-num text-nowrap">
+                  <span th:text="${#numbers.formatDecimal(fs.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                  <span class="badge bg-label-danger ms-1" th:if="${fs.flashDiscountPercent > 0}" th:text="'-' + ${fs.flashDiscountPercent} + '%'">-6%</span>
+                </td>
+                <td>
+                  <div class="d-flex justify-content-between app-num mb-1" style="font-size:0.75rem;">
+                    <span>Đã bán: <strong th:text="${fs.flashSaleSold}">0</strong>/<span th:text="${fs.flashSaleQty}">5</span></span>
+                    <span th:classappend="${fs.flashSaleSoldOut} ? 'text-danger fw-bold' : 'text-primary fw-semibold'"
+                          th:text="${fs.flashSaleSoldOut} ? 'Còn 0 suất' : ('Còn ' + ${fs.flashSaleRemaining} + ' suất')">Còn 5 suất</span>
+                  </div>
+                  <div class="progress" style="height:6px;">
+                    <div class="progress-bar"
+                         th:classappend="${fs.flashSaleSoldOut} ? 'bg-danger' : 'bg-warning'"
+                         role="progressbar"
+                         th:style="'width:' + ${fs.flashSaleSoldPercent} + '%'"></div>
+                  </div>
+                  <div class="mt-1" th:if="${flashHeldCounts != null and flashHeldCounts[fs.product.id] != null and flashHeldCounts[fs.product.id] > 0}">
+                    <span class="badge bg-label-warning app-num" style="font-size:0.68rem;"
+                          th:text="'&#9203; Đang giữ 15p: ' + ${flashHeldCounts[fs.product.id]} + ' suất'">Đang giữ 15p: 1 suất</span>
+                  </div>
+                </td>
+                <td class="text-nowrap">
+                  <span class="badge bg-label-danger fw-bold" th:if="${fs.flashSaleSoldOut}">Đã bán hết suất</span>
+                  <span class="badge bg-label-success" th:if="${!fs.flashSaleSoldOut}">Đang mở bán</span>
+                </td>
+                <td class="text-end text-nowrap">
+                  <button type="button"
+                          class="btn btn-xs btn-outline-secondary me-1 js-edit-flashsale"
+                          th:attr="data-pid=${fs.product.id}, data-price=${fs.flashSaleDisplayPrice.longValue()}, data-qty=${fs.flashSaleQty}"
+                          title="Đổ thông tin lên biểu mẫu để chỉnh sửa nhanh">Sửa</button>
+                  <form th:action="@{/dashboard/flash-sale/reset}" method="post" class="d-inline">
+                    <input type="hidden" name="productId" th:value="${fs.product.id}" />
+                    <button type="submit" class="btn btn-xs btn-outline-primary me-1" title="Đặt lại số lượng đã bán về 0">Làm mới SL</button>
+                  </form>
+                  <form th:action="@{/dashboard/flash-sale/remove}" method="post" class="d-inline">
+                    <input type="hidden" name="productId" th:value="${fs.product.id}" />
+                    <button type="submit" class="btn btn-xs btn-outline-danger" title="Gỡ khỏi Flash Sale">Gỡ</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-center text-muted small py-3 border rounded-3" th:if="${flashSales == null or #lists.isEmpty(flashSales)}">
+          Chưa có thiết bị nào được thiết lập Flash Sale. Hãy chọn sản phẩm ở biểu mẫu phía trên để kích hoạt.
+        </div>
+      </div>
+    </div>
+
+    <!-- Khu vực Quản lý nhanh Voucher & Banner PNG tự động -->
+    <div class="card border shadow-none mb-4">
+      <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h2 class="h6 fw-semibold mb-0">Banner Voucher Khuyến mãi Tự động (Storefront)</h2>
+          <span class="small text-muted">Mỗi mã giảm giá khi tạo mới sẽ tự động sinh hình ảnh Banner PNG và hiển thị trực tiếp trên /shop</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a th:href="@{/voucher/list/1}" class="btn btn-sm btn-outline-secondary">Danh sách Voucher</a>
+          <a th:href="@{/voucher/add}" class="btn btn-sm btn-primary">+ Tạo Voucher &amp; Banner mới</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row g-3" th:if="${activeVouchersList != null and !#lists.isEmpty(activeVouchersList)}">
+          <div class="col-12 col-md-6 col-xl-4" th:each="av : ${activeVouchersList}">
+            <div class="border rounded-3 overflow-hidden h-100 d-flex flex-column bg-body">
+              <button type="button"
+                      class="p-0 border-0 bg-transparent text-start js-dash-voucher-zoom"
+                      th:attr="data-banner=${av.resolvedBannerUrl}, data-code=${av.code}, data-name=${av.name}, data-download=@{/api/shop/voucher/banner/{id}.png(id=${av.id}, download=true)}, data-edit=@{/voucher/edit/{id}(id=${av.id})}"
+                      title="Nhấn phóng to Banner PNG">
+                <img th:src="${av.resolvedBannerUrl}" th:alt="'Banner ' + ${av.code}"
+                     style="width:100%;aspect-ratio:900/320;object-fit:cover;display:block;cursor:zoom-in;" loading="lazy" />
+              </button>
+              <div class="p-2 px-3 d-flex align-items-center justify-content-between gap-2 small mt-auto">
+                <span class="text-muted app-num">
+                  <strong class="font-monospace text-body" th:text="${av.code}">APPLE10</strong>
+                  &middot; Còn <span th:text="${av.remainingCount}">100</span> lượt
+                </span>
+                <div class="d-inline-flex gap-1">
+                  <button type="button" class="btn btn-xs btn-outline-secondary js-dash-copy-code"
+                          th:attr="data-code=${av.code}">Chép</button>
+                  <a th:href="@{/api/shop/voucher/banner/{id}.png(id=${av.id}, download=true)}" class="btn btn-xs btn-outline-secondary">PNG</a>
+                  <a th:href="@{/voucher/edit/{id}(id=${av.id})}" class="btn btn-xs btn-outline-primary">Sửa</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="text-center text-muted small py-3" th:if="${activeVouchersList == null or #lists.isEmpty(activeVouchersList)}">
+          Chưa có Voucher đang hoạt động. Bấm <strong>+ Tạo Voucher &amp; Banner mới</strong> để khởi tạo.
+        </div>
+      </div>
+    </div>
+
     <!-- Biểu đồ Nhập/Xuất & Lối tắt nghiệp vụ -->
     <div class="row g-3 mb-4">
       <div class="col-12 col-lg-8">
@@ -310,6 +609,29 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal Phóng To Banner Voucher trên Dashboard -->
+    <div class="modal fade" id="dashVoucherBannerModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header border-bottom">
+            <div>
+              <h5 class="modal-title fw-bold mb-0" id="dvmCode">Banner Voucher</h5>
+              <div class="small text-muted" id="dvmName"></div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body text-center p-4" style="background:#f8fafc;">
+            <img id="dvmImg" src="" alt="Banner Voucher phóng to"
+                 style="max-width:100%;height:auto;border-radius:16px;box-shadow:0 16px 36px -14px rgba(15,23,42,0.35);" />
+          </div>
+          <div class="modal-footer border-top">
+            <a id="dvmEdit" href="#" class="btn btn-outline-secondary btn-sm">Chỉnh sửa Voucher</a>
+            <a id="dvmDownload" href="#" download class="btn btn-primary btn-sm">Tải ảnh Banner (.PNG)</a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <th:block layout:fragment="scripts">
@@ -335,7 +657,7 @@
             toolbar: { show: false },
             fontFamily: 'Be Vietnam Pro, sans-serif'
           },
-          colors: ['#4F46E5', '#F59E0B'],
+          colors: ['#0071E3', '#10B981'],
           plotOptions: {
             bar: {
               borderRadius: 6,
@@ -373,6 +695,78 @@
         });
         chart.render();
       });
+
+      // Flash Sale Quick-Edit & Auto-Suggest -6% Price Helper
+      (function () {
+        var sel = document.getElementById('fsProductId');
+        var priceIn = document.getElementById('fsPrice');
+        var qtyIn = document.getElementById('fsQty');
+        var resetCb = document.getElementById('fsResetSold');
+        var hint = document.getElementById('fsPriceHint');
+
+        if (sel && hint) {
+          sel.addEventListener('change', function () {
+            var opt = sel.options[sel.selectedIndex];
+            var base = opt ? Number(opt.getAttribute('data-sell-price') || 0) : 0;
+            if (base > 0) {
+              var suggested = Math.round((base * 0.94) / 10000) * 10000;
+              hint.textContent = '(gợi ý -6%: ' + suggested.toLocaleString('en-US') + ' ₫)';
+              if (priceIn && !priceIn.value.trim()) {
+                priceIn.placeholder = String(suggested);
+              }
+            } else {
+              hint.textContent = '(để trống = giảm 6%)';
+            }
+          });
+        }
+
+        document.querySelectorAll('.js-edit-flashsale').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (sel) sel.value = btn.getAttribute('data-pid') || '';
+            if (priceIn) priceIn.value = btn.getAttribute('data-price') || '';
+            if (qtyIn) qtyIn.value = btn.getAttribute('data-qty') || '5';
+            if (resetCb) resetCb.checked = false;
+            var sec = document.getElementById('flashSaleControl');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (priceIn) priceIn.focus();
+          });
+        });
+
+        document.querySelectorAll('.js-dash-copy-code').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var code = btn.getAttribute('data-code') || '';
+            if (!code) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code).catch(function () {});
+            }
+            var old = btn.textContent;
+            btn.textContent = '✓';
+            btn.classList.add('btn-success', 'text-white');
+            btn.classList.remove('btn-outline-secondary');
+            setTimeout(function () {
+              btn.textContent = old;
+              btn.classList.remove('btn-success', 'text-white');
+              btn.classList.add('btn-outline-secondary');
+            }, 1500);
+          });
+        });
+
+        var dashModalEl = document.getElementById('dashVoucherBannerModal');
+        if (dashModalEl) {
+          document.querySelectorAll('.js-dash-voucher-zoom').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              document.getElementById('dvmCode').textContent = 'Banner Voucher · ' + (btn.getAttribute('data-code') || '');
+              document.getElementById('dvmName').textContent = btn.getAttribute('data-name') || '';
+              document.getElementById('dvmImg').src = btn.getAttribute('data-banner') || '';
+              document.getElementById('dvmDownload').href = btn.getAttribute('data-download') || '#';
+              document.getElementById('dvmEdit').href = btn.getAttribute('data-edit') || '#';
+              if (window.bootstrap && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(dashModalEl).show();
+              }
+            });
+          });
+        }
+      })();
     </script>
   </th:block>
 </body>

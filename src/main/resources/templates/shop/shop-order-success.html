@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/shop-layout}">
+<head>
+  <title th:text="'Đơn hàng ' + ${order.orderCode}">Chi tiết đơn hàng</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <!-- Order Header & Status Timeline -->
+  <section class="shop-panel p-4 mb-4">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+      <div>
+        <div class="small text-muted mb-1">Mã đơn hàng điện tử</div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <h1 class="h4 fw-bold shop-mono mb-0" th:text="${order.orderCode}">DH-20261204-1001</h1>
+          <button type="button" class="shop-inline-copy js-copy-text no-print"
+                  th:attr="data-copy-value=${order.orderCode}, data-copy-label='mã đơn hàng'">Sao chép</button>
+        </div>
+        <div class="small text-muted">
+          Đặt lúc <span class="shop-num" th:text="${#temporals.format(order.createDate, 'dd/MM/yyyy HH:mm')}">04/12/2026</span>
+          &middot; <span th:text="${order.paymentMethodLabel}">COD</span>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="shop-badge"
+              th:classappend="${order.status == 'COMPLETED'} ? 'shop-badge-success' : (${order.status == 'CANCELLED'} ? 'shop-badge-danger' : (${order.status == 'PENDING'} ? 'shop-badge-pending' : 'shop-badge-info'))"
+              th:text="${order.statusLabel}">Chờ duyệt</span>
+        <span class="shop-badge"
+              th:classappend="${order.paymentStatus == 'PAID'} ? 'shop-badge-success' : (${order.paymentStatus == 'AWAITING_CONFIRM'} ? 'shop-badge-info' : 'shop-badge-neutral')"
+              th:text="${order.paymentStatusLabel}">Chưa thanh toán</span>
+        <button type="button" class="btn btn-sm btn-shop-ghost no-print" onclick="window.print();">
+          In biên nhận
+        </button>
+      </div>
+    </div>
+
+    <!-- Order Progress Steps -->
+    <div class="shop-steps" th:if="${order.status != 'CANCELLED'}">
+      <div class="shop-step"
+           th:classappend="${order.status == 'PENDING'} ? 'is-active' : 'is-done'">1. Đã đặt hàng</div>
+      <div class="shop-step"
+           th:classappend="${order.status == 'APPROVED'} ? 'is-active' : (${order.status == 'SHIPPING' or order.status == 'COMPLETED'} ? 'is-done' : '')">2. Duyệt &amp; Xuất kho</div>
+      <div class="shop-step"
+           th:classappend="${order.status == 'SHIPPING'} ? 'is-active' : (${order.status == 'COMPLETED'} ? 'is-done' : '')">3. Đang giao hàng</div>
+      <div class="shop-step"
+           th:classappend="${order.status == 'COMPLETED'} ? 'is-done' : ''">4. Hoàn thành</div>
+    </div>
+
+    <div class="alert alert-danger mt-3 mb-0 small" th:if="${order.status == 'CANCELLED'}">
+      Đơn hàng đã bị hủy.
+      <span th:if="${order.cancelReason != null and !#strings.isEmpty(order.cancelReason)}"
+            th:text="'Lý do: ' + ${order.cancelReason}"></span>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <!-- Left: Shipping Info + Items Table -->
+    <div class="col-12" th:classappend="${vietQr != null} ? 'col-lg-7' : 'col-lg-12'">
+      <!-- Shipping Info Chips -->
+      <section class="shop-panel p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3">Thông tin nhận hàng</h2>
+        <div class="row g-3 small">
+          <div class="col-12 col-sm-6">
+            <div class="shop-info-chip">
+              <span class="shop-info-chip-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <div>
+                <div class="text-muted">Người nhận</div>
+                <strong class="text-dark" th:text="${order.receiverName}">Tên</strong>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6">
+            <div class="shop-info-chip">
+              <span class="shop-info-chip-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <div>
+                <div class="text-muted">Điện thoại liên hệ</div>
+                <strong class="text-dark shop-mono" th:text="${order.receiverPhone}">0909123456</strong>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="shop-info-chip">
+              <span class="shop-info-chip-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <div>
+                <div class="text-muted">Địa chỉ giao hàng</div>
+                <strong class="text-dark" th:text="${order.shippingAddress}">Địa chỉ</strong>
+                <div class="text-muted mt-1" th:if="${order.note != null and !#strings.isEmpty(order.note)}">
+                  Ghi chú: <span th:text="${order.note}">Ghi chú</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ordered Products Table with Thumbnails -->
+      <section class="shop-panel overflow-hidden mb-4">
+        <div class="px-4 py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <h2 class="h6 fw-bold mb-0">Sản phẩm đã đặt (<span class="shop-num" th:text="${order.totalQty}">1</span> SP)</h2>
+          <a th:if="${order.status != 'PENDING' and order.status != 'CANCELLED'}"
+             th:href="@{/shop/warranty/lookup(orderCode=${order.orderCode}, phone=${order.receiverPhone})}"
+             class="btn btn-sm btn-outline-primary no-print">
+            Tra cứu bảo hành &rarr;
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table shop-order-table align-middle mb-0 small">
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th class="text-center">SL</th>
+                <th class="text-end">Đơn giá</th>
+                <th class="text-end">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="it : ${order.items}">
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <img th:if="${it.product != null and it.product.imgUrl != null and !#strings.isEmpty(it.product.imgUrl)}"
+                         th:src="${it.product.imgUrl}"
+                         th:alt="${it.productName}"
+                         class="shop-order-thumb" />
+                    <div>
+                      <div class="fw-semibold text-dark" th:text="${it.productName}">Sản phẩm</div>
+                      <div class="text-muted mt-1">
+                        <span class="shop-mono" th:text="${it.productCode}">SKU</span>
+                        &middot; <span th:text="'BH ' + ${it.warrantyMonths} + ' tháng'">BH 12 tháng</span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-center shop-num fw-semibold" th:text="${it.qty}">1</td>
+                <td class="text-end shop-num text-muted"
+                    th:text="${#numbers.formatDecimal(it.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                <td class="text-end fw-semibold text-dark shop-num"
+                    th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="shop-order-summary-foot small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Tạm tính</span>
+            <span class="shop-num fw-medium" th:text="${#numbers.formatDecimal(order.subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1" th:if="${order.discountAmount != null and order.discountAmount.signum() > 0}">
+            <span class="text-muted">Giảm giá (<span class="shop-mono fw-semibold text-primary" th:text="${order.voucherCode}">VOUCHER</span>)</span>
+            <span class="text-success fw-semibold shop-num"
+                  th:text="'-' + ${#numbers.formatDecimal(order.discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
+            <span class="fw-bold text-dark">Tổng thanh toán</span>
+            <span class="shop-price shop-price-accent shop-num"
+                  th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action Row -->
+      <div class="d-flex flex-wrap align-items-center gap-2 no-print">
+        <a th:href="@{/my-orders}" class="btn btn-shop-ghost">&larr; Danh sách đơn của tôi</a>
+        <form th:action="@{/my-orders/{id}/reorder(id=${order.id})}" method="post" class="d-inline">
+          <button type="submit" class="btn btn-outline-primary fw-semibold">Mua lại đơn này</button>
+        </form>
+        <a th:href="@{/shop}" class="btn btn-primary fw-semibold">Tiếp tục mua sắm</a>
+        <form th:if="${order.status == 'PENDING'}"
+              th:action="@{/my-orders/{id}/cancel(id=${order.id})}"
+              method="post" class="ms-auto">
+          <button type="submit" class="btn btn-shop-danger-subtle"
+                  onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+            Hủy đơn hàng
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right: Upgraded VietQR Payment Panel with 1-Click Copy -->
+    <div class="col-12 col-lg-5" th:if="${vietQr != null}">
+      <section class="shop-qr-box">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+          <h2 class="h6 fw-bold text-primary mb-0">Thanh toán chuyển khoản VietQR</h2>
+          <span class="shop-badge shop-badge-info">24/7 Napas</span>
+        </div>
+        <p class="small text-secondary mb-3">
+          Mở ứng dụng ngân hàng và quét mã QR bên dưới (số tiền và nội dung chuyển khoản đã được điền sẵn tự động).
+        </p>
+
+        <div class="text-center mb-3">
+          <img id="vietQrImg" th:src="${vietQr.qrUrl}" alt="Mã chuyển khoản VietQR" class="shop-qr-img shadow-sm" />
+          <div id="vietQrFallback" class="p-3 bg-white rounded-3 border d-none small text-muted">
+            Không tải được ảnh QR trực tuyến (chế độ offline). Quý khách vui lòng chuyển khoản thủ công theo đúng thông tin tài khoản bên dưới.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3 border p-3 small mb-3">
+          <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+            <span class="text-muted text-nowrap">Ngân hàng</span>
+            <strong class="text-end" th:text="${vietQr.bankName}">MB Bank (Ngân hàng Quân đội)</strong>
+          </div>
+          <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+            <span class="text-muted text-nowrap">Số tài khoản</span>
+            <div class="d-flex align-items-center gap-2">
+              <strong class="shop-mono" th:text="${vietQr.accountNo}">038816102026</strong>
+              <button type="button" class="shop-inline-copy js-copy-text no-print"
+                      th:attr="data-copy-value=${vietQr.accountNo}, data-copy-label='số tài khoản'">Chép</button>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+            <span class="text-muted text-nowrap">Chủ tài khoản</span>
+            <strong class="text-end" th:text="${vietQr.accountName}">INVENTORY PRO STORE</strong>
+          </div>
+          <div class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+            <span class="text-muted text-nowrap">Số tiền</span>
+            <div class="d-flex align-items-center gap-2">
+              <strong class="text-primary shop-num"
+                      th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+              <button type="button" class="shop-inline-copy js-copy-text no-print"
+                      th:attr="data-copy-value=${vietQr.amount}, data-copy-label='số tiền chuyển khoản'">Chép</button>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center gap-2 pt-2">
+            <span class="text-muted text-nowrap">Nội dung CK</span>
+            <div class="d-flex align-items-center gap-2">
+              <strong class="shop-mono text-danger" th:text="${vietQr.transferContent}">DH-2026</strong>
+              <button type="button" class="shop-inline-copy js-copy-text no-print"
+                      th:attr="data-copy-value=${vietQr.transferContent}, data-copy-label='nội dung chuyển khoản'">Chép</button>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${order.paymentStatus == 'UNPAID' and order.status != 'CANCELLED'}" class="no-print">
+          <form th:action="@{/my-orders/{id}/confirm-transfer(id=${order.id})}" method="post">
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+              Tôi đã chuyển khoản xong
+            </button>
+          </form>
+        </div>
+        <div class="alert alert-info small mb-0" th:if="${order.paymentStatus == 'AWAITING_CONFIRM'}">
+          Cửa hàng đã nhận thông báo chuyển khoản của bạn và đang đối soát để xác nhận thanh toán.
+        </div>
+        <div class="alert alert-success small mb-0" th:if="${order.paymentStatus == 'PAID'}">
+          &#10003; Giao dịch thanh toán cho đơn hàng này đã được xác nhận thành công.
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

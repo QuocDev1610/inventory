@@ -25,6 +25,20 @@
 
     <!-- Right Controls: AI Icon Toggle + Low-stock Bell + User Menu -->
     <ul class="navbar-nav flex-row align-items-center ms-auto gap-2">
+      <!-- Nút mở nhanh Flash Sale & Gian hàng thương mại -->
+      <li class="nav-item d-none d-md-block">
+        <a th:href="@{/dashboard#flashSaleControl}" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+           title="Điều khiển thiết bị Flash Sale">
+          <span>&#128293; Flash Sale</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a th:href="@{/shop}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+           title="Xem Gian hàng trực tuyến">
+          <span>Gian hàng</span>
+        </a>
+      </li>
+
       <!-- Nút Trợ lý AI rõ ràng trên Topbar -->
       <li class="nav-item">
         <button id="uiAiFab"

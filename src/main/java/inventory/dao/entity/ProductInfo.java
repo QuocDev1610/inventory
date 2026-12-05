@@ -4,8 +4,12 @@ import javax.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -13,6 +17,8 @@ import java.util.Set;
 public class ProductInfo {
     @Transient
     private MultipartFile multipartFile;
+    @Transient
+    private MultipartFile[] galleryFiles;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
@@ -35,8 +41,30 @@ public class ProductInfo {
     @Column(name = "img_url", nullable = false, length = 200)
     private String imgUrl;
 
+    @Lob
+    @Column(name = "gallery_urls")
+    private String galleryUrls;
+
     @Column(name = "min_stock")
     private Integer minStock;
+
+    @Column(name = "sell_price", precision = 15, scale = 2)
+    private BigDecimal sellPrice;
+
+    @Column(name = "warranty_months")
+    private Integer warrantyMonths;
+
+    @Column(name = "flash_sale_active")
+    private Integer flashSaleActive;
+
+    @Column(name = "flash_sale_price", precision = 15, scale = 2)
+    private BigDecimal flashSalePrice;
+
+    @Column(name = "flash_sale_qty")
+    private Integer flashSaleQty;
+
+    @Column(name = "flash_sale_sold")
+    private Integer flashSaleSold;
 
     @ColumnDefault("1")
     @Column(name = "active_flag", nullable = false)
@@ -175,5 +203,199 @@ public class ProductInfo {
     @Transient
     public int getEffectiveMinStock() {
         return (minStock != null && minStock >= 0) ? minStock : 10;
+    }
+
+    public BigDecimal getSellPrice() {
+        return sellPrice;
+    }
+
+    public void setSellPrice(BigDecimal sellPrice) {
+        this.sellPrice = sellPrice;
+    }
+
+    public Integer getWarrantyMonths() {
+        return warrantyMonths;
+    }
+
+    public void setWarrantyMonths(Integer warrantyMonths) {
+        this.warrantyMonths = warrantyMonths;
+    }
+
+    public Integer getFlashSaleActive() { return flashSaleActive; }
+    public void setFlashSaleActive(Integer flashSaleActive) { this.flashSaleActive = flashSaleActive; }
+
+    public BigDecimal getFlashSalePrice() { return flashSalePrice; }
+    public void setFlashSalePrice(BigDecimal flashSalePrice) { this.flashSalePrice = flashSalePrice; }
+
+    public Integer getFlashSaleQty() { return flashSaleQty; }
+    public void setFlashSaleQty(Integer flashSaleQty) { this.flashSaleQty = flashSaleQty; }
+
+    public Integer getFlashSaleSold() { return flashSaleSold; }
+    public void setFlashSaleSold(Integer flashSaleSold) { this.flashSaleSold = flashSaleSold; }
+
+    @Transient
+    public boolean isFlashSaleEnabled() {
+        return Integer.valueOf(1).equals(flashSaleActive)
+                && flashSaleQty != null && flashSaleQty > 0;
+    }
+
+    @Transient
+    public int getEffectiveFlashSaleQty() {
+        return flashSaleQty != null && flashSaleQty > 0 ? flashSaleQty : 0;
+    }
+
+    @Transient
+    public int getEffectiveFlashSaleSold() {
+        return flashSaleSold != null && flashSaleSold > 0 ? flashSaleSold : 0;
+    }
+
+    @Transient
+    public int getFlashSaleRemaining() {
+        if (!isFlashSaleEnabled()) return 0;
+        return Math.max(0, getEffectiveFlashSaleQty() - getEffectiveFlashSaleSold());
+    }
+
+    @Transient
+    public boolean isFlashSaleSoldOut() {
+        return isFlashSaleEnabled() && getFlashSaleRemaining() <= 0;
+    }
+
+    @Transient
+    public int getFlashSaleSoldPercent() {
+        int total = getEffectiveFlashSaleQty();
+        if (total <= 0) return 0;
+        int sold = Math.min(total, getEffectiveFlashSaleSold());
+        return (int) Math.round(sold * 100.0 / total);
+    }
+
+    @Transient
+    public BigDecimal resolveEffectiveFlashPrice(BigDecimal baseSellPrice) {
+        BigDecimal base = baseSellPrice != null ? baseSellPrice : BigDecimal.ZERO;
+        if (isFlashSaleEnabled() && !isFlashSaleSoldOut()
+                && flashSalePrice != null
+                && flashSalePrice.compareTo(BigDecimal.ZERO) > 0
+                && (base.compareTo(BigDecimal.ZERO) <= 0 || flashSalePrice.compareTo(base) < 0)) {
+            return flashSalePrice;
+        }
+        return base;
+    }
+
+    public String getGalleryUrls() {
+        return galleryUrls;
+    }
+
+    public void setGalleryUrls(String galleryUrls) {
+        this.galleryUrls = galleryUrls;
+    }
+
+    public MultipartFile[] getGalleryFiles() {
+        return galleryFiles;
+    }
+
+    public void setGalleryFiles(MultipartFile[] galleryFiles) {
+        this.galleryFiles = galleryFiles;
+    }
+
+    @Transient
+    public List<String> getGalleryImageList() {
+        List<String> list = new ArrayList<>();
+        if (galleryUrls == null || galleryUrls.isBlank()) {
+            return list;
+        }
+        String[] parts = galleryUrls.split("[\\r\\n,|]+");
+        for (String part : parts) {
+            String trimmed = part.trim();
+            if (!trimmed.isEmpty() && !list.contains(trimmed)) {
+                list.add(trimmed);
+            }
+        }
+        return list;
+    }
+
+    @Transient
+    public List<String> getAllImages() {
+        LinkedHashSet<String> ordered = new LinkedHashSet<>();
+        if (imgUrl != null && !imgUrl.isBlank()) {
+            ordered.add(imgUrl.trim());
+        }
+        ordered.addAll(getGalleryImageList());
+        return new ArrayList<>(ordered);
+    }
+
+    @Transient
+    public String getSecondaryImgUrl() {
+        List<String> all = getAllImages();
+        return all.size() > 1 ? all.get(1) : "";
+    }
+
+    @Transient
+    public String getAllImagesJoined() {
+        return String.join("|", getAllImages());
+    }
+
+    @Transient
+    public String getShortSummary() {
+        if (description == null || description.isBlank()) {
+            return "";
+        }
+        for (String line : description.split("\\r?\\n")) {
+            String t = line.trim();
+            if (!t.isEmpty() && !t.startsWith("-") && !t.startsWith("•")) {
+                return t;
+            }
+        }
+        return description.trim();
+    }
+
+    @Transient
+    public List<String[]> getSpecEntries() {
+        List<String[]> rows = new ArrayList<>();
+        if (description == null || description.isBlank()) {
+            return rows;
+        }
+        for (String raw : description.split("\\r?\\n")) {
+            String line = raw.trim();
+            if (line.startsWith("-") || line.startsWith("•")) {
+                String body = line.substring(1).trim();
+                int colon = body.indexOf(':');
+                if (colon > 0 && colon < body.length() - 1) {
+                    rows.add(new String[]{body.substring(0, colon).trim(), body.substring(colon + 1).trim()});
+                }
+            }
+        }
+        return rows;
+    }
+
+    @Transient
+    public List<String> getDescriptionParagraphs() {
+        List<String> paras = new ArrayList<>();
+        if (description == null || description.isBlank()) {
+            return paras;
+        }
+        for (String raw : description.split("\\r?\\n")) {
+            String line = raw.trim();
+            if (!line.isEmpty() && !line.startsWith("-") && !line.startsWith("•")) {
+                paras.add(line);
+            }
+        }
+        return paras;
+    }
+
+    @Transient
+    public int getEffectiveWarrantyMonths() {
+        return (warrantyMonths != null && warrantyMonths > 0) ? warrantyMonths : 12;
+    }
+
+    @Transient
+    public BigDecimal resolveSellPrice(BigDecimal costPriceFallback) {
+        if (sellPrice != null && sellPrice.compareTo(BigDecimal.ZERO) > 0) {
+            return sellPrice;
+        }
+        if (costPriceFallback != null && costPriceFallback.compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal markup = costPriceFallback.multiply(new BigDecimal("1.18"));
+            BigDecimal tenThousand = new BigDecimal("10000");
+            return markup.divide(tenThousand, 0, RoundingMode.CEILING).multiply(tenThousand);
+        }
+        return BigDecimal.ZERO;
     }
 }

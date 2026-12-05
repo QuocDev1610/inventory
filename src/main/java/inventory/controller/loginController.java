@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -33,7 +34,7 @@ public class loginController {
         this.loginValidator = loginValidator;
     }
 
-    @InitBinder  // tự động chạy hàm này trc
+    @InitBinder
     public void initBinder(WebDataBinder binder) {
         if (binder.getTarget() != null && binder.getTarget().getClass() == User.class) {
             binder.setValidator(loginValidator);
@@ -41,8 +42,20 @@ public class loginController {
     }
 
     @GetMapping("/login")
-    public String showLoginForm(Model model) {
+    public String showLoginForm(Model model,
+                                HttpSession session,
+                                @RequestParam(value = "redirect", required = false) String redirect) {
         model.addAttribute("user", new User());
+        if (isSafeLocalRedirect(redirect)) {
+            model.addAttribute("redirect", redirect);
+        }
+        if (session != null) {
+            Object success = session.getAttribute(constant.MSG_SUCCESS);
+            if (success != null) {
+                model.addAttribute(constant.MSG_SUCCESS, success);
+                session.removeAttribute(constant.MSG_SUCCESS);
+            }
+        }
         return "login";
     }
 
@@ -50,7 +63,12 @@ public class loginController {
     @PostMapping("/login")
     public String processLogin(@Valid @ModelAttribute("user") User user,
                                BindingResult bindingResult,
+                               @RequestParam(value = "redirect", required = false) String redirect,
+                               Model model,
                                HttpServletRequest request) {
+        if (isSafeLocalRedirect(redirect)) {
+            model.addAttribute("redirect", redirect);
+        }
         if (bindingResult.hasErrors()) {
             return "login";
         }
@@ -122,17 +140,38 @@ public class loginController {
             parent.setChildren(children);
         }
 
+        // Bảo toàn giỏ hàng & mã giảm giá khách vãng lai qua quá trình tái tạo Session (chống Session Fixation)
         HttpSession oldSession = request.getSession(false);
+        Object preservedCart = (oldSession != null) ? oldSession.getAttribute(constant.CART_SESSION) : null;
+        Object preservedVoucher = (oldSession != null) ? oldSession.getAttribute(constant.APPLIED_VOUCHER_SESSION) : null;
         if (oldSession != null) {
             oldSession.invalidate();
         }
+
         HttpSession newSession = request.getSession(true);
+        if (preservedCart != null) {
+            newSession.setAttribute(constant.CART_SESSION, preservedCart);
+        }
+        if (preservedVoucher != null) {
+            newSession.setAttribute(constant.APPLIED_VOUCHER_SESSION, preservedVoucher);
+        }
         newSession.setAttribute(constant.roleName, primaryRole);
         newSession.setAttribute(constant.MENU_SEASION, menuList);
         newSession.setAttribute(constant.ALLOWED_URLS, allowedUrls);
         newSession.setAttribute(constant.DENIED_URLS, deniedUrls);
         newSession.setAttribute(constant.userInf, userInDb);
 
+        boolean isCustomer = primaryRole != null && constant.ROLE_CUSTOMER.equalsIgnoreCase(primaryRole.getRoleName());
+        if (isCustomer) {
+            if (isSafeCustomerRedirect(redirect)) {
+                return "redirect:" + redirect;
+            }
+            return "redirect:/shop";
+        }
+
+        if (isSafeLocalRedirect(redirect)) {
+            return "redirect:" + redirect;
+        }
         return "redirect:/dashboard";
     }
 
@@ -143,7 +182,25 @@ public class loginController {
 
     @GetMapping("/logout")
     public String logout(HttpSession session) {
-        session.invalidate();
-        return "redirect:/login";
+        if (session != null) {
+            session.invalidate();
+        }
+        return "redirect:/shop";
+    }
+
+    private boolean isSafeLocalRedirect(String url) {
+        if (url == null || url.isBlank()) return false;
+        String trimmed = url.trim();
+        if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return false;
+        if (trimmed.contains("://") || trimmed.contains("\r") || trimmed.contains("\n")) return false;
+        return !trimmed.equals("/login") && !trimmed.equals("/logout") && !trimmed.equals("/register");
+    }
+
+    private boolean isSafeCustomerRedirect(String url) {
+        if (!isSafeLocalRedirect(url)) return false;
+        String t = url.trim();
+        return t.startsWith("/shop") || t.startsWith("/cart")
+                || t.startsWith("/checkout") || t.startsWith("/my-orders")
+                || t.startsWith("/profile");
     }
 }

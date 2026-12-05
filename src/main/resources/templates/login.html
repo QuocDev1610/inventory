@@ -585,6 +585,107 @@
             flex-shrink: 0;
         }
 
+        .auth-sub-actions {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.83rem;
+        }
+
+        .auth-link-primary {
+            color: var(--auth-primary) !important;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.16s ease;
+        }
+
+        .auth-link-primary:hover {
+            color: var(--auth-primary-hover) !important;
+            text-decoration: underline;
+        }
+
+        .auth-link-muted {
+            color: var(--auth-text-muted) !important;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.16s ease;
+        }
+
+        .auth-link-muted:hover {
+            color: var(--auth-text) !important;
+        }
+
+        .auth-demo-box {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+
+        .auth-demo-label {
+            color: var(--auth-text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .auth-demo-chip {
+            border: 1px solid rgba(0, 113, 227, 0.28);
+            background: #ffffff;
+            color: var(--auth-primary);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.18s ease;
+        }
+
+        .auth-demo-chip:hover {
+            background: var(--auth-primary);
+            border-color: var(--auth-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.25);
+        }
+
+        .auth-demo-chip.is-filled {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #059669;
+        }
+
+        .auth-topbar-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.54);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc !important;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .auth-topbar-link:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.36);
+            color: #ffffff !important;
+        }
+
         /* Dải cam kết vận hành kính mờ bên dưới thẻ */
         .auth-trust-row {
             display: flex;
@@ -725,10 +826,13 @@
         </div>
     </div>
 
-    <span class="auth-status-pill">
-      <span class="auth-live-dot" aria-hidden="true"></span>
-      APPLE WAREHOUSE &middot; ONLINE
-    </span>
+    <div style="display:flex;align-items:center;gap:10px;">
+        <a th:href="@{/shop}" class="auth-topbar-link">&larr; Về Gian hàng</a>
+        <span class="auth-status-pill">
+          <span class="auth-live-dot" aria-hidden="true"></span>
+          APPLE STORE &middot; ONLINE
+        </span>
+    </div>
 </header>
 
 <!-- Single Centered Elevated Login Card -->
@@ -743,11 +847,16 @@
                     <path d="M12 18h.01"/>
                 </svg>
             </div>
-            <span class="auth-portal-chip">APPLE WAREHOUSE PORTAL</span>
-            <h1 class="auth-title">Đăng nhập hệ thống</h1>
+            <span class="auth-portal-chip">INVENTORY PRO &middot; STORE &amp; WAREHOUSE</span>
+            <h1 class="auth-title">Đăng nhập tài khoản</h1>
             <p class="auth-sub">
-                Điều phối nhập xuất, kiểm kê thực tế và cảnh báo tồn kho thiết bị Apple.
+                Dành cho Khách hàng theo dõi đơn hàng &amp; bảo hành, và Nhân viên quản trị kho Apple.
             </p>
+        </div>
+
+        <!-- Backend Success Message (e.g. after customer registration) -->
+        <div th:if="${success != null}" class="alert alert-success small py-2 px-3 mb-3" role="alert" th:text="${success}">
+            Đăng ký thành công!
         </div>
 
         <!-- Backend Error Message -->
@@ -773,6 +882,7 @@
         </div>
 
         <form id="formAuthentication" th:action="@{/login}" th:object="${user}" method="post" novalidate>
+            <input type="hidden" name="redirect" th:value="${redirect}" />
             <div class="auth-field">
                 <div class="auth-label-row">
                     <label for="userName" class="auth-label">Tên đăng nhập</label>
@@ -789,7 +899,7 @@
                            class="auth-input"
                            id="userName"
                            th:field="*{userName}"
-                           placeholder="Nhập tài khoản nhân viên"
+                           placeholder="Nhập tài khoản khách hàng hoặc nhân viên"
                            autocomplete="username"
                            autofocus
                            required />
@@ -848,6 +958,22 @@
                 </svg>
             </button>
         </form>
+
+        <div class="auth-sub-actions">
+            <a th:href="@{/register(redirect=${redirect})}" class="auth-link-primary">
+                Chưa có tài khoản? Đăng ký ngay
+            </a>
+            <a th:href="@{/shop}" class="auth-link-muted">
+                &larr; Xem gian hàng
+            </a>
+        </div>
+
+        <!-- Demo Quick-Fill Box for Presentation -->
+        <div class="auth-demo-box">
+            <span class="auth-demo-label">Tài khoản thử nhanh:</span>
+            <button type="button" class="auth-demo-chip js-demo-login"
+                    data-u="customer" data-p="123456">Khách hàng (customer)</button>
+        </div>
 
         <div class="auth-security-note">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -913,6 +1039,22 @@
 
         window.addEventListener('keydown', updateCapsLockState);
         window.addEventListener('keyup', updateCapsLockState);
+
+        document.querySelectorAll('.js-demo-login').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (userInput) userInput.value = btn.getAttribute('data-u') || '';
+                if (passwordInput) passwordInput.value = btn.getAttribute('data-p') || '';
+                var orig = btn.getAttribute('data-orig') || btn.textContent;
+                btn.setAttribute('data-orig', orig);
+                btn.classList.add('is-filled');
+                btn.textContent = 'Đã điền ✓';
+                window.setTimeout(function () {
+                    btn.classList.remove('is-filled');
+                    btn.textContent = orig;
+                }, 1600);
+                if (submitBtn) submitBtn.focus();
+            });
+        });
 
         if (passwordInput && capsHint) {
             passwordInput.addEventListener('focus', function () {

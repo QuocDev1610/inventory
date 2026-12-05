@@ -1,6 +1,7 @@
 package inventory.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import inventory.dao.entity.Role;
 import inventory.dao.entity.User;
 import inventory.utils.constant;
 import org.slf4j.Logger;
@@ -14,6 +15,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Set;
@@ -27,7 +29,7 @@ public class FilterSystem implements HandlerInterceptor {
         this.objectMapper = objectMapper;
     }
 
-    @Override  // cho phép font gọi back-end
+    @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
@@ -38,24 +40,49 @@ public class FilterSystem implements HandlerInterceptor {
         HttpSession session = request.getSession(false);
         User user = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
 
-
+        // 1. Chưa đăng nhập -> API trả 401 JSON; Web chuyển hướng /login kèm redirect nếu là luồng khách hàng
         if (user == null) {
             if (isApiRequest) {
                 writeJsonError(response, HttpStatus.UNAUTHORIZED, "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
             } else {
-                response.sendRedirect(request.getContextPath() + "/login");
+                String loginUrl = request.getContextPath() + "/login";
+                if (isCustomerAreaPath(url)) {
+                    String fullTarget = url + (request.getQueryString() != null ? "?" + request.getQueryString() : "");
+                    loginUrl += "?redirect=" + URLEncoder.encode(fullTarget, StandardCharsets.UTF_8);
+                }
+                response.sendRedirect(loginUrl);
             }
             return false;
         }
 
-        // 2. Các đường dẫn chung cho mọi tài khoản đã đăng nhập
-        if (url.equals("/") || url.equals("/home") || url.equals("/dashboard")
+        // 2. Phân tách vai trò Khách hàng (CUSTOMER) với khu vực quản trị nội bộ
+        Role primaryRole = (Role) session.getAttribute(constant.roleName);
+        boolean isCustomer = primaryRole != null && constant.ROLE_CUSTOMER.equalsIgnoreCase(primaryRole.getRoleName());
+
+        if (isCustomer) {
+            if (isCustomerAreaPath(url) || url.equals("/profile") || url.startsWith("/profile/")) {
+                return true;
+            }
+            log.warn("Customer access blocked: user={} url={}", user.getUserName(), url);
+            if (isApiRequest) {
+                writeJsonError(response, HttpStatus.FORBIDDEN, "Tài khoản khách hàng không có quyền truy cập khu vực quản trị.");
+            } else if (url.equals("/dashboard") || url.equals("/home")) {
+                response.sendRedirect(request.getContextPath() + "/shop");
+            } else {
+                response.sendRedirect(request.getContextPath() + "/access-denied");
+            }
+            return false;
+        }
+
+        // 3. Các đường dẫn chung cho tài khoản nội bộ đã đăng nhập (ADMIN / MANAGER / STAFF)
+        if (url.equals("/") || url.equals("/home") || url.equals("/dashboard") || url.startsWith("/dashboard/")
                 || url.startsWith("/api/ai/") || url.startsWith("/api/dashboard/")
-                || url.equals("/profile") || url.startsWith("/profile/")) {
+                || url.equals("/profile") || url.startsWith("/profile/")
+                || isCustomerAreaPath(url)) {
             return true;
         }
 
-        // 3. Kiểm tra quyền dựa trên danh sách URL đã lưu sẵn trong Session
+        // 4. Kiểm tra quyền dựa trên danh sách URL đã lưu sẵn trong Session
         @SuppressWarnings("unchecked")
         Set<String> allowedUrls = (Set<String>) session.getAttribute(constant.ALLOWED_URLS);
         @SuppressWarnings("unchecked")
@@ -75,6 +102,15 @@ public class FilterSystem implements HandlerInterceptor {
         return true;
     }
 
+    private boolean isCustomerAreaPath(String url) {
+        if (url == null) return false;
+        return url.equals("/checkout") || url.startsWith("/checkout/")
+                || url.equals("/my-orders") || url.startsWith("/my-orders/")
+                || url.equals("/shop") || url.startsWith("/shop/")
+                || url.equals("/cart") || url.startsWith("/cart/")
+                || url.startsWith("/api/shop/");
+    }
+
     private String mapApiToModuleUrl(String url) {
         if (url.equals("/api/category/check")) return "/category/list";
         if (url.equals("/api/check-code")) return "/product-info/list";
@@ -83,6 +119,7 @@ public class FilterSystem implements HandlerInterceptor {
         if (url.equals("/api/user/check")) return "/user/list";
         if (url.equals("/api/role/check")) return "/role/list";
         if (url.equals("/api/supplier/check")) return "/supplier/list";
+        if (url.equals("/api/voucher/check")) return "/voucher/list";
         if (url.startsWith("/api/stock-check/")) return "/stock-check/list";
         if (url.equals("/menu/toggle-auth")) return "/menu/list";
         return url;

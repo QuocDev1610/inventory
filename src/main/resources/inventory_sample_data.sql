@@ -10,6 +10,11 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 
+DROP TABLE IF EXISTS service_ticket;
+DROP TABLE IF EXISTS product_review;
+DROP TABLE IF EXISTS sales_order_item;
+DROP TABLE IF EXISTS sales_order;
+DROP TABLE IF EXISTS voucher;
 DROP TABLE IF EXISTS history;
 DROP TABLE IF EXISTS stock_check;
 DROP TABLE IF EXISTS invoice;
@@ -123,7 +128,10 @@ CREATE TABLE product_info (
   code VARCHAR(50) NOT NULL,
   description LONGTEXT NULL,
   img_url VARCHAR(200) NOT NULL,
+  gallery_urls LONGTEXT NULL,
   min_stock INT NULL DEFAULT 10,
+  sell_price DECIMAL(15,2) NULL,
+  warranty_months INT NULL DEFAULT 12,
   active_flag INT NOT NULL DEFAULT 1,
   CREATE_DATE DATETIME(6) NOT NULL,
   UPDATE_DATE DATETIME(6) NOT NULL,
@@ -203,19 +211,22 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 2. VAI TRÒ (ROLE) & NGƯỜI DÙNG (USER) — Mật khẩu đều là: 123456 (BCrypt)
 -- ----------------------------------------------------------------------------
 INSERT INTO role (id, role_name, description, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
-(1, 'ADMIN',   'Quản trị viên toàn hệ thống',                       1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(2, 'MANAGER', 'Quản lý kho - duyệt nhập xuất, kiểm kê, nhà cung cấp', 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(3, 'STAFF',   'Nhân viên kho - lập phiếu nhập xuất và kiểm kê',    1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW());
+(1, 'ADMIN',    'Quản trị viên toàn hệ thống',                       1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(2, 'MANAGER',  'Quản lý kho - duyệt nhập xuất, kiểm kê, nhà cung cấp', 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(3, 'STAFF',    'Nhân viên kho - lập phiếu nhập xuất và kiểm kê',    1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(4, 'CUSTOMER', 'Khách hàng mua sắm trực tuyến & theo dõi bảo hành', 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW());
 
 INSERT INTO `user` (ID, USER_NAME, PASSWORD, EMAIL, NAME, ACTIVE_FLAG, CREATE_DATE, UPDATE_DATE) VALUES
-(1, 'admin',   '$2a$10$7EfTUuOVrbtyn7DaUviNyevQW/1KYcVOmJv.cFz3GyN5J6ik5FFX2', 'admin@inventorypro.vn',   'Nguyễn Minh Quân', 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(2, 'manager', '$2a$10$4WVvYgvdd.7dQ0OzRatj.eYooxZCvXt119wqTUOjJGA9j3Vu291Oy', 'manager@inventorypro.vn', 'Trần Thu Hà',      1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
-(3, 'staff',   '$2a$10$iJcNjlsmbrZ5.QoE3AJ9J.Y8..KrDzu6pGtaptm701nhYZ7Ja0qtO', 'staff@inventorypro.vn',   'Lê Hoàng Nam',     1, DATE_SUB(NOW(), INTERVAL 4 MONTH), NOW());
+(1, 'admin',    '$2a$10$7EfTUuOVrbtyn7DaUviNyevQW/1KYcVOmJv.cFz3GyN5J6ik5FFX2', 'admin@inventorypro.vn',    'Nguyễn Minh Quân', 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(2, 'manager',  '$2a$10$4WVvYgvdd.7dQ0OzRatj.eYooxZCvXt119wqTUOjJGA9j3Vu291Oy', 'manager@inventorypro.vn',  'Trần Thu Hà',      1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
+(3, 'staff',    '$2a$10$iJcNjlsmbrZ5.QoE3AJ9J.Y8..KrDzu6pGtaptm701nhYZ7Ja0qtO', 'staff@inventorypro.vn',    'Lê Hoàng Nam',     1, DATE_SUB(NOW(), INTERVAL 4 MONTH), NOW()),
+(4, 'customer', '$2a$10$7EfTUuOVrbtyn7DaUviNyevQW/1KYcVOmJv.cFz3GyN5J6ik5FFX2', 'customer@inventorypro.vn', 'Phạm Minh Anh',    1, DATE_SUB(NOW(), INTERVAL 3 MONTH), NOW());
 
 INSERT INTO user_role (ID, user_id, role_id, ACTIVE_FLAG, CREATE_DATE, UPDATE_DATE) VALUES
 (1, 1, 1, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
 (2, 2, 2, 1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
-(3, 3, 3, 1, DATE_SUB(NOW(), INTERVAL 4 MONTH), NOW());
+(3, 3, 3, 1, DATE_SUB(NOW(), INTERVAL 4 MONTH), NOW()),
+(4, 4, 4, 1, DATE_SUB(NOW(), INTERVAL 3 MONTH), NOW());
 
 -- ----------------------------------------------------------------------------
 -- 3. CÂY MENU & PHÂN QUYỀN ĐỘNG (MENU & AUTH)
@@ -339,17 +350,25 @@ INSERT INTO supplier (id, code, name, phone, email, address, tax_code, contact_p
 -- ----------------------------------------------------------------------------
 -- 5. DANH SÁCH 10 SẢN PHẨM (PRODUCT_INFO) — Kèm ảnh thực tế trong /assets/img/products/
 -- ----------------------------------------------------------------------------
-INSERT INTO product_info (id, cate_id, code, name, description, img_url, min_stock, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
-(1,  1, 'IP16PM-256-DT', 'iPhone 16 Pro Max 256GB Titan Sa Mạc',       'Chip A18 Pro, màn hình 6.9 inch Super Retina XDR 120Hz, camera 48MP Fusion, hàng VN/A nguyên seal.',       '/assets/img/products/iphone-16-pro-max.jpg', 10, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(2,  1, 'IP16P-128-NT',  'iPhone 16 Pro 128GB Titan Tự Nhiên',         'Chip A18 Pro, khung Titan cấp 5, nút điều khiển Camera Control, bảo hành 12 tháng chính hãng Apple.',       '/assets/img/products/iphone-16-pro.jpg',     10, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(3,  1, 'IP16-128-UL',   'iPhone 16 128GB Xanh Lưu Ly',                'Chip A18, cụm camera dọc hỗ trợ quay video không gian, cổng USB-C, màu Xanh Lưu Ly bán chạy.',              '/assets/img/products/iphone-16-blue.jpg',    10, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(4,  1, 'IP15PM-256-BT', 'iPhone 15 Pro Max 256GB Titan Xanh',         'Chip A17 Pro, camera tele 5x, khung Titan siêu nhẹ, đang chờ đợt nhập bổ sung mới.',                        '/assets/img/products/iphone-15-pro-max.jpg',  8, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(5,  1, 'IP15-128-PK',   'iPhone 15 128GB Hồng Pastel',                'Chip A16 Bionic, Dynamic Island, mặt lưng kính pha màu hồng pastel, cổng sạc USB-C tiện lợi.',             '/assets/img/products/iphone-15-pink.jpg',     8, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(6,  2, 'IPAD-PRO-M4',   'iPad Pro M4 11 inch Wi-Fi 256GB',            'Chip Apple M4 siêu mạnh, màn hình Ultra Retina XDR Tandem OLED, thân máy mỏng chỉ 5.3mm.',                  '/assets/img/products/ipad-pro-m4.jpg',        6, 1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
-(7,  2, 'IPAD-AIR-M2',   'iPad Air M2 11 inch Wi-Fi 128GB',            'Chip Apple M2, màu Ánh Sao (Starlight), hỗ trợ Apple Pencil Pro và Magic Keyboard.',                        '/assets/img/products/ipad-air-m2.jpg',        6, 1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
-(8,  3, 'MBA-M3-13',     'MacBook Air M3 13 inch 16GB/256GB',          'Chip Apple M3 8-core CPU, RAM 16GB tiêu chuẩn, màu Đêm Xanh Thẳm (Midnight), pin tới 18 giờ.',              '/assets/img/products/macbook-air-m3.jpg',     5, 1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
-(9,  4, 'CHG-20W-USBC',  'Củ sạc nhanh Apple USB-C 20W',               'Bộ tiếp hợp nguồn USB-C 20W chính hãng Apple, hỗ trợ sạc nhanh PD cho iPhone và iPad.',                     '/assets/img/products/apple-charger-20w.jpg', 20, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
-(10, 4, 'CASE-MS-16PM',  'Ốp lưng MagSafe Silicone iPhone 16 Pro Max', 'Chất liệu silicone mềm mịn, tích hợp vòng nam châm MagSafe chuẩn Apple, lót microfiber chống trầy.',        '/assets/img/products/magsafe-case-16pm.jpg', 15, 1, DATE_SUB(NOW(), INTERVAL 4 MONTH), NOW());
+INSERT INTO product_info (id, cate_id, code, name, description, img_url, gallery_urls, min_stock, sell_price, warranty_months, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
+(1,  1, 'IP16PM-256-DT', 'iPhone 16 Pro Max 256GB Titan Sa Mạc',       'Chip A18 Pro, màn hình 6.9 inch Super Retina XDR 120Hz, camera 48MP Fusion, hàng VN/A nguyên seal.',       '/assets/img/products/iphone-16-pro-max.jpg', '/assets/img/products/iphone-16-pro-max-2.jpg\n/assets/img/products/iphone-16-pro-max-3.jpg\n/assets/img/products/iphone-16-pro-max-4.jpg', 10, 34990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(2,  1, 'IP16P-128-NT',  'iPhone 16 Pro 128GB Titan Tự Nhiên',         'Chip A18 Pro, khung Titan cấp 5, nút điều khiển Camera Control, bảo hành 12 tháng chính hãng Apple.',       '/assets/img/products/iphone-16-pro.jpg',     '/assets/img/products/iphone-16-pro-2.jpg\n/assets/img/products/iphone-16-pro-3.jpg',                                                    10, 28990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(3,  1, 'IP16-128-UL',   'iPhone 16 128GB Xanh Lưu Ly',                'Chip A18, cụm camera dọc hỗ trợ quay video không gian, cổng USB-C, màu Xanh Lưu Ly bán chạy.',              '/assets/img/products/iphone-16-blue.jpg',    '/assets/img/products/iphone-16-blue-2.jpg\n/assets/img/products/iphone-16-blue-3.jpg',                                                  10, 22990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(4,  1, 'IP15PM-256-BT', 'iPhone 15 Pro Max 256GB Titan Xanh',         'Chip A17 Pro, camera tele 5x, khung Titan siêu nhẹ, đang chờ đợt nhập bổ sung mới.',                        '/assets/img/products/iphone-15-pro-max.jpg', '/assets/img/products/iphone-15-pro-max-2.jpg\n/assets/img/products/iphone-15-pro-max-3.jpg',                                             8, 29990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(5,  1, 'IP15-128-PK',   'iPhone 15 128GB Hồng Pastel',                'Chip A16 Bionic, Dynamic Island, mặt lưng kính pha màu hồng pastel, cổng sạc USB-C tiện lợi.',             '/assets/img/products/iphone-15-pink.jpg',    '/assets/img/products/iphone-15-pink-2.jpg\n/assets/img/products/iphone-15-pink-3.jpg\n/assets/img/products/iphone-15-pink-4.jpg',        8, 19990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(6,  2, 'IPAD-PRO-M4',   'iPad Pro M4 11 inch Wi-Fi 256GB',            'Chip Apple M4 siêu mạnh, màn hình Ultra Retina XDR Tandem OLED, thân máy mỏng chỉ 5.3mm.',                  '/assets/img/products/ipad-pro-m4.jpg',       '/assets/img/products/ipad-pro-m4-2.jpg\n/assets/img/products/ipad-pro-m4-3.jpg',                                                         6, 29490000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
+(7,  2, 'IPAD-AIR-M2',   'iPad Air M2 11 inch Wi-Fi 128GB',            'Chip Apple M2, màu Ánh Sao (Starlight), hỗ trợ Apple Pencil Pro và Magic Keyboard.',                        '/assets/img/products/ipad-air-m2.jpg',       '/assets/img/products/ipad-air-m2-2.jpg\n/assets/img/products/ipad-air-m2-3.jpg',                                                         6, 16990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
+(8,  3, 'MBA-M3-13',     'MacBook Air M3 13 inch 16GB/256GB',          'Chip Apple M3 8-core CPU, RAM 16GB tiêu chuẩn, màu Đêm Xanh Thẳm (Midnight), pin tới 18 giờ.',              '/assets/img/products/macbook-air-m3.jpg',    '/assets/img/products/macbook-air-m3-2.jpg\n/assets/img/products/macbook-air-m3-3.jpg',                                                   5, 28490000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 5 MONTH), NOW()),
+(9,  4, 'CHG-20W-USBC',  'Củ sạc nhanh Apple USB-C 20W',               'Bộ tiếp hợp nguồn USB-C 20W chính hãng Apple, hỗ trợ sạc nhanh PD cho iPhone và iPad.',                     '/assets/img/products/apple-charger-20w.jpg', '/assets/img/products/apple-charger-20w-2.jpg\n/assets/img/products/apple-charger-20w-3.jpg',                                            20,   520000.00,  6, 1, DATE_SUB(NOW(), INTERVAL 6 MONTH), NOW()),
+(10, 4, 'CASE-MS-16PM',  'Ốp lưng MagSafe Silicone iPhone 16 Pro Max', 'Chất liệu silicone mềm mịn, tích hợp vòng nam châm MagSafe chuẩn Apple, lót microfiber chống trầy.',        '/assets/img/products/magsafe-case-16pm.jpg', '/assets/img/products/magsafe-case-16pm-2.jpg\n/assets/img/products/magsafe-case-16pm-3.jpg',                                           15,  1390000.00,  6, 1, DATE_SUB(NOW(), INTERVAL 4 MONTH), NOW()),
+(11, 1, 'IP16PM-512-DT',  'iPhone 16 Pro Max 512GB Titan Sa Mạc',       'Phiên bản dung lượng lớn 512GB dành cho sáng tạo nội dung ProRes 4K 120fps.\n- Màn hình: 6.9 inch Super Retina XDR OLED 120Hz ProMotion\n- Chip xử lý: Apple A18 Pro 3nm\n- Bộ nhớ: 512GB NVMe, RAM 8GB\n- Bảo hành: Chính hãng VN/A 12 tháng', '/assets/img/products/iphone-16-pro-max-2.jpg', '/assets/img/products/iphone-16-pro-max.jpg\n/assets/img/products/iphone-16-pro-max-3.jpg\n/assets/img/products/iphone-16-pro-max-4.jpg', 6, 40990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 3 MONTH), NOW()),
+(12, 1, 'IP16P-256-NT',   'iPhone 16 Pro 256GB Titan Tự Nhiên',         'Bản cân bằng hoàn hảo 256GB gọn nhẹ khung Titan Tự Nhiên và camera Tele 5x.\n- Màn hình: 6.3 inch Super Retina XDR 120Hz\n- Chip xử lý: Apple A18 Pro 3nm\n- Bộ nhớ: 256GB, RAM 8GB\n- Bảo hành: Chính hãng VN/A 12 tháng', '/assets/img/products/iphone-16-pro-3.jpg', '/assets/img/products/iphone-16-pro.jpg\n/assets/img/products/iphone-16-pro-2.jpg', 8, 31990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 3 MONTH), NOW()),
+(13, 1, 'IP16-256-UL',    'iPhone 16 256GB Xanh Lưu Ly',                'Phiên bản 256GB màu Xanh Lưu Ly trẻ trung với chip A18 3nm và nút Camera Control.\n- Màn hình: 6.1 inch Super Retina XDR OLED\n- Chip xử lý: Apple A18 3nm\n- Bộ nhớ: 256GB, RAM 8GB\n- Bảo hành: Chính hãng VN/A 12 tháng', '/assets/img/products/iphone-16-blue-3.jpg', '/assets/img/products/iphone-16-blue.jpg\n/assets/img/products/iphone-16-blue-2.jpg', 8, 25990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 3 MONTH), NOW()),
+(14, 2, 'IPAD-PRO-M4-13', 'iPad Pro M4 13 inch Wi-Fi 512GB',            'Trạm làm việc di động màn 13 inch Tandem OLED siêu mỏng 5.1mm, chip M4.\n- Màn hình: 13 inch Ultra Retina XDR Tandem OLED 120Hz\n- Chip xử lý: Apple M4\n- Bộ nhớ: 512GB SSD\n- Bảo hành: Chính hãng Apple 12 tháng', '/assets/img/products/ipad-pro-m4-2.jpg', '/assets/img/products/ipad-pro-m4.jpg\n/assets/img/products/ipad-pro-m4-3.jpg', 5, 39990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), NOW()),
+(15, 2, 'IPAD-AIR-M2-13', 'iPad Air M2 13 inch Wi-Fi 256GB',            'Không gian hiển thị rộng hơn 30% cho học tập, ghi chú PDF và đa nhiệm.\n- Màn hình: 13 inch Liquid Retina\n- Chip xử lý: Apple M2\n- Bộ nhớ: 256GB\n- Bảo hành: Chính hãng Apple 12 tháng', '/assets/img/products/ipad-air-m2-3.jpg', '/assets/img/products/ipad-air-m2.jpg\n/assets/img/products/ipad-air-m2-2.jpg', 6, 23490000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), NOW()),
+(16, 3, 'MBA-M3-13-512',  'MacBook Air M3 13 inch 16GB/512GB',          'Bản SSD 512GB kết hợp GPU 10 nhân và RAM 16GB cho lập trình & sáng tạo.\n- Màn hình: 13.6 inch Liquid Retina\n- Chip xử lý: Apple M3 (8-core CPU, 10-core GPU)\n- RAM & SSD: 16GB / 512GB\n- Bảo hành: Chính hãng Apple 12 tháng', '/assets/img/products/macbook-air-m3-3.jpg', '/assets/img/products/macbook-air-m3.jpg\n/assets/img/products/macbook-air-m3-2.jpg', 5, 32990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), NOW()),
+(17, 3, 'MBA-M3-15',      'MacBook Air M3 15 inch 16GB/512GB',          'Màn hình lớn 15.3 inch siêu rộng, hệ thống 6 loa Spatial Audio, pin 18 giờ.\n- Màn hình: 15.3 inch Liquid Retina\n- Chip xử lý: Apple M3 (8-core CPU, 10-core GPU)\n- RAM & SSD: 16GB / 512GB\n- Bảo hành: Chính hãng Apple 12 tháng', '/assets/img/products/macbook-air-m3-2.jpg', '/assets/img/products/macbook-air-m3.jpg\n/assets/img/products/macbook-air-m3-3.jpg', 4, 36990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), NOW()),
+(18, 4, 'COMBO-CHG-CASE', 'Combo Sạc nhanh Apple 20W + Ốp MagSafe 16 Pro Max', 'Bộ đôi phụ kiện thiết yếu cho iPhone 16 Pro Max, tiết kiệm 160,000 ₫ so với mua lẻ.\n- Bao gồm: Củ sạc nhanh Apple 20W USB-C PD + Ốp Silicone MagSafe 16PM\n- Bảo hành: Chính hãng Apple 6 tháng', '/assets/img/products/combo-charger-case.jpg', '/assets/img/products/apple-charger-20w.jpg\n/assets/img/products/magsafe-case-16pm.jpg\n/assets/img/products/magsafe-case-16pm-2.jpg', 10, 1750000.00, 6, 1, DATE_SUB(NOW(), INTERVAL 1 MONTH), NOW());
 
 -- ----------------------------------------------------------------------------
 -- 6. TỒN KHO HIỆN TẠI (PRODUCT_IN_STOCK)
@@ -366,7 +385,15 @@ INSERT INTO product_in_stock (id, product_id, qty, price, active_flag, CREATE_DA
 (7,  7,  12, 15200000.00, 1, DATE_SUB(NOW(), INTERVAL 4 MONTH), DATE_SUB(NOW(), INTERVAL 2 DAY)),   -- An toàn (12/6)
 (8,  8,   9, 25900000.00, 1, DATE_SUB(NOW(), INTERVAL 3 MONTH), DATE_SUB(NOW(), INTERVAL 3 MONTH)), -- An toàn (9/5)
 (9,  9,   5,   390000.00, 1, DATE_SUB(NOW(), INTERVAL 4 MONTH), DATE_SUB(NOW(), INTERVAL 1 DAY)),   -- Sắp hết (5/20)
-(10, 10,  0,  1050000.00, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), DATE_SUB(NOW(), INTERVAL 5 DAY));   -- Hết hàng (0/15)
+(10, 10,  0,  1050000.00, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), DATE_SUB(NOW(), INTERVAL 5 DAY)),   -- Hết hàng (0/15)
+(11, 11,  6, 36800000.00, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), NOW()),
+(12, 12,  9, 28600000.00, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), NOW()),
+(13, 13, 11, 23100000.00, 1, DATE_SUB(NOW(), INTERVAL 2 MONTH), NOW()),
+(14, 14,  5, 35800000.00, 1, DATE_SUB(NOW(), INTERVAL 1 MONTH), NOW()),
+(15, 15,  7, 20900000.00, 1, DATE_SUB(NOW(), INTERVAL 1 MONTH), NOW()),
+(16, 16,  8, 29500000.00, 1, DATE_SUB(NOW(), INTERVAL 1 MONTH), NOW()),
+(17, 17,  4, 33200000.00, 1, DATE_SUB(NOW(), INTERVAL 1 MONTH), NOW()),
+(18, 18, 15,  1400000.00, 1, DATE_SUB(NOW(), INTERVAL 1 MONTH), NOW());
 
 -- ----------------------------------------------------------------------------
 -- 7. PHIẾU NHẬP KHO (type = 1) & PHIẾU XUẤT KHO (type = 2) LIÊN TỤC 6 THÁNG
@@ -647,6 +674,139 @@ INSERT INTO history (id, action_name, type, qty, product_id, price, active_flag,
 (122, 'Kiểm kê (-2)', 2, 2, 9, 390000.00, 1, GREATEST(STR_TO_DATE(DATE_FORMAT(NOW(), '%Y-%m-01 09:45:00'), '%Y-%m-%d %H:%i:%s'), DATE_SUB(NOW(), INTERVAL 2 HOUR)), GREATEST(STR_TO_DATE(DATE_FORMAT(NOW(), '%Y-%m-01 09:45:00'), '%Y-%m-%d %H:%i:%s'), DATE_SUB(NOW(), INTERVAL 2 HOUR))),
 (123, 'Kiểm kê (-1)', 2, 1, 2, 26200000.00, 1, GREATEST(STR_TO_DATE(DATE_FORMAT(NOW(), '%Y-%m-01 10:00:00'), '%Y-%m-%d %H:%i:%s'), DATE_SUB(NOW(), INTERVAL 1 HOUR)), GREATEST(STR_TO_DATE(DATE_FORMAT(NOW(), '%Y-%m-01 10:00:00'), '%Y-%m-%d %H:%i:%s'), DATE_SUB(NOW(), INTERVAL 1 HOUR)));
 
+-- ----------------------------------------------------------------------------
+-- 10. BẢNG THƯƠNG MẠI & DỊCH VỤ HẬU MÃI (VOUCHER, ORDER, REVIEW, WARRANTY)
+-- ----------------------------------------------------------------------------
+CREATE TABLE voucher (
+  id INT NOT NULL AUTO_INCREMENT,
+  code VARCHAR(40) NOT NULL,
+  name VARCHAR(150) NOT NULL,
+  discount_type VARCHAR(20) NOT NULL,
+  discount_value DECIMAL(15,2) NOT NULL,
+  max_discount DECIMAL(15,2) NULL,
+  min_order_amount DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  usage_limit INT NOT NULL DEFAULT 100,
+  used_count INT NOT NULL DEFAULT 0,
+  start_date DATE NULL,
+  end_date DATE NULL,
+  active_flag INT NOT NULL DEFAULT 1,
+  CREATE_DATE DATETIME(6) NOT NULL,
+  UPDATE_DATE DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_voucher_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE sales_order (
+  id INT NOT NULL AUTO_INCREMENT,
+  order_code VARCHAR(50) NOT NULL,
+  user_id INT NOT NULL,
+  receiver_name VARCHAR(120) NOT NULL,
+  receiver_phone VARCHAR(30) NOT NULL,
+  shipping_address VARCHAR(300) NOT NULL,
+  note VARCHAR(500) NULL,
+  subtotal DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  discount_amount DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  total_amount DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  voucher_code VARCHAR(40) NULL,
+  payment_method VARCHAR(20) NOT NULL DEFAULT 'COD',
+  payment_status VARCHAR(25) NOT NULL DEFAULT 'UNPAID',
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  stock_deducted BIT(1) NOT NULL DEFAULT b'0',
+  approved_by VARCHAR(80) NULL,
+  approved_at DATETIME(6) NULL,
+  cancel_reason VARCHAR(300) NULL,
+  active_flag INT NOT NULL DEFAULT 1,
+  CREATE_DATE DATETIME(6) NOT NULL,
+  UPDATE_DATE DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_sales_order_code (order_code),
+  KEY idx_so_user (user_id),
+  CONSTRAINT fk_so_user FOREIGN KEY (user_id) REFERENCES `user` (ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE sales_order_item (
+  id INT NOT NULL AUTO_INCREMENT,
+  order_id INT NOT NULL,
+  product_id INT NOT NULL,
+  product_code VARCHAR(50) NOT NULL,
+  product_name VARCHAR(150) NOT NULL,
+  qty INT NOT NULL,
+  unit_price DECIMAL(15,2) NOT NULL,
+  line_total DECIMAL(15,2) NOT NULL,
+  warranty_months INT NOT NULL DEFAULT 12,
+  active_flag INT NOT NULL DEFAULT 1,
+  CREATE_DATE DATETIME(6) NOT NULL,
+  UPDATE_DATE DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_soi_order (order_id),
+  KEY idx_soi_product (product_id),
+  CONSTRAINT fk_soi_order FOREIGN KEY (order_id) REFERENCES sales_order (id),
+  CONSTRAINT fk_soi_product FOREIGN KEY (product_id) REFERENCES product_info (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE product_review (
+  id INT NOT NULL AUTO_INCREMENT,
+  product_id INT NOT NULL,
+  user_id INT NOT NULL,
+  rating INT NOT NULL DEFAULT 5,
+  comment LONGTEXT NOT NULL,
+  verified_purchase BIT(1) NOT NULL DEFAULT b'0',
+  active_flag INT NOT NULL DEFAULT 1,
+  CREATE_DATE DATETIME(6) NOT NULL,
+  UPDATE_DATE DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_rev_product (product_id),
+  KEY idx_rev_user (user_id),
+  CONSTRAINT fk_rev_product FOREIGN KEY (product_id) REFERENCES product_info (id),
+  CONSTRAINT fk_rev_user FOREIGN KEY (user_id) REFERENCES `user` (ID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE service_ticket (
+  id INT NOT NULL AUTO_INCREMENT,
+  ticket_code VARCHAR(50) NOT NULL,
+  user_id INT NULL,
+  product_id INT NULL,
+  order_code VARCHAR(50) NULL,
+  service_type VARCHAR(25) NOT NULL DEFAULT 'WARRANTY',
+  customer_name VARCHAR(120) NOT NULL,
+  customer_phone VARCHAR(30) NOT NULL,
+  serial_number VARCHAR(80) NULL,
+  issue_description LONGTEXT NOT NULL,
+  admin_response LONGTEXT NULL,
+  handled_by VARCHAR(80) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+  active_flag INT NOT NULL DEFAULT 1,
+  CREATE_DATE DATETIME(6) NOT NULL,
+  UPDATE_DATE DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_service_ticket_code (ticket_code),
+  KEY idx_st_user (user_id),
+  KEY idx_st_product (product_id),
+  CONSTRAINT fk_st_user FOREIGN KEY (user_id) REFERENCES `user` (ID),
+  CONSTRAINT fk_st_product FOREIGN KEY (product_id) REFERENCES product_info (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO voucher (id, code, name, discount_type, discount_value, max_discount, min_order_amount, usage_limit, used_count, start_date, end_date, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
+(1, 'APPLE10',     'Giảm 10% tối đa 2.000.000₫ cho đơn từ 5 triệu',           'PERCENT', 10.00,     2000000.00,  5000000.00, 200, 0, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 1, NOW(), NOW()),
+(2, 'WELCOME500K', 'Ưu đãi khách mới: Giảm 500.000₫ cho đơn từ 10 triệu',     'FIXED',   500000.00, NULL,       10000000.00, 100, 1, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 1, NOW(), NOW()),
+(3, 'FREESHIP100', 'Trợ giá 100.000₫ cho mọi đơn từ 1 triệu',                 'FIXED',   100000.00, NULL,        1000000.00, 300, 0, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 1, NOW(), NOW());
+
+INSERT INTO sales_order (id, order_code, user_id, receiver_name, receiver_phone, shipping_address, note, subtotal, discount_amount, total_amount, voucher_code, payment_method, payment_status, status, stock_deducted, approved_by, approved_at, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
+(1, 'DH-20261120-1001', 4, 'Phạm Minh Anh', '0909123456', 'Số 141 Chiến Thắng, Tân Triều, Thanh Trì, Hà Nội', 'Giao giờ hành chính, kiểm tra seal trước khi thanh toán.', 34990000.00, 500000.00, 34490000.00, 'WELCOME500K', 'VIETQR', 'PAID', 'COMPLETED', b'1', 'admin', DATE_SUB(NOW(), INTERVAL 12 DAY), 1, DATE_SUB(NOW(), INTERVAL 12 DAY), DATE_SUB(NOW(), INTERVAL 10 DAY));
+
+INSERT INTO sales_order_item (id, order_id, product_id, product_code, product_name, qty, unit_price, line_total, warranty_months, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
+(1, 1, 1, 'IP16PM-256-DT', 'iPhone 16 Pro Max 256GB Titan Sa Mạc', 1, 34990000.00, 34990000.00, 12, 1, DATE_SUB(NOW(), INTERVAL 12 DAY), DATE_SUB(NOW(), INTERVAL 12 DAY));
+
+INSERT INTO product_review (id, product_id, user_id, rating, comment, verified_purchase, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
+(1, 1, 4, 5, 'Máy nguyên seal VN/A, đóng gói cực kỳ cẩn thận, giao nhanh trong ngày và check bảo hành chính hãng đầy đủ.', b'1', 1, DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(2, 2, 4, 5, 'Màn hình đẹp, pin trâu, nhân viên tư vấn nhiệt tình và hỗ trợ chuyển dữ liệu miễn phí.', b'0', 1, DATE_SUB(NOW(), INTERVAL 4 DAY), DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(3, 3, 4, 4, 'Giá bán hợp lý sau khi áp mã giảm giá, hóa đơn rõ ràng và thái độ phục vụ rất chuyên nghiệp.', b'0', 1, DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY));
+
+INSERT INTO service_ticket (id, ticket_code, user_id, product_id, order_code, service_type, customer_name, customer_phone, serial_number, issue_description, admin_response, handled_by, status, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
+(1, 'BH-20261201-101', 4, 1, 'DH-20261120-1001', 'CONSULT', 'Phạm Minh Anh', '0909123456', 'DN8X4K92APPLE', 'Cần hướng dẫn kích hoạt gói bảo hành điện tử và cài đặt sao lưu iCloud miễn phí tại cửa hàng.', 'Bộ phận kỹ thuật đã tiếp nhận và kích hoạt bảo hành điện tử 12 tháng cho máy. Quý khách có thể ghé quầy dịch vụ 8h30–20h00.', 'admin', 'RESOLVED', 1, DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY));
+
+SET FOREIGN_KEY_CHECKS = 1;
+
 -- Kiểm tra nhanh kết quả sau khi chạy:
 SELECT 'roles' AS bang, COUNT(*) AS so_dong FROM role
 UNION ALL SELECT 'users', COUNT(*) FROM `user`
@@ -658,4 +818,8 @@ UNION ALL SELECT 'products', COUNT(*) FROM product_info
 UNION ALL SELECT 'stocks', COUNT(*) FROM product_in_stock
 UNION ALL SELECT 'invoices', COUNT(*) FROM invoice
 UNION ALL SELECT 'stock_checks', COUNT(*) FROM stock_check
-UNION ALL SELECT 'histories', COUNT(*) FROM history;
+UNION ALL SELECT 'histories', COUNT(*) FROM history
+UNION ALL SELECT 'vouchers', COUNT(*) FROM voucher
+UNION ALL SELECT 'sales_orders', COUNT(*) FROM sales_order
+UNION ALL SELECT 'reviews', COUNT(*) FROM product_review
+UNION ALL SELECT 'service_tickets', COUNT(*) FROM service_ticket;

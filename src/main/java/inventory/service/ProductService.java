@@ -119,9 +119,14 @@ public class ProductService {
         } else {
             productInfo.setImgUrl("");
         }
+        productInfo.setGalleryUrls(mergeGalleryUrls(productInfo.getGalleryUrls(), productInfo.getGalleryFiles()));
 
         Instant now = Instant.now();
         if (productInfo.getMinStock() == null || productInfo.getMinStock() < 0) { productInfo.setMinStock(10); }
+        if (productInfo.getWarrantyMonths() == null || productInfo.getWarrantyMonths() < 0) { productInfo.setWarrantyMonths(12); }
+        if (productInfo.getSellPrice() != null && productInfo.getSellPrice().signum() < 0) {
+            throw new IllegalArgumentException("Giá bán niêm yết không được âm.");
+        }
         productInfo.setActiveFlag(1);
         productInfo.setCreateDate(now);
         productInfo.setUpdateDate(now);
@@ -143,6 +148,17 @@ public class ProductService {
         } else if (existing.getMinStock() == null) {
             existing.setMinStock(10);
         }
+        if (formProduct.getSellPrice() != null) {
+            if (formProduct.getSellPrice().signum() < 0) {
+                throw new IllegalArgumentException("Giá bán niêm yết không được âm.");
+            }
+            existing.setSellPrice(formProduct.getSellPrice());
+        }
+        if (formProduct.getWarrantyMonths() != null && formProduct.getWarrantyMonths() >= 0) {
+            existing.setWarrantyMonths(formProduct.getWarrantyMonths());
+        } else if (existing.getWarrantyMonths() == null) {
+            existing.setWarrantyMonths(12);
+        }
 
         if (formProduct.getCate() != null && formProduct.getCate().getId() != null) {
             Category cate = FindById(formProduct.getCate().getId());
@@ -155,6 +171,8 @@ public class ProductService {
             String safeFilename = saveUploadedImage(formProduct.getMultipartFile());
             existing.setImgUrl("/upload/" + safeFilename);
         }
+        String baseGallery = formProduct.getGalleryUrls() != null ? formProduct.getGalleryUrls() : existing.getGalleryUrls();
+        existing.setGalleryUrls(mergeGalleryUrls(baseGallery, formProduct.getGalleryFiles()));
 
         existing.setUpdateDate(Instant.now());
         productInfoDAO.update(existing);
@@ -228,5 +246,26 @@ public class ProductService {
 
         file.transferTo(targetPath.toFile());
         return safeFilename;
+    }
+
+    private String mergeGalleryUrls(String existingRaw, MultipartFile[] extraFiles) throws IOException {
+        LinkedHashSet<String> urls = new LinkedHashSet<>();
+        if (existingRaw != null && !existingRaw.isBlank()) {
+            for (String part : existingRaw.split("[\\r\\n,|]+")) {
+                String trimmed = part.trim();
+                if (!trimmed.isEmpty()) {
+                    urls.add(trimmed);
+                }
+            }
+        }
+        if (extraFiles != null) {
+            for (MultipartFile f : extraFiles) {
+                if (f != null && !f.isEmpty()) {
+                    String safe = saveUploadedImage(f);
+                    urls.add("/upload/" + safe);
+                }
+            }
+        }
+        return urls.isEmpty() ? null : String.join("\n", urls);
     }
 }

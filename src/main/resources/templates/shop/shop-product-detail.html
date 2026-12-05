@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/shop-layout}">
+<head>
+  <title th:text="${item.product.name}">Chi tiết sản phẩm</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a th:href="@{/shop}" class="text-decoration-none">Gian hàng</a></li>
+      <li class="breadcrumb-item">
+        <a th:href="@{/shop(categoryId=${item.categoryId})}" class="text-decoration-none" th:text="${item.categoryName}">Danh mục</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page" th:text="${item.product.name}">Sản phẩm</li>
+    </ol>
+  </nav>
+
+  <!-- Product Showcase -->
+  <section id="shopProductDetailMeta" class="shop-panel p-4 mb-4"
+           th:attr="data-product-json-id=${item.product.id},
+                    data-product-code=${item.product.code},
+                    data-product-name=${item.product.name},
+                    data-product-cat=${item.categoryName},
+                    data-product-img=${item.product.imgUrl},
+                    data-product-images=${item.allImagesJoined},
+                    data-product-price=${item.sellPrice},
+                    data-product-stock=${item.availableQty},
+                    data-product-instock=${item.inStock},
+                    data-product-status-code=${item.stockStatusCode},
+                    data-product-status-label=${item.stockStatusLabel},
+                    data-product-warranty=${item.warrantyMonths},
+                    data-product-rating=${ratingSummary.average},
+                    data-product-reviews=${ratingSummary.count},
+                    data-product-desc=${item.shortSummary}">
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-lg-5" id="shopDetailGallery">
+        <div class="shop-gallery-stage" title="Nhấn để phóng to toàn màn hình">
+          <button type="button" class="shop-gallery-nav is-prev js-gallery-prev"
+                  th:if="${#lists.size(item.allImages) > 1}" aria-label="Ảnh trước">&lsaquo;</button>
+          <img id="shopDetailMainImg"
+               th:if="${item.product.imgUrl != null and !#strings.isEmpty(item.product.imgUrl)}"
+               th:src="${item.product.imgUrl}"
+               th:alt="${item.product.name}" />
+          <span th:if="${item.product.imgUrl == null or #strings.isEmpty(item.product.imgUrl)}"
+                class="text-muted">Chưa có hình ảnh</span>
+          <button type="button" class="shop-gallery-nav is-next js-gallery-next"
+                  th:if="${#lists.size(item.allImages) > 1}" aria-label="Ảnh tiếp theo">&rsaquo;</button>
+          <span id="shopDetailCounter" class="shop-gallery-counter"
+                th:if="${#lists.size(item.allImages) > 1}"
+                th:text="'1 / ' + ${#lists.size(item.allImages)}">1 / 3</span>
+        </div>
+
+        <!-- Thumbnail Strip (3–4 Angles) -->
+        <div class="shop-gallery-thumbs" th:if="${#lists.size(item.allImages) > 1}">
+          <button type="button"
+                  class="shop-thumb-btn js-detail-thumb"
+                  th:each="imgUrl, stat : ${item.allImages}"
+                  th:classappend="${stat.index == 0} ? 'is-active' : ''"
+                  th:attr="data-img=${imgUrl}, aria-label='Xem góc chụp ' + ${stat.index + 1}">
+            <img th:src="${imgUrl}" th:alt="${item.product.name} + ' góc ' + ${stat.index + 1}" loading="lazy" decoding="async" />
+          </button>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="shop-badge shop-badge-info" th:text="${item.categoryName}">Danh mục</span>
+          <button type="button" class="shop-badge shop-badge-neutral shop-mono border-0 js-copy-text"
+                  style="cursor:pointer;"
+                  th:attr="data-copy-value=${item.product.code}, data-copy-label='mã SKU'"
+                  th:text="'SKU: ' + ${item.product.code}"
+                  title="Nhấn sao chép mã SKU">SKU</button>
+          <span class="shop-badge shop-num"
+                th:if="${item.showCardStockBadge}"
+                th:classappend="${item.stockStatusCode == 'OUT_OF_STOCK'} ? 'shop-badge-danger' : 'shop-badge-hot'">
+            <svg th:if="${item.lowStock}" class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/>
+            </svg>
+            <span th:if="${!item.lowStock}" class="shop-status-dot bg-danger"></span>
+            <span th:text="${item.stockStatusLabel}">Sắp hết hàng</span>
+          </span>
+        </div>
+
+        <h1 class="h3 fw-bold mb-2" th:text="${item.product.name}">Tên sản phẩm</h1>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 small mb-3">
+          <span class="shop-stars">
+            &#9733; <strong class="text-body shop-num" th:text="${ratingSummary.count > 0 ? ratingSummary.average : 'Mới'}">5.0</strong>
+          </span>
+          <a href="#reviews" class="text-muted text-decoration-none shop-num"
+             th:text="${ratingSummary.count} + ' đánh giá khách hàng'">0 đánh giá</a>
+          <span class="text-muted">&middot;</span>
+          <span class="text-success fw-semibold shop-num" th:text="'Bảo hành điện tử ' + ${item.warrantyMonths} + ' tháng'">Bảo hành 12 tháng</span>
+        </div>
+
+        <!-- Live Flash Sale Deal Callout Box (when product is in Flash Sale) -->
+        <div class="shop-detail-flash-box shop-flash-card mb-3"
+             th:if="${item.flashSaleEnabled}"
+             th:classappend="${item.flashSaleSoldOut or !item.inStock} ? 'is-sold-out' : ''"
+             th:attr="data-flash-pid=${item.product.id}">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="shop-flash-badge">
+                <svg class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>
+                <span>FLASH SALE GIỜ VÀNG</span>
+              </span>
+              <span class="badge bg-danger shop-num" th:if="${item.flashDiscountPercent > 0}"
+                    th:text="'-' + ${item.flashDiscountPercent} + '%'">-6%</span>
+            </div>
+            <span class="small shop-num" style="color:#fed7aa;">Giữ suất tối đa 15 phút</span>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="flex-grow-1" style="min-width:190px;">
+              <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+                <span class="h4 fw-bold text-white mb-0 shop-num"
+                      th:text="${#numbers.formatDecimal(item.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                <span class="small text-decoration-line-through shop-num" style="color:rgba(226,232,240,0.65);"
+                      th:if="${item.hasFlashDiscount}"
+                      th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                <span class="shop-flash-save-pill shop-num"
+                      th:if="${item.hasFlashDiscount}"
+                      th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(item.sellPrice.subtract(item.flashSaleDisplayPrice), 1, 'COMMA', 0, 'POINT')} + ' ₫'">
+                  Tiết kiệm 2.230.000 ₫
+                </span>
+              </div>
+              <div class="shop-flash-bar mb-1">
+                <div class="shop-flash-bar-fill js-flash-bar-fill"
+                     th:style="'width:' + ${(item.flashSaleSoldOut or !item.inStock) ? 100 : (item.flashSaleSoldPercent < 12 ? 12 : item.flashSaleSoldPercent)} + '%'"></div>
+              </div>
+              <div class="small shop-num js-flash-status" style="color:#fdba74;font-weight:600;">
+                <span th:if="${item.flashSaleSoldOut or !item.inStock}" class="shop-flash-soldout-txt">SL đã bán hết — Đang bán theo giá niêm yết</span>
+                <span th:if="${!item.flashSaleSoldOut and item.inStock}"
+                      th:text="'Còn ' + ${item.flashSaleRemaining} + '/' + ${item.flashSaleQty} + ' suất ưu đãi'">Còn 3/5 suất ưu đãi</span>
+              </div>
+            </div>
+
+            <button type="button"
+                    class="btn btn-sm shop-flash-buy js-flash-buy px-3 py-2 rounded-pill"
+                    th:disabled="${item.flashSaleSoldOut or !item.inStock}"
+                    th:attr="data-product-id=${item.product.id}"
+                    th:text="${item.flashSaleSoldOut or !item.inStock} ? 'Đã bán hết' : '⚡ Giữ suất Flash Sale'">
+              ⚡ Giữ suất Flash Sale
+            </button>
+          </div>
+        </div>
+
+        <div id="shopDetailPrice" class="shop-price-lg mb-2"
+             th:attr="data-base-price=${item.sellPrice}"
+             th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">
+          0 ₫
+        </div>
+
+        <!-- 0% Installment Calculator -->
+        <div id="shopDetailInstallment" class="shop-installment-box mb-3" th:attr="data-inst-price=${item.sellPrice}">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <span class="small fw-bold text-dark">Ước tính Trả góp 0% lãi suất</span>
+            <div class="shop-term-pills">
+              <button type="button" class="shop-term-pill js-inst-term" data-months="3">3 tháng</button>
+              <button type="button" class="shop-term-pill js-inst-term is-active" data-months="6">6 tháng</button>
+              <button type="button" class="shop-term-pill js-inst-term" data-months="12">12 tháng</button>
+            </div>
+          </div>
+          <div class="d-flex align-items-baseline justify-content-between">
+            <span class="small text-muted">Thanh toán mỗi tháng:</span>
+            <span class="fw-bold text-primary fs-6 shop-num js-inst-monthly"
+                  th:text="${#numbers.formatDecimal(item.sellPrice / 6, 1, 'COMMA', 0, 'POINT')} + ' ₫ / tháng'">0 ₫ / tháng</span>
+          </div>
+        </div>
+
+        <!-- Apple-Style Storage & Color (with Photo Preview) Configurator -->
+        <div id="shopVariantConfigurator" class="shop-variant-box mb-4">
+          <!-- 1. Storage / Memory Picker -->
+          <div class="mb-3" th:if="${!#lists.isEmpty(item.storageOptions)}">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-bold text-dark">1. Chọn phiên bản bộ nhớ</span>
+              <span id="selectedStoragePreview" class="small fw-semibold text-primary"
+                    th:text="${item.defaultStorageLabel}">256GB</span>
+            </div>
+            <div class="shop-storage-grid">
+              <button type="button"
+                      class="shop-storage-card js-variant-storage"
+                      th:each="st : ${item.storageOptions}"
+                      th:classappend="${st['isDefault']} ? 'is-active' : ''"
+                      th:attr="data-storage=${st['label']}, data-price=${st['price']}, data-delta=${st['delta']}">
+                <span class="shop-storage-label" th:text="${st['label']}">256GB</span>
+                <span class="shop-storage-price shop-num"
+                      th:text="${#numbers.formatDecimal(st['price'], 1, 'COMMA', 0, 'POINT')} + ' ₫'">37.170.000 ₫</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Color Picker with Real Product Preview Thumbnail -->
+          <div th:if="${!#lists.isEmpty(item.colorOptions)}">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-bold text-dark">2. Chọn màu sắc (có ảnh minh họa)</span>
+              <span id="selectedColorPreview" class="small fw-semibold text-primary"
+                    th:text="${item.defaultColorName}">Titan Sa Mạc</span>
+            </div>
+            <div class="shop-color-grid">
+              <button type="button"
+                      class="shop-color-card js-variant-color"
+                      th:each="col : ${item.colorOptions}"
+                      th:classappend="${col['isDefault']} ? 'is-active' : ''"
+                      th:attr="data-color=${col['name']}, data-img=${col['imgUrl']}">
+                <span class="shop-color-thumb">
+                  <img th:if="${col['imgUrl'] != null and !#strings.isEmpty(col['imgUrl'])}"
+                       th:src="${col['imgUrl']}" th:alt="${col['name']}" loading="lazy" />
+                </span>
+                <span class="shop-color-meta">
+                  <span class="shop-color-dot" th:style="'background:' + ${col['hex']}"></span>
+                  <span class="shop-color-name" th:text="${col['name']}">Titan Sa Mạc</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-secondary mb-3" th:text="${item.shortSummary}">Mô tả sản phẩm</p>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+          <button type="button" class="btn btn-sm btn-shop-ghost js-wishlist-toggle"
+                  th:attr="data-product-id=${item.product.id}">
+            &#9829; Lưu vào Yêu thích
+          </button>
+          <button type="button" class="btn btn-sm btn-shop-ghost js-compare-toggle"
+                  th:attr="data-product-id=${item.product.id}">
+            &#8644; Thêm vào So sánh
+          </button>
+          <button type="button" class="btn btn-sm btn-shop-ghost js-share-product"
+                  th:attr="data-product-name=${item.product.name}">
+            &#8599; Chia sẻ sản phẩm
+          </button>
+        </div>
+
+        <!-- Purchase Controls with Stepper -->
+        <form id="detailBuyForm" th:action="@{/cart/add}" method="post" class="mb-4" th:if="${item.inStock}">
+          <input type="hidden" name="productId" th:value="${item.product.id}" />
+          <input type="hidden" id="detailSelectedStorage" name="selectedStorage" th:value="${item.defaultStorageLabel}" />
+          <input type="hidden" id="detailSelectedColor" name="selectedColor" th:value="${item.defaultColorName}" />
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <div>
+              <div class="small fw-semibold mb-1">Số lượng</div>
+              <div class="shop-stepper">
+                <button type="button" class="shop-stepper-btn js-qty-step" data-step="-1" aria-label="Giảm">&minus;</button>
+                <input type="number" id="detailQty" name="qty" class="shop-num"
+                       value="1" min="1" th:attr="max=${item.availableQty}" required />
+                <button type="button" class="shop-stepper-btn js-qty-step" data-step="1" aria-label="Tăng">+</button>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 pt-3 mt-1">
+              <button type="button"
+                      id="detailAddCartBtn"
+                      class="btn btn-outline-primary px-4 py-2 js-add-cart text-nowrap"
+                      th:attr="data-product-id=${item.product.id}, data-qty-input='#detailQty', data-selected-storage=${item.defaultStorageLabel}, data-selected-color=${item.defaultColorName}">
+                + Thêm vào giỏ hàng
+              </button>
+              <button type="submit" name="buyNow" value="true" class="btn btn-primary px-4 py-2 text-nowrap">
+                Mua ngay &rarr;
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="alert alert-warning mb-4" th:if="${!item.inStock}">
+          Sản phẩm này hiện đang tạm hết hàng tại kho trung tâm. Bạn có thể tham khảo các dòng tương đương bên dưới hoặc bấm nút <strong>Tư vấn AI</strong> để được gợi ý mẫu thay thế.
+        </div>
+
+        <!-- Vouchers & Service Guarantees -->
+        <div class="row g-3 small">
+          <div class="col-12 col-md-6">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="fw-bold mb-1">Chính sách bảo hành &amp; dịch vụ</div>
+              <div class="text-muted">Bảo hành chính hãng <span class="shop-num" th:text="${item.warrantyMonths}">12</span> tháng, kích hoạt điện tử theo mã đơn hàng &amp; hỗ trợ kiểm tra kỹ thuật miễn phí.</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="fw-bold mb-1">Mã giảm giá áp dụng nhanh</div>
+              <div class="d-flex flex-wrap gap-2 mt-2" th:if="${vouchers != null and !#lists.isEmpty(vouchers)}">
+                <button type="button" th:each="v : ${vouchers}"
+                        class="shop-copy-btn js-copy-voucher shop-mono"
+                        th:attr="data-voucher-code=${v.code}"
+                        th:text="${v.code}">APPLE10</button>
+              </div>
+              <div class="text-muted" th:if="${vouchers == null or #lists.isEmpty(vouchers)}">Hỗ trợ COD và chuyển khoản VietQR không mất phí.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Delivery ETA & Store Pickup Widget -->
+        <div id="shopDeliveryEstimator" class="shop-delivery-box mt-3">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="shop-delivery-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+              </span>
+              <span class="small fw-bold text-dark">Dự kiến giao hàng &amp; nhận tại showroom</span>
+            </div>
+            <select id="deliveryCitySelect" class="form-select form-select-sm shop-delivery-select" aria-label="Chọn khu vực giao hàng">
+              <option value="hcm">TP. Hồ Chí Minh</option>
+              <option value="hn">Hà Nội</option>
+              <option value="dn">Đà Nẵng</option>
+              <option value="other">Tỉnh / Thành khác</option>
+            </select>
+          </div>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+            <div id="deliveryEtaText" class="text-dark fw-medium">
+              Giao nhanh 2H miễn phí &middot; Nhận ngay trong hôm nay
+            </div>
+            <span class="text-success fw-semibold">Miễn phí vận chuyển</span>
+          </div>
+          <div id="deliveryShowroomText" class="small text-muted mt-2 pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>&#10003; Sẵn máy tại Showroom Inventory Pro (TP.HCM &amp; Hà Nội) &middot; Hỗ trợ mở seal &amp; chuyển iCloud miễn phí</span>
+            <span class="shop-badge shop-badge-success">Đồng kiểm 100%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Smart Cross-Sell: Frequently Bought Together Bundle -->
+  <section id="shopBundleSection" class="shop-panel p-4 mb-4"
+           th:if="${item.inStock and bundleAccessories != null and !#lists.isEmpty(bundleAccessories)}"
+           th:attr="data-main-id=${item.product.id}, data-main-price=${item.sellPrice}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 border-bottom mb-3">
+      <div>
+        <div class="d-inline-flex align-items-center gap-2 mb-1">
+          <h2 class="h5 fw-bold mb-0">Mua kèm phụ kiện chính hãng</h2>
+          <span class="shop-badge shop-badge-success">Đồng bộ 100%</span>
+        </div>
+        <p class="small text-muted mb-0">Chọn thêm phụ kiện Apple tương thích để đặt chung 1 đơn và hưởng ưu đãi Voucher tốt hơn.</p>
+      </div>
+    </div>
+
+    <div class="row g-3 align-items-center">
+      <div class="col-12 col-lg-8">
+        <div class="shop-bundle-list">
+          <!-- Main Product Fixed Tile -->
+          <div class="shop-bundle-item is-main">
+            <img id="bundleMainThumb"
+                 th:if="${item.product.imgUrl != null and !#strings.isEmpty(item.product.imgUrl)}"
+                 th:src="${item.product.imgUrl}" th:alt="${item.product.name}" class="shop-bundle-thumb" loading="lazy" />
+            <div class="min-w-0 flex-grow-1">
+              <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                <span class="shop-bundle-tag">Sản phẩm đang xem</span>
+                <span id="bundleMainVariant" class="shop-variant-pill"
+                      th:text="${item.defaultStorageLabel} + ' · ' + ${item.defaultColorName}">256GB · Titan Sa Mạc</span>
+              </div>
+              <div class="fw-semibold small text-dark text-truncate" th:text="${item.product.name}">Sản phẩm chính</div>
+              <div id="bundleMainPrice" class="small fw-bold text-primary shop-num"
+                   th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+            </div>
+          </div>
+
+          <!-- Toggleable Accessory Tiles -->
+          <label class="shop-bundle-item is-selectable" th:each="acc, aStat : ${bundleAccessories}">
+            <input type="checkbox" class="form-check-input js-bundle-check m-0 flex-shrink-0"
+                   th:checked="${aStat.index == 0}"
+                   th:attr="data-pid=${acc.product.id}, data-price=${acc.sellPrice}" />
+            <img th:if="${acc.product.imgUrl != null and !#strings.isEmpty(acc.product.imgUrl)}"
+                 th:src="${acc.product.imgUrl}" th:alt="${acc.product.name}" class="shop-bundle-thumb" loading="lazy" />
+            <div class="min-w-0 flex-grow-1">
+              <span class="shop-bundle-tag is-acc" th:text="${acc.categoryName}">Phụ kiện</span>
+              <div class="fw-semibold small text-dark text-truncate" th:text="${acc.product.name}">Phụ kiện</div>
+              <div class="small fw-bold text-dark shop-num"
+                   th:text="${#numbers.formatDecimal(acc.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="shop-bundle-summary">
+          <div class="small text-muted mb-1">
+            Tổng tạm tính (<strong id="bundleCountVal" class="text-dark shop-num">2</strong> sản phẩm)
+          </div>
+          <div id="bundleTotalVal" class="shop-price-lg text-primary mb-1 shop-num">0 ₫</div>
+          <div class="small text-success fw-medium mb-3">Tự động áp dụng cấu hình bộ nhớ &amp; màu bạn đã chọn</div>
+          <button type="button" id="btnAddBundleCart" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold">
+            + Thêm cả gói vào giỏ hàng
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Detailed Description & Technical Specifications Section -->
+  <section class="shop-panel p-4 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 border-bottom mb-4">
+      <div>
+        <h2 class="h5 fw-bold mb-1">Mô tả chi tiết &amp; Thông số kỹ thuật</h2>
+        <p class="small text-muted mb-0" th:text="'Thông tin cấu hình chuẩn Apple cho ' + ${item.product.name}">Thông tin sản phẩm</p>
+      </div>
+      <span class="shop-badge shop-badge-info">Chính hãng VN/A &middot; Nguyên seal</span>
+    </div>
+
+    <div class="row g-4">
+      <!-- Prose Overview & Box Contents -->
+      <div class="col-12" th:classappend="${!#lists.isEmpty(item.specEntries)} ? 'col-lg-6' : 'col-lg-12'">
+        <div class="shop-spec-prose">
+          <p th:each="para, pStat : ${item.descriptionParagraphs}"
+             th:classappend="${pStat.index == 0} ? 'shop-spec-lead' : 'shop-spec-note'"
+             th:text="${para}">
+            Nội dung chi tiết
+          </p>
+        </div>
+
+        <div class="shop-spec-trust mt-3">
+          <div class="shop-spec-trust-item">
+            <span class="shop-benefit-check">&#10003;</span>
+            <span>Cam kết 100% sản phẩm chính hãng Apple, đầy đủ hóa đơn &amp; bảo hành điện tử.</span>
+          </div>
+          <div class="shop-spec-trust-item">
+            <span class="shop-benefit-check">&#10003;</span>
+            <span>Hỗ trợ chuyển dữ liệu iCloud, kiểm tra kỹ thuật và tư vấn sử dụng miễn phí 1-1.</span>
+          </div>
+          <div class="shop-spec-trust-item">
+            <span class="shop-benefit-check">&#10003;</span>
+            <span>Đồng bộ tồn kho thực tế và cho phép trả góp 0% hoặc thanh toán VietQR / COD linh hoạt.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured Technical Specs Table -->
+      <div class="col-12 col-lg-6" th:if="${!#lists.isEmpty(item.specEntries)}">
+        <div class="shop-spec-table-wrap">
+          <table class="table shop-spec-table mb-0 small">
+            <tbody>
+              <tr th:each="spec : ${item.specEntries}">
+                <th th:text="${spec[0]}">Thông số</th>
+                <td th:text="${spec[1]}">Giá trị</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Reviews Section -->
+  <section id="reviews" class="shop-panel p-4 mb-4">
+    <h2 class="h5 fw-bold mb-4">Đánh giá &amp; Nhận xét từ khách hàng</h2>
+
+    <div class="row g-4">
+      <!-- Rating Breakdown -->
+      <div class="col-12 col-lg-4">
+        <div class="p-3 rounded-3 bg-light border text-center mb-3">
+          <div class="display-6 fw-bold shop-num" th:text="${ratingSummary.count > 0 ? ratingSummary.average : '—'}">5.0</div>
+          <div class="shop-stars fs-5 mb-1">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div class="small text-muted shop-num" th:text="${ratingSummary.count} + ' lượt đánh giá'">0 lượt đánh giá</div>
+        </div>
+
+        <div class="d-flex flex-column gap-2 small mb-4">
+          <div class="d-flex align-items-center gap-2" th:each="star : ${#numbers.sequence(5, 1, -1)}">
+            <span class="shop-num text-nowrap" th:text="${star} + ' ★'">5 ★</span>
+            <div class="progress flex-grow-1 shop-progress-thin">
+              <div class="progress-bar bg-warning" role="progressbar"
+                   th:attr="style='width:' + ${ratingSummary.getStarPercent(star)} + '%'"></div>
+            </div>
+            <span class="text-muted shop-num text-end" th:text="${ratingSummary.starCounts.get(star)}">0</span>
+          </div>
+        </div>
+
+        <!-- Review Form -->
+        <div class="p-3 rounded-3 border">
+          <h3 class="h6 fw-semibold mb-2">Viết đánh giá của bạn</h3>
+          <div th:if="${session.userinf == null}" class="small text-muted">
+            Vui lòng <a th:href="@{/login(redirect='/shop/product/' + ${item.product.id})}" class="fw-semibold">đăng nhập</a> để gửi đánh giá sản phẩm.
+          </div>
+          <form th:if="${session.userinf != null}"
+                th:action="@{/shop/product/{id}/review(id=${item.product.id})}"
+                method="post">
+            <div class="mb-2">
+              <div class="small text-muted mb-1">Chọn số sao:</div>
+              <div class="shop-star-picker">
+                <input type="radio" id="star5" name="rating" value="5" checked /><label for="star5" title="5 sao">&#9733;</label>
+                <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 sao">&#9733;</label>
+                <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 sao">&#9733;</label>
+                <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 sao">&#9733;</label>
+                <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 sao">&#9733;</label>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="reviewComment" class="form-label small">Nhận xét chi tiết</label>
+              <textarea id="reviewComment" name="comment" rows="3" class="form-control form-control-sm"
+                        placeholder="Chia sẻ trải nghiệm thực tế về sản phẩm và dịch vụ..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm w-100 py-2">Gửi đánh giá</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Reviews List -->
+      <div class="col-12 col-lg-8">
+        <div class="d-flex flex-column gap-3" th:if="${reviews != null and !#lists.isEmpty(reviews)}">
+          <div class="p-3 rounded-3 border" th:each="r : ${reviews}">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+              <div class="d-flex align-items-center gap-2">
+                <strong th:text="${r.user != null ? r.user.name : 'Khách hàng'}">Khách hàng</strong>
+                <span class="shop-badge shop-badge-success" th:if="${r.verifiedPurchase}">&#10003; Đã mua hàng</span>
+              </div>
+              <span class="small text-muted shop-num" th:text="${#temporals.format(r.createDate, 'dd/MM/yyyy')}">01/12/2026</span>
+            </div>
+            <div class="shop-stars mb-2">
+              <span th:each="s : ${#numbers.sequence(1, r.rating)}">&#9733;</span>
+            </div>
+            <p class="mb-0 text-secondary small" th:text="${r.comment}">Nội dung đánh giá</p>
+          </div>
+        </div>
+
+        <div class="p-4 text-center text-muted border rounded-3" th:if="${reviews == null or #lists.isEmpty(reviews)}">
+          Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên chia sẻ cảm nhận!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Products -->
+  <section th:if="${relatedProducts != null and !#lists.isEmpty(relatedProducts)}">
+    <h2 class="h5 fw-bold mb-3">Sản phẩm liên quan</h2>
+    <div class="row g-4">
+      <div class="col-12 col-sm-6 col-lg-3" th:each="rel : ${relatedProducts}">
+        <article class="shop-card">
+          <a th:href="@{/shop/product/{id}(id=${rel.product.id})}" class="shop-card-media text-decoration-none">
+            <img th:if="${rel.product.imgUrl != null and !#strings.isEmpty(rel.product.imgUrl)}"
+                 th:src="${rel.product.imgUrl}" th:alt="${rel.product.name}" loading="lazy" decoding="async" />
+          </a>
+          <div class="shop-card-body">
+            <a th:href="@{/shop/product/{id}(id=${rel.product.id})}" class="shop-card-title" th:text="${rel.product.name}">SP</a>
+            <div class="shop-card-footer-stack">
+              <div class="d-flex flex-wrap align-items-baseline gap-2" th:if="${rel.hasFlashDiscount}">
+                <span class="shop-price text-danger mb-0"
+                      th:text="${#numbers.formatDecimal(rel.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                <span class="small text-muted text-decoration-line-through shop-num"
+                      th:text="${#numbers.formatDecimal(rel.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                <span class="shop-card-flash-tag shop-num" th:text="'⚡ -' + ${rel.flashDiscountPercent} + '%'">⚡ -6%</span>
+              </div>
+              <div class="shop-price"
+                   th:if="${!rel.hasFlashDiscount}"
+                   th:text="${#numbers.formatDecimal(rel.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recently Viewed Strip -->
+  <section id="shopRecentSection" class="shop-recent-section mt-5">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="h5 fw-bold mb-0">Sản phẩm bạn vừa xem gần đây</h2>
+    </div>
+    <div id="shopRecentGrid" class="shop-recent-grid"></div>
+  </section>
+
+  <!-- Apple-Style Sticky Bottom Purchase Bar (Appears on Scroll) -->
+  <div id="shopStickyBuyBar" class="shop-sticky-buy-bar" aria-label="Đặt mua nhanh">
+    <div class="container">
+      <div class="shop-sticky-buy-inner">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <img id="stickyBuyThumb"
+               th:if="${item.product.imgUrl != null and !#strings.isEmpty(item.product.imgUrl)}"
+               th:src="${item.product.imgUrl}" th:alt="${item.product.name}"
+               class="shop-sticky-buy-thumb" loading="lazy" />
+          <div class="min-w-0">
+            <div class="fw-bold text-dark text-truncate" th:text="${item.product.name}">Sản phẩm</div>
+            <div id="stickyBuyVariant" class="small text-muted shop-num"
+                 th:text="${item.defaultStorageLabel} + ' · ' + ${item.defaultColorName} + ' · BH ' + ${item.warrantyMonths} + 'T'">
+              256GB · Titan Sa Mạc · BH 12T
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 flex-shrink-0">
+          <div class="text-end d-none d-md-block">
+            <div class="d-flex align-items-center justify-content-end gap-2">
+              <span class="shop-card-flash-tag shop-num" th:if="${item.hasFlashDiscount and !item.flashSaleSoldOut}"
+                    th:text="'⚡ -' + ${item.flashDiscountPercent} + '%'">⚡ -6%</span>
+              <span id="stickyBuyPrice" class="fw-bold fs-6 shop-num"
+                    th:classappend="${item.hasFlashDiscount and !item.flashSaleSoldOut} ? 'text-danger' : 'text-dark'"
+                    th:text="${#numbers.formatDecimal((item.hasFlashDiscount and !item.flashSaleSoldOut) ? item.flashSaleDisplayPrice : item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+            </div>
+            <div id="stickyBuyMonthly" class="small text-primary shop-num"
+                 th:text="'Trả góp 0% · ' + ${#numbers.formatDecimal(((item.hasFlashDiscount and !item.flashSaleSoldOut) ? item.flashSaleDisplayPrice : item.sellPrice) / 12, 1, 'COMMA', 0, 'POINT')} + ' ₫/tháng'">0 ₫/tháng</div>
+          </div>
+
+          <button type="button"
+                  th:if="${item.flashSaleEnabled and !item.flashSaleSoldOut and item.inStock}"
+                  class="btn btn-sm shop-flash-buy js-flash-buy rounded-pill px-3 py-2 fw-semibold text-nowrap"
+                  th:attr="data-product-id=${item.product.id}">
+            &#9889; Giữ suất
+          </button>
+          <button type="button"
+                  id="stickyAddCartBtn"
+                  th:if="${item.inStock}"
+                  class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold js-add-cart text-nowrap"
+                  th:attr="data-product-id=${item.product.id}, data-qty-input='#detailQty', data-selected-storage=${item.defaultStorageLabel}, data-selected-color=${item.defaultColorName}">
+            + Thêm giỏ
+          </button>
+          <form th:if="${item.inStock}" th:action="@{/cart/add}" method="post" class="m-0">
+            <input type="hidden" name="productId" th:value="${item.product.id}" />
+            <input type="hidden" name="qty" value="1" />
+            <input type="hidden" id="stickySelectedStorage" name="selectedStorage" th:value="${item.defaultStorageLabel}" />
+            <input type="hidden" id="stickySelectedColor" name="selectedColor" th:value="${item.defaultColorName}" />
+            <button type="submit" name="buyNow" value="true" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-semibold text-nowrap">
+              Mua ngay &rarr;
+            </button>
+          </form>
+          <span th:if="${!item.inStock}" class="shop-badge shop-badge-danger">Tạm hết hàng</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

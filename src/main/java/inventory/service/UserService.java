@@ -8,6 +8,7 @@ import inventory.dao.entity.User;
 import inventory.dao.entity.UserRole;
 import inventory.model.paging;
 import inventory.utils.HashingPassword;
+import inventory.utils.constant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -153,5 +154,75 @@ public class UserService {
     @Transactional(readOnly = true)
     public Role findRoleById(int id) {
         return roleDAO.findById(Role.class, id);
+    }
+
+    public User registerCustomer(String userName, String fullName, String email, String rawPassword) {
+        String cleanUser = userName != null ? userName.trim() : "";
+        String cleanName = fullName != null ? fullName.trim() : "";
+        String cleanEmail = email != null ? email.trim() : "";
+
+        if (cleanUser.length() < 3 || !cleanUser.matches("^[a-zA-Z0-9._-]{3,40}$")) {
+            throw new IllegalArgumentException("Tên đăng nhập từ 3–40 ký tự, chỉ gồm chữ cái, số hoặc . _ -");
+        }
+        if (cleanName.length() < 2) {
+            throw new IllegalArgumentException("Vui lòng nhập họ và tên đầy đủ.");
+        }
+        if (!cleanEmail.isEmpty() && !cleanEmail.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            throw new IllegalArgumentException("Địa chỉ email không hợp lệ.");
+        }
+        if (rawPassword == null || rawPassword.length() < 6) {
+            throw new IllegalArgumentException("Mật khẩu phải có ít nhất 6 ký tự.");
+        }
+
+        List<User> allSameName = userDAO.findAllIncludingInactive(
+                " and lower(model.userName) = :un",
+                Map.of("un", cleanUser.toLowerCase()),
+                null
+        );
+        if (allSameName != null && !allSameName.isEmpty()) {
+            throw new IllegalArgumentException("Tên đăng nhập '" + cleanUser + "' đã tồn tại, vui lòng chọn tên khác.");
+        }
+
+        Role customerRole = null;
+        List<Role> roles = roleDAO.findAll("", null, null);
+        if (roles != null) {
+            for (Role r : roles) {
+                if (constant.ROLE_CUSTOMER.equalsIgnoreCase(r.getRoleName())) {
+                    customerRole = r;
+                    break;
+                }
+            }
+        }
+        Instant now = Instant.now();
+        if (customerRole == null) {
+            customerRole = new Role();
+            customerRole.setRoleName(constant.ROLE_CUSTOMER);
+            customerRole.setDescription("Khách hàng mua sắm trực tuyến & theo dõi bảo hành");
+            customerRole.setActiveFlag(1);
+            customerRole.setCreateDate(now);
+            customerRole.setUpdateDate(now);
+            roleDAO.save(customerRole);
+        }
+
+        User user = new User();
+        user.setUserName(cleanUser);
+        user.setName(cleanName);
+        user.setEmail(cleanEmail);
+        user.setPassword(HashingPassword.hashPassword(rawPassword));
+        user.setActiveFlag(1);
+        user.setCreateDate(now);
+        user.setUpdateDate(now);
+        userDAO.save(user);
+
+        UserRole ur = new UserRole();
+        ur.setUser(user);
+        ur.setRole(customerRole);
+        ur.setActiveFlag(1);
+        ur.setCreateDate(now);
+        ur.setUpdateDate(now);
+        userRoleDAO.save(ur);
+
+        log.info("Registered new customer account userName={}", cleanUser);
+        return user;
     }
 }

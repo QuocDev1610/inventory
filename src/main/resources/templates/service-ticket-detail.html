@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+<head>
+  <title th:text="'Phiếu dịch vụ ' + ${ticket.ticketCode}">Xử lý phiếu dịch vụ</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <div class="ui-page-header app-form-header">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="ui-page-title mb-0 font-monospace" th:text="${ticket.ticketCode}">BH-2026</h1>
+        <span class="ui-badge"
+              th:classappend="${ticket.status == 'RESOLVED'} ? 'ui-badge-success' : (${ticket.status == 'REJECTED'} ? 'ui-badge-danger' : (${ticket.status == 'IN_PROGRESS'} ? 'ui-badge-info' : 'ui-badge-warning'))"
+              th:text="${ticket.statusLabel}">Mới tiếp nhận</span>
+      </div>
+      <p class="ui-page-subtitle mb-0" th:text="${ticket.serviceTypeLabel}">Bảo hành chính hãng</p>
+    </div>
+    <div class="ui-page-actions">
+      <a th:href="@{/service-ticket/list/1}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
+    </div>
+  </div>
+
+  <div class="card ui-card ui-form-card mb-4">
+    <div class="card-body p-4">
+      <div class="row g-3 small mb-4 pb-3 border-bottom">
+        <div class="col-12 col-md-6">
+          <div class="text-muted">Khách hàng</div>
+          <div class="fw-semibold" th:text="${ticket.customerName} + ' — ' + ${ticket.customerPhone}">Khách</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="text-muted">Sản phẩm &amp; Mã đơn / Serial</div>
+          <div class="fw-semibold" th:text="${ticket.product != null ? ticket.product.name : 'Hỗ trợ chung'}">SP</div>
+          <div class="font-monospace text-muted">
+            <span th:if="${ticket.orderCode != null and !#strings.isEmpty(ticket.orderCode)}"
+                  th:text="'Đơn: ' + ${ticket.orderCode}"></span>
+            <span th:if="${ticket.serialNumber != null and !#strings.isEmpty(ticket.serialNumber)}"
+                  th:text="' · Serial: ' + ${ticket.serialNumber}"></span>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="text-muted mb-1">Mô tả sự cố / Yêu cầu từ khách hàng</div>
+          <div class="p-3 rounded bg-light border text-body" th:text="${ticket.issueDescription}">Mô tả</div>
+        </div>
+      </div>
+
+      <form th:action="@{/service-ticket/update/{id}(id=${ticket.id})}" method="post" class="row g-3">
+        <div class="col-12 col-md-4">
+          <label for="updateStatus" class="form-label fw-semibold">Cập nhật trạng thái</label>
+          <select id="updateStatus" name="status" class="form-select">
+            <option value="OPEN" th:selected="${ticket.status == 'OPEN'}">Mới tiếp nhận</option>
+            <option value="IN_PROGRESS" th:selected="${ticket.status == 'IN_PROGRESS'}">Đang xử lý</option>
+            <option value="RESOLVED" th:selected="${ticket.status == 'RESOLVED'}">Đã hoàn tất</option>
+            <option value="REJECTED" th:selected="${ticket.status == 'REJECTED'}">Từ chối</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label for="adminResponse" class="form-label fw-semibold">Phản hồi của bộ phận kỹ thuật (hiển thị cho khách hàng)</label>
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <button type="button" class="btn btn-xs btn-outline-info js-ticket-reply-tpl"
+                    data-status="IN_PROGRESS"
+                    data-text="Trung tâm Kỹ thuật Inventory Pro đã tiếp nhận yêu cầu của quý khách. Kỹ thuật viên đang tiến hành kiểm tra và sẽ phản hồi kết quả chi tiết trong vòng 24 giờ.">
+              + Mẫu: Đã tiếp nhận (24h)
+            </button>
+            <button type="button" class="btn btn-xs btn-outline-success js-ticket-reply-tpl"
+                    data-status="RESOLVED"
+                    data-text="Thiết bị của quý khách đã hoàn tất kiểm tra &amp; bảo hành chính hãng Apple VN/A. Mời quý khách đến Showroom nhận máy hoặc liên hệ Hotline 1800 6868 để hẹn giao tận nơi miễn phí.">
+              + Mẫu: Hoàn tất — Mời nhận máy
+            </button>
+            <button type="button" class="btn btn-xs btn-outline-primary js-ticket-reply-tpl"
+                    data-status="IN_PROGRESS"
+                    data-text="Đã xác nhận lịch hẹn thẩm định máy tại Showroom Inventory Pro Store (08:30 - 20:00). Quý khách vui lòng mang theo máy để được hỗ trợ chuyển iCloud &amp; trợ giá lên đời nhanh chóng.">
+              + Mẫu: Hẹn lịch Showroom / Trade-In
+            </button>
+          </div>
+          <textarea id="adminResponse" name="adminResponse" rows="4" class="form-control"
+                    th:text="${ticket.adminResponse}"
+                    placeholder="Nhập kết quả kiểm tra, lịch hẹn trả máy hoặc hướng dẫn cho khách hàng..."></textarea>
+        </div>
+        <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+          <a th:href="@{/service-ticket/list/1}" class="btn btn-ui-secondary">Hủy</a>
+          <button type="submit" class="btn btn-primary px-4">Lưu cập nhật</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<th:block layout:fragment="scripts">
+<script>
+(function () {
+  var stSel = document.getElementById('updateStatus');
+  var respEl = document.getElementById('adminResponse');
+  document.querySelectorAll('.js-ticket-reply-tpl').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var nextSt = btn.getAttribute('data-status');
+      var txt = btn.getAttribute('data-text') || '';
+      if (stSel && nextSt) stSel.value = nextSt;
+      if (respEl && txt) {
+        respEl.value = txt;
+        respEl.focus();
+      }
+    });
+  });
+})();
+</script>
+</th:block>
+</body>
+</html>

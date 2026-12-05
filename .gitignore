@@ -43,3 +43,6 @@ src/.idea/
 logs/
 *.log
 .mvn/maven/
+.env
+.env.local
+.env.*.local

@@ -33,7 +33,12 @@
       </p>
 
       <div class="d-flex flex-wrap justify-content-center gap-2">
-        <a th:href="@{/dashboard}" class="btn btn-primary">
+        <a th:if="${session.roleName != null and session.roleName.roleName == 'CUSTOMER'}"
+           th:href="@{/shop}" class="btn btn-primary">
+          Về Gian hàng
+        </a>
+        <a th:if="${session.roleName == null or session.roleName.roleName != 'CUSTOMER'}"
+           th:href="@{/dashboard}" class="btn btn-primary">
           Về bảng điều khiển
         </a>
         <button type="button" class="btn btn-ui-secondary" onclick="window.history.back();">

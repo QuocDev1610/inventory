@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+<head>
+  <title>Quản lý Bảo hành &amp; Dịch vụ</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <div class="ui-page-header">
+    <div>
+      <h1 class="ui-page-title" data-breadcrumb="Bảo hành &amp; Dịch vụ">Quản lý Phiếu Bảo hành &amp; Dịch vụ</h1>
+      <p class="ui-page-subtitle">Tiếp nhận, phản hồi kỹ thuật và cập nhật tiến độ xử lý bảo hành / sửa chữa cho khách hàng.</p>
+    </div>
+    <div class="ui-page-actions">
+      <a th:href="@{/shop/warranty}" target="_blank" rel="noopener" class="btn btn-ui-secondary">Trang tra cứu khách &rarr;</a>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="card ui-card ui-filter-card mb-4">
+    <div class="card-body">
+      <form th:action="@{/service-ticket/list/1}" method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-6 col-lg-5">
+          <label for="ticketKeyword" class="form-label">Mã phiếu / Mã đơn / Tên khách / SĐT</label>
+          <input type="text" id="ticketKeyword" name="keyword" class="form-control"
+                 th:value="${keyword}" placeholder="VD: BH-2026, DH-2026, 0909..." />
+        </div>
+        <div class="col-12 col-md-4 col-lg-3">
+          <label for="ticketStatus" class="form-label">Trạng thái xử lý</label>
+          <select id="ticketStatus" name="status" class="form-select">
+            <option value="ALL" th:selected="${status == 'ALL'}">Tất cả trạng thái</option>
+            <option value="OPEN" th:selected="${status == 'OPEN'}">Mới tiếp nhận</option>
+            <option value="IN_PROGRESS" th:selected="${status == 'IN_PROGRESS'}">Đang xử lý</option>
+            <option value="RESOLVED" th:selected="${status == 'RESOLVED'}">Đã hoàn tất</option>
+            <option value="REJECTED" th:selected="${status == 'REJECTED'}">Từ chối</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-2 col-lg-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">Lọc</button>
+          <a th:href="@{/service-ticket/list/1}" class="btn btn-ui-secondary" title="Xóa bộ lọc">&#8635;</a>
+        </div>
+      </form>
+      <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+        <a th:href="@{/service-ticket/list/1(status='ALL', keyword=${keyword})}"
+           class="btn btn-xs" th:classappend="${status == 'ALL' or status == null} ? 'btn-dark' : 'btn-outline-secondary'">Tất cả</a>
+        <a th:href="@{/service-ticket/list/1(status='OPEN', keyword=${keyword})}"
+           class="btn btn-xs" th:classappend="${status == 'OPEN'} ? 'btn-warning' : 'btn-outline-warning'">Mới tiếp nhận</a>
+        <a th:href="@{/service-ticket/list/1(status='IN_PROGRESS', keyword=${keyword})}"
+           class="btn btn-xs" th:classappend="${status == 'IN_PROGRESS'} ? 'btn-info text-white' : 'btn-outline-info'">Đang xử lý</a>
+        <a th:href="@{/service-ticket/list/1(status='RESOLVED', keyword=${keyword})}"
+           class="btn btn-xs" th:classappend="${status == 'RESOLVED'} ? 'btn-success' : 'btn-outline-success'">Đã hoàn tất</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card ui-card ui-table-card">
+    <div class="table-responsive">
+      <table class="table ui-table align-middle">
+        <thead>
+          <tr>
+            <th>Mã phiếu</th>
+            <th>Khách hàng</th>
+            <th>Loại dịch vụ</th>
+            <th>Sản phẩm / Đơn hàng</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="t : ${tickets}">
+            <td>
+              <a th:href="@{/service-ticket/view/{id}(id=${t.id})}" class="ui-code-badge text-decoration-none fw-bold"
+                 th:text="${t.ticketCode}">BH-2026</a>
+              <div class="small text-muted mt-1" th:text="${#temporals.format(t.createDate, 'dd/MM/yyyy HH:mm')}">01/12</div>
+            </td>
+            <td>
+              <div class="fw-semibold" th:text="${t.customerName}">Khách</div>
+              <div class="small text-muted font-monospace" th:text="${t.customerPhone}">0909</div>
+            </td>
+            <td th:text="${t.serviceTypeLabel}">Bảo hành</td>
+            <td>
+              <div class="fw-medium" th:text="${t.product != null ? t.product.name : 'Hỗ trợ chung'}">SP</div>
+              <div class="small text-muted font-monospace" th:if="${t.orderCode != null and !#strings.isEmpty(t.orderCode)}"
+                   th:text="'Đơn: ' + ${t.orderCode}">DH</div>
+            </td>
+            <td>
+              <span class="ui-badge"
+                    th:classappend="${t.status == 'RESOLVED'} ? 'ui-badge-success' : (${t.status == 'REJECTED'} ? 'ui-badge-danger' : (${t.status == 'IN_PROGRESS'} ? 'ui-badge-info' : 'ui-badge-warning'))"
+                    th:text="${t.statusLabel}">Mới tiếp nhận</span>
+            </td>
+            <td class="text-end">
+              <a th:href="@{/service-ticket/view/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary">
+                Phản hồi / Xử lý
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${tickets == null or #lists.isEmpty(tickets)}">
+            <td colspan="6">
+              <div class="ui-empty-state">
+                <div class="fw-semibold text-body mb-1">Không có phiếu bảo hành / dịch vụ nào</div>
+                <div class="small">Các yêu cầu khách gửi từ /shop/warranty sẽ hiển thị tại đây.</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

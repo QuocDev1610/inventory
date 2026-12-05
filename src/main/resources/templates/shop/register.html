@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo tài khoản khách hàng | Inventory Pro Store</title>
+  <link rel="icon" type="image/x-icon" href="/assets/img/favicon/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/vendor/css/core.css" />
+  <style>
+    :root {
+      --auth-font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --auth-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --auth-text: #0f172a;
+      --auth-text-muted: #64748b;
+      --auth-border: #dce3ec;
+      --auth-primary: #0071e3;
+      --auth-primary-hover: #005bb5;
+      --auth-primary-ring: rgba(0, 113, 227, 0.16);
+      --auth-ok: #10b981;
+      --auth-err-bg: #fef2f2;
+      --auth-err-border: #fecaca;
+      --auth-err-text: #b91c1c;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body.auth-page {
+      position: relative;
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--auth-font-sans);
+      color: var(--auth-text);
+      background-color: #050814;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Apple Keynote Marquee Background Wall */
+    .auth-bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .auth-bg-wall {
+      position: absolute;
+      inset: -24% -16%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      transform: rotate(-10deg) scale(1.08);
+    }
+
+    .auth-bg-row { display: flex; overflow: hidden; width: 100%; }
+
+    .auth-bg-track {
+      display: flex;
+      flex-shrink: 0;
+      gap: 20px;
+      padding-right: 20px;
+      will-change: transform;
+      animation: authMarqueeLeft 48s linear infinite;
+    }
+
+    .auth-bg-row.is-reverse .auth-bg-track { animation: authMarqueeRight 56s linear infinite; }
+    .auth-bg-row.is-fast .auth-bg-track { animation-duration: 40s; }
+
+    @keyframes authMarqueeLeft {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    @keyframes authMarqueeRight {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    .auth-bg-tile {
+      width: clamp(190px, 16vw, 270px);
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.58);
+    }
+
+    .auth-bg-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Aurora Orbs & Glass Veil */
+    .auth-aurora {
+      position: fixed;
+      z-index: 1;
+      border-radius: 50%;
+      filter: blur(88px);
+      pointer-events: none;
+    }
+
+    .auth-aurora.is-blue {
+      width: 560px; height: 560px; top: -140px; left: -100px;
+      background: radial-gradient(circle, rgba(0, 113, 227, 0.5) 0%, transparent 70%);
+    }
+
+    .auth-aurora.is-cyan {
+      width: 520px; height: 520px; bottom: -150px; right: -90px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.38) 0%, transparent 70%);
+    }
+
+    .auth-bg-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(6, 11, 26, 0.72) 0%, rgba(10, 18, 38, 0.48) 55%, rgba(5, 8, 20, 0.84) 100%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* Floating Topbar */
+    .auth-topbar {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auth-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 6px 14px 6px 7px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-decoration: none;
+    }
+
+    .auth-brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(145deg, #0071e3, #0050a8);
+      color: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .auth-brand-name { font-size: 0.96rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
+    .auth-brand-tag { font-size: 0.7rem; color: #cbd5e1; }
+
+    .auth-topbar-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc !important;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .auth-topbar-link:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #ffffff !important;
+    }
+
+    /* Center Glassmorphic Registration Card */
+    .auth-center {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 20px 28px;
+    }
+
+    .auth-card {
+      position: relative;
+      width: 100%;
+      max-width: 510px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 24px;
+      padding: 32px 34px 28px;
+      box-shadow:
+        0 36px 80px -18px rgba(0, 0, 0, 0.66),
+        0 12px 34px -10px rgba(0, 113, 227, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      overflow: hidden;
+      animation: authFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 12%; right: 12%; height: 2.5px;
+      background: linear-gradient(90deg, transparent 0%, #0071e3 35%, #38bdf8 65%, transparent 100%);
+    }
+
+    @keyframes authFadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-card-head { text-align: center; margin-bottom: 22px; }
+
+    .auth-emblem {
+      width: 48px; height: 48px; margin: 0 auto 12px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #bfdbfe;
+      color: var(--auth-primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .auth-portal-chip {
+      display: inline-block;
+      font-family: var(--auth-font-mono);
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em;
+      color: var(--auth-primary);
+      background: rgba(0, 113, 227, 0.08);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+
+    .auth-title {
+      margin: 0 0 5px;
+      font-size: 1.42rem; font-weight: 700;
+      letter-spacing: -0.025em; color: var(--auth-text);
+    }
+
+    .auth-sub { margin: 0; font-size: 0.85rem; color: var(--auth-text-muted); }
+
+    .auth-alert {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 10px 13px; margin-bottom: 16px; border-radius: 12px;
+      background: var(--auth-err-bg); border: 1px solid var(--auth-err-border);
+      color: var(--auth-err-text); font-size: 0.82rem;
+    }
+
+    .auth-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .auth-field { margin-bottom: 14px; }
+
+    .auth-label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .auth-req { color: #dc2626; }
+
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input-icon {
+      position: absolute;
+      left: 13px;
+      color: #94a3b8;
+      display: inline-flex;
+      pointer-events: none;
+      transition: color 0.16s ease;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 13px 0 40px;
+      font-family: var(--auth-font-sans);
+      font-size: 0.89rem;
+      color: var(--auth-text);
+      background: #f8fafc;
+      border: 1.5px solid var(--auth-border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .auth-input.has-toggle { padding-right: 42px; }
+    .auth-input::placeholder { color: #94a3b8; }
+    .auth-input:hover { border-color: #cbd5e1; }
+    .auth-input:focus {
+      background: #ffffff;
+      border-color: var(--auth-primary);
+      box-shadow: 0 0 0 4px var(--auth-primary-ring);
+    }
+    .auth-input-wrap:focus-within .auth-input-icon { color: var(--auth-primary); }
+
+    .auth-eye-btn {
+      position: absolute; right: 6px;
+      width: 32px; height: 32px;
+      border: none; border-radius: 8px;
+      background: transparent; color: var(--auth-text-muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+
+    .auth-eye-btn:hover { background: #e2e8f0; color: var(--auth-text); }
+
+    /* Live Password Strength Meter & Match Feedback */
+    .auth-strength-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 7px;
+    }
+
+    .auth-strength-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      flex: 1;
+    }
+
+    .auth-strength-bars span {
+      height: 4px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      transition: background-color 0.2s ease;
+    }
+
+    .auth-strength-bars.is-weak span:nth-child(1) { background: #ef4444; }
+    .auth-strength-bars.is-medium span:nth-child(-n+2) { background: #f59e0b; }
+    .auth-strength-bars.is-strong span { background: #10b981; }
+
+    .auth-strength-lbl {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--auth-text-muted);
+      white-space: nowrap;
+    }
+
+    .auth-match-hint {
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .auth-match-hint.is-ok { color: #059669; }
+    .auth-match-hint.is-err { color: #dc2626; }
+
+    .auth-submit-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #0077ed 0%, #0066cc 100%);
+      color: #ffffff;
+      font-family: var(--auth-font-sans);
+      font-size: 0.93rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(0, 113, 227, 0.5);
+      transition: all 0.18s ease;
+    }
+
+    .auth-submit-btn:hover {
+      background: linear-gradient(180deg, #006be0 0%, #0058b3 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -6px rgba(0, 113, 227, 0.58);
+    }
+
+    .auth-sub-actions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #eef2f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.83rem;
+    }
+
+    .auth-link-primary {
+      color: var(--auth-primary) !important;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .auth-link-primary:hover {
+      color: var(--auth-primary-hover) !important;
+      text-decoration: underline;
+    }
+
+    .auth-link-muted {
+      color: var(--auth-text-muted) !important;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .auth-link-muted:hover { color: var(--auth-text) !important; }
+
+    .auth-trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 20px;
+      margin-top: 18px;
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.77rem;
+      color: #f1f5f9;
+    }
+
+    .auth-trust-item { display: inline-flex; align-items: center; gap: 7px; }
+
+    .auth-live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28);
+      flex-shrink: 0;
+    }
+
+    .auth-footer {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      padding: 10px 20px 18px;
+      font-size: 0.75rem;
+      color: rgba(226, 232, 240, 0.86);
+    }
+
+    .d-none { display: none !important; }
+
+    @media (max-width: 560px) {
+      .auth-grid-2 { grid-template-columns: 1fr; gap: 0; }
+      .auth-card { padding: 26px 20px 22px; border-radius: 18px; }
+    }
+  </style>
+</head>
+<body class="auth-page">
+  <!-- Keynote Background Showcase Wall -->
+  <div class="auth-bg-stage" aria-hidden="true">
+    <div class="auth-bg-wall">
+      <div class="auth-bg-row">
+        <div class="auth-bg-track">
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-max.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-blue.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/macbook-air-m3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pink.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/ipad-pro-m4.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-max.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-blue.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/macbook-air-m3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pink.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/ipad-pro-m4.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro.jpg" alt="" /></div>
+        </div>
+      </div>
+      <div class="auth-bg-row is-reverse">
+        <div class="auth-bg-track">
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pro-max.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/ipad-air-m2.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/magsafe-case-16pm.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-max-2.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/apple-charger-20w.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-blue-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pro-max.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/ipad-air-m2.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/magsafe-case-16pm.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-max-2.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/apple-charger-20w.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-blue-3.jpg" alt="" /></div>
+        </div>
+      </div>
+      <div class="auth-bg-row is-fast">
+        <div class="auth-bg-track">
+          <div class="auth-bg-tile"><img src="/assets/img/products/macbook-air-m3-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pink-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/ipad-pro-m4-2.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pro-max-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/combo-charger-case.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/macbook-air-m3-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-16-pro-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pink-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/ipad-pro-m4-2.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/iphone-15-pro-max-3.jpg" alt="" /></div>
+          <div class="auth-bg-tile"><img src="/assets/img/products/combo-charger-case.jpg" alt="" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-aurora is-blue" aria-hidden="true"></div>
+  <div class="auth-aurora is-cyan" aria-hidden="true"></div>
+  <div class="auth-bg-veil" aria-hidden="true"></div>
+
+  <!-- Floating Topbar -->
+  <header class="auth-topbar">
+    <a th:href="@{/shop}" class="auth-brand">
+      <span class="auth-brand-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+          <path d="M3 6h18"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+      </span>
+      <div>
+        <div class="auth-brand-name">Inventory Pro Store</div>
+        <div class="auth-brand-tag">Apple Chính Hãng &amp; Dịch Vụ</div>
+      </div>
+    </a>
+    <a th:href="@{/shop}" class="auth-topbar-link">&larr; Về Gian hàng</a>
+  </header>
+
+  <!-- Centered Glassmorphic Registration Card -->
+  <main class="auth-center">
+    <section class="auth-card" aria-label="Đăng ký tài khoản khách hàng">
+      <div class="auth-card-head">
+        <div class="auth-emblem" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <line x1="19" x2="19" y1="8" y2="14"/>
+            <line x1="22" x2="16" y1="11" y2="11"/>
+          </svg>
+        </div>
+        <span class="auth-portal-chip">APPLE MEMBER &middot; ĐĂNG KÝ MIỄN PHÍ</span>
+        <h1 class="auth-title">Tạo tài khoản khách hàng</h1>
+        <p class="auth-sub">Đặt hàng nhanh, áp mã Voucher <strong>WELCOME500K</strong> và lưu bảo hành điện tử.</p>
+      </div>
+
+      <div th:if="${error != null}" class="auth-alert" role="alert">
+        <span th:text="${error}">Đã có lỗi xảy ra.</span>
+      </div>
+
+      <form id="registerForm" th:action="@{/register}" method="post">
+        <input type="hidden" name="redirect" th:value="${redirect}" />
+
+        <div class="auth-grid-2">
+          <div class="auth-field">
+            <label for="regUserName" class="auth-label">Tên đăng nhập <span class="auth-req">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input type="text" id="regUserName" name="userName" class="auth-input"
+                     th:value="${userName}" placeholder="VD: minhanh99" minlength="3" autocomplete="username" required />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="regName" class="auth-label">Họ và tên <span class="auth-req">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
+              </span>
+              <input type="text" id="regName" name="name" class="auth-input"
+                     th:value="${name}" placeholder="VD: Phạm Minh Anh" autocomplete="name" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="regEmail" class="auth-label">Email nhận thông báo đơn hàng</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <input type="email" id="regEmail" name="email" class="auth-input"
+                   th:value="${email}" placeholder="email@domain.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="regPassword" class="auth-label">Mật khẩu <span class="auth-req">*</span></label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input type="password" id="regPassword" name="password" class="auth-input has-toggle"
+                   placeholder="Tối thiểu 6 ký tự (nên gồm chữ & số)" minlength="6" autocomplete="new-password" required />
+            <button type="button" class="auth-eye-btn js-toggle-pw" data-target="regPassword" aria-label="Hiện mật khẩu">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="auth-strength-row">
+            <div id="pwStrengthBars" class="auth-strength-bars"><span></span><span></span><span></span></div>
+            <span id="pwStrengthLabel" class="auth-strength-lbl">Độ mạnh mật khẩu</span>
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="regConfirm" class="auth-label">Xác nhận mật khẩu <span class="auth-req">*</span></label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <input type="password" id="regConfirm" name="confirmPassword" class="auth-input has-toggle"
+                   placeholder="Nhập lại mật khẩu" minlength="6" autocomplete="new-password" required />
+            <button type="button" class="auth-eye-btn js-toggle-pw" data-target="regConfirm" aria-label="Hiện mật khẩu">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div id="pwMatchHint" class="auth-match-hint"></div>
+        </div>
+
+        <button type="submit" class="auth-submit-btn">
+          <span>Đăng ký tài khoản</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <div class="auth-sub-actions">
+        <span>Đã có tài khoản? <a th:href="@{/login(redirect=${redirect})}" class="auth-link-primary">Đăng nhập ngay</a></span>
+        <a th:href="@{/shop}" class="auth-link-muted">&larr; Quay lại Gian hàng</a>
+      </div>
+    </section>
+
+    <div class="auth-trust-row">
+      <span class="auth-trust-item"><span class="auth-live-dot" aria-hidden="true"></span>Mã giảm giá WELCOME500K</span>
+      <span class="auth-trust-item"><span class="auth-live-dot" aria-hidden="true"></span>Lưu bảo hành điện tử trọn đời</span>
+      <span class="auth-trust-item"><span class="auth-live-dot" aria-hidden="true"></span>Mã hóa mật khẩu BCrypt</span>
+    </div>
+  </main>
+
+  <footer class="auth-footer">
+    &copy; 2026 Inventory Pro Store &middot; Thương mại &amp; Dịch vụ Apple Chính Hãng.
+  </footer>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.js-toggle-pw').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = document.getElementById(btn.getAttribute('data-target'));
+          if (!target) return;
+          target.type = target.type === 'password' ? 'text' : 'password';
+        });
+      });
+
+      var pw = document.getElementById('regPassword');
+      var cf = document.getElementById('regConfirm');
+      var bars = document.getElementById('pwStrengthBars');
+      var lbl = document.getElementById('pwStrengthLabel');
+      var matchHint = document.getElementById('pwMatchHint');
+
+      function checkStrength() {
+        var val = pw ? pw.value : '';
+        bars.classList.remove('is-weak', 'is-medium', 'is-strong');
+        if (!val) {
+          lbl.textContent = 'Độ mạnh mật khẩu';
+          return;
+        }
+        var score = 0;
+        if (val.length >= 6) score++;
+        if (val.length >= 8 && /[A-Za-z]/.test(val) && /[0-9]/.test(val)) score++;
+        if (val.length >= 10 && /[^A-Za-z0-9]/.test(val)) score++;
+        if (score <= 1) {
+          bars.classList.add('is-weak');
+          lbl.textContent = 'Yếu (nên ≥ 8 ký tự gồm chữ & số)';
+        } else if (score === 2) {
+          bars.classList.add('is-medium');
+          lbl.textContent = 'Trung bình · Khá an toàn';
+        } else {
+          bars.classList.add('is-strong');
+          lbl.textContent = 'Mạnh · Bảo mật cao';
+        }
+      }
+
+      function checkMatch() {
+        if (!pw || !cf || !matchHint) return;
+        if (!cf.value) {
+          matchHint.textContent = '';
+          matchHint.className = 'auth-match-hint';
+          return;
+        }
+        if (pw.value === cf.value) {
+          matchHint.textContent = '✓ Mật khẩu xác nhận khớp';
+          matchHint.className = 'auth-match-hint is-ok';
+        } else {
+          matchHint.textContent = '✕ Mật khẩu xác nhận chưa khớp';
+          matchHint.className = 'auth-match-hint is-err';
+        }
+      }
+
+      if (pw) pw.addEventListener('input', function () { checkStrength(); checkMatch(); });
+      if (cf) cf.addEventListener('input', checkMatch);
+    })();
+  </script>
+</body>
+</html>

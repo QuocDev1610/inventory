@@ -14,7 +14,10 @@
         <p class="ui-page-subtitle">Cập nhật thông tin cá nhân và thay đổi mật khẩu đăng nhập an toàn.</p>
       </div>
       <div class="ui-page-actions">
-        <a th:href="@{/dashboard}" class="btn btn-ui-secondary">&larr; Về bảng điều khiển</a>
+        <a th:if="${session.roleName != null and session.roleName.roleName == 'CUSTOMER'}"
+           th:href="@{/shop}" class="btn btn-ui-secondary">&larr; Về Gian hàng</a>
+        <a th:if="${session.roleName == null or session.roleName.roleName != 'CUSTOMER'}"
+           th:href="@{/dashboard}" class="btn btn-ui-secondary">&larr; Về bảng điều khiển</a>
       </div>
     </div>
 
@@ -32,6 +35,18 @@
             <span th:if="${session.roleName != null}" class="ui-badge ui-badge-primary ms-1"
                   th:text="${session.roleName.roleName}">Quản trị viên</span>
           </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <th:block th:if="${session.roleName != null and session.roleName.roleName == 'CUSTOMER'}">
+            <a th:href="@{/my-orders}" class="btn btn-sm btn-outline-primary">Đơn hàng của tôi</a>
+            <a th:href="@{/shop/warranty}" class="btn btn-sm btn-outline-secondary">Bảo hành &amp; Dịch vụ</a>
+            <a th:href="@{/cart}" class="btn btn-sm btn-primary">Giỏ hàng</a>
+          </th:block>
+          <th:block th:if="${session.roleName == null or session.roleName.roleName != 'CUSTOMER'}">
+            <a th:href="@{/order/list/1}" class="btn btn-sm btn-outline-primary">Đơn hàng bán lẻ</a>
+            <a th:href="@{/voucher/list/1}" class="btn btn-sm btn-outline-secondary">Mã Voucher</a>
+            <a th:href="@{/dashboard#flashSaleControl}" class="btn btn-sm btn-danger">&#128293; Flash Sale</a>
+          </th:block>
         </div>
       </div>
     </div>
@@ -84,14 +99,19 @@
                 <label for="newPassword" class="form-label">Mật khẩu mới (tối thiểu 6 ký tự) <span class="text-danger">*</span></label>
                 <input type="password" id="newPassword" name="newPassword" minlength="6" class="form-control"
                        autocomplete="new-password" required />
+                <div class="progress mt-2" style="height:5px;">
+                  <div id="pwdStrengthBar" class="progress-bar bg-secondary" role="progressbar" style="width:0%;transition:width 0.2s ease;"></div>
+                </div>
+                <div id="pwdStrengthText" class="small text-muted mt-1">Gợi ý: kết hợp chữ hoa, số và ký tự đặc biệt để bảo mật hơn.</div>
               </div>
               <div>
                 <label for="confirmPassword" class="form-label">Xác nhận mật khẩu mới <span class="text-danger">*</span></label>
                 <input type="password" id="confirmPassword" name="confirmPassword" minlength="6" class="form-control"
                        autocomplete="new-password" required />
+                <div id="pwdMatchFeedback" class="small mt-1"></div>
               </div>
               <div class="pt-2">
-                <button type="submit" class="btn btn-primary">Lưu mật khẩu mới</button>
+                <button type="submit" id="btnSavePassword" class="btn btn-primary">Lưu mật khẩu mới</button>
               </div>
             </form>
           </div>
@@ -99,5 +119,61 @@
       </div>
     </div>
   </div>
+
+  <th:block layout:fragment="scripts">
+  <script>
+  (function () {
+    var newPwd = document.getElementById('newPassword');
+    var confPwd = document.getElementById('confirmPassword');
+    var bar = document.getElementById('pwdStrengthBar');
+    var txt = document.getElementById('pwdStrengthText');
+    var matchEl = document.getElementById('pwdMatchFeedback');
+    var saveBtn = document.getElementById('btnSavePassword');
+    if (!newPwd || !confPwd) return;
+
+    function evalStrength(v) {
+      if (!v) return { pct: 0, cls: 'bg-secondary', label: 'Gợi ý: kết hợp chữ hoa, số và ký tự đặc biệt để bảo mật hơn.' };
+      var score = 0;
+      if (v.length >= 6) score++;
+      if (v.length >= 10) score++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+      if (/[0-9]/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      if (score <= 2) return { pct: 35, cls: 'bg-danger', label: 'Độ mạnh: Yếu — nên thêm chữ hoa hoặc chữ số.' };
+      if (score === 3) return { pct: 68, cls: 'bg-warning', label: 'Độ mạnh: Trung bình — khá an toàn.' };
+      return { pct: 100, cls: 'bg-success', label: 'Độ mạnh: Mạnh — bảo mật tốt!' };
+    }
+
+    function sync() {
+      var v1 = newPwd.value || '';
+      var v2 = confPwd.value || '';
+      var st = evalStrength(v1);
+      if (bar) {
+        bar.style.width = st.pct + '%';
+        bar.className = 'progress-bar ' + st.cls;
+      }
+      if (txt) txt.textContent = st.label;
+
+      if (matchEl) {
+        if (!v2) {
+          matchEl.textContent = '';
+          if (saveBtn) saveBtn.disabled = false;
+        } else if (v1 === v2) {
+          matchEl.className = 'small mt-1 text-success fw-medium';
+          matchEl.textContent = '✓ Mật khẩu xác nhận trùng khớp.';
+          if (saveBtn) saveBtn.disabled = false;
+        } else {
+          matchEl.className = 'small mt-1 text-danger fw-medium';
+          matchEl.textContent = '✗ Mật khẩu xác nhận chưa trùng khớp.';
+          if (saveBtn) saveBtn.disabled = true;
+        }
+      }
+    }
+
+    newPwd.addEventListener('input', sync);
+    confPwd.addEventListener('input', sync);
+  })();
+  </script>
+  </th:block>
 </body>
 </html>

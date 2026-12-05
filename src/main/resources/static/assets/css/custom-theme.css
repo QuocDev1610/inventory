@@ -14,12 +14,12 @@
   --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
 
-  /* Primary Brand Accent */
-  --color-primary: #4F46E5;
-  --color-primary-hover: #4338CA;
-  --color-primary-soft: #EEF2FF;
-  --color-primary-border: #C7D2FE;
-  --color-primary-ring: rgba(79, 70, 229, 0.16);
+  /* Primary Brand Accent — Unified Apple Blue */
+  --color-primary: #0071E3;
+  --color-primary-hover: #005BB5;
+  --color-primary-soft: #EFF6FF;
+  --color-primary-border: #BFDBFE;
+  --color-primary-ring: rgba(0, 113, 227, 0.16);
 
   /* Ink Hierarchy */
   --color-text-primary: #0F172A;
@@ -65,10 +65,10 @@
   --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
 
   /* Bootstrap / Sneat Token Alignment */
-  --bs-primary: #4F46E5;
-  --bs-primary-rgb: 79, 70, 229;
-  --bs-link-color: #4F46E5;
-  --bs-link-hover-color: #4338CA;
+  --bs-primary: #0071E3;
+  --bs-primary-rgb: 0, 113, 227;
+  --bs-link-color: #0071E3;
+  --bs-link-hover-color: #005BB5;
   --bs-body-bg: #F8FAFC;
   --bs-body-color: #0F172A;
   --bs-heading-color: #0F172A;
@@ -108,6 +108,70 @@ h1, h2, h3, h4, h5, h6,
 .layout-page,
 .content-wrapper {
   background-color: var(--bg-app);
+}
+
+/* Override Sneat dark-grey bg-light & table-light + purple primary across Admin */
+.bg-light {
+  background-color: #F8FAFC !important;
+}
+
+.table-light,
+.table > thead.table-light > tr > th {
+  --bs-table-bg: #F8FAFC !important;
+  --bs-table-color: #64748B !important;
+  background-color: #F8FAFC !important;
+  color: #64748B !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.btn-primary {
+  background-color: #0071E3 !important;
+  border-color: #0071E3 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #005BB5 !important;
+  border-color: #005BB5 !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-primary {
+  color: #0071E3 !important;
+  border-color: rgba(0, 113, 227, 0.35) !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: #EFF6FF !important;
+  border-color: #0071E3 !important;
+  color: #0071E3 !important;
+}
+
+.bg-label-primary {
+  background-color: #EFF6FF !important;
+  color: #0071E3 !important;
+}
+
+.app-ecom-kpi {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 0.95rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  height: 100%;
+  transition: all 0.2s ease;
+}
+
+.app-ecom-kpi:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.14);
+  transform: translateY(-1px);
 }
 
 .ui-num,

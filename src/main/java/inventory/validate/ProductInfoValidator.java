@@ -40,6 +40,12 @@ public class ProductInfoValidator implements Validator {
         if (productInfo.getCate() == null || productInfo.getCate().getId() == null) {
             errors.rejectValue("cate.id", "msg.required", "Vui lòng chọn danh mục.");
         }
+        if (productInfo.getSellPrice() != null && productInfo.getSellPrice().signum() < 0) {
+            errors.rejectValue("sellPrice", "msg.invalid", "Giá bán niêm yết không được âm.");
+        }
+        if (productInfo.getWarrantyMonths() != null && productInfo.getWarrantyMonths() < 0) {
+            errors.rejectValue("warrantyMonths", "msg.invalid", "Thời hạn bảo hành không hợp lệ.");
+        }
 
         if (productInfo.getCode() != null && !productInfo.getCode().isBlank()) {
             List<ProductInfo> results = productService.FindByCodeProduct(productInfo.getCode().trim());

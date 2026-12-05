@@ -13,9 +13,25 @@
         <h1 class="ui-page-title" th:text="${titleForm != null} ? ${titleForm} : 'Thông tin sản phẩm'">Thông tin sản phẩm</h1>
         <p class="ui-page-subtitle">Cập nhật mã hàng, danh mục, định mức tồn tối thiểu và hình ảnh đại diện.</p>
       </div>
-      <div class="ui-page-actions">
+      <div class="ui-page-actions d-flex flex-wrap gap-2">
+        <a th:if="${model.id != null}"
+           th:href="@{/shop/product/{id}(id=${model.id})}"
+           target="_blank" rel="noopener"
+           class="btn btn-outline-primary">Xem trên Gian hàng &nearr;</a>
         <a th:href="@{/product-info/list}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
       </div>
+    </div>
+
+    <!-- Live Flash Sale Banner (when product is currently in Flash Sale) -->
+    <div class="alert alert-warning border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4"
+         th:if="${model.id != null and model.flashSaleEnabled}">
+      <div class="small">
+        <span class="badge bg-danger me-1">&#128293; ĐANG CHẠY FLASH SALE</span>
+        Giá ưu đãi: <strong class="ui-num text-danger" th:text="${#numbers.formatDecimal(model.flashSalePrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+        &middot;
+        <span class="ui-num" th:text="${model.flashSaleSoldOut} ? 'Đã bán hết suất' : ('Còn ' + ${model.flashSaleRemaining} + '/' + ${model.flashSaleQty} + ' suất (giữ tối đa 15 phút)')">Còn suất</span>
+      </div>
+      <a th:href="@{/dashboard#flashSaleControl}" class="btn btn-sm btn-outline-danger">Điều chỉnh Flash Sale &rarr;</a>
     </div>
 
     <div class="card ui-card ui-form-card">
@@ -83,6 +99,30 @@
                      placeholder="Mặc định: 10" />
             </div>
 
+            <div class="col-12 col-md-6">
+              <label for="sellPrice" class="form-label">Giá bán niêm yết trên Gian hàng (VNĐ)</label>
+              <input type="number"
+                     id="sellPrice"
+                     min="0"
+                     step="10000"
+                     class="form-control ui-num"
+                     th:field="*{sellPrice}"
+                     th:readonly="${viewOnly}"
+                     placeholder="VD: 34990000" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="warrantyMonths" class="form-label">Thời hạn bảo hành điện tử (tháng)</label>
+              <input type="number"
+                     id="warrantyMonths"
+                     min="0"
+                     max="60"
+                     class="form-control ui-num"
+                     th:field="*{warrantyMonths}"
+                     th:readonly="${viewOnly}"
+                     placeholder="Mặc định: 12 tháng" />
+            </div>
+
             <div class="col-12">
               <label for="description" class="form-label">Mô tả sản phẩm <span class="text-danger">*</span></label>
               <textarea id="description"
@@ -118,6 +158,33 @@
                 </div>
               </div>
               <div class="text-danger small mt-1" th:if="${#fields.hasErrors('multipartFile')}" th:errors="*{multipartFile}"></div>
+            </div>
+
+            <!-- Multi-Image Gallery Management -->
+            <div class="col-12">
+              <label for="galleryFiles" class="form-label">Thư viện ảnh phụ (Gallery 2&ndash;4 góc chụp)</label>
+              <div class="d-flex flex-wrap gap-2 mb-2" th:if="${!#lists.isEmpty(model.galleryImageList)}">
+                <img th:each="gUrl : ${model.galleryImageList}"
+                     th:src="${gUrl}"
+                     alt="Ảnh phụ sản phẩm"
+                     class="ui-upload-preview"
+                     style="width:76px;height:76px;object-fit:contain;background:#fbfbfd;" />
+              </div>
+              <div th:if="${!viewOnly}" class="mb-2">
+                <input type="file"
+                       id="galleryFiles"
+                       name="galleryFiles"
+                       class="form-control"
+                       accept="image/*"
+                       multiple />
+                <div class="form-text">Có thể chọn nhiều ảnh cùng lúc để bổ sung góc chụp chi tiết trên trang Gian hàng.</div>
+              </div>
+              <textarea id="galleryUrls"
+                        rows="2"
+                        class="form-control font-monospace small"
+                        th:field="*{galleryUrls}"
+                        th:readonly="${viewOnly}"
+                        placeholder="Mỗi dòng 1 đường dẫn ảnh phụ (VD: /assets/img/products/iphone-16-pro-max-2.jpg)"></textarea>
             </div>
           </div>
 

@@ -1,0 +1,67 @@
+package inventory.dao.entity;
+
+import javax.persistence.*;
+import java.time.Instant;
+
+@Entity
+@Table(name = "product_review")
+public class ProductReview {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false)
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "product_id", nullable = false)
+    private ProductInfo product;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "rating", nullable = false)
+    private Integer rating = 5;
+
+    @Lob
+    @Column(name = "comment", nullable = false)
+    private String comment;
+
+    @Column(name = "verified_purchase", nullable = false)
+    private Boolean verifiedPurchase = Boolean.FALSE;
+
+    @Column(name = "active_flag", nullable = false)
+    private Integer activeFlag = 1;
+
+    @Column(name = "CREATE_DATE", nullable = false)
+    private Instant createDate;
+
+    @Column(name = "UPDATE_DATE", nullable = false)
+    private Instant updateDate;
+
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+
+    public ProductInfo getProduct() { return product; }
+    public void setProduct(ProductInfo product) { this.product = product; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+
+    public Integer getRating() { return rating; }
+    public void setRating(Integer rating) { this.rating = rating; }
+
+    public String getComment() { return comment; }
+    public void setComment(String comment) { this.comment = comment; }
+
+    public Boolean getVerifiedPurchase() { return verifiedPurchase; }
+    public void setVerifiedPurchase(Boolean verifiedPurchase) { this.verifiedPurchase = verifiedPurchase; }
+
+    public Integer getActiveFlag() { return activeFlag; }
+    public void setActiveFlag(Integer activeFlag) { this.activeFlag = activeFlag; }
+
+    public Instant getCreateDate() { return createDate; }
+    public void setCreateDate(Instant createDate) { this.createDate = createDate; }
+
+    public Instant getUpdateDate() { return updateDate; }
+    public void setUpdateDate(Instant updateDate) { this.updateDate = updateDate; }
+}

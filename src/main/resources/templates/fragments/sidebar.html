@@ -50,6 +50,30 @@
       </a>
     </li>
 
+    <li class="menu-item">
+      <a th:href="@{/dashboard#flashSaleControl}" class="menu-link">
+        <span class="menu-icon d-inline-flex align-items-center justify-content-center text-danger" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/>
+          </svg>
+        </span>
+        <div>Flash Sale Giờ Vàng</div>
+      </a>
+    </li>
+
+    <li class="menu-item">
+      <a th:href="@{/voucher/add}" class="menu-link">
+        <span class="menu-icon d-inline-flex align-items-center justify-content-center text-primary" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+            <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+          </svg>
+        </span>
+        <div>Tạo Banner Voucher</div>
+      </a>
+    </li>
+
     <li class="menu-header small text-uppercase" th:if="${session.MENU_SEASION != null and !#lists.isEmpty(session.MENU_SEASION)}">
       <span class="menu-header-text">Nghiệp vụ &amp; Phân quyền</span>
     </li>
@@ -59,7 +83,8 @@
               th:with="mUrl=${menu.url != null ? menu.url : ''},
                        mName=${menu.name != null ? menu.name : ''},
                        isUserGroup=${#strings.contains(mUrl, 'user') or #strings.contains(mUrl, 'role') or #strings.contains(mUrl, 'menu') or #strings.containsIgnoreCase(mName, 'tài khoản') or #strings.containsIgnoreCase(mName, 'người dùng') or #strings.containsIgnoreCase(mName, 'quyền')},
-                       isWarehouseGroup=${!isUserGroup and (#strings.contains(mUrl, 'goods') or #strings.contains(mUrl, 'stock') or #strings.contains(mUrl, 'supplier') or #strings.containsIgnoreCase(mName, 'kho') or #strings.containsIgnoreCase(mName, 'cung cấp'))}">
+                       isCommerceGroup=${!isUserGroup and (#strings.contains(mUrl, 'order') or #strings.contains(mUrl, 'voucher') or #strings.contains(mUrl, 'service-ticket') or #strings.containsIgnoreCase(mName, 'bán hàng') or #strings.containsIgnoreCase(mName, 'dịch vụ'))},
+                       isWarehouseGroup=${!isUserGroup and !isCommerceGroup and (#strings.contains(mUrl, 'goods') or #strings.contains(mUrl, 'stock') or #strings.contains(mUrl, 'supplier') or #strings.containsIgnoreCase(mName, 'kho') or #strings.containsIgnoreCase(mName, 'cung cấp'))}">
       <li class="menu-item" th:if="${menu.children != null and !#lists.isEmpty(menu.children)}" th:id="'menu-' + ${menu.id}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <span class="menu-icon d-inline-flex align-items-center justify-content-center" aria-hidden="true">
@@ -70,13 +95,19 @@
               <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
               <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
+            <svg th:if="${isCommerceGroup}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+              <path d="M3 6h18"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
             <svg th:if="${isWarehouseGroup}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
               <path d="m3.3 7 8.7 5 8.7-5"/>
               <path d="M12 22V12"/>
             </svg>
-            <svg th:if="${!isUserGroup and !isWarehouseGroup}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            <svg th:if="${!isUserGroup and !isCommerceGroup and !isWarehouseGroup}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
             </svg>

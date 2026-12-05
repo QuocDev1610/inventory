@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="'Lỗi ' + (${status != null ? status : 404}) + ' | Inventory Pro Store'">Không tìm thấy trang | Inventory Pro Store</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/vendor/css/core.css" />
+  <link rel="stylesheet" href="/assets/css/shop-theme.css?v=6" />
+</head>
+<body class="shop-body justify-content-center align-items-center py-5 px-3">
+  <main class="w-100" style="max-width: 520px;">
+    <section class="shop-panel p-4 p-md-5 text-center">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-3"
+           style="width:58px;height:58px;background:rgba(0,113,227,0.1);color:#0071e3;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" x2="12" y1="8" y2="12"/>
+          <line x1="12" x2="12.01" y1="16" y2="16"/>
+        </svg>
+      </div>
+
+      <div class="shop-badge shop-badge-info shop-mono mb-3"
+           th:text="'HTTP ' + (${status != null ? status : 404})">HTTP 404</div>
+
+      <h1 class="h4 fw-bold mb-2"
+          th:text="${status == 404} ? 'Không tìm thấy trang bạn yêu cầu' : (${status == 403} ? 'Bạn không có quyền truy cập trang này' : 'Đã xảy ra sự cố tạm thời')">
+        Không tìm thấy trang bạn yêu cầu
+      </h1>
+
+      <p class="small text-muted mb-4">
+        <span th:if="${status == 404}">Đường dẫn có thể đã thay đổi, bị xóa hoặc nhập chưa chính xác. Bạn có thể quay về Gian hàng để tiếp tục mua sắm.</span>
+        <span th:if="${status == 403}">Vui lòng đăng nhập bằng tài khoản có thẩm quyền hoặc quay lại khu vực khách hàng.</span>
+        <span th:if="${status != 404 and status != 403}">Hệ thống đang xử lý yêu cầu và đã ghi nhận nhật ký kỹ thuật. Vui lòng thử lại sau ít giây.</span>
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a th:href="@{/shop}" class="btn btn-primary px-4 fw-semibold">Về Gian hàng</a>
+        <a th:href="@{/shop/warranty}" class="btn btn-shop-ghost px-3">Trung tâm Bảo hành</a>
+        <button type="button" class="btn btn-shop-ghost px-3" onclick="window.history.back();">&larr; Trang trước</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

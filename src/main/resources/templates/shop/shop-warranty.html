@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/shop-layout}">
+<head>
+  <title>Bảo hành &amp; Dịch vụ hậu mãi</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <!-- C1. Compact Warranty & Service Header Banner -->
+  <section class="shop-warranty-banner mb-4">
+    <div class="row align-items-center g-3">
+      <div class="col-12 col-lg-8">
+        <div class="shop-hero-eyebrow mb-2">
+          <span>Apple Care &amp; Trung tâm Dịch vụ Ủy quyền</span>
+        </div>
+        <h1 class="h3 fw-bold mb-2">Trung tâm Bảo hành Điện tử &amp; Hỗ trợ Kỹ thuật</h1>
+        <p class="small text-white-50 mb-0">
+          Mọi thiết bị mua tại Inventory Pro Store đều được kích hoạt bảo hành tự động theo mã đơn xuất kho. Tra cứu thời hạn 24/7 và gửi yêu cầu hỗ trợ kỹ thuật trực tuyến.
+        </p>
+      </div>
+      <div class="col-12 col-lg-4 text-lg-end">
+        <a th:href="@{/my-orders}" class="shop-hero-btn-light">
+          Xem đơn hàng đã mua &rarr;
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- C2. Two Main Functional Cards -->
+  <div class="row g-4 mb-4">
+    <!-- Card 1: Public Warranty Lookup -->
+    <div class="col-12 col-lg-6">
+      <section class="shop-panel p-4 h-100 d-flex flex-column">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <span class="shop-card-icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+              <circle cx="11" cy="11" r="3"/>
+              <path d="m13.5 13.5 2 2"/>
+            </svg>
+          </span>
+          <div>
+            <h2 class="h6 fw-bold mb-1">1. Tra cứu thời hạn bảo hành điện tử</h2>
+            <p class="small text-muted mb-0">Kiểm tra nhanh ngày kích hoạt và số ngày bảo hành còn lại của từng sản phẩm.</p>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <button type="button" class="shop-sample-chip js-fill-warranty-sample"
+                  data-order="DH-20261120-1001" data-phone="0909123456">
+            <span>Dùng thử dữ liệu mẫu:</span>
+            <strong class="shop-mono">DH-20261120-1001</strong> &middot; <strong class="shop-mono">0909123456</strong>
+          </button>
+        </div>
+
+        <form th:action="@{/shop/warranty/lookup}" method="get" class="row g-3 mb-3">
+          <div class="col-12 col-sm-6">
+            <label for="lookupOrderCode" class="form-label small fw-semibold">Mã đơn hàng <span class="text-danger">*</span></label>
+            <input type="text" id="lookupOrderCode" name="orderCode" class="form-control shop-mono text-uppercase"
+                   th:value="${lookupOrderCode}" placeholder="VD: DH-20261120-1001" required />
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="lookupPhone" class="form-label small fw-semibold">Số điện thoại đặt mua <span class="text-danger">*</span></label>
+            <input type="text" id="lookupPhone" name="phone" class="form-control shop-mono"
+                   th:value="${lookupPhone}" placeholder="VD: 0909123456" required />
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+              <span>Tra cứu bảo hành ngay</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Lookup Results -->
+        <div th:if="${lookupResult != null}" class="mt-1">
+          <div class="alert small mb-3"
+               th:classappend="${lookupResult.found} ? 'alert-success' : 'alert-warning'"
+               th:text="${lookupResult.message}">
+            Kết quả tra cứu
+          </div>
+
+          <div class="table-responsive" th:if="${lookupResult.found and !#lists.isEmpty(lookupResult.items)}">
+            <table class="table shop-order-table table-sm align-middle small mb-0">
+              <thead>
+                <tr>
+                  <th>Thiết bị</th>
+                  <th>Kích hoạt</th>
+                  <th>Hết hạn</th>
+                  <th class="text-end">Tình trạng</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="wi : ${lookupResult.items}">
+                  <td>
+                    <div class="fw-semibold" th:text="${wi.productName}">SP</div>
+                    <div class="text-muted shop-mono" th:text="${wi.productCode} + ' · ' + ${wi.warrantyMonths} + 'T'">SKU</div>
+                  </td>
+                  <td class="shop-num text-nowrap" th:text="${#temporals.format(wi.purchaseDate, 'dd/MM/yyyy')}">01/12/2026</td>
+                  <td class="shop-num text-nowrap" th:text="${#temporals.format(wi.expiryDate, 'dd/MM/yyyy')}">01/12/2027</td>
+                  <td class="text-end text-nowrap">
+                    <span class="shop-badge shop-badge-success shop-num" th:if="${wi.inWarranty}"
+                          th:text="'Còn ' + ${wi.remainingDays} + ' ngày'">Còn hạn</span>
+                    <span class="shop-badge shop-badge-danger" th:if="${!wi.inWarranty}">Hết hạn</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Balanced Support Info Box (Eliminates Empty Bottom Space When Logged In) -->
+        <div class="mt-auto pt-3" th:if="${lookupResult == null}">
+          <div class="shop-warranty-help-box">
+            <div class="fw-bold small text-dark mb-2">Thông tin Trung tâm tiếp nhận bảo hành</div>
+            <div class="row g-2 small">
+              <div class="col-12 col-sm-6">
+                <div class="shop-info-chip">
+                  <span class="shop-info-chip-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </span>
+                  <div>
+                    <div class="text-muted">Hotline Kỹ thuật</div>
+                    <strong class="shop-mono text-dark">1800 6868 (Miễn phí)</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="shop-info-chip">
+                  <span class="shop-info-chip-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </span>
+                  <div>
+                    <div class="text-muted">Giờ phục vụ</div>
+                    <strong class="text-dark">08:30 &ndash; 20:00 (T2&ndash;CN)</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="shop-info-chip">
+                  <span class="shop-info-chip-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </span>
+                  <div>
+                    <div class="text-muted">Trung tâm bảo hành ủy quyền</div>
+                    <strong class="text-dark">141 Chiến Thắng, Hà Nội &middot; Kiểm định &amp; phản hồi trong 24h</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Card 2: Submit Service / Warranty Ticket -->
+    <div class="col-12 col-lg-6">
+      <section class="shop-panel p-4 h-100 d-flex flex-column">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <span class="shop-card-icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </span>
+          <div>
+            <h2 class="h6 fw-bold mb-1">2. Gửi yêu cầu Bảo hành / Dịch vụ kỹ thuật</h2>
+            <p class="small text-muted mb-0">Đặt lịch kiểm tra máy, đổi trả hoặc nhận tư vấn kỹ thuật trực tiếp 1-1.</p>
+          </div>
+        </div>
+
+        <!-- Inviting Guest CTA State -->
+        <div class="shop-guest-cta-box my-auto" th:if="${session.userinf == null}">
+          <span class="shop-cta-lock-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <h3 class="h6 fw-bold mb-2">Đăng nhập để gửi phiếu &amp; theo dõi tiến độ bảo hành</h3>
+          <ul class="shop-benefit-list">
+            <li>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <span>Theo dõi trạng thái tiếp nhận &amp; sửa chữa theo thời gian thực</span>
+            </li>
+            <li>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <span>Lưu trữ toàn bộ lịch sử bảo hành &amp; phản hồi kỹ thuật viên 1-1</span>
+            </li>
+            <li>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <span>Tự động liên kết đơn hàng đã mua không cần nhập lại giấy tờ</span>
+            </li>
+          </ul>
+          <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/login(redirect='/shop/warranty')}" class="btn btn-primary px-4">Đăng nhập ngay</a>
+            <a th:href="@{/register(redirect='/shop/warranty')}" class="btn btn-outline-secondary px-3">Tạo tài khoản</a>
+          </div>
+        </div>
+
+        <!-- Logged-in Ticket Form -->
+        <form th:if="${session.userinf != null}" th:action="@{/shop/warranty/submit}" method="post" class="row g-3">
+          <div class="col-12 col-sm-6">
+            <label for="serviceType" class="form-label small fw-semibold">Loại dịch vụ <span class="text-danger">*</span></label>
+            <select id="serviceType" name="serviceType" class="form-select form-select-sm" required>
+              <option value="WARRANTY">Bảo hành chính hãng</option>
+              <option value="REPAIR">Sửa chữa kỹ thuật</option>
+              <option value="RETURN">Đổi trả sản phẩm</option>
+              <option value="CONSULT">Tư vấn &amp; Hỗ trợ cài đặt</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="ticketOrderCode" class="form-label small fw-semibold">Mã đơn hàng (nếu có)</label>
+            <input type="text" id="ticketOrderCode" name="orderCode" class="form-control form-control-sm shop-mono text-uppercase"
+                   th:value="${lookupOrderCode}" placeholder="VD: DH-20261120-1001" />
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="ticketProductId" class="form-label small fw-semibold">Sản phẩm liên quan</label>
+            <select id="ticketProductId" name="productId" class="form-select form-select-sm">
+              <option value="">-- Chọn sản phẩm --</option>
+              <option th:each="p : ${products}"
+                      th:value="${p.product.id}"
+                      th:text="${p.product.name}"
+                      th:selected="${prefillProductId != null and prefillProductId == p.product.id}"></option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="serialNumber" class="form-label small fw-semibold">Số Serial / IMEI</label>
+            <input type="text" id="serialNumber" name="serialNumber" class="form-control form-control-sm shop-mono"
+                   placeholder="VD: DN8X4K92APPLE" />
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="customerName" class="form-label small fw-semibold">Họ tên liên hệ <span class="text-danger">*</span></label>
+            <input type="text" id="customerName" name="customerName" class="form-control form-control-sm"
+                   th:value="${defaultCustomerName}" required />
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="customerPhone" class="form-label small fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+            <input type="tel" id="customerPhone" name="customerPhone" class="form-control form-control-sm"
+                   th:value="${lookupPhone}" placeholder="0909123456" required />
+          </div>
+          <div class="col-12">
+            <label for="issueDescription" class="form-label small fw-semibold">Mô tả tình trạng / yêu cầu hỗ trợ <span class="text-danger">*</span></label>
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              <button type="button" class="shop-sample-chip js-warranty-tpl"
+                      data-text="Cần kiểm tra sức khỏe pin và hiệu năng máy theo chính sách bảo hành chính hãng Apple VN/A.">
+                + Kiểm tra pin
+              </button>
+              <button type="button" class="shop-sample-chip js-warranty-tpl"
+                      data-text="Đặt lịch thẩm định máy cũ để tham gia chương trình Thu cũ đổi mới Apple Trade-In.">
+                + Thẩm định Trade-In
+              </button>
+              <button type="button" class="shop-sample-chip js-warranty-tpl"
+                      data-text="Hỗ trợ chuyển dữ liệu iCloud, vệ sinh máy và kiểm tra kỹ thuật miễn phí tại Showroom.">
+                + Hỗ trợ chuyển iCloud
+              </button>
+            </div>
+            <textarea id="issueDescription" name="issueDescription" rows="3" class="form-control form-control-sm"
+                      placeholder="Mô tả chi tiết lỗi hoặc dịch vụ cần hỗ trợ..." required></textarea>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary w-100 py-2">Gửi phiếu yêu cầu dịch vụ</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Customer's Submitted Service Tickets (when logged in) -->
+  <section class="shop-panel overflow-hidden mb-4" th:if="${session.userinf != null}">
+    <div class="px-4 py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <h2 class="h6 fw-bold mb-0">Lịch sử phiếu bảo hành &amp; dịch vụ của tôi</h2>
+      <span class="shop-badge shop-badge-info shop-num" th:if="${myTickets != null}"
+            th:text="${#lists.size(myTickets)} + ' phiếu'">0 phiếu</span>
+    </div>
+    <div class="table-responsive" th:if="${myTickets != null and !#lists.isEmpty(myTickets)}">
+      <table class="table shop-order-table align-middle small mb-0">
+        <thead>
+          <tr>
+            <th>Mã phiếu</th>
+            <th>Loại dịch vụ</th>
+            <th>Sản phẩm / Đơn</th>
+            <th>Nội dung &amp; Phản hồi kỹ thuật</th>
+            <th class="text-end">Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="t : ${myTickets}">
+            <td class="text-nowrap">
+              <div class="fw-bold shop-mono text-dark" th:text="${t.ticketCode}">BH-2026</div>
+              <div class="text-muted shop-num mt-1" th:text="${#temporals.format(t.createDate, 'dd/MM/yyyy')}">01/12/2026</div>
+            </td>
+            <td class="text-nowrap fw-medium" th:text="${t.serviceTypeLabel}">Bảo hành</td>
+            <td>
+              <div class="fw-semibold text-dark" th:text="${t.product != null ? t.product.name : 'Chung'}">SP</div>
+              <div class="text-muted shop-mono mt-1" th:if="${t.orderCode != null and !#strings.isEmpty(t.orderCode)}"
+                   th:text="${t.orderCode}">DH</div>
+            </td>
+            <td>
+              <div class="text-dark" th:text="${t.issueDescription}">Mô tả</div>
+              <div class="shop-tech-reply mt-2"
+                   th:if="${t.adminResponse != null and !#strings.isEmpty(t.adminResponse)}">
+                <strong>&#10003; Phản hồi kỹ thuật:</strong> <span th:text="${t.adminResponse}">Phản hồi</span>
+              </div>
+            </td>
+            <td class="text-end text-nowrap">
+              <span class="shop-badge"
+                    th:classappend="${t.status == 'RESOLVED'} ? 'shop-badge-success' : (${t.status == 'REJECTED'} ? 'shop-badge-danger' : (${t.status == 'IN_PROGRESS'} ? 'shop-badge-info' : 'shop-badge-pending'))"
+                    th:text="${t.statusLabel}">Mới tiếp nhận</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="p-4 text-muted small" th:if="${myTickets == null or #lists.isEmpty(myTickets)}">
+      Bạn chưa gửi phiếu bảo hành hoặc hỗ trợ kỹ thuật nào.
+    </div>
+  </section>
+
+  <!-- C3. 3-Step Horizontal Warranty Process -->
+  <section class="mb-4">
+    <h2 class="h6 fw-bold mb-3">Quy trình bảo hành chuẩn 3 bước</h2>
+    <div class="shop-process-grid">
+      <div class="shop-process-step">
+        <span class="shop-process-num">1</span>
+        <h3 class="h6 fw-bold mb-1">Tra cứu &amp; Gửi yêu cầu</h3>
+        <p class="small text-muted mb-0">Kiểm tra hạn bảo hành trực tuyến bằng Mã đơn + SĐT và tạo phiếu mô tả tình trạng thiết bị chỉ trong 1 phút.</p>
+      </div>
+      <div class="shop-process-step">
+        <span class="shop-process-num">2</span>
+        <h3 class="h6 fw-bold mb-1">Tiếp nhận &amp; Kiểm định kỹ thuật</h3>
+        <p class="small text-muted mb-0">Kỹ thuật viên tiếp nhận máy, chẩn đoán phần cứng/phần mềm theo tiêu chuẩn chính hãng và phản hồi phương án xử lý trên hệ thống.</p>
+      </div>
+      <div class="shop-process-step">
+        <span class="shop-process-num">3</span>
+        <h3 class="h6 fw-bold mb-1">Bàn giao &amp; Cập nhật điện tử</h3>
+        <p class="small text-muted mb-0">Hoàn trả thiết bị nguyên vẹn, đồng bộ biên bản xử lý vào hồ sơ bảo hành điện tử để quý khách tiện tra cứu về sau.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- C4. Service Commitments Strip -->
+  <section>
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <div class="shop-commit-card">
+          <span class="shop-card-icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </span>
+          <div>
+            <div class="fw-bold small mb-1">Bảo hành chính hãng 6–12 tháng</div>
+            <div class="small text-muted">12 tháng cho iPhone, iPad, MacBook VN/A và 6 tháng cho phụ kiện chính hãng Apple.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="shop-commit-card">
+          <span class="shop-card-icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+              <path d="M12 18h.01"/>
+            </svg>
+          </span>
+          <div>
+            <div class="fw-bold small mb-1">Bảo hành điện tử không cần giấy</div>
+            <div class="small text-muted">Tự động đối chiếu theo số điện thoại và mã đơn xuất kho, không lo thất lạc phiếu giấy.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="shop-commit-card">
+          <span class="shop-card-icon-badge" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </span>
+          <div>
+            <div class="fw-bold small mb-1">Hỗ trợ kỹ thuật 1-1 tận tâm</div>
+            <div class="small text-muted">Chuyển dữ liệu, cài đặt iCloud và vệ sinh kiểm tra máy miễn phí trọn đời sản phẩm.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

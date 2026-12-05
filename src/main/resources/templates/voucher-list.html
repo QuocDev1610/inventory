@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main-layout}">
+<head>
+  <title>Quản lý Mã giảm giá (Voucher)</title>
+</head>
+<body>
+<div layout:fragment="content">
+  <div class="ui-page-header">
+    <div>
+      <h1 class="ui-page-title" data-breadcrumb="Mã giảm giá (Voucher)">Quản lý Mã giảm giá (Voucher)</h1>
+      <p class="ui-page-subtitle">Tạo và kiểm soát mã khuyến mãi áp dụng trực tiếp trên gian hàng /shop và thanh toán.</p>
+    </div>
+    <div class="ui-page-actions d-flex flex-wrap gap-2">
+      <form th:action="@{/voucher/regenerate-banners}" method="post" class="d-inline">
+        <button type="submit" class="btn btn-ui-secondary">Tạo lại tất cả Banner PNG</button>
+      </form>
+      <a th:href="@{/voucher/add}" class="btn btn-primary">+ Thêm mã giảm giá</a>
+    </div>
+  </div>
+
+  <!-- Summary KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-4">
+      <div class="card ui-card h-100">
+        <div class="card-body py-3">
+          <div class="small text-muted">Tổng số mã Voucher</div>
+          <div class="h4 fw-bold mb-0 ui-num" th:text="${totalVoucherCount != null ? totalVoucherCount : 0}">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-4">
+      <div class="card ui-card h-100">
+        <div class="card-body py-3">
+          <div class="small text-muted">Đang kích hoạt trên Gian hàng</div>
+          <div class="h4 fw-bold mb-0 text-success ui-num" th:text="${activeVoucherCount != null ? activeVoucherCount : 0}">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-4">
+      <div class="card ui-card h-100">
+        <div class="card-body py-3">
+          <div class="small text-muted">Tổng lượt khách đã áp mã</div>
+          <div class="h4 fw-bold mb-0 text-primary ui-num" th:text="${totalVoucherUsed != null ? totalVoucherUsed : 0}">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="card ui-card ui-filter-card mb-4">
+    <div class="card-body">
+      <form th:action="@{/voucher/list/1}" method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-8 col-lg-5">
+          <label for="voucherKeyword" class="form-label">Mã hoặc tên chương trình</label>
+          <input type="text" id="voucherKeyword" name="keyword" class="form-control"
+                 th:value="${keyword}" placeholder="VD: APPLE10, WELCOME..." />
+        </div>
+        <div class="col-12 col-md-4 col-lg-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">Tìm kiếm</button>
+          <a th:href="@{/voucher/list/1}" class="btn btn-ui-secondary" title="Xóa bộ lọc">&#8635;</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card ui-card ui-table-card">
+    <div class="table-responsive">
+      <table class="table ui-table align-middle">
+        <thead>
+          <tr>
+            <th>Banner tự động</th>
+            <th>Mã Voucher</th>
+            <th>Chương trình ưu đãi</th>
+            <th class="text-end">Mức giảm</th>
+            <th class="text-end">Đơn tối thiểu</th>
+            <th class="text-center">Đã dùng / Giới hạn</th>
+            <th>Hiệu lực</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="v : ${vouchers}">
+            <td>
+              <button type="button"
+                      class="p-0 border-0 bg-transparent js-admin-voucher-preview"
+                      th:attr="data-banner=${v.resolvedBannerUrl}, data-code=${v.code}, data-name=${v.name}, data-download=@{/api/shop/voucher/banner/{id}.png(id=${v.id}, download=true)}, data-edit=@{/voucher/edit/{id}(id=${v.id})}"
+                      title="Nhấn xem ảnh Banner phóng to">
+                <img th:src="${v.resolvedBannerUrl}"
+                     th:alt="'Banner ' + ${v.code}"
+                     style="width: 148px; height: 53px; object-fit: cover; border-radius: 9px; border: 1px solid #e2e8f0; box-shadow: 0 4px 10px -4px rgba(15,23,42,0.22); cursor: zoom-in;" />
+              </button>
+            </td>
+            <td>
+              <div class="d-inline-flex align-items-center gap-1">
+                <span class="ui-code-badge fw-bold" th:text="${v.code}">APPLE10</span>
+                <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1 js-admin-copy-code"
+                        th:attr="data-code=${v.code}" title="Sao chép mã Voucher">Chép</button>
+              </div>
+            </td>
+            <td class="fw-medium" th:text="${v.name}">Giảm giá</td>
+            <td class="text-end ui-num fw-semibold text-primary">
+              <span th:if="${v.discountType == 'PERCENT'}"
+                    th:text="${#numbers.formatDecimal(v.discountValue, 1, 'COMMA', 0, 'POINT')} + '%'">10%</span>
+              <span th:if="${v.discountType == 'FIXED'}"
+                    th:text="${#numbers.formatDecimal(v.discountValue, 1, 'COMMA', 0, 'POINT')} + ' ₫'">500,000 ₫</span>
+              <div class="small text-muted fw-normal"
+                   th:if="${v.discountType == 'PERCENT' and v.maxDiscount != null and v.maxDiscount > 0}"
+                   th:text="'Tối đa ' + ${#numbers.formatDecimal(v.maxDiscount, 1, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+            </td>
+            <td class="text-end ui-num"
+                th:text="${#numbers.formatDecimal(v.minOrderAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+            <td class="text-center ui-num">
+              <strong th:text="${v.usedCount}">0</strong> / <span th:text="${v.usageLimit}">100</span>
+            </td>
+            <td class="small ui-num">
+              <span th:text="${v.startDate != null ? #temporals.format(v.startDate, 'dd/MM/yyyy') : '—'}">01/12</span>
+              &rarr;
+              <span th:text="${v.endDate != null ? #temporals.format(v.endDate, 'dd/MM/yyyy') : 'Không hạn'}">31/12</span>
+            </td>
+            <td>
+              <form th:action="@{/voucher/toggle/{id}(id=${v.id})}" method="post" class="d-inline">
+                <button type="submit" class="ui-badge border-0"
+                        th:classappend="${v.activeFlag == 1} ? 'ui-badge-success' : 'ui-badge-danger'"
+                        th:text="${v.activeFlag == 1} ? 'Đang bật' : 'Đã tắt'">Đang bật</button>
+              </form>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a th:href="@{/api/shop/voucher/banner/{id}.png(id=${v.id}, download=true)}"
+                   class="btn btn-sm btn-outline-secondary" title="Tải ảnh Banner PNG">PNG</a>
+                <a th:href="@{/voucher/edit/{id}(id=${v.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                <a th:href="@{/voucher/delete/{id}(id=${v.id})}"
+                   class="btn btn-sm btn-outline-danger"
+                   data-confirm="Bạn có chắc muốn vô hiệu hóa mã giảm giá này?"
+                   data-confirm-title="Vô hiệu hóa Voucher">Tắt</a>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${vouchers == null or #lists.isEmpty(vouchers)}">
+            <td colspan="9">
+              <div class="ui-empty-state">
+                <div class="fw-semibold text-body mb-1">Chưa có mã giảm giá nào</div>
+                <div class="small">Nhấn "+ Thêm mã giảm giá" để tạo chương trình khuyến mãi mới.</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Xem Phóng To Ảnh Banner Voucher PNG -->
+  <div class="modal fade" id="adminVoucherBannerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header border-bottom">
+          <div>
+            <h5 class="modal-title fw-bold mb-0" id="avmCode">Banner Voucher</h5>
+            <div class="small text-muted" id="avmName"></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body text-center p-4" style="background:#f8fafc;">
+          <img id="avmImg" src="" alt="Banner Voucher phóng to"
+               style="max-width:100%;height:auto;border-radius:16px;box-shadow:0 16px 36px -14px rgba(15,23,42,0.35);" />
+        </div>
+        <div class="modal-footer border-top">
+          <a id="avmEdit" href="#" class="btn btn-outline-secondary btn-sm">Chỉnh sửa Voucher</a>
+          <a id="avmDownload" href="#" download class="btn btn-primary btn-sm">Tải ảnh Banner (.PNG)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<th:block layout:fragment="scripts">
+<script>
+(function () {
+  var modalEl = document.getElementById('adminVoucherBannerModal');
+  if (!modalEl) return;
+  document.querySelectorAll('.js-admin-voucher-preview').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.getElementById('avmCode').textContent = 'Banner Voucher · ' + (btn.getAttribute('data-code') || '');
+      document.getElementById('avmName').textContent = btn.getAttribute('data-name') || '';
+      document.getElementById('avmImg').src = btn.getAttribute('data-banner') || '';
+      document.getElementById('avmDownload').href = btn.getAttribute('data-download') || '#';
+      document.getElementById('avmEdit').href = btn.getAttribute('data-edit') || '#';
+      if (window.bootstrap && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      }
+    });
+  });
+  document.querySelectorAll('.js-admin-copy-code').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.getAttribute('data-code') || '';
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(function () {});
+      }
+      var old = btn.textContent;
+      btn.textContent = '✓';
+      btn.classList.add('btn-success', 'text-white');
+      btn.classList.remove('btn-outline-secondary');
+      setTimeout(function () {
+        btn.textContent = old;
+        btn.classList.remove('btn-success', 'text-white');
+        btn.classList.add('btn-outline-secondary');
+      }, 1500);
+    });
+  });
+})();
+</script>
+</th:block>
+</body>
+</html>

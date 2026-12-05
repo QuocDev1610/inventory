@@ -142,13 +142,21 @@
             </a>
 
             <div class="ui-prod-body">
-              <div class="ui-prod-sku-row">
+              <div class="ui-prod-sku-row d-flex flex-wrap align-items-center justify-content-between gap-1">
                 <span class="ui-code-badge" th:text="${item.code}">SP001</span>
+                <a th:if="${item.flashSaleEnabled}"
+                   th:href="@{/dashboard#flashSaleControl}"
+                   class="badge bg-label-danger text-decoration-none ui-num"
+                   th:text="${item.flashSaleSoldOut} ? '⚡ FS Hết suất' : ('🔥 Flash Sale · Còn ' + ${item.flashSaleRemaining})">🔥 Flash Sale</a>
               </div>
 
               <h3 class="ui-prod-title" th:title="${item.name}">
                 <a th:href="@{/product-info/view/{id}(id=${item.id})}" th:text="${item.name}">Tên sản phẩm</a>
               </h3>
+
+              <div class="small fw-bold text-primary ui-num mb-1"
+                   th:if="${item.sellPrice != null and item.sellPrice.signum() > 0}"
+                   th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
 
               <p class="ui-prod-desc"
                  th:text="${item.description != null and !#strings.isEmpty(item.description)} ? ${item.description} : 'Chưa có mô tả chi tiết cho sản phẩm này.'">Mô tả</p>
@@ -229,8 +237,12 @@
                   </span>
                   <div class="ui-prod-cell-info">
                     <div class="ui-prod-cell-name" th:text="${item.name}">Tên sản phẩm</div>
-                    <div class="ui-prod-cell-meta">
+                    <div class="ui-prod-cell-meta d-flex flex-wrap align-items-center gap-1">
                       <span class="ui-code-badge" th:text="${item.code}">SP001</span>
+                      <a th:if="${item.flashSaleEnabled}"
+                         th:href="@{/dashboard#flashSaleControl}"
+                         class="badge bg-label-danger text-decoration-none ui-num"
+                         th:text="${item.flashSaleSoldOut} ? '⚡ FS Hết' : ('🔥 FS còn ' + ${item.flashSaleRemaining})">🔥 FS</a>
                     </div>
                   </div>
                 </div>

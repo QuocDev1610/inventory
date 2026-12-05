@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: inventory_pro_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-RootStrongPass2026!}
+      MYSQL_DATABASE: ${DB_NAME:-inventory}
+      MYSQL_USER: ${DB_USERNAME:-inventory_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-AppStrongPass2026!}
+      TZ: Asia/Ho_Chi_Minh
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./src/main/resources/inventory_sample_data.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: inventory_pro_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+      DB_URL: jdbc:mysql://db:3306/${DB_NAME:-inventory}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: ${DB_USERNAME:-inventory_app}
+      DB_PASSWORD: ${DB_PASSWORD:-AppStrongPass2026!}
+      APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-https://yourdomain.com,https://www.yourdomain.com}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      APP_UPLOAD_DIR: /var/app/uploads
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      PAY_BANK_ID: ${PAY_BANK_ID:-MB}
+      PAY_ACCOUNT_NO: ${PAY_ACCOUNT_NO:-038816102026}
+      PAY_ACCOUNT_NAME: ${PAY_ACCOUNT_NAME:-INVENTORY PRO STORE}
+    volumes:
+      - uploads_data:/var/app/uploads
+
+volumes:
+  mysql_data:
+  uploads_data:
