@@ -193,17 +193,17 @@
           <a th:href="@{/my-orders/{code}(code=${o.orderCode})}" class="btn btn-sm btn-outline-primary text-nowrap">
             Chi tiết &amp; Thanh toán
           </a>
-          <a th:if="${o.status != 'CANCELLED'}"
+          <a th:if="${o.status != 'CANCELLED' and o.paymentStatus == 'PAID'}"
              th:href="@{/my-orders/{code}/slip(code=${o.orderCode})}" target="_blank"
              class="btn btn-sm btn-shop-ghost text-nowrap">
             Phiếu đơn
           </a>
-          <a th:if="${o.status != 'CANCELLED' and (o.paymentStatus == 'PAID' or (o.paymentMethod == 'VIETQR' and o.paymentStatus == 'AWAITING_CONFIRM'))}"
+          <a th:if="${o.status != 'CANCELLED' and o.paymentStatus == 'PAID'}"
              th:href="@{/my-orders/{code}/invoice(code=${o.orderCode})}" target="_blank"
              class="btn btn-sm btn-outline-success fw-semibold text-nowrap">
             Xem Hóa đơn
           </a>
-          <a th:if="${o.status != 'CANCELLED' and (o.paymentStatus == 'PAID' or (o.paymentMethod == 'VIETQR' and o.paymentStatus == 'AWAITING_CONFIRM'))}"
+          <a th:if="${o.status != 'CANCELLED' and o.paymentStatus == 'PAID'}"
              th:href="@{/my-orders/{code}/invoice/download(code=${o.orderCode})}"
              class="btn btn-sm btn-shop-ghost text-nowrap" title="Tải file Hóa đơn GTGT về máy">
             &#8681; Tải HĐ

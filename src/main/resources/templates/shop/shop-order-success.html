@@ -42,7 +42,8 @@
         <span class="shop-badge"
               th:classappend="${order.paymentStatus == 'PAID'} ? 'shop-badge-success' : (${order.paymentStatus == 'AWAITING_CONFIRM'} ? 'shop-badge-info' : 'shop-badge-neutral')"
               th:text="${order.paymentStatusLabel}">Chưa thanh toán</span>
-        <a th:href="@{/my-orders/{code}/slip(code=${order.orderCode})}" target="_blank"
+        <a th:if="${invoiceEligible}"
+           th:href="@{/my-orders/{code}/slip(code=${order.orderCode})}" target="_blank"
            class="btn btn-sm btn-shop-ghost no-print">
           Phiếu đơn chuẩn
         </a>
@@ -72,7 +73,19 @@
             th:text="'Lý do: ' + ${order.cancelReason}"></span>
     </div>
 
-    <!-- Enterprise Electronic VAT Invoice & Gmail Dispatch Box (Unlocked Once Paid / Transferred) -->
+    <!-- Pending Payment Notice Before Invoice/Slip Unlock -->
+    <div class="mt-3 p-3 rounded-3 border bg-light small text-secondary no-print"
+         th:if="${!invoiceEligible and order.status != 'CANCELLED'}">
+      <strong class="text-dark">&#128274; Phiếu đơn chuẩn &amp; Hóa đơn điện tử GTGT:</strong>
+      <span th:if="${order.paymentStatus == 'AWAITING_CONFIRM'}">
+        Cửa hàng đã nhận thông báo chuyển khoản và đang đối soát. Ngay khi quản trị viên xác nhận đã nhận tiền, <strong>Phiếu đơn</strong> &amp; <strong>Hóa đơn GTGT</strong> sẽ tự động mở để bạn xem/tải trên web và gửi về Gmail.
+      </span>
+      <span th:if="${order.paymentStatus != 'AWAITING_CONFIRM'}">
+        Sẽ tự động mở để xem, tải về và gửi về Gmail ngay sau khi đơn hàng được xác nhận đã thanh toán.
+      </span>
+    </div>
+
+    <!-- Enterprise Electronic VAT Invoice & Gmail Dispatch Box (Unlocked Once Admin Confirms PAID) -->
     <div class="mt-3 p-3 rounded-3 border no-print"
          style="background:linear-gradient(135deg,#ecfdf5 0%,#f0f9ff 100%);border-color:#a7f3d0 !important;"
          th:if="${invoiceEligible}">

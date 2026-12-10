@@ -137,7 +137,7 @@
                    class="btn btn-sm btn-outline-secondary" title="Mở mẫu phiếu đơn chuẩn doanh nghiệp">
                   Phiếu đơn
                 </a>
-                <a th:if="${o.status != 'CANCELLED' and (o.paymentStatus == 'PAID' or (o.paymentMethod == 'VIETQR' and o.paymentStatus == 'AWAITING_CONFIRM'))}"
+                <a th:if="${o.status != 'CANCELLED' and o.paymentStatus == 'PAID'}"
                    th:href="@{/order/view/{id}/invoice(id=${o.id})}" target="_blank"
                    class="btn btn-sm btn-outline-success" title="Xem &amp; Xuất hóa đơn GTGT">
                   Hóa đơn

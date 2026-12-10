@@ -204,6 +204,10 @@ public class CustomerOrderController {
         if (order == null) {
             return "redirect:/my-orders";
         }
+        if (!documentService.isInvoiceEligible(order)) {
+            session.setAttribute(constant.MSG_ERROR, "Phiếu đơn chuẩn doanh nghiệp & Hóa đơn GTGT sẽ tự động mở sau khi quản trị viên xác nhận đã nhận thanh toán.");
+            return "redirect:/my-orders/" + order.getOrderCode();
+        }
         OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
         model.addAttribute("doc", doc);
         model.addAttribute("downloadMode", false);
@@ -216,7 +220,7 @@ public class CustomerOrderController {
     @GetMapping("/my-orders/{orderCode}/slip/download")
     public ResponseEntity<byte[]> downloadCustomerOrderSlip(@PathVariable String orderCode, HttpSession session) {
         SalesOrder order = resolveAuthorizedOrder(orderCode, session);
-        if (order == null || templateEngine == null) {
+        if (order == null || templateEngine == null || !documentService.isInvoiceEligible(order)) {
             return ResponseEntity.notFound().build();
         }
         OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
@@ -238,7 +242,7 @@ public class CustomerOrderController {
             return "redirect:/my-orders";
         }
         if (!documentService.isInvoiceEligible(order)) {
-            session.setAttribute(constant.MSG_ERROR, "Hóa đơn GTGT sẽ tự động mở ngay sau khi đơn hàng hoàn tất chuyển khoản/thanh toán.");
+            session.setAttribute(constant.MSG_ERROR, "Hóa đơn GTGT sẽ tự động mở ngay sau khi quản trị viên xác nhận đã nhận thanh toán.");
             return "redirect:/my-orders/" + order.getOrderCode();
         }
         OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
@@ -350,17 +354,9 @@ public class CustomerOrderController {
 
         try {
             SalesOrder order = orderService.confirmCustomerTransfer(id, currentUser.getId());
-            OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
-            String emailHint;
-            if (doc.getCustomerEmail() != null && !doc.getCustomerEmail().isEmpty()) {
-                InvoiceEmailService.EmailDispatchResult mailRes = invoiceEmailService.sendVatInvoiceEmail(order, doc.getCustomerEmail());
-                emailHint = mailRes.isRealEmailSent()
-                        ? " Email Hóa đơn điện tử (" + doc.getInvoiceCode() + ") đã được gửi tới Gmail " + doc.getCustomerEmail() + "!"
-                        : " Bạn đã có thể xem, tải hoặc gửi Hóa đơn điện tử (" + doc.getInvoiceCode() + ") về Gmail ngay bên dưới!";
-            } else {
-                emailHint = " Bạn đã có thể xem và tải Hóa đơn điện tử (" + doc.getInvoiceCode() + ") ngay bên dưới!";
-            }
-            session.setAttribute(constant.MSG_SUCCESS, "Đã ghi nhận chuyển khoản cho đơn " + order.getOrderCode() + "!" + emailHint);
+            session.setAttribute(constant.MSG_SUCCESS,
+                    "Đã ghi nhận thông báo chuyển khoản cho đơn " + order.getOrderCode()
+                            + ". Sau khi quản trị viên xác nhận đã nhận tiền, Phiếu đơn & Hóa đơn GTGT sẽ tự động mở trên web và gửi về Gmail của bạn!");
             return "redirect:/my-orders/" + order.getOrderCode();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());

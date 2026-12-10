@@ -181,11 +181,7 @@ public class OrderDocumentService {
         if (order == null || constant.ORDER_CANCELLED.equals(order.getStatus())) {
             return false;
         }
-        if (constant.PAY_PAID.equals(order.getPaymentStatus())) {
-            return true;
-        }
-        return constant.PAY_VIETQR.equals(order.getPaymentMethod())
-                && constant.PAY_AWAITING_CONFIRM.equals(order.getPaymentStatus());
+        return constant.PAY_PAID.equals(order.getPaymentStatus());
     }
 
     public OrderDocumentView buildDocumentView(SalesOrder order) {
