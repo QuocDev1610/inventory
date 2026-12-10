@@ -7,6 +7,7 @@ import inventory.dao.entity.ProductInStock;
 import inventory.dao.entity.ProductInfo;
 import inventory.dao.productInfoDA0;
 import inventory.model.ShopProductView;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,14 @@ public class ShopCatalogService {
     private final CategoryDAO categoryDAO;
     private final ReviewService reviewService;
 
+    @Value("${app.catalog.cache-ttl-ms:0}")
+    private long catalogCacheTtlMs = 0L;
+
+    private volatile List<Category> cachedCategories;
+    private volatile long cachedCategoriesAtMs;
+    private volatile List<ShopProductView> cachedBaseCatalog;
+    private volatile long cachedBaseCatalogAtMs;
+
     public ShopCatalogService(productInfoDA0 productInfoDAO,
                               ProductinStockDAO productInStockDAO,
                               CategoryDAO categoryDAO,
@@ -31,9 +40,91 @@ public class ShopCatalogService {
         this.reviewService = reviewService;
     }
 
+    public void evictCache() {
+        cachedBaseCatalog = null;
+        cachedBaseCatalogAtMs = 0L;
+        cachedCategories = null;
+        cachedCategoriesAtMs = 0L;
+    }
+
     public List<Category> findAllCategories() {
+        long now = System.currentTimeMillis();
+        if (catalogCacheTtlMs > 0) {
+            List<Category> snap = cachedCategories;
+            if (snap != null && (now - cachedCategoriesAtMs) < catalogCacheTtlMs) {
+                return snap;
+            }
+        }
         List<Category> list = categoryDAO.findAll(" order by model.name asc", null, null);
-        return list != null ? list : List.of();
+        List<Category> safe = (list != null) ? Collections.unmodifiableList(new ArrayList<>(list)) : List.of();
+        if (catalogCacheTtlMs > 0) {
+            cachedCategories = safe;
+            cachedCategoriesAtMs = now;
+        }
+        return safe;
+    }
+
+    private List<ShopProductView> getBaseCatalogViews() {
+        long now = System.currentTimeMillis();
+        if (catalogCacheTtlMs > 0) {
+            List<ShopProductView> snap = cachedBaseCatalog;
+            if (snap != null && (now - cachedBaseCatalogAtMs) < catalogCacheTtlMs) {
+                return snap;
+            }
+        }
+        List<ProductInfo> products = productInfoDAO.findAll(" order by model.id asc", null, null);
+        if (products == null || products.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Integer, ProductInStock> stockMap = buildStockMap();
+        Map<Integer, ReviewService.RatingSummary> ratingMap = reviewService.getAllProductRatingSummaries();
+        Map<Integer, String> categoryNameMap = buildCategoryNameMap();
+
+        List<ShopProductView> baseViews = new ArrayList<>(products.size());
+        for (ProductInfo p : products) {
+            Integer catId = (p.getCate() != null) ? p.getCate().getId() : null;
+            String catName = (catId != null && categoryNameMap.containsKey(catId))
+                    ? categoryNameMap.get(catId)
+                    : ((p.getCate() != null && p.getCate().getName() != null) ? p.getCate().getName() : "Khác");
+
+            ProductInStock stock = stockMap.get(p.getId());
+            int qty = (stock != null && stock.getQty() != null) ? Math.max(0, stock.getQty()) : 0;
+            BigDecimal costFallback = (stock != null) ? stock.getPrice() : BigDecimal.ZERO;
+            BigDecimal sellPrice = p.resolveSellPrice(costFallback);
+            ReviewService.RatingSummary rs = ratingMap.get(p.getId());
+
+            baseViews.add(new ShopProductView(
+                    p,
+                    catName,
+                    catId,
+                    sellPrice,
+                    qty,
+                    p.getEffectiveWarrantyMonths(),
+                    rs != null ? rs.getAverage() : 0.0,
+                    rs != null ? rs.getCount() : 0
+            ));
+        }
+
+        List<ShopProductView> frozen = Collections.unmodifiableList(baseViews);
+        if (catalogCacheTtlMs > 0) {
+            cachedBaseCatalog = frozen;
+            cachedBaseCatalogAtMs = now;
+        }
+        return frozen;
+    }
+
+    private Map<Integer, String> buildCategoryNameMap() {
+        List<Category> cats = findAllCategories();
+        Map<Integer, String> map = new HashMap<>();
+        if (cats != null) {
+            for (Category c : cats) {
+                if (c != null && c.getId() != null && c.getName() != null) {
+                    map.put(c.getId(), c.getName());
+                }
+            }
+        }
+        return map;
     }
 
     public List<ShopProductView> browseProducts(String keyword, Integer categoryId, String sort) {
@@ -45,21 +136,19 @@ public class ShopCatalogService {
                                                 String sort,
                                                 String priceRange,
                                                 boolean inStockOnly) {
-        List<ProductInfo> products = productInfoDAO.findAll(" order by model.id asc", null, null);
-        if (products == null || products.isEmpty()) {
+        List<ShopProductView> baseViews = getBaseCatalogViews();
+        if (baseViews.isEmpty()) {
             return List.of();
         }
 
-        Map<Integer, ProductInStock> stockMap = buildStockMap();
-        Map<Integer, ReviewService.RatingSummary> ratingMap = reviewService.getAllProductRatingSummaries();
-
         String kw = (keyword != null) ? keyword.trim().toLowerCase(Locale.ROOT) : "";
         String pr = (priceRange != null) ? priceRange.trim().toLowerCase(Locale.ROOT) : "";
-        List<ShopProductView> views = new ArrayList<>();
+        List<ShopProductView> views = new ArrayList<>(baseViews.size());
 
-        for (ProductInfo p : products) {
-            Integer catId = (p.getCate() != null) ? p.getCate().getId() : null;
-            String catName = (p.getCate() != null && p.getCate().getName() != null) ? p.getCate().getName() : "Khác";
+        for (ShopProductView v : baseViews) {
+            ProductInfo p = v.getProduct();
+            Integer catId = v.getCategoryId();
+            String catName = v.getCategoryName() != null ? v.getCategoryName() : "Khác";
 
             if (categoryId != null && categoryId > 0 && !categoryId.equals(catId)) {
                 continue;
@@ -73,31 +162,13 @@ public class ShopCatalogService {
                     continue;
                 }
             }
-
-            ProductInStock stock = stockMap.get(p.getId());
-            int qty = (stock != null && stock.getQty() != null) ? Math.max(0, stock.getQty()) : 0;
-            if (inStockOnly && qty <= 0) {
+            if (inStockOnly && v.getAvailableQty() <= 0) {
                 continue;
             }
-
-            BigDecimal costFallback = (stock != null) ? stock.getPrice() : BigDecimal.ZERO;
-            BigDecimal sellPrice = p.resolveSellPrice(costFallback);
-            if (!matchesPriceRange(sellPrice, pr)) {
+            if (!matchesPriceRange(v.getSellPrice(), pr)) {
                 continue;
             }
-
-            ReviewService.RatingSummary rs = ratingMap.get(p.getId());
-
-            views.add(new ShopProductView(
-                    p,
-                    catName,
-                    catId,
-                    sellPrice,
-                    qty,
-                    p.getEffectiveWarrantyMonths(),
-                    rs != null ? rs.getAverage() : 0.0,
-                    rs != null ? rs.getCount() : 0
-            ));
+            views.add(v);
         }
 
         if ("price_asc".equalsIgnoreCase(sort)) {
@@ -149,6 +220,14 @@ public class ShopCatalogService {
     }
 
     public ShopProductView getProductView(int productId) {
+        if (catalogCacheTtlMs > 0) {
+            for (ShopProductView v : getBaseCatalogViews()) {
+                if (v != null && v.getProduct() != null && Integer.valueOf(productId).equals(v.getProduct().getId())) {
+                    return v;
+                }
+            }
+            return null;
+        }
         ProductInfo p = productInfoDAO.findById(ProductInfo.class, productId);
         if (p == null || !Integer.valueOf(1).equals(p.getActiveFlag())) {
             return null;
@@ -173,6 +252,28 @@ public class ShopCatalogService {
                 rs.getAverage(),
                 rs.getCount()
         );
+    }
+
+    public List<ShopProductView> findRelatedFromCatalog(List<ShopProductView> catalog, int productId, Integer categoryId, int limit) {
+        List<ShopProductView> related = new ArrayList<>();
+        if (catalog == null || catalog.isEmpty()) return related;
+        for (ShopProductView v : catalog) {
+            if (v != null && v.getProduct() != null && !Objects.equals(v.getProduct().getId(), productId)
+                    && (categoryId == null || Objects.equals(v.getCategoryId(), categoryId))) {
+                related.add(v);
+                if (related.size() >= limit) return related;
+            }
+        }
+        for (ShopProductView v : catalog) {
+            if (v == null || v.getProduct() == null) continue;
+            boolean already = Objects.equals(v.getProduct().getId(), productId)
+                    || related.stream().anyMatch(r -> Objects.equals(r.getProduct().getId(), v.getProduct().getId()));
+            if (!already) {
+                related.add(v);
+                if (related.size() >= limit) break;
+            }
+        }
+        return related;
     }
 
     public List<ShopProductView> findRelatedProducts(int productId, Integer categoryId, int limit) {

@@ -5,6 +5,7 @@ import inventory.dao.entity.Voucher;
 import inventory.model.paging;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,17 @@ public class VoucherService {
     private static final Logger log = LoggerFactory.getLogger(VoucherService.class);
     private final VoucherDAO voucherDAO;
     private final VoucherBannerGeneratorService bannerGenerator;
+
+    @Value("${app.catalog.cache-ttl-ms:0}")
+    private long cacheTtlMs = 0L;
+
+    private volatile List<Voucher> cachedPublicVouchers;
+    private volatile long cachedPublicVouchersAtMs;
+
+    public void evictCache() {
+        cachedPublicVouchers = null;
+        cachedPublicVouchersAtMs = 0L;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired
     public VoucherService(VoucherDAO voucherDAO, VoucherBannerGeneratorService bannerGenerator) {
@@ -64,6 +76,13 @@ public class VoucherService {
 
     @Transactional(readOnly = true)
     public List<Voucher> findActivePublicVouchers() {
+        long now = System.currentTimeMillis();
+        if (cacheTtlMs > 0) {
+            List<Voucher> snap = cachedPublicVouchers;
+            if (snap != null && (now - cachedPublicVouchersAtMs) < cacheTtlMs) {
+                return snap;
+            }
+        }
         List<Voucher> all = voucherDAO.findAll(" order by model.discountValue desc", null, null);
         LocalDate today = LocalDate.now();
         List<Voucher> valid = new ArrayList<>();
@@ -74,7 +93,12 @@ public class VoucherService {
                 }
             }
         }
-        return valid;
+        List<Voucher> safe = Collections.unmodifiableList(valid);
+        if (cacheTtlMs > 0) {
+            cachedPublicVouchers = safe;
+            cachedPublicVouchersAtMs = now;
+        }
+        return safe;
     }
 
     @Transactional(readOnly = true)
@@ -210,6 +234,7 @@ public class VoucherService {
             }
             log.info("Created voucher code={} theme={}", form.getCode(), form.getBannerTheme());
         }
+        evictCache();
     }
 
     public int regenerateAllBanners(boolean onlyMissing) {
@@ -234,6 +259,9 @@ public class VoucherService {
             voucherDAO.update(v);
             count++;
         }
+        if (count > 0) {
+            evictCache();
+        }
         return count;
     }
 
@@ -257,6 +285,7 @@ public class VoucherService {
         v.setActiveFlag(next);
         v.setUpdateDate(Instant.now());
         voucherDAO.update(v);
+        evictCache();
         return next == 1;
     }
 
@@ -266,6 +295,7 @@ public class VoucherService {
         v.setActiveFlag(0);
         v.setUpdateDate(Instant.now());
         voucherDAO.update(v);
+        evictCache();
     }
 
     public void incrementUsage(Voucher voucher) {
@@ -278,6 +308,7 @@ public class VoucherService {
         voucher.setUsedCount(used + 1);
         voucher.setUpdateDate(Instant.now());
         voucherDAO.update(voucher);
+        evictCache();
     }
 
     public void decrementUsageByCode(String code) {
@@ -287,6 +318,7 @@ public class VoucherService {
             v.setUsedCount(v.getUsedCount() - 1);
             v.setUpdateDate(Instant.now());
             voucherDAO.update(v);
+            evictCache();
         }
     }
 }

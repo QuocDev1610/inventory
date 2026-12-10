@@ -54,13 +54,16 @@ public class ShopController {
                            @RequestParam(required = false, defaultValue = "default") String sort,
                            @RequestParam(required = false, defaultValue = "") String priceRange,
                            @RequestParam(required = false, defaultValue = "false") boolean inStockOnly) {
+        if (flashSaleService != null) {
+            flashSaleService.releaseExpiredHoldsIfNeeded();
+        }
         List<ShopProductView> products = catalogService.browseProducts(keyword, categoryId, sort, priceRange, inStockOnly);
         List<ShopProductView> catalogForHero = (keyword.isEmpty() && categoryId == null && priceRange.isEmpty() && !inStockOnly)
                 ? products
-                : catalogService.browseProducts("", null, "default", "", true);
+                : catalogService.browseProducts("", null, "default", "", false);
         List<ShopProductView> featuredProducts = pickHeroSpotlightProducts(catalogForHero);
         List<ShopProductView> flashDeals = (flashSaleService != null)
-                ? flashSaleService.findConfiguredFlashSales()
+                ? flashSaleService.extractFlashSalesFrom(catalogForHero)
                 : pickFlashDealProducts(catalogForHero);
         long inStockSkuCount = catalogForHero.stream().filter(ShopProductView::isInStock).count();
         List<inventory.dao.entity.Category> categories = catalogService.findAllCategories();
@@ -158,11 +161,14 @@ public class ShopController {
             return "redirect:/shop";
         }
 
+        List<inventory.dao.entity.ProductReview> reviews = reviewService.findByProductId(id);
+        List<ShopProductView> allCatalog = catalogService.browseProducts("", null, "default", "", false);
+
         model.addAttribute("item", view);
-        model.addAttribute("reviews", reviewService.findByProductId(id));
-        model.addAttribute("ratingSummary", reviewService.getProductRatingSummary(id));
-        model.addAttribute("relatedProducts", catalogService.findRelatedProducts(id, view.getCategoryId(), 4));
-        model.addAttribute("bundleAccessories", pickBundleAccessories(id));
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("ratingSummary", reviewService.summarizeReviews(reviews));
+        model.addAttribute("relatedProducts", catalogService.findRelatedFromCatalog(allCatalog, id, view.getCategoryId(), 4));
+        model.addAttribute("bundleAccessories", pickBundleAccessoriesFrom(allCatalog, id));
         model.addAttribute("vouchers", voucherService.findActivePublicVouchers());
         model.addAttribute("activeNav", "shop");
         model.addAttribute("cartCount", getCartTotalQty(session));
@@ -183,6 +189,7 @@ public class ShopController {
 
         try {
             reviewService.submitReview(id, currentUser.getId(), rating, comment);
+            catalogService.evictCache();
             session.setAttribute(constant.MSG_SUCCESS, "Cảm ơn bạn đã gửi đánh giá sản phẩm!");
         } catch (IllegalArgumentException ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
@@ -211,20 +218,23 @@ public class ShopController {
         return candidates.size() > 4 ? new ArrayList<>(candidates.subList(0, 4)) : candidates;
     }
 
-    private List<ShopProductView> pickBundleAccessories(int excludeProductId) {
-        List<ShopProductView> all = catalogService.browseProducts("", null, "price_asc", "", true);
+    private List<ShopProductView> pickBundleAccessoriesFrom(List<ShopProductView> all, int excludeProductId) {
         List<ShopProductView> preferred = new ArrayList<>();
         List<ShopProductView> fallback = new ArrayList<>();
-        for (ShopProductView v : all) {
-            if (v == null || v.getProduct() == null || v.getProduct().getId() == null) continue;
-            if (v.getProduct().getId().equals(excludeProductId) || !v.isInStock()) continue;
-            String cat = v.getCategoryName() != null ? v.getCategoryName().toLowerCase() : "";
-            String name = v.getProduct().getName() != null ? v.getProduct().getName().toLowerCase() : "";
-            if (cat.contains("phụ kiện") || name.contains("sạc") || name.contains("ốp")
-                    || name.contains("airpods") || name.contains("combo") || name.contains("watch")) {
-                preferred.add(v);
-            } else {
-                fallback.add(v);
+        if (all != null) {
+            List<ShopProductView> sorted = new ArrayList<>(all);
+            sorted.sort(java.util.Comparator.comparing(v -> v.getSellPrice() != null ? v.getSellPrice() : java.math.BigDecimal.ZERO));
+            for (ShopProductView v : sorted) {
+                if (v == null || v.getProduct() == null || v.getProduct().getId() == null) continue;
+                if (v.getProduct().getId().equals(excludeProductId) || !v.isInStock()) continue;
+                String cat = v.getCategoryName() != null ? v.getCategoryName().toLowerCase() : "";
+                String name = v.getProduct().getName() != null ? v.getProduct().getName().toLowerCase() : "";
+                if (cat.contains("phụ kiện") || name.contains("sạc") || name.contains("ốp")
+                        || name.contains("airpods") || name.contains("combo") || name.contains("watch")) {
+                    preferred.add(v);
+                } else {
+                    fallback.add(v);
+                }
             }
         }
         List<ShopProductView> out = new ArrayList<>();

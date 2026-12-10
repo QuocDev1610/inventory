@@ -103,10 +103,15 @@ public class FlashSaleService {
         public long getHoldExpiresAtEpochMs() { return holdExpiresAtEpochMs; }
     }
 
-    @Scheduled(fixedDelay = 30_000L)
-    public void scheduledReleaseExpiredHolds() {
+    private void evictCatalogCache() {
+        if (catalogService != null) {
+            catalogService.evictCache();
+        }
+    }
+
+    public boolean releaseExpiredHoldsIfNeeded() {
         if (activeHolds.isEmpty()) {
-            return;
+            return false;
         }
         long now = System.currentTimeMillis();
         boolean hasExpired = false;
@@ -117,13 +122,17 @@ public class FlashSaleService {
             }
         }
         if (!hasExpired) {
-            return;
+            return false;
         }
-        if (transactionTemplate != null) {
-            transactionTemplate.executeWithoutResult(status -> releaseExpiredHoldsAt(now));
-        } else {
-            releaseExpiredHoldsAt(now);
-        }
+        Integer released = (transactionTemplate != null)
+                ? transactionTemplate.execute(status -> releaseExpiredHoldsAt(now))
+                : releaseExpiredHoldsAt(now);
+        return released != null && released > 0;
+    }
+
+    @Scheduled(fixedDelay = 30_000L)
+    public void scheduledReleaseExpiredHolds() {
+        releaseExpiredHoldsIfNeeded();
     }
 
     @Transactional
@@ -231,12 +240,12 @@ public class FlashSaleService {
         activeHolds.entrySet().removeIf(e -> e.getValue() != null && e.getValue().getProductId() == productId);
     }
 
-    @Transactional
-    public List<ShopProductView> findConfiguredFlashSales() {
-        releaseExpiredHoldsAt(System.currentTimeMillis());
-        List<ShopProductView> all = catalogService.browseProducts("", null, "default", "", false);
+    public List<ShopProductView> extractFlashSalesFrom(List<ShopProductView> source) {
         List<ShopProductView> flash = new ArrayList<>();
-        for (ShopProductView v : all) {
+        if (source == null || source.isEmpty()) {
+            return flash;
+        }
+        for (ShopProductView v : source) {
             if (v != null && v.isFlashSaleEnabled()) {
                 flash.add(v);
             }
@@ -249,6 +258,13 @@ public class FlashSaleService {
             return b.getSellPrice().compareTo(a.getSellPrice());
         });
         return flash;
+    }
+
+    @Transactional
+    public List<ShopProductView> findConfiguredFlashSales() {
+        releaseExpiredHoldsAt(System.currentTimeMillis());
+        List<ShopProductView> all = catalogService.browseProducts("", null, "default", "", false);
+        return extractFlashSalesFrom(all);
     }
 
     @Transactional(readOnly = true)
@@ -295,6 +311,7 @@ public class FlashSaleService {
         }
         product.setUpdateDate(Instant.now());
         productInfoDAO.update(product);
+        evictCatalogCache();
         log.info("Configured flash sale productId={} price={} qty={} sold={}",
                 productId, resolvedFlashPrice, quotaQty, product.getFlashSaleSold());
         return product;
@@ -309,6 +326,7 @@ public class FlashSaleService {
         product.setFlashSaleSold(0);
         product.setUpdateDate(Instant.now());
         productInfoDAO.update(product);
+        evictCatalogCache();
         log.info("Disabled flash sale productId={}", productId);
     }
 
@@ -323,6 +341,7 @@ public class FlashSaleService {
         product.setFlashSaleSold(0);
         product.setUpdateDate(Instant.now());
         productInfoDAO.update(product);
+        evictCatalogCache();
         log.info("Reset flash sale sold count productId={}", productId);
     }
 
@@ -364,6 +383,7 @@ public class FlashSaleService {
         product.setFlashSaleSold(newSold);
         product.setUpdateDate(Instant.now());
         productInfoDAO.update(product);
+        evictCatalogCache();
 
         String token = UUID.randomUUID().toString();
         long expiresAtMs = nowMs + HOLD_DURATION_MS;
@@ -384,6 +404,7 @@ public class FlashSaleService {
         product.setFlashSaleSold(Math.max(0, sold - qty));
         product.setUpdateDate(Instant.now());
         productInfoDAO.update(product);
+        evictCatalogCache();
     }
 
     @Transactional
@@ -421,6 +442,7 @@ public class FlashSaleService {
             if (seeded >= 4) break;
         }
         if (seeded > 0) {
+            evictCatalogCache();
             log.info("Seeded {} default Flash Sale products.", seeded);
         }
     }

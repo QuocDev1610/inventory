@@ -67,6 +67,10 @@ public class ReviewService {
         return buildSummary(reviews);
     }
 
+    public RatingSummary summarizeReviews(List<ProductReview> reviews) {
+        return buildSummary(reviews);
+    }
+
     @Transactional(readOnly = true)
     public Map<Integer, RatingSummary> getAllProductRatingSummaries() {
         List<ProductReview> all = reviewDAO.findAll("", null, null);
