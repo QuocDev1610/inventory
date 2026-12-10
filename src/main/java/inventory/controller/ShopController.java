@@ -264,7 +264,9 @@ public class ShopController {
             String coverImg = "";
             for (ShopProductView item : catalog) {
                 if (item == null || item.getProduct() == null) continue;
-                Integer catId = item.getProduct().getCate() != null ? item.getProduct().getCate().getId() : null;
+                Integer catId = item.getCategoryId() != null
+                        ? item.getCategoryId()
+                        : (item.getProduct().getCate() != null ? item.getProduct().getCate().getId() : null);
                 if (c.getId().equals(catId)) {
                     count++;
                     if (item.isInStock()) inStockCount++;

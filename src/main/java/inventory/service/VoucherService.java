@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ public class VoucherService {
     @Value("${app.catalog.cache-ttl-ms:0}")
     private long cacheTtlMs = 0L;
 
+    private final Object publicVoucherLock = new Object();
     private volatile List<Voucher> cachedPublicVouchers;
     private volatile long cachedPublicVouchersAtMs;
 
@@ -74,7 +76,7 @@ public class VoucherService {
         return voucherDAO.findAllIncludingInactive(q.toString(), params, paging);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(propagation = Propagation.SUPPORTS)
     public List<Voucher> findActivePublicVouchers() {
         long now = System.currentTimeMillis();
         if (cacheTtlMs > 0) {
@@ -82,7 +84,22 @@ public class VoucherService {
             if (snap != null && (now - cachedPublicVouchersAtMs) < cacheTtlMs) {
                 return snap;
             }
+            synchronized (publicVoucherLock) {
+                now = System.currentTimeMillis();
+                snap = cachedPublicVouchers;
+                if (snap != null && (now - cachedPublicVouchersAtMs) < cacheTtlMs) {
+                    return snap;
+                }
+                List<Voucher> loaded = loadActivePublicVouchers();
+                cachedPublicVouchers = loaded;
+                cachedPublicVouchersAtMs = System.currentTimeMillis();
+                return loaded;
+            }
         }
+        return loadActivePublicVouchers();
+    }
+
+    private List<Voucher> loadActivePublicVouchers() {
         List<Voucher> all = voucherDAO.findAll(" order by model.discountValue desc", null, null);
         LocalDate today = LocalDate.now();
         List<Voucher> valid = new ArrayList<>();
@@ -93,12 +110,7 @@ public class VoucherService {
                 }
             }
         }
-        List<Voucher> safe = Collections.unmodifiableList(valid);
-        if (cacheTtlMs > 0) {
-            cachedPublicVouchers = safe;
-            cachedPublicVouchersAtMs = now;
-        }
-        return safe;
+        return Collections.unmodifiableList(valid);
     }
 
     @Transactional(readOnly = true)
