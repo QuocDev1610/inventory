@@ -4,6 +4,7 @@ import inventory.dao.entity.SalesOrder;
 import inventory.dao.entity.User;
 import inventory.model.ApiResponse;
 import inventory.model.paging;
+import inventory.service.InvoiceEmailService;
 import inventory.service.OrderDocumentService;
 import inventory.service.OrderService;
 import inventory.utils.constant;
@@ -35,19 +36,22 @@ public class AdminOrderController {
     private static final DateTimeFormatter SENT_FMT = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
     private final OrderService orderService;
     private final OrderDocumentService documentService;
+    private final InvoiceEmailService invoiceEmailService;
     private final SpringTemplateEngine templateEngine;
 
     @Autowired
     public AdminOrderController(OrderService orderService,
                                 OrderDocumentService documentService,
+                                InvoiceEmailService invoiceEmailService,
                                 SpringTemplateEngine templateEngine) {
         this.orderService = orderService;
         this.documentService = documentService;
+        this.invoiceEmailService = invoiceEmailService;
         this.templateEngine = templateEngine;
     }
 
     public AdminOrderController(OrderService orderService) {
-        this(orderService, new OrderDocumentService(), null);
+        this(orderService, new OrderDocumentService(), new InvoiceEmailService(new OrderDocumentService(), null), null);
     }
 
     @GetMapping({"/order/list", "/order/list/"})
@@ -173,21 +177,17 @@ public class AdminOrderController {
         if (!documentService.isInvoiceEligible(order)) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng chưa hoàn tất thanh toán để phát hành hóa đơn GTGT."));
         }
-        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
-        String targetEmail = (email != null && !email.trim().isEmpty()) ? email.trim() : doc.getCustomerEmail();
-        if (!documentService.isValidEmail(targetEmail)) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Địa chỉ Gmail không hợp lệ. Vui lòng nhập đúng định dạng (ví dụ: tenban@gmail.com)."));
+        InvoiceEmailService.EmailDispatchResult result = invoiceEmailService.sendVatInvoiceEmail(order, email);
+        if (!result.isSuccess()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(result.getMessage()));
         }
-        String sentAt = SENT_FMT.format(ZonedDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")));
-        log.info("Dispatched VAT invoice Gmail notice invoice={} order={} to={}", doc.getInvoiceCode(), order.getOrderCode(), targetEmail);
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("email", targetEmail);
-        payload.put("invoiceCode", doc.getInvoiceCode());
-        payload.put("orderCode", order.getOrderCode());
-        payload.put("sentAt", sentAt);
-        return ResponseEntity.ok(ApiResponse.ok(
-                "Đã gửi thông báo Hóa đơn điện tử " + doc.getInvoiceCode() + " về Gmail " + targetEmail + " thành công!",
-                payload));
+        payload.put("email", result.getEmail());
+        payload.put("invoiceCode", result.getInvoiceCode());
+        payload.put("orderCode", result.getOrderCode());
+        payload.put("sentAt", result.getSentAt());
+        payload.put("realEmailSent", result.isRealEmailSent());
+        return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), payload));
     }
 
     @PostMapping("/order/approve/{id}")
@@ -209,9 +209,15 @@ public class AdminOrderController {
         try {
             SalesOrder order = orderService.confirmPayment(id, currentUsername(session));
             OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
-            String mailPart = (doc.getCustomerEmail() != null && !doc.getCustomerEmail().isEmpty())
-                    ? " & đã gửi thông báo Hóa đơn GTGT (" + doc.getInvoiceCode() + ") về Gmail " + doc.getCustomerEmail() + "!"
-                    : " & đã mở xuất Hóa đơn GTGT (" + doc.getInvoiceCode() + ")!";
+            String mailPart;
+            if (doc.getCustomerEmail() != null && !doc.getCustomerEmail().isEmpty()) {
+                InvoiceEmailService.EmailDispatchResult mailRes = invoiceEmailService.sendVatInvoiceEmail(order, doc.getCustomerEmail());
+                mailPart = mailRes.isRealEmailSent()
+                        ? " & đã gửi email Hóa đơn GTGT (" + doc.getInvoiceCode() + ") tới Gmail " + doc.getCustomerEmail() + "!"
+                        : " & đã mở xuất Hóa đơn GTGT (" + doc.getInvoiceCode() + ") cho Gmail " + doc.getCustomerEmail() + "!";
+            } else {
+                mailPart = " & đã mở xuất Hóa đơn GTGT (" + doc.getInvoiceCode() + ")!";
+            }
             session.setAttribute(constant.MSG_SUCCESS, "Đã xác nhận thanh toán cho đơn " + order.getOrderCode() + mailPart);
         } catch (Exception ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());

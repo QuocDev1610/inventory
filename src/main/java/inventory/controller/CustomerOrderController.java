@@ -5,6 +5,7 @@ import inventory.dao.entity.SalesOrder;
 import inventory.dao.entity.User;
 import inventory.model.ApiResponse;
 import inventory.model.ShopCartItem;
+import inventory.service.InvoiceEmailService;
 import inventory.service.OrderDocumentService;
 import inventory.service.OrderService;
 import inventory.service.VoucherService;
@@ -42,6 +43,7 @@ public class CustomerOrderController {
     private final CartController cartController;
     private final VoucherService voucherService;
     private final OrderDocumentService documentService;
+    private final InvoiceEmailService invoiceEmailService;
     private final SpringTemplateEngine templateEngine;
 
     @Autowired
@@ -49,18 +51,21 @@ public class CustomerOrderController {
                                    CartController cartController,
                                    VoucherService voucherService,
                                    OrderDocumentService documentService,
+                                   InvoiceEmailService invoiceEmailService,
                                    SpringTemplateEngine templateEngine) {
         this.orderService = orderService;
         this.cartController = cartController;
         this.voucherService = voucherService;
         this.documentService = documentService;
+        this.invoiceEmailService = invoiceEmailService;
         this.templateEngine = templateEngine;
     }
 
     public CustomerOrderController(OrderService orderService,
                                    CartController cartController,
                                    VoucherService voucherService) {
-        this(orderService, cartController, voucherService, new OrderDocumentService(), null);
+        this(orderService, cartController, voucherService, new OrderDocumentService(),
+                new InvoiceEmailService(new OrderDocumentService(), null), null);
     }
 
     @GetMapping("/checkout")
@@ -277,21 +282,17 @@ public class CustomerOrderController {
         if (!documentService.isInvoiceEligible(order)) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Hóa đơn GTGT chỉ phát hành khi đơn đã chuyển khoản/thanh toán xong."));
         }
-        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
-        String targetEmail = (email != null && !email.trim().isEmpty()) ? email.trim() : doc.getCustomerEmail();
-        if (!documentService.isValidEmail(targetEmail)) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Vui lòng nhập địa chỉ Gmail hợp lệ (ví dụ: tenban@gmail.com)."));
+        InvoiceEmailService.EmailDispatchResult result = invoiceEmailService.sendVatInvoiceEmail(order, email);
+        if (!result.isSuccess()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(result.getMessage()));
         }
-        String sentAt = SENT_FMT.format(ZonedDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")));
-        log.info("Customer requested VAT invoice Gmail notice invoice={} order={} to={}", doc.getInvoiceCode(), order.getOrderCode(), targetEmail);
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("email", targetEmail);
-        payload.put("invoiceCode", doc.getInvoiceCode());
-        payload.put("orderCode", order.getOrderCode());
-        payload.put("sentAt", sentAt);
-        return ResponseEntity.ok(ApiResponse.ok(
-                "Đã gửi thông báo Hóa đơn điện tử " + doc.getInvoiceCode() + " về Gmail " + targetEmail + " thành công!",
-                payload));
+        payload.put("email", result.getEmail());
+        payload.put("invoiceCode", result.getInvoiceCode());
+        payload.put("orderCode", result.getOrderCode());
+        payload.put("sentAt", result.getSentAt());
+        payload.put("realEmailSent", result.isRealEmailSent());
+        return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), payload));
     }
 
     private SalesOrder resolveAuthorizedOrder(String orderCode, HttpSession session) {
@@ -350,9 +351,15 @@ public class CustomerOrderController {
         try {
             SalesOrder order = orderService.confirmCustomerTransfer(id, currentUser.getId());
             OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
-            String emailHint = (doc.getCustomerEmail() != null && !doc.getCustomerEmail().isEmpty())
-                    ? " Thông báo Hóa đơn điện tử (" + doc.getInvoiceCode() + ") đã được gửi về Gmail " + doc.getCustomerEmail() + " — bạn có thể xem hoặc tải hóa đơn ngay bên dưới!"
-                    : " Bạn đã có thể xem và tải Hóa đơn điện tử (" + doc.getInvoiceCode() + ") ngay bên dưới!";
+            String emailHint;
+            if (doc.getCustomerEmail() != null && !doc.getCustomerEmail().isEmpty()) {
+                InvoiceEmailService.EmailDispatchResult mailRes = invoiceEmailService.sendVatInvoiceEmail(order, doc.getCustomerEmail());
+                emailHint = mailRes.isRealEmailSent()
+                        ? " Email Hóa đơn điện tử (" + doc.getInvoiceCode() + ") đã được gửi tới Gmail " + doc.getCustomerEmail() + "!"
+                        : " Bạn đã có thể xem, tải hoặc gửi Hóa đơn điện tử (" + doc.getInvoiceCode() + ") về Gmail ngay bên dưới!";
+            } else {
+                emailHint = " Bạn đã có thể xem và tải Hóa đơn điện tử (" + doc.getInvoiceCode() + ") ngay bên dưới!";
+            }
             session.setAttribute(constant.MSG_SUCCESS, "Đã ghi nhận chuyển khoản cho đơn " + order.getOrderCode() + "!" + emailHint);
             return "redirect:/my-orders/" + order.getOrderCode();
         } catch (IllegalArgumentException | IllegalStateException ex) {
