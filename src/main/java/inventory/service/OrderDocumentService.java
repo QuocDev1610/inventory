@@ -25,6 +25,7 @@ import java.util.Locale;
 public class OrderDocumentService {
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter DTS_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final BigDecimal VAT_DIVISOR = new BigDecimal("1.10");
 
@@ -46,6 +47,7 @@ public class OrderDocumentService {
         private final int index;
         private final String productCode;
         private final String productName;
+        private final String serialCode;
         private final int warrantyMonths;
         private final int qty;
         private final BigDecimal unitPrice;
@@ -53,12 +55,13 @@ public class OrderDocumentService {
         private final BigDecimal unitPriceBeforeVat;
         private final BigDecimal lineTotalBeforeVat;
 
-        public InvoiceLineItem(int index, String productCode, String productName, int warrantyMonths,
+        public InvoiceLineItem(int index, String productCode, String productName, String serialCode, int warrantyMonths,
                                int qty, BigDecimal unitPrice, BigDecimal lineTotal,
                                BigDecimal unitPriceBeforeVat, BigDecimal lineTotalBeforeVat) {
             this.index = index;
             this.productCode = productCode;
             this.productName = productName;
+            this.serialCode = serialCode;
             this.warrantyMonths = warrantyMonths;
             this.qty = qty;
             this.unitPrice = unitPrice;
@@ -70,6 +73,7 @@ public class OrderDocumentService {
         public int getIndex() { return index; }
         public String getProductCode() { return productCode; }
         public String getProductName() { return productName; }
+        public String getSerialCode() { return serialCode; }
         public int getWarrantyMonths() { return warrantyMonths; }
         public int getQty() { return qty; }
         public BigDecimal getUnitPrice() { return unitPrice; }
@@ -86,6 +90,10 @@ public class OrderDocumentService {
         private final String invoiceCode;
         private final String taxAuthorityCode;
         private final String dispatchCode;
+        private final String dispatchWarehouse;
+        private final String deliveryMethodLabel;
+        private final String certificateSerial;
+        private final String signedAtFormatted;
         private final String createdAtFormatted;
         private final String issuedDateFormatted;
         private final int issuedDay;
@@ -107,7 +115,9 @@ public class OrderDocumentService {
 
         public OrderDocumentView(SalesOrder order, String invoiceFormNo, String invoiceSerial,
                                  String invoiceNumber, String invoiceCode, String taxAuthorityCode,
-                                 String dispatchCode, String createdAtFormatted, String issuedDateFormatted,
+                                 String dispatchCode, String dispatchWarehouse, String deliveryMethodLabel,
+                                 String certificateSerial, String signedAtFormatted,
+                                 String createdAtFormatted, String issuedDateFormatted,
                                  int issuedDay, int issuedMonth, int issuedYear,
                                  boolean invoiceEligible, boolean paymentVerified,
                                  List<InvoiceLineItem> lineItems, int totalQty,
@@ -122,6 +132,10 @@ public class OrderDocumentService {
             this.invoiceCode = invoiceCode;
             this.taxAuthorityCode = taxAuthorityCode;
             this.dispatchCode = dispatchCode;
+            this.dispatchWarehouse = dispatchWarehouse;
+            this.deliveryMethodLabel = deliveryMethodLabel;
+            this.certificateSerial = certificateSerial;
+            this.signedAtFormatted = signedAtFormatted;
             this.createdAtFormatted = createdAtFormatted;
             this.issuedDateFormatted = issuedDateFormatted;
             this.issuedDay = issuedDay;
@@ -157,6 +171,11 @@ public class OrderDocumentService {
         public String getInvoiceCode() { return invoiceCode; }
         public String getTaxAuthorityCode() { return taxAuthorityCode; }
         public String getDispatchCode() { return dispatchCode; }
+        public String getDispatchWarehouse() { return dispatchWarehouse; }
+        public String getDeliveryMethodLabel() { return deliveryMethodLabel; }
+        public String getCertificateSerial() { return certificateSerial; }
+        public String getSignedAtFormatted() { return signedAtFormatted; }
+        public char[] getCompanyTaxDigits() { return COMPANY_TAX_CODE.toCharArray(); }
         public String getCreatedAtFormatted() { return createdAtFormatted; }
         public String getIssuedDateFormatted() { return issuedDateFormatted; }
         public int getIssuedDay() { return issuedDay; }
@@ -197,6 +216,9 @@ public class OrderDocumentService {
         String dispatchCode = "XK-" + cleanCode;
         String taxHash = String.format("%06X", Math.abs((cleanCode + "-" + idSeed).hashCode()) & 0xFFFFFF);
         String taxAuthorityCode = "M1-" + (issuedVn.getYear() % 100) + "-IP" + invoiceNumber.substring(4) + "-" + taxHash;
+        String certificateSerial = "54010988161026" + taxHash;
+        String dispatchWarehouse = resolveDispatchWarehouse(order);
+        String deliveryMethodLabel = resolveDeliveryMethod(order);
 
         BigDecimal totalAmount = order.getTotalAmount() != null ? order.getTotalAmount().setScale(0, RoundingMode.HALF_UP) : BigDecimal.ZERO;
         BigDecimal subtotal = order.getSubtotal() != null ? order.getSubtotal().setScale(0, RoundingMode.HALF_UP) : totalAmount;
@@ -226,10 +248,13 @@ public class OrderDocumentService {
                     lineNet = line.divide(VAT_DIVISOR, 0, RoundingMode.HALF_UP);
                     sumLineBeforeVat = sumLineBeforeVat.add(lineNet);
                 }
+                String sku = it.getProductCode() != null ? it.getProductCode() : "";
+                String serialCode = generateDeviceSerial(sku, idSeed, idx);
                 lines.add(new InvoiceLineItem(
                         idx++,
-                        it.getProductCode() != null ? it.getProductCode() : "",
+                        sku,
                         it.getProductName() != null ? it.getProductName() : "Sản phẩm Apple",
+                        serialCode,
                         it.getWarrantyMonths() != null ? it.getWarrantyMonths() : 12,
                         qty,
                         unit,
@@ -255,6 +280,10 @@ public class OrderDocumentService {
                 invoiceCode,
                 taxAuthorityCode,
                 dispatchCode,
+                dispatchWarehouse,
+                deliveryMethodLabel,
+                certificateSerial,
+                DTS_FMT.format(issuedVn) + " (GMT+7)",
                 DT_FMT.format(createdVn),
                 DATE_FMT.format(issuedVn),
                 issuedVn.getDayOfMonth(),
@@ -281,6 +310,43 @@ public class OrderDocumentService {
         String trimmed = email.trim();
         return trimmed.length() >= 5 && trimmed.length() <= 120
                 && trimmed.matches("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$");
+    }
+
+    private String resolveDispatchWarehouse(SalesOrder order) {
+        String combined = ((order.getShippingAddress() != null ? order.getShippingAddress() : "") + " "
+                + (order.getNote() != null ? order.getNote() : "")).toLowerCase(Locale.ROOT);
+        if (combined.contains("hồ chí minh") || combined.contains("tp.hcm") || combined.contains("quận 1") || combined.contains("sài gòn")) {
+            return "Kho Khu vực TP.HCM (Quận 1)";
+        }
+        if (combined.contains("đà nẵng") || combined.contains("hải châu")) {
+            return "Kho Khu vực Đà Nẵng (Hải Châu)";
+        }
+        return "Kho Trung tâm Hà Nội (Thanh Trì)";
+    }
+
+    private String resolveDeliveryMethod(SalesOrder order) {
+        String note = order.getNote() != null ? order.getNote().toLowerCase(Locale.ROOT) : "";
+        if (note.contains("showroom") || note.contains("tại quầy")) {
+            return "Nhận trực tiếp tại Showroom";
+        }
+        if (note.contains("hỏa tốc") || note.contains("2h")) {
+            return "Giao hỏa tốc 2H tận nơi";
+        }
+        return "Giao hàng tiêu chuẩn tận nơi";
+    }
+
+    private String generateDeviceSerial(String sku, int orderId, int lineIdx) {
+        String upper = sku != null ? sku.toUpperCase(Locale.ROOT) : "";
+        int seed = Math.abs((upper + ":" + orderId + ":" + lineIdx).hashCode());
+        if (upper.startsWith("IP") && !upper.startsWith("IPAD")) {
+            long suffix = 100000000L + (seed % 899999999L);
+            return "IMEI 359482" + suffix;
+        }
+        if (upper.startsWith("MB") || upper.startsWith("IPAD")) {
+            String hex = String.format("%06X", seed & 0xFFFFFF);
+            return "SN C02IP" + hex + "VNA";
+        }
+        return "SN ACC-" + String.format("%06d", seed % 999999);
     }
 
     /**

@@ -204,9 +204,11 @@ public class InvoiceEmailService {
             rows.append("<tr>")
                     .append("<td style='padding:10px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-weight:600;'>")
                     .append(esc(item.getProductName()))
-                    .append("<div style='font-size:12px;color:#64748b;font-weight:400;'>SKU: ")
+                    .append("<div style='font-size:11.5px;color:#64748b;font-weight:400;margin-top:3px;'>SKU: ")
                     .append(esc(item.getProductCode()))
-                    .append(" &middot; BH ").append(item.getWarrantyMonths()).append(" tháng</div></td>")
+                    .append(" &middot; <span style='color:#0369a1;font-family:Consolas,monospace;font-weight:600;'>")
+                    .append(esc(item.getSerialCode()))
+                    .append("</span> &middot; BH ").append(item.getWarrantyMonths()).append(" tháng</div></td>")
                     .append("<td style='padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;'>").append(item.getQty()).append("</td>")
                     .append("<td style='padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:600;white-space:nowrap;'>")
                     .append(fmtVnd(item.getLineTotal())).append(" ₫</td>")
@@ -214,36 +216,37 @@ public class InvoiceEmailService {
         }
 
         return "<!doctype html><html lang='vi'><body style='margin:0;padding:24px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;'>"
-                + "<div style='max-width:640px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #dbe2ec;'>"
-                + "<div style='background:linear-gradient(135deg,#0c1b33,#0071e3);padding:24px 28px;color:#ffffff;'>"
-                + "<div style='font-size:12px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85;'>INVENTORY PRO STORE &middot; HÓA ĐƠN ĐIỆN TỬ GTGT</div>"
-                + "<h1 style='margin:6px 0 4px;font-size:20px;'>Hóa đơn " + esc(doc.getInvoiceCode()) + "</h1>"
-                + "<div style='font-size:13px;opacity:0.9;'>Đơn hàng " + esc(doc.getOrder().getOrderCode()) + " &middot; Ngày lập " + esc(doc.getIssuedDateFormatted()) + "</div>"
+                + "<div style='max-width:650px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #dbe2ec;box-shadow:0 8px 24px rgba(15,23,42,0.06);'>"
+                + "<div style='background:linear-gradient(135deg,#0c1b33,#13325b 55%,#0071e3);padding:24px 28px;color:#ffffff;border-bottom:3px solid #c59b43;'>"
+                + "<div style='font-size:11.5px;letter-spacing:0.1em;text-transform:uppercase;color:#fde68a;font-weight:700;'>INVENTORY PRO STORE &middot; HÓA ĐƠN ĐIỆN TỬ GTGT (TT78/NĐ123)</div>"
+                + "<h1 style='margin:6px 0 4px;font-size:21px;letter-spacing:-0.01em;'>Hóa đơn " + esc(doc.getInvoiceCode()) + "</h1>"
+                + "<div style='font-size:13px;color:#dbeafe;'>Đơn hàng <strong>" + esc(doc.getOrder().getOrderCode()) + "</strong> &middot; Ngày lập " + esc(doc.getIssuedDateFormatted()) + "</div>"
                 + "</div>"
                 + "<div style='padding:24px 28px;'>"
-                + "<p style='margin:0 0 14px;font-size:14px;'>Kính chào <strong>" + esc(doc.getOrder().getReceiverName()) + "</strong>,</p>"
+                + "<p style='margin:0 0 12px;font-size:14px;'>Kính chào <strong>" + esc(doc.getOrder().getReceiverName()) + "</strong>,</p>"
                 + "<p style='margin:0 0 18px;font-size:13.5px;line-height:1.6;color:#334155;'>Cảm ơn Quý khách đã mua sắm tại <strong>Inventory Pro Store</strong>. "
-                + "Hóa đơn Giá trị gia tăng (VAT 10%) cho đơn hàng của Quý khách đã được phát hành kèm file đính kèm trong email này.</p>"
-                + "<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:13px;'>"
-                + "<div><strong>Mẫu số - Ký hiệu:</strong> " + esc(doc.getInvoiceFormNo() + "-" + doc.getInvoiceSerial()) + " &middot; <strong>Số HĐ:</strong> " + esc(doc.getInvoiceNumber()) + "</div>"
-                + "<div style='margin-top:4px;'><strong>Mã CQT:</strong> " + esc(doc.getTaxAuthorityCode()) + "</div>"
-                + "<div style='margin-top:4px;'><strong>Trạng thái thanh toán:</strong> " + esc(doc.getOrder().getPaymentStatusLabel()) + " (" + esc(doc.getOrder().getPaymentMethodLabel()) + ")</div>"
+                + "Hóa đơn Giá trị gia tăng (VAT 10%) đã được ký số điện tử và đính kèm bản đầy đủ chuẩn A4 ngay trong email này.</p>"
+                + "<div style='background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0071e3;border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:12.5px;line-height:1.65;'>"
+                + "<div><strong>Mẫu số - Ký hiệu:</strong> " + esc(doc.getInvoiceFormNo() + "-" + doc.getInvoiceSerial()) + " &middot; <strong>Số HĐ:</strong> <span style='color:#b91c1c;font-weight:700;'>" + esc(doc.getInvoiceNumber()) + "</span></div>"
+                + "<div><strong>Mã của Cơ quan Thuế (CQT):</strong> <span style='font-family:Consolas,monospace;color:#0f172a;'>" + esc(doc.getTaxAuthorityCode()) + "</span></div>"
+                + "<div><strong>Chữ ký số hợp lệ (Cert):</strong> <span style='font-family:Consolas,monospace;color:#15803d;'>" + esc(doc.getCertificateSerial()) + "</span> &middot; Ký lúc " + esc(doc.getSignedAtFormatted()) + "</div>"
+                + "<div><strong>Trạng thái thanh toán:</strong> <span style='color:#15803d;font-weight:700;'>" + esc(doc.getOrder().getPaymentStatusLabel()) + "</span> (" + esc(doc.getOrder().getPaymentMethodLabel()) + ")</div>"
                 + "</div>"
                 + "<table style='width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;'>"
                 + "<thead><tr style='background:#0f172a;color:#ffffff;'>"
-                + "<th style='padding:9px 10px;text-align:left;'>Sản phẩm</th>"
+                + "<th style='padding:9px 10px;text-align:left;'>Sản phẩm &amp; IMEI/Serial</th>"
                 + "<th style='padding:9px 10px;text-align:center;'>SL</th>"
                 + "<th style='padding:9px 10px;text-align:right;'>Thành tiền</th>"
                 + "</tr></thead><tbody>" + rows + "</tbody></table>"
-                + "<div style='background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;font-size:13.5px;'>"
-                + "<div style='display:flex;justify-content:space-between;margin-bottom:4px;'><span>Tiền hàng chưa VAT:</span><strong>" + fmtVnd(doc.getNetBeforeVat()) + " ₫</strong></div>"
-                + "<div style='display:flex;justify-content:space-between;margin-bottom:6px;'><span>Thuế GTGT (10%):</span><strong>" + fmtVnd(doc.getVatAmount()) + " ₫</strong></div>"
-                + "<div style='font-size:16px;font-weight:800;color:#b91c1c;border-top:1px solid #93c5fd;padding-top:8px;'>Tổng thanh toán: " + fmtVnd(doc.getTotalAmount()) + " ₫</div>"
-                + "<div style='font-size:12px;color:#334155;font-style:italic;margin-top:4px;'>Bằng chữ: " + esc(doc.getAmountInWords()) + "</div>"
-                + "</div>"
+                + "<table style='width:100%;border-collapse:collapse;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;font-size:13px;'>"
+                + "<tr><td style='padding:10px 14px 4px;color:#334155;'>Cộng tiền hàng chưa VAT:</td><td style='padding:10px 14px 4px;text-align:right;font-weight:700;color:#0f172a;'>" + fmtVnd(doc.getNetBeforeVat()) + " ₫</td></tr>"
+                + "<tr><td style='padding:4px 14px 8px;color:#334155;'>Tiền thuế GTGT (10%):</td><td style='padding:4px 14px 8px;text-align:right;font-weight:700;color:#0f172a;'>" + fmtVnd(doc.getVatAmount()) + " ₫</td></tr>"
+                + "<tr><td style='padding:10px 14px 4px;border-top:1px solid #93c5fd;font-size:15px;font-weight:800;color:#991b1b;'>Tổng cộng tiền thanh toán:</td><td style='padding:10px 14px 4px;border-top:1px solid #93c5fd;text-align:right;font-size:16px;font-weight:800;color:#991b1b;'>" + fmtVnd(doc.getTotalAmount()) + " ₫</td></tr>"
+                + "<tr><td colspan='2' style='padding:2px 14px 12px;font-size:12px;color:#334155;font-style:italic;'>Số tiền viết bằng chữ: " + esc(doc.getAmountInWords()) + "</td></tr>"
+                + "</table>"
                 + "<p style='margin:18px 0 0;font-size:12.5px;color:#64748b;line-height:1.6;'>"
                 + "Quý khách có thể mở file đính kèm <strong>HoaDon-GTGT-" + esc(doc.getOrder().getOrderCode()) + ".html</strong> để xem bản hóa đơn đầy đủ chuẩn A4 hoặc in/lưu PDF.<br/>"
-                + "Hotline hỗ trợ &amp; bảo hành 24/7: <strong>" + esc(doc.getCompanyHotline()) + "</strong> &middot; Website: <a href='" + esc(doc.getCompanyWebsite()) + "' style='color:#0071e3;'>" + esc(doc.getCompanyWebsite()) + "</a>"
+                + "Kho xuất: <strong>" + esc(doc.getDispatchWarehouse()) + "</strong> &middot; Hotline bảo hành 24/7: <strong>" + esc(doc.getCompanyHotline()) + "</strong> &middot; <a href='" + esc(doc.getCompanyWebsite()) + "' style='color:#0071e3;'>" + esc(doc.getCompanyWebsite()) + "</a>"
                 + "</p></div></div></body></html>";
     }
 
