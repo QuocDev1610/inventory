@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/shop-layout}">
+      th:replace="~{layout/shop-layout :: layout(~{::title}, ~{::#shopPageContent})}">
 <head>
-  <title>Gian hàng Apple Chính Hãng</title>
+  <title>Gian hàng Apple Chính Hãng | Inventory Pro Store</title>
 </head>
 <body>
-<div layout:fragment="content">
+<div id="shopPageContent">
   <!-- B1. Apple Keynote Flagship Hero Banner + Interactive Product Spotlight -->
   <section class="shop-hero shop-hero-flagship mb-4">
     <div class="shop-hero-grid-bg" aria-hidden="true"></div>

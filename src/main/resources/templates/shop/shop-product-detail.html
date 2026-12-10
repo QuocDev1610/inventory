@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/shop-layout}">
+      th:replace="~{layout/shop-layout :: layout(~{::title}, ~{::#shopPageContent})}">
 <head>
-  <title th:text="${item.product.name}">Chi tiết sản phẩm</title>
+  <title th:text="${item.product.name} + ' | Inventory Pro Store'">Chi tiết sản phẩm | Inventory Pro Store</title>
 </head>
 <body>
-<div layout:fragment="content">
+<div id="shopPageContent">
   <!-- Breadcrumb -->
   <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb shop-pdp-breadcrumb small mb-0">

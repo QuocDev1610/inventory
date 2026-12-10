@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/shop-layout}">
+      th:replace="~{layout/shop-layout :: layout(~{::title}, ~{::#shopPageContent})}">
 <head>
-  <title>Bảo hành &amp; Dịch vụ hậu mãi</title>
+  <title>Bảo hành &amp; Dịch vụ hậu mãi | Inventory Pro Store</title>
 </head>
 <body>
-<div layout:fragment="content">
+<div id="shopPageContent">
   <!-- C1. Compact Warranty & Service Header Banner -->
   <section class="shop-warranty-banner mb-4">
     <div class="row align-items-center g-3">

@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/shop-layout}">
+      th:replace="~{layout/shop-layout :: layout(~{::title}, ~{::#shopPageContent})}">
 <head>
-  <title th:text="'Đơn hàng ' + ${order.orderCode}">Chi tiết đơn hàng</title>
+  <title th:text="'Đơn hàng ' + ${order.orderCode} + ' | Inventory Pro Store'">Chi tiết đơn hàng | Inventory Pro Store</title>
 </head>
 <body>
-<div layout:fragment="content">
+<div id="shopPageContent">
   <!-- Print-Only Storefront Receipt Header -->
   <div class="shop-print-header d-none d-print-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
     <div>

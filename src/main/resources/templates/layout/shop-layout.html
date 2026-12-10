@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+      th:fragment="layout(pageTitle, pageContent)">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Inventory Pro Store" />
   <meta property="og:title" content="Inventory Pro Store — Apple Chính Hãng &amp; Bảo Hành Điện Tử" />
   <meta property="og:description" content="Mua sắm iPhone, iPad, MacBook chính hãng VN/A đồng bộ tồn kho thực tế, trả góp 0%, thanh toán VietQR và tra cứu bảo hành điện tử 24/7." />
-  <title layout:title-pattern="$CONTENT_TITLE | Inventory Pro Store">Inventory Pro Store</title>
+  <title th:replace="${pageTitle}">Inventory Pro Store</title>
 
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="/assets/img/favicon/favicon.ico" />
@@ -22,7 +22,6 @@
 
   <link rel="stylesheet" href="/assets/vendor/css/core.css" />
   <link rel="stylesheet" href="/assets/css/shop-theme.css?v=33" />
-  <th:block layout:fragment="styles"></th:block>
 </head>
 <body class="shop-body">
   <canvas id="shopSnowCanvas" class="shop-snow-canvas" aria-hidden="true"></canvas>
@@ -195,7 +194,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
       </div>
 
-      <div layout:fragment="content"></div>
+      <div th:replace="${pageContent}"></div>
     </div>
   </main>
 
@@ -459,6 +458,5 @@
 
   <script src="/assets/vendor/js/bootstrap.js" defer></script>
   <script src="/assets/js/shop-ui.js?v=33" defer></script>
-  <th:block layout:fragment="scripts"></th:block>
 </body>
 </html>
