@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/assets/vendor/css/core.css" />
-  <link rel="stylesheet" href="/assets/css/shop-theme.css?v=29" />
+  <link rel="stylesheet" href="/assets/css/shop-theme.css?v=33" />
   <th:block layout:fragment="styles"></th:block>
 </head>
 <body class="shop-body">
@@ -98,9 +98,10 @@
 
         <!-- Search + Cart + Account (Single Row, No-Wrap) -->
         <div class="shop-header-actions">
-          <form th:action="@{/shop}" method="get" class="shop-search-wrap d-none d-xl-block">
+          <form th:action="@{/shop}" method="get" class="shop-search-wrap d-none d-lg-block">
             <input type="text" id="shopLiveSearchInput" name="keyword" class="shop-search-input"
                    th:value="${keyword}" placeholder="Tìm iPhone, iPad, MacBook... (nhấn /)" autocomplete="off" />
+            <button type="button" id="shopSearchClearBtn" class="shop-search-clear d-none" aria-label="Xóa từ khóa">&times;</button>
             <kbd class="shop-search-kbd" aria-hidden="true">/</kbd>
             <button type="submit" class="shop-search-btn" aria-label="Tìm kiếm">
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
@@ -164,11 +165,20 @@
         </div>
       </div>
 
-      <!-- Mobile Sub-navigation -->
-      <div class="d-flex d-lg-none align-items-center gap-2 py-2 border-top overflow-auto">
-        <a th:href="@{/shop}" class="shop-nav-link small" th:classappend="${activeNav == 'shop'} ? 'is-active' : ''">Gian hàng</a>
-        <a th:href="@{/my-orders}" class="shop-nav-link small" th:classappend="${activeNav == 'orders'} ? 'is-active' : ''">Đơn hàng</a>
-        <a th:href="@{/shop/warranty}" class="shop-nav-link small" th:classappend="${activeNav == 'warranty'} ? 'is-active' : ''">Bảo hành &amp; Dịch vụ</a>
+      <!-- Mobile Sub-navigation & Quick Search (< 992px) -->
+      <div class="d-flex d-lg-none align-items-center justify-content-between gap-2 py-2 border-top flex-wrap">
+        <div class="d-flex align-items-center gap-2 overflow-auto">
+          <a th:href="@{/shop}" class="shop-nav-link small" th:classappend="${activeNav == 'shop'} ? 'is-active' : ''">Gian hàng</a>
+          <a th:href="@{/my-orders}" class="shop-nav-link small" th:classappend="${activeNav == 'orders'} ? 'is-active' : ''">Đơn hàng</a>
+          <a th:href="@{/shop/warranty}" class="shop-nav-link small" th:classappend="${activeNav == 'warranty'} ? 'is-active' : ''">Bảo hành</a>
+        </div>
+        <form th:action="@{/shop}" method="get" class="shop-mobile-search-form">
+          <input type="search" name="keyword" class="shop-mobile-search-input"
+                 th:value="${keyword}" placeholder="Tìm iPhone, MacBook..." aria-label="Tìm sản phẩm" />
+          <button type="submit" class="shop-mobile-search-btn" aria-label="Tìm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+        </form>
       </div>
     </div>
   </header>
@@ -448,7 +458,7 @@
   </nav>
 
   <script src="/assets/vendor/js/bootstrap.js" defer></script>
-  <script src="/assets/js/shop-ui.js?v=29" defer></script>
+  <script src="/assets/js/shop-ui.js?v=33" defer></script>
   <th:block layout:fragment="scripts"></th:block>
 </body>
 </html>

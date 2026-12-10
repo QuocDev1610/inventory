@@ -29,10 +29,10 @@
     </div>
   </section>
 
-  <!-- 4 Summary Stat Tiles -->
+  <!-- 4 Summary Stat Tiles (Clickable Quick Filters) -->
   <section class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-      <div class="shop-stat-tile">
+      <div class="shop-stat-tile is-clickable js-order-stat-jump" data-jump-status="ALL" role="button" tabindex="0" title="Xem tất cả đơn hàng">
         <span class="shop-card-icon-badge" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         </span>
@@ -43,7 +43,7 @@
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="shop-stat-tile">
+      <div class="shop-stat-tile is-clickable js-order-stat-jump" data-jump-status="PROCESSING" role="button" tabindex="0" title="Lọc đơn đang xử lý / giao hàng">
         <span class="shop-card-icon-badge" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </span>
@@ -54,7 +54,7 @@
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="shop-stat-tile">
+      <div class="shop-stat-tile is-clickable js-order-stat-jump" data-jump-status="COMPLETED" role="button" tabindex="0" title="Lọc đơn hoàn thành">
         <span class="shop-card-icon-badge" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         </span>
@@ -91,6 +91,7 @@
       <div class="shop-search-wrap">
         <input type="text" id="orderFilterSearch" class="shop-search-input"
                placeholder="Tìm theo mã đơn hoặc tên SP..." autocomplete="off" />
+        <button type="button" id="orderFilterClearBtn" class="shop-search-clear d-none" aria-label="Xóa từ khóa tìm đơn" title="Xóa từ khóa">&times;</button>
         <span class="shop-search-btn" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </span>
@@ -222,7 +223,10 @@
   <!-- Filtered Empty State -->
   <div id="orderFilterEmpty" class="shop-panel p-4 text-center mb-4 d-none">
     <div class="fw-semibold mb-1">Không có đơn hàng nào khớp bộ lọc hiện tại</div>
-    <div class="small text-muted">Thử chọn tab "Tất cả" hoặc xóa từ khóa tìm kiếm để xem đầy đủ lịch sử mua hàng.</div>
+    <div class="small text-muted mb-3">Thử chọn tab "Tất cả" hoặc xóa từ khóa tìm kiếm để xem đầy đủ lịch sử mua hàng.</div>
+    <button type="button" id="btnResetOrderFilter" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+      Đặt lại bộ lọc
+    </button>
   </div>
 
   <!-- No Orders At All -->

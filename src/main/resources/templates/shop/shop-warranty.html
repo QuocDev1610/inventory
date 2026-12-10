@@ -109,6 +109,17 @@
                     <span class="shop-badge shop-badge-success shop-num" th:if="${wi.inWarranty}"
                           th:text="'Còn ' + ${wi.remainingDays} + ' ngày'">Còn hạn</span>
                     <span class="shop-badge shop-badge-danger" th:if="${!wi.inWarranty}">Hết hạn</span>
+                    <div class="shop-warranty-meter mt-1" th:if="${wi.inWarranty}"
+                         th:title="'Còn ' + ${wi.remainingPercent} + '% thời hạn bảo hành'">
+                      <div class="shop-warranty-meter-fill" th:style="'width:' + ${wi.remainingPercent} + '%'"></div>
+                    </div>
+                    <div class="mt-1" th:if="${session.userinf != null}">
+                      <button type="button"
+                              class="shop-inline-copy js-warranty-prefill-ticket"
+                              th:attr="data-order=${lookupOrderCode}, data-phone=${lookupPhone}, data-pid=${wi.productId != null ? wi.productId : ''}, data-pname=${wi.productName}">
+                        Tạo phiếu BH &rarr;
+                      </button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -216,7 +227,7 @@
         </div>
 
         <!-- Logged-in Ticket Form -->
-        <form th:if="${session.userinf != null}" th:action="@{/shop/warranty/submit}" method="post" class="row g-3">
+        <form id="shopWarrantyTicketForm" th:if="${session.userinf != null}" th:action="@{/shop/warranty/submit}" method="post" class="row g-3">
           <div class="col-12 col-sm-6">
             <label for="serviceType" class="form-label small fw-semibold">Loại dịch vụ <span class="text-danger">*</span></label>
             <select id="serviceType" name="serviceType" class="form-select form-select-sm" required>
@@ -253,8 +264,9 @@
           </div>
           <div class="col-12 col-sm-6">
             <label for="customerPhone" class="form-label small fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
-            <input type="tel" id="customerPhone" name="customerPhone" class="form-control form-control-sm"
+            <input type="tel" id="customerPhone" name="customerPhone" class="form-control form-control-sm shop-mono"
                    th:value="${lookupPhone}" placeholder="0909123456" required />
+            <div id="warrantyPhoneFeedback" class="small mt-1"></div>
           </div>
           <div class="col-12">
             <label for="issueDescription" class="form-label small fw-semibold">Mô tả tình trạng / yêu cầu hỗ trợ <span class="text-danger">*</span></label>
@@ -276,7 +288,7 @@
                       placeholder="Mô tả chi tiết lỗi hoặc dịch vụ cần hỗ trợ..." required></textarea>
           </div>
           <div class="col-12">
-            <button type="submit" class="btn btn-primary w-100 py-2">Gửi phiếu yêu cầu dịch vụ</button>
+            <button type="submit" id="btnWarrantySubmit" class="btn btn-primary w-100 py-2">Gửi phiếu yêu cầu dịch vụ</button>
           </div>
         </form>
       </section>

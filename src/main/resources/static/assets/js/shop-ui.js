@@ -497,10 +497,27 @@
       writeStore(LS_SEARCH_Q, list);
     }
 
+    var clearBtn = document.getElementById('shopSearchClearBtn');
+    function syncClearBtn() {
+      if (clearBtn) clearBtn.classList.toggle('d-none', !input.value.trim());
+    }
+    syncClearBtn();
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        input.value = '';
+        syncClearBtn();
+        renderQuickSuggestions();
+        input.focus();
+      });
+    }
+
     function renderQuickSuggestions() {
       var recent = readStore(LS_SEARCH_Q).slice(0, 4);
       var recentHtml = recent.length
-        ? '<div class="px-3 pt-2 pb-1 small fw-semibold text-muted">Tìm kiếm gần đây</div>' +
+        ? '<div class="d-flex align-items-center justify-content-between px-3 pt-2 pb-1">' +
+            '<span class="small fw-semibold text-muted">Tìm kiếm gần đây</span>' +
+            '<button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none small js-clear-recent-search">Xóa lịch sử</button>' +
+          '</div>' +
           '<div class="d-flex flex-wrap gap-1 px-3 pb-2">' +
             recent.map(function (q) {
               return '<a href="/shop?keyword=' + encodeURIComponent(q) + '" class="shop-sample-chip text-decoration-none">' + escapeHtml(q) + '</a>';
@@ -518,6 +535,16 @@
       dropdown.classList.add('is-open');
     }
 
+    dropdown.addEventListener('click', function (e) {
+      if (e.target.closest('.js-clear-recent-search')) {
+        e.preventDefault();
+        writeStore(LS_SEARCH_Q, []);
+        renderQuickSuggestions();
+      }
+    });
+
+    input.addEventListener('input', syncClearBtn);
+
     if (input.form) {
       input.form.addEventListener('submit', function () {
         saveRecentQuery(input.value);
@@ -527,6 +554,40 @@
     input.addEventListener('focus', function () {
       if (input.value.trim().length < 2) {
         renderQuickSuggestions();
+      }
+    });
+
+    var activeResultIdx = -1;
+    function syncActiveSearchItem() {
+      var links = dropdown.querySelectorAll('.shop-search-item');
+      links.forEach(function (el, idx) {
+        var on = idx === activeResultIdx;
+        el.classList.toggle('is-kbd-active', on);
+        if (on && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        hideDropdown();
+        input.blur();
+        return;
+      }
+      if (!dropdown.classList.contains('is-open')) return;
+      var links = dropdown.querySelectorAll('.shop-search-item');
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeResultIdx = (activeResultIdx + 1) % links.length;
+        syncActiveSearchItem();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeResultIdx = (activeResultIdx - 1 + links.length) % links.length;
+        syncActiveSearchItem();
+      } else if (e.key === 'Enter' && activeResultIdx >= 0 && links[activeResultIdx]) {
+        e.preventDefault();
+        saveRecentQuery(input.value);
+        window.location.href = links[activeResultIdx].getAttribute('href');
       }
     });
 
@@ -570,6 +631,7 @@
         );
       }).join('');
 
+      activeResultIdx = -1;
       dropdown.innerHTML =
         rows +
         '<a href="/shop?keyword=' + encodeURIComponent(q) + '" class="d-block text-center py-2 small fw-semibold text-primary text-decoration-none bg-light">Xem tất cả kết quả cho "' + escapeHtml(q) + '" &rarr;</a>';
@@ -933,40 +995,147 @@
 
     var galleryRoot = document.getElementById('shopDetailGallery');
     if (!galleryRoot) return;
+    var track = document.getElementById('shopGalleryTrack');
     var mainImg = document.getElementById('shopDetailMainImg');
     var counterEl = document.getElementById('shopDetailCounter');
+    var slides = track ? Array.prototype.slice.call(track.querySelectorAll('.shop-gallery-slide')) : [];
     var thumbBtns = Array.prototype.slice.call(galleryRoot.querySelectorAll('.js-detail-thumb'));
+    var dotBtns = Array.prototype.slice.call(galleryRoot.querySelectorAll('.js-gallery-dot'));
     var urls = thumbBtns.map(function (b) { return b.getAttribute('data-img') || ''; }).filter(Boolean);
+    if (!urls.length && slides.length) {
+      urls = slides.map(function (s) {
+        var im = s.querySelector('img');
+        return im ? (im.getAttribute('src') || '') : '';
+      }).filter(Boolean);
+    }
     if (!urls.length && mainImg && mainImg.src) urls = [mainImg.src];
     var curIdx = 0;
 
-    function showIndex(nextIdx) {
-      if (!urls.length || !mainImg) return;
-      curIdx = (nextIdx + urls.length) % urls.length;
-      mainImg.classList.add('is-switching');
-      window.setTimeout(function () {
+    function goToSlide(nextIdx, instant) {
+      var total = Math.max(urls.length, slides.length);
+      if (total <= 0) return;
+      curIdx = ((nextIdx % total) + total) % total;
+
+      if (track) {
+        track.classList.toggle('is-dragging', Boolean(instant));
+        track.style.transform = 'translate3d(-' + (curIdx * 100) + '%, 0, 0)';
+        if (instant) {
+          void track.offsetWidth;
+          track.classList.remove('is-dragging');
+        }
+      } else if (mainImg && urls[curIdx]) {
         mainImg.src = urls[curIdx];
-        mainImg.classList.remove('is-switching');
-      }, 90);
-      if (counterEl) counterEl.textContent = (curIdx + 1) + ' / ' + urls.length;
+      }
+
+      slides.forEach(function (s, idx) {
+        s.classList.toggle('is-active', idx === curIdx);
+      });
       thumbBtns.forEach(function (b, idx) {
         b.classList.toggle('is-active', idx === curIdx);
       });
+      dotBtns.forEach(function (d, idx) {
+        d.classList.toggle('is-active', idx === curIdx);
+      });
+      if (counterEl) counterEl.textContent = (curIdx + 1) + ' / ' + total;
     }
 
+    // Expose clean helper so Color Picker smoothly glides or cross-fades without blink
+    window.shopDetailGalleryShowImage = function (targetUrl) {
+      if (!targetUrl) return;
+      var matchedIdx = urls.indexOf(targetUrl);
+      if (matchedIdx !== -1) {
+        goToSlide(matchedIdx, false);
+        return;
+      }
+      if (mainImg) {
+        var pre = new Image();
+        pre.onload = function () {
+          mainImg.classList.add('is-color-swap');
+          window.requestAnimationFrame(function () {
+            mainImg.src = targetUrl;
+            urls[0] = targetUrl;
+            goToSlide(0, false);
+            window.setTimeout(function () { mainImg.classList.remove('is-color-swap'); }, 40);
+          });
+        };
+        pre.src = targetUrl;
+      }
+    };
+
     thumbBtns.forEach(function (btn, idx) {
-      btn.addEventListener('click', function () { showIndex(idx); });
+      btn.addEventListener('click', function () { goToSlide(idx, false); });
+    });
+    dotBtns.forEach(function (dot) {
+      dot.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var idx = parseInt(dot.getAttribute('data-slide-to') || '0', 10);
+        if (!isNaN(idx)) goToSlide(idx, false);
+      });
     });
 
     var prevBtn = galleryRoot.querySelector('.js-gallery-prev');
     var nextBtn = galleryRoot.querySelector('.js-gallery-next');
-    if (prevBtn) prevBtn.addEventListener('click', function (e) { e.stopPropagation(); showIndex(curIdx - 1); });
-    if (nextBtn) nextBtn.addEventListener('click', function (e) { e.stopPropagation(); showIndex(curIdx + 1); });
+    if (prevBtn) prevBtn.addEventListener('click', function (e) { e.stopPropagation(); goToSlide(curIdx - 1, false); });
+    if (nextBtn) nextBtn.addEventListener('click', function (e) { e.stopPropagation(); goToSlide(curIdx + 1, false); });
 
+    // Smooth pointer swipe / drag with edge rubber-band & click-to-lightbox separation
     var stage = galleryRoot.querySelector('.shop-gallery-stage');
     if (stage) {
+      var dragging = false;
+      var didDrag = false;
+      var startX = 0;
+      var deltaX = 0;
+
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button') || slides.length <= 1 || !track) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        dragging = true;
+        didDrag = false;
+        startX = e.clientX;
+        deltaX = 0;
+        track.classList.add('is-dragging');
+        if (stage.setPointerCapture) {
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      stage.addEventListener('pointermove', function (e) {
+        if (!dragging || !track) return;
+        deltaX = e.clientX - startX;
+        if (Math.abs(deltaX) > 6) didDrag = true;
+        var w = Math.max(1, stage.clientWidth);
+        var atEdge = (curIdx === 0 && deltaX > 0) || (curIdx === slides.length - 1 && deltaX < 0);
+        var dampened = atEdge ? deltaX * 0.28 : deltaX;
+        var pct = -(curIdx * 100) + (dampened / w) * 100;
+        track.style.transform = 'translate3d(' + pct.toFixed(3) + '%, 0, 0)';
+      });
+
+      function finishDrag(e) {
+        if (!dragging || !track) return;
+        dragging = false;
+        track.classList.remove('is-dragging');
+        if (stage.releasePointerCapture && e && e.pointerId != null) {
+          try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        var threshold = Math.min(80, stage.clientWidth * 0.16);
+        if (deltaX <= -threshold && curIdx < slides.length - 1) {
+          goToSlide(curIdx + 1, false);
+        } else if (deltaX >= threshold && curIdx > 0) {
+          goToSlide(curIdx - 1, false);
+        } else {
+          goToSlide(curIdx, false);
+        }
+      }
+
+      stage.addEventListener('pointerup', finishDrag);
+      stage.addEventListener('pointercancel', finishDrag);
+
       stage.addEventListener('click', function (e) {
         if (e.target.closest('button')) return;
+        if (didDrag) {
+          didDrag = false;
+          return;
+        }
         openLightbox(urls, curIdx);
       });
     }
@@ -1274,11 +1443,15 @@
   function recordRecentlyViewed(p) {
     if (!p || !p.id) return;
     var list = readStore(LS_RECENT).filter(function (x) { return Number(x.id) !== Number(p.id); });
+    var flashPrice = Number(p.flashPrice || p.flashSaleDisplayPrice || 0);
+    var flashPct = Number(p.flashPct || p.flashDiscountPercent || 0);
     list.unshift({
       id: p.id,
       name: p.name,
       imgUrl: p.imgUrl || '',
       sellPrice: Number(p.sellPrice || 0),
+      flashPrice: (flashPrice > 0 && flashPrice < Number(p.sellPrice || 0)) ? flashPrice : 0,
+      flashPct: flashPct > 0 ? flashPct : 0,
       categoryName: p.categoryName || ''
     });
     if (list.length > 6) list = list.slice(0, 6);
@@ -1302,13 +1475,18 @@
 
     grid.innerHTML = list.map(function (p) {
       var img = p.imgUrl ? '<img src="' + escapeHtml(p.imgUrl) + '" alt="' + escapeHtml(p.name) + '" />' : '';
+      var hasFs = Number(p.flashPrice || 0) > 0 && Number(p.flashPrice) < Number(p.sellPrice || 0);
+      var priceRow = hasFs
+        ? '<div class="d-flex align-items-center gap-1"><span class="fw-bold text-danger small shop-num">' + formatVnd(p.flashPrice) + '</span>' +
+          (Number(p.flashPct || 0) > 0 ? '<span class="shop-card-flash-tag shop-num" style="font-size:0.62rem;padding:0.04rem 0.34rem;">⚡ -' + Number(p.flashPct) + '%</span>' : '') + '</div>'
+        : '<div class="fw-bold text-primary small shop-num">' + formatVnd(p.sellPrice) + '</div>';
       return (
         '<a href="/shop/product/' + Number(p.id) + '" class="shop-recent-card">' +
           img +
           '<div class="min-w-0">' +
             '<div class="small text-muted text-truncate">' + escapeHtml(p.categoryName) + '</div>' +
             '<div class="fw-semibold small text-truncate">' + escapeHtml(p.name) + '</div>' +
-            '<div class="fw-bold text-primary small shop-num">' + formatVnd(p.sellPrice) + '</div>' +
+            priceRow +
           '</div>' +
         '</a>'
       );
@@ -1325,6 +1503,14 @@
       }
     }
     renderRecentlyViewedStrip();
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.js-clear-recent-products')) {
+        writeStore(LS_RECENT, []);
+        renderRecentlyViewedStrip();
+        showShopToast('success', 'Đã xóa lịch sử sản phẩm vừa xem.');
+      }
+    });
   }
 
   // =========================================================================
@@ -1469,7 +1655,15 @@
     }
 
     applyBtn.addEventListener('click', function () {
-      submitVoucherCode(input.value.trim().toUpperCase());
+      submitVoucherCode(input.value.trim().replace(/\s+/g, '').toUpperCase());
+    });
+
+    // Prevent Enter key inside voucher box on Checkout from prematurely submitting the order form
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyBtn.click();
+      }
     });
 
     if (removeBtn) {
@@ -1505,6 +1699,35 @@
 
   function initWarrantySampleFill() {
     document.addEventListener('click', function (e) {
+      var prefillBtn = e.target.closest('.js-warranty-prefill-ticket');
+      if (prefillBtn) {
+        var ticketOrder = document.getElementById('ticketOrderCode');
+        var ticketProd = document.getElementById('ticketProductId');
+        var ticketPhone = document.getElementById('customerPhone');
+        var ticketType = document.getElementById('serviceType');
+        var issueEl2 = document.getElementById('issueDescription');
+        var orderCode = prefillBtn.getAttribute('data-order') || '';
+        var phoneVal = prefillBtn.getAttribute('data-phone') || '';
+        var pidVal = prefillBtn.getAttribute('data-pid') || '';
+        var pnameVal = prefillBtn.getAttribute('data-pname') || '';
+        if (ticketOrder && orderCode) ticketOrder.value = orderCode.toUpperCase();
+        if (ticketPhone && phoneVal) {
+          ticketPhone.value = phoneVal;
+          ticketPhone.dispatchEvent(new Event('input'));
+        }
+        if (ticketType) ticketType.value = 'WARRANTY';
+        if (ticketProd && pidVal) ticketProd.value = pidVal;
+        if (issueEl2) {
+          if (!issueEl2.value.trim() && pnameVal) {
+            issueEl2.value = 'Yêu cầu kiểm tra bảo hành chính hãng cho thiết bị ' + pnameVal + ' thuộc đơn ' + orderCode + '.';
+          }
+          issueEl2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(function () { issueEl2.focus(); }, 320);
+        }
+        showShopToast('success', 'Đã điền sẵn thông tin thiết bị vào phiếu bảo hành!');
+        return;
+      }
+
       var tplBtn = e.target.closest('.js-warranty-tpl');
       if (tplBtn) {
         var issueEl = document.getElementById('issueDescription');
@@ -1526,6 +1749,39 @@
         orderInput.form.submit();
       }
     });
+
+    var wForm = document.getElementById('shopWarrantyTicketForm');
+    var wPhone = document.getElementById('customerPhone');
+    var wFb = document.getElementById('warrantyPhoneFeedback');
+    var wSubmit = document.getElementById('btnWarrantySubmit');
+    function validateWarrantyPhone() {
+      if (!wPhone || !wFb) return true;
+      var digits = (wPhone.value || '').replace(/\s+/g, '');
+      if (!digits) { wFb.textContent = ''; return true; }
+      var ok = /^0(3|5|7|8|9)[0-9]{8}$/.test(digits);
+      wFb.className = ok ? 'small mt-1 text-success fw-medium' : 'small mt-1 text-danger';
+      wFb.textContent = ok ? '✓ Số điện thoại hợp lệ.' : 'Nhập SĐT Việt Nam 10 chữ số (03/05/07/08/09).';
+      return ok;
+    }
+    if (wPhone) {
+      wPhone.addEventListener('input', validateWarrantyPhone);
+      wPhone.addEventListener('blur', validateWarrantyPhone);
+      validateWarrantyPhone();
+    }
+    if (wForm) {
+      wForm.addEventListener('submit', function (e) {
+        if (!validateWarrantyPhone()) {
+          e.preventDefault();
+          if (wPhone) wPhone.focus();
+          showShopToast('error', 'Vui lòng kiểm tra lại số điện thoại liên hệ.');
+          return;
+        }
+        if (wSubmit) {
+          wSubmit.disabled = true;
+          wSubmit.textContent = 'Đang gửi phiếu bảo hành...';
+        }
+      });
+    }
   }
 
   function initCheckoutPaymentToggle() {
@@ -1699,7 +1955,12 @@
         var phoneEl = document.getElementById('receiverPhone');
         var addrEl = document.getElementById('shippingAddress');
         var noteEl = document.getElementById('orderNote');
-        if (phoneEl) phoneEl.value = fillCheckout.getAttribute('data-phone') || '0909123456';
+        var shipModeBtn = document.querySelector('.js-checkout-delivery[data-delivery-type="ship"]');
+        if (shipModeBtn && !shipModeBtn.classList.contains('is-active')) shipModeBtn.click();
+        if (phoneEl) {
+          phoneEl.value = fillCheckout.getAttribute('data-phone') || '0909123456';
+          phoneEl.dispatchEvent(new Event('input'));
+        }
         if (addrEl) addrEl.value = fillCheckout.getAttribute('data-address') || '141 Chiến Thắng, Hà Nội';
         if (noteEl) noteEl.value = fillCheckout.getAttribute('data-note') || '';
         showShopToast('success', 'Đã điền nhanh thông tin giao hàng mẫu!');
@@ -1749,12 +2010,38 @@
     var orderTabs = document.querySelectorAll('.js-order-tab');
     var orderCards = document.querySelectorAll('.js-order-card');
     var orderSearch = document.getElementById('orderFilterSearch');
+    var orderClearBtn = document.getElementById('orderFilterClearBtn');
+    var orderResetBtn = document.getElementById('btnResetOrderFilter');
     var emptyFilterEl = document.getElementById('orderFilterEmpty');
     if (!orderCards.length) return;
 
+    // Populate live per-tab order counts
+    var counts = { ALL: orderCards.length, PENDING: 0, PROCESSING: 0, COMPLETED: 0, CANCELLED: 0 };
+    orderCards.forEach(function (card) {
+      var st = (card.getAttribute('data-order-status') || '').toUpperCase();
+      if (st === 'PENDING') counts.PENDING++;
+      else if (st === 'APPROVED' || st === 'SHIPPING') counts.PROCESSING++;
+      else if (st === 'COMPLETED') counts.COMPLETED++;
+      else if (st === 'CANCELLED') counts.CANCELLED++;
+    });
+    orderTabs.forEach(function (tab) {
+      var key = tab.getAttribute('data-status') || 'ALL';
+      var cnt = counts[key] != null ? counts[key] : 0;
+      var baseLabel = tab.getAttribute('data-base-label') || tab.textContent.trim();
+      tab.setAttribute('data-base-label', baseLabel);
+      tab.innerHTML = escapeHtml(baseLabel) + ' <span class="shop-tab-count shop-num">' + cnt + '</span>';
+    });
+
     var activeStatus = 'ALL';
+    function selectOrderStatus(stKey) {
+      activeStatus = stKey || 'ALL';
+      orderTabs.forEach(function (t) { t.classList.toggle('is-active', (t.getAttribute('data-status') || 'ALL') === activeStatus); });
+      applyOrderFilter();
+    }
+
     function applyOrderFilter() {
       var q = orderSearch ? orderSearch.value.trim().toLowerCase() : '';
+      if (orderClearBtn) orderClearBtn.classList.toggle('d-none', !q);
       var shown = 0;
       orderCards.forEach(function (card) {
         var st = (card.getAttribute('data-order-status') || '').toUpperCase();
@@ -1774,14 +2061,38 @@
 
     orderTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
-        activeStatus = tab.getAttribute('data-status') || 'ALL';
-        orderTabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
-        applyOrderFilter();
+        selectOrderStatus(tab.getAttribute('data-status') || 'ALL');
+      });
+    });
+
+    document.querySelectorAll('.js-order-stat-jump').forEach(function (tile) {
+      function jump() {
+        var targetSt = tile.getAttribute('data-jump-status') || 'ALL';
+        selectOrderStatus(targetSt);
+        var filterBar = document.querySelector('.shop-filter-bar');
+        if (filterBar) filterBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      tile.addEventListener('click', jump);
+      tile.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); jump(); }
       });
     });
 
     if (orderSearch) {
       orderSearch.addEventListener('input', applyOrderFilter);
+    }
+    if (orderClearBtn && orderSearch) {
+      orderClearBtn.addEventListener('click', function () {
+        orderSearch.value = '';
+        applyOrderFilter();
+        orderSearch.focus();
+      });
+    }
+    if (orderResetBtn) {
+      orderResetBtn.addEventListener('click', function () {
+        if (orderSearch) orderSearch.value = '';
+        selectOrderStatus('ALL');
+      });
     }
   }
 
@@ -2073,6 +2384,8 @@
     var curColor = detailColorInput ? detailColorInput.value : '';
     var bundleVariantEl = document.getElementById('bundleMainVariant');
     var bundleThumbEl = document.getElementById('bundleMainThumb');
+    var cfgSumText = document.getElementById('detailConfigSummaryText');
+    var cfgSumPrice = document.getElementById('detailConfigSummaryPrice');
 
     function syncStickyVariantText() {
       var parts = [];
@@ -2081,6 +2394,9 @@
       var combined = parts.join(' · ');
       if (bundleVariantEl && combined) {
         bundleVariantEl.textContent = combined;
+      }
+      if (cfgSumText && combined) {
+        cfgSumText.textContent = combined;
       }
       if (!stickyVariant) return;
       var suffix = '';
@@ -2106,6 +2422,7 @@
 
         if (nextPrice > 0) {
           if (priceEl) priceEl.textContent = formatVnd(nextPrice);
+          if (cfgSumPrice) cfgSumPrice.textContent = formatVnd(nextPrice);
           if (stickyPrice) stickyPrice.textContent = formatVnd(nextPrice);
           if (stickyMonthly) stickyMonthly.textContent = 'Trả góp 0% · ' + formatVnd(nextPrice / 12) + '/tháng';
           if (instBox) {
@@ -2135,10 +2452,10 @@
         if (stickyAddBtn) stickyAddBtn.setAttribute('data-selected-color', curColor);
 
         if (nextImg) {
-          if (mainImg) {
-            mainImg.style.opacity = '0.35';
+          if (typeof window.shopDetailGalleryShowImage === 'function') {
+            window.shopDetailGalleryShowImage(nextImg);
+          } else if (mainImg) {
             mainImg.src = nextImg;
-            setTimeout(function () { mainImg.style.opacity = '1'; }, 120);
           }
           if (stickyThumb) stickyThumb.src = nextImg;
           if (bundleThumbEl) bundleThumbEl.src = nextImg;
@@ -2221,7 +2538,9 @@
     var checks = Array.prototype.slice.call(sec.querySelectorAll('.js-bundle-check'));
     var countEl = document.getElementById('bundleCountVal');
     var totalEl = document.getElementById('bundleTotalVal');
+    var accSubEl = document.getElementById('bundleAccSubtotal');
     var mainPriceEl = document.getElementById('bundleMainPrice');
+    var toggleAllBtn = document.getElementById('btnBundleToggleAll');
     var addBtn = document.getElementById('btnAddBundleCart');
 
     function getCurrentMainPrice() {
@@ -2236,18 +2555,42 @@
     function recalc() {
       var mainPrice = getCurrentMainPrice();
       if (mainPriceEl) mainPriceEl.textContent = formatVnd(mainPrice);
-      var total = mainPrice;
-      var count = 1;
+      var accTotal = 0;
+      var accCount = 0;
       checks.forEach(function (cb) {
         var card = cb.closest('.shop-bundle-item');
         if (card) card.classList.toggle('is-checked', cb.checked);
         if (cb.checked) {
-          total += Number(cb.getAttribute('data-price') || 0);
-          count++;
+          accTotal += Number(cb.getAttribute('data-price') || 0);
+          accCount++;
         }
       });
+      var total = mainPrice + accTotal;
+      var count = 1 + accCount;
       if (countEl) countEl.textContent = String(count);
       if (totalEl) totalEl.textContent = formatVnd(total);
+      if (accSubEl) {
+        accSubEl.textContent = accCount > 0
+          ? ('Bao gồm ' + accCount + ' phụ kiện: +' + formatVnd(accTotal))
+          : 'Chưa chọn phụ kiện đi kèm';
+      }
+      if (toggleAllBtn) {
+        var allChecked = checks.length > 0 && accCount === checks.length;
+        toggleAllBtn.textContent = allChecked ? 'Bỏ chọn phụ kiện' : 'Chọn tất cả phụ kiện';
+      }
+      if (addBtn && !addBtn.disabled) {
+        addBtn.textContent = accCount > 0
+          ? ('+ Thêm trọn gói (' + count + ' SP) vào giỏ')
+          : '+ Thêm máy vào giỏ hàng';
+      }
+    }
+
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener('click', function () {
+        var allChecked = checks.every(function (cb) { return cb.checked; });
+        checks.forEach(function (cb) { cb.checked = !allChecked; });
+        recalc();
+      });
     }
 
     checks.forEach(function (cb) { cb.addEventListener('change', recalc); });
@@ -2278,6 +2621,8 @@
         addBtn.textContent = 'Đang thêm gói...';
 
         var lastData = null;
+        var addedCount = 0;
+        var failedMsgs = [];
         queue.reduce(function (p, item) {
           return p.then(function () {
             return fetch('/api/shop/cart/add', {
@@ -2285,8 +2630,15 @@
               headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
               body: JSON.stringify(item)
             })
-              .then(function (r) { return r.json(); })
-              .then(function (res) { if (res && res.success && res.data) lastData = res.data; });
+              .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+              .then(function (res) {
+                if (res.ok && res.body && res.body.success) {
+                  addedCount++;
+                  if (res.body.data) lastData = res.body.data;
+                } else {
+                  failedMsgs.push((res.body && res.body.message) || 'Có sản phẩm không đủ tồn kho.');
+                }
+              });
           });
         }, Promise.resolve())
           .then(function () {
@@ -2294,9 +2646,17 @@
               updateCartBadge(lastData.totalQty, true);
               renderMiniCartPayload(lastData);
             }
-            showShopToast('success', 'Đã thêm trọn gói ' + queue.length + ' sản phẩm vào giỏ hàng!');
-            var trigger = document.getElementById('shopCartTrigger');
-            if (trigger) trigger.click();
+            if (addedCount > 0 && failedMsgs.length === 0) {
+              showShopToast('success', 'Đã thêm trọn gói ' + addedCount + ' sản phẩm vào giỏ hàng!');
+            } else if (addedCount > 0 && failedMsgs.length > 0) {
+              showShopToast('error', 'Đã thêm ' + addedCount + '/' + queue.length + ' SP. Lưu ý: ' + failedMsgs[0]);
+            } else {
+              showShopToast('error', failedMsgs[0] || 'Không thể thêm trọn gói sản phẩm.');
+            }
+            if (addedCount > 0) {
+              var trigger = document.getElementById('shopCartTrigger');
+              if (trigger) trigger.click();
+            }
           })
           .catch(function () {
             showShopToast('error', 'Không thể thêm trọn gói sản phẩm.');
@@ -2374,13 +2734,18 @@
 
   function initCheckoutExtras() {
     var modeBtns = document.querySelectorAll('.js-checkout-delivery');
+    var showroomPicker = document.getElementById('checkoutShowroomPicker');
+    var branchBtns = document.querySelectorAll('.js-showroom-branch');
     var vatToggle = document.getElementById('checkoutVatToggle');
     var vatFields = document.getElementById('checkoutVatFields');
     var noteEl = document.getElementById('orderNote');
     var phoneEl = document.getElementById('receiverPhone');
     var addrEl = document.getElementById('shippingAddress');
     var phoneFb = document.getElementById('checkoutPhoneFeedback');
+    var submitBtn = document.getElementById('btnCheckoutSubmit');
     var selectedMode = 'Giao hỏa tốc 2H tận nơi';
+    var deliveryType = 'ship';
+    var savedHomeAddress = '';
     var LS_SHIP = 'inv_shop_last_shipping_v1';
 
     // Restore saved shipping phone & address cleanly if fields are blank
@@ -2392,6 +2757,7 @@
         if (addrEl && !addrEl.value.trim() && saved.address) addrEl.value = saved.address;
       }
     } catch (e) {}
+    if (addrEl) savedHomeAddress = addrEl.value.trim();
 
     function validateVnPhone() {
       if (!phoneEl || !phoneFb) return true;
@@ -2420,7 +2786,32 @@
     modeBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         selectedMode = btn.getAttribute('data-mode') || selectedMode;
+        var nextType = btn.getAttribute('data-delivery-type') || 'ship';
         modeBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        if (nextType === 'showroom') {
+          if (deliveryType !== 'showroom' && addrEl && addrEl.value.trim().indexOf('Showroom ') !== 0) {
+            savedHomeAddress = addrEl.value.trim();
+          }
+          if (showroomPicker) showroomPicker.classList.remove('d-none');
+          var activeBranch = document.querySelector('.js-showroom-branch.is-active') || branchBtns[0];
+          if (activeBranch && addrEl) {
+            addrEl.value = activeBranch.getAttribute('data-address') || '';
+          }
+        } else {
+          if (showroomPicker) showroomPicker.classList.add('d-none');
+          if (addrEl && addrEl.value.trim().indexOf('Showroom ') === 0) {
+            addrEl.value = savedHomeAddress || '';
+          }
+        }
+        deliveryType = nextType;
+      });
+    });
+
+    branchBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        branchBtns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        if (addrEl) addrEl.value = b.getAttribute('data-address') || '';
+        showShopToast('success', 'Đã chọn địa chỉ ' + b.textContent.trim() + '.');
       });
     });
 
@@ -2431,13 +2822,29 @@
     }
 
     if (noteEl && noteEl.form) {
-      noteEl.form.addEventListener('submit', function () {
+      var isSubmitting = false;
+      noteEl.form.addEventListener('submit', function (e) {
+        if (isSubmitting) {
+          e.preventDefault();
+          return;
+        }
+        if (phoneEl && phoneEl.value.trim() && !validateVnPhone()) {
+          e.preventDefault();
+          phoneEl.focus();
+          showShopToast('error', 'Vui lòng nhập đúng số điện thoại Việt Nam 10 chữ số trước khi đặt hàng.');
+          return;
+        }
+        isSubmitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang tạo đơn hàng...';
+        }
         try {
           localStorage.setItem(LS_SHIP, JSON.stringify({
             phone: phoneEl ? phoneEl.value.trim() : '',
-            address: addrEl ? addrEl.value.trim() : ''
+            address: (deliveryType === 'ship' && addrEl) ? addrEl.value.trim() : savedHomeAddress
           }));
-        } catch (e) {}
+        } catch (err) {}
         var tags = [];
         if (selectedMode) tags.push('[' + selectedMode + ']');
         if (vatToggle && vatToggle.checked) {

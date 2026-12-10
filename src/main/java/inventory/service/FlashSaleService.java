@@ -159,6 +159,45 @@ public class FlashSaleService {
         }
     }
 
+    @Transactional
+    public int reduceHoldQty(List<String> tokens, int unitsToRelease) {
+        if (tokens == null || tokens.isEmpty() || unitsToRelease <= 0) return 0;
+        int remainingToRelease = unitsToRelease;
+        int totalReleased = 0;
+        for (int i = tokens.size() - 1; i >= 0 && remainingToRelease > 0; i--) {
+            String tok = tokens.get(i);
+            if (tok == null || tok.isBlank()) continue;
+            FlashHoldRecord rec = activeHolds.get(tok);
+            if (rec == null) {
+                tokens.remove(i);
+                continue;
+            }
+            if (rec.getQty() <= remainingToRelease) {
+                if (activeHolds.remove(tok, rec)) {
+                    ProductInfo p = productInfoDAO.findById(ProductInfo.class, rec.getProductId());
+                    if (p != null) {
+                        releaseFlashSaleUnits(p, rec.getQty());
+                    }
+                    remainingToRelease -= rec.getQty();
+                    totalReleased += rec.getQty();
+                    tokens.remove(i);
+                }
+            } else {
+                int newQty = rec.getQty() - remainingToRelease;
+                FlashHoldRecord updated = new FlashHoldRecord(rec.getToken(), rec.getProductId(), newQty, rec.getExpiresAtEpochMs());
+                if (activeHolds.replace(tok, rec, updated)) {
+                    ProductInfo p = productInfoDAO.findById(ProductInfo.class, rec.getProductId());
+                    if (p != null) {
+                        releaseFlashSaleUnits(p, remainingToRelease);
+                    }
+                    totalReleased += remainingToRelease;
+                    remainingToRelease = 0;
+                }
+            }
+        }
+        return totalReleased;
+    }
+
     private void clearHoldsForProduct(int productId) {
         activeHolds.entrySet().removeIf(e -> e.getValue() != null && e.getValue().getProductId() == productId);
     }

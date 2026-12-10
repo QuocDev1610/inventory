@@ -20,7 +20,7 @@ ENV TZ=Asia/Ho_Chi_Minh \
     SPRING_PROFILES_ACTIVE=prod \
     PORT=8080 \
     APP_UPLOAD_DIR=/var/app/uploads \
-    JAVA_OPTS="-Xms256m -Xmx512m -XX:+UseG1GC"
+    JAVA_OPTS="-Xms128m -Xmx320m -XX:MaxMetaspaceSize=112m -XX:+UseG1GC -XX:+UseStringDeduplication"
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl tzdata \
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
@@ -34,7 +34,7 @@ RUN chown appuser:appgroup /app/app.war
 USER appuser
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
-  CMD curl -fsS http://localhost:8080/health || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS "http://localhost:${PORT:-8080}/health" || exit 1
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Djava.security.egd=file:/dev/./urandom -jar /app/app.war"]

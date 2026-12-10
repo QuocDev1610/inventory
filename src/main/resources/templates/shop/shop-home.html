@@ -372,7 +372,7 @@
             <article class="shop-spotlight-slide"
                      th:each="fp, fStat : ${featuredProducts}"
                      th:classappend="${fStat.index == 0} ? 'is-active' : ''"
-                     th:attr="data-slide-idx=${fStat.index}">
+                     th:attr="data-slide-idx=${fStat.index}, data-flash-pid=${fp.flashSaleEnabled ? fp.product.id : ''}">
               <a th:href="@{/shop/product/{id}(id=${fp.product.id})}" class="shop-spotlight-pedestal text-decoration-none">
                 <img th:src="${fp.product.imgUrl}"
                      th:alt="${fp.product.name}"
@@ -1115,9 +1115,14 @@
 
     <!-- Recently Viewed Strip (Populated Automatically) -->
     <section id="shopRecentSection" class="shop-recent-section mt-5">
-      <div class="d-flex align-items-center justify-content-between mb-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <h2 class="h6 fw-bold mb-0">Sản phẩm bạn vừa xem gần đây</h2>
-        <span class="small text-muted">Lưu tự động trên trình duyệt</span>
+        <div class="d-flex align-items-center gap-3">
+          <span class="small text-muted d-none d-sm-inline">Lưu tự động trên trình duyệt</span>
+          <button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none small js-clear-recent-products">
+            &times; Xóa lịch sử xem
+          </button>
+        </div>
       </div>
       <div id="shopRecentGrid" class="shop-recent-grid"></div>
     </section>

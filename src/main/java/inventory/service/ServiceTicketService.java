@@ -78,6 +78,11 @@ public class ServiceTicketService {
         public LocalDate getExpiryDate() { return expiryDate; }
         public long getRemainingDays() { return remainingDays; }
         public boolean isInWarranty() { return inWarranty; }
+        public int getRemainingPercent() {
+            if (!inWarranty || remainingDays <= 0) return 0;
+            long totalDays = Math.max(1L, ChronoUnit.DAYS.between(purchaseDate, expiryDate));
+            return (int) Math.max(4L, Math.min(100L, Math.round((remainingDays * 100.0) / totalDays)));
+        }
     }
 
     public static class WarrantyLookupResult {

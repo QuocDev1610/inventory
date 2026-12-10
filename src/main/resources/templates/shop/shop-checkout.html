@@ -31,7 +31,7 @@
     <a th:href="@{/cart}" class="btn-shop-ghost">&larr; Quay lại giỏ hàng</a>
   </div>
 
-  <form th:action="@{/checkout}" method="post">
+  <form id="shopCheckoutForm" th:action="@{/checkout}" method="post">
     <input type="hidden" id="hiddenVoucherCode" name="voucherCode" th:value="${voucherCode}" />
 
     <div class="row g-4">
@@ -75,14 +75,31 @@
           <div class="mt-3">
             <div class="small fw-semibold mb-2">Hình thức nhận hàng</div>
             <div class="shop-delivery-modes">
-              <button type="button" class="shop-delivery-mode is-active js-checkout-delivery" data-mode="Giao hỏa tốc 2H tận nơi">
+              <button type="button" class="shop-delivery-mode is-active js-checkout-delivery" data-mode="Giao hỏa tốc 2H tận nơi" data-delivery-type="ship">
                 <span class="fw-semibold">Giao hỏa tốc 2H (Miễn phí)</span>
                 <span class="small text-muted">Đồng kiểm nguyên seal tại nhà</span>
               </button>
-              <button type="button" class="shop-delivery-mode js-checkout-delivery" data-mode="Nhận tại Showroom Inventory Pro Store">
+              <button type="button" class="shop-delivery-mode js-checkout-delivery" data-mode="Nhận tại Showroom Inventory Pro Store" data-delivery-type="showroom">
                 <span class="fw-semibold">Nhận tại Showroom</span>
                 <span class="small text-muted">Hỗ trợ chuyển iCloud &amp; cài máy miễn phí</span>
               </button>
+            </div>
+            <div id="checkoutShowroomPicker" class="shop-showroom-picker mt-2 d-none">
+              <div class="small fw-semibold text-primary mb-2">Chọn chi nhánh Showroom nhận máy ngay:</div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="shop-sample-chip js-showroom-branch is-active"
+                        data-address="Showroom Hà Nội — 141 Chiến Thắng, Tân Triều, Thanh Trì, Hà Nội">
+                  Hà Nội (Thanh Trì)
+                </button>
+                <button type="button" class="shop-sample-chip js-showroom-branch"
+                        data-address="Showroom TP.HCM — 68 Nguyễn Huệ, Bến Nghé, Quận 1, TP. Hồ Chí Minh">
+                  TP.HCM (Quận 1)
+                </button>
+                <button type="button" class="shop-sample-chip js-showroom-branch"
+                        data-address="Showroom Đà Nẵng — 125 Nguyễn Văn Linh, Hải Châu, Đà Nẵng">
+                  Đà Nẵng (Hải Châu)
+                </button>
+              </div>
             </div>
           </div>
 
@@ -251,7 +268,7 @@
                   th:text="${#numbers.formatDecimal(finalTotal != null ? finalTotal : subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
           </div>
 
-          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+          <button type="submit" id="btnCheckoutSubmit" class="btn btn-primary w-100 py-2 fw-semibold">
             Xác nhận đặt hàng
           </button>
           <div class="small text-muted text-center mt-2">

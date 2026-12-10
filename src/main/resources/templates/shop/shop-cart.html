@@ -116,7 +116,7 @@
                   <span class="badge bg-danger mt-1" style="font-size:0.65rem;" th:if="${ci.flashHoldActive}">&#9889; Flash Sale</span>
                 </td>
                 <td class="text-center">
-                  <form th:action="@{/cart/update}" method="post" class="d-inline-flex align-items-center">
+                  <form th:action="@{/cart/update}" method="post" class="d-inline-flex flex-column align-items-center">
                     <input type="hidden" name="productId" th:value="${ci.productId}" />
                     <div class="shop-stepper" data-auto-submit="true">
                       <button type="button" class="shop-stepper-btn js-qty-step" data-step="-1" aria-label="Giảm">&minus;</button>
@@ -124,6 +124,7 @@
                              min="1" th:attr="max=${ci.availableStock}" th:value="${ci.qty}" />
                       <button type="button" class="shop-stepper-btn js-qty-step" data-step="1" aria-label="Tăng">+</button>
                     </div>
+                    <span th:if="${ci.flashHoldActive}" class="text-muted mt-1" style="font-size:0.66rem;">Theo suất Flash Sale</span>
                   </form>
                 </td>
                 <td class="text-end fw-bold text-dark shop-num"

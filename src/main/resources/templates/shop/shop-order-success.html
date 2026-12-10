@@ -8,6 +8,18 @@
 </head>
 <body>
 <div layout:fragment="content">
+  <!-- Print-Only Storefront Receipt Header -->
+  <div class="shop-print-header d-none d-print-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+    <div>
+      <div class="fw-bold fs-5">INVENTORY PRO STORE &mdash; APPLE CHÍNH HÃNG VN/A</div>
+      <div class="small text-muted">Showroom: 141 Chiến Thắng, Hà Nội &middot; Hotline: 1800 6868 (Miễn phí)</div>
+    </div>
+    <div class="text-end small">
+      <div class="fw-bold">BIÊN NHẬN ĐƠN HÀNG ĐIỆN TỬ</div>
+      <div class="shop-mono" th:text="${order.orderCode}">DH-2026</div>
+    </div>
+  </div>
+
   <!-- Order Header & Status Timeline -->
   <section class="shop-panel p-4 mb-4">
     <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
@@ -53,6 +65,20 @@
       Đơn hàng đã bị hủy.
       <span th:if="${order.cancelReason != null and !#strings.isEmpty(order.cancelReason)}"
             th:text="'Lý do: ' + ${order.cancelReason}"></span>
+    </div>
+
+    <div class="shop-next-step-bar mt-3 small no-print"
+         th:if="${order.status == 'PENDING'}">
+      <span class="fw-semibold text-primary">Bước tiếp theo:</span>
+      <span th:if="${order.paymentMethod == 'VIETQR' and order.paymentStatus == 'UNPAID'}">
+        Quét mã VietQR bên phải và bấm <strong>"Tôi đã chuyển khoản xong"</strong> để cửa hàng ưu tiên duyệt xuất kho ngay.
+      </span>
+      <span th:if="${order.paymentMethod == 'VIETQR' and order.paymentStatus == 'AWAITING_CONFIRM'}">
+        Đội ngũ kế toán đang đối soát giao dịch VietQR của bạn và sẽ kích hoạt xuất kho + bảo hành điện tử trong ít phút.
+      </span>
+      <span th:if="${order.paymentMethod != 'VIETQR' or order.paymentStatus == 'PAID'}">
+        Đơn hàng đang được kiểm kho &amp; chuẩn bị xuất kho nguyên seal. Bảo hành điện tử sẽ tự động kích hoạt ngay khi xuất kho.
+      </span>
     </div>
   </section>
 
@@ -131,7 +157,11 @@
                          th:alt="${it.productName}"
                          class="shop-order-thumb" />
                     <div>
-                      <div class="fw-semibold text-dark" th:text="${it.productName}">Sản phẩm</div>
+                      <a th:if="${it.product != null}"
+                         th:href="@{/shop/product/{id}(id=${it.product.id})}"
+                         class="fw-semibold text-dark text-decoration-none"
+                         th:text="${it.productName}">Sản phẩm</a>
+                      <div th:if="${it.product == null}" class="fw-semibold text-dark" th:text="${it.productName}">Sản phẩm</div>
                       <div class="text-muted mt-1">
                         <span class="shop-mono" th:text="${it.productCode}">SKU</span>
                         &middot; <span th:text="'BH ' + ${it.warrantyMonths} + ' tháng'">BH 12 tháng</span>

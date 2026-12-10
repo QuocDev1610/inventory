@@ -365,7 +365,8 @@
                     <input type="hidden" name="productId" th:value="${fs.product.id}" />
                     <button type="submit" class="btn btn-xs btn-outline-primary me-1" title="Đặt lại số lượng đã bán về 0">Làm mới SL</button>
                   </form>
-                  <form th:action="@{/dashboard/flash-sale/remove}" method="post" class="d-inline">
+                  <form th:action="@{/dashboard/flash-sale/remove}" method="post" class="d-inline"
+                        onsubmit="return confirm('Gỡ thiết bị này khỏi chương trình Flash Sale Giờ Vàng?');">
                     <input type="hidden" name="productId" th:value="${fs.product.id}" />
                     <button type="submit" class="btn btn-xs btn-outline-danger" title="Gỡ khỏi Flash Sale">Gỡ</button>
                   </form>

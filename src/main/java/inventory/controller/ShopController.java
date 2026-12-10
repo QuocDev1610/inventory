@@ -232,9 +232,11 @@ public class ShopController {
             out.add(v);
             if (out.size() >= 3) return out;
         }
-        for (ShopProductView v : fallback) {
-            out.add(v);
-            if (out.size() >= 3) break;
+        if (out.isEmpty()) {
+            for (ShopProductView v : fallback) {
+                out.add(v);
+                if (out.size() >= 3) break;
+            }
         }
         return out;
     }

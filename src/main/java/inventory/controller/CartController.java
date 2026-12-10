@@ -513,6 +513,20 @@ public class CartController {
         }
         ShopCartItem item = cart.get(productId);
         if (item != null) {
+            int oldQty = item.getQty();
+            if (item.isFlashHoldActive() && flashSaleService != null && qty != oldQty) {
+                if (qty > oldQty) {
+                    int delta = qty - oldQty;
+                    FlashSaleService.FlashClaimResult extraClaim = flashSaleService.claimFlashSaleStrict(productId, delta);
+                    item.addFlashHoldToken(extraClaim.getHoldToken());
+                    item.setFlashHoldExpiresAtEpochMs(extraClaim.getHoldExpiresAtEpochMs());
+                    item.setUnitPrice(extraClaim.getEffectivePrice());
+                    item.setVariantPriceDelta(extraClaim.getEffectivePrice().subtract(view.getSellPrice()));
+                } else {
+                    int releaseDelta = oldQty - qty;
+                    flashSaleService.reduceHoldQty(item.getFlashHoldTokens(), releaseDelta);
+                }
+            }
             item.setQty(qty);
             item.setAvailableStock(view.getAvailableQty());
             if (!item.isFlashHoldActive()) {

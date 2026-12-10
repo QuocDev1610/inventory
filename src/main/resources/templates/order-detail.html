@@ -12,6 +12,8 @@
     <div>
       <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
         <h1 class="ui-page-title mb-0 font-monospace" th:text="${order.orderCode}">DH-2026</h1>
+        <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2 d-print-none js-admin-copy"
+                th:attr="data-copy=${order.orderCode}" title="Sao chép mã đơn hàng">Chép mã</button>
         <span class="ui-badge"
               th:classappend="${order.status == 'COMPLETED'} ? 'ui-badge-success' : (${order.status == 'CANCELLED'} ? 'ui-badge-danger' : (${order.status == 'PENDING'} ? 'ui-badge-warning' : 'ui-badge-primary'))"
               th:text="${order.statusLabel}">Chờ duyệt</span>
@@ -24,7 +26,7 @@
         &middot; Tài khoản: <strong th:text="${order.customer != null ? order.customer.userName : 'N/A'}">customer</strong>
       </p>
     </div>
-    <div class="ui-page-actions d-flex flex-wrap gap-2">
+    <div class="ui-page-actions d-flex flex-wrap gap-2 d-print-none">
       <button type="button" class="btn btn-outline-primary" onclick="window.print();">In phiếu đơn</button>
       <a th:href="@{/order/list/1}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
     </div>
@@ -46,7 +48,7 @@
         </span>
       </div>
 
-      <div class="d-flex flex-wrap gap-2">
+      <div class="d-flex flex-wrap gap-2 d-print-none">
         <!-- Confirm QR Payment -->
         <form th:if="${order.paymentMethod == 'VIETQR' and order.paymentStatus != 'PAID' and order.status != 'CANCELLED'}"
               th:action="@{/order/confirm-payment/{id}(id=${order.id})}" method="post">

@@ -435,7 +435,7 @@ class EcommerceOrderFlowTest {
         assertEquals(1, items.size());
         assertEquals("512GB · Titan Tự Nhiên", items.get(0).getVariantLabel());
         assertEquals(new BigDecimal("40970000"), items.get(0).getUnitPrice());
-        assertEquals("/assets/img/products/iphone-16-pro.jpg", items.get(0).getImgUrl());
+        assertEquals("/assets/img/products/iphone-16-pro-1.jpg", items.get(0).getImgUrl());
     }
 
     @Test
@@ -777,5 +777,105 @@ class EcommerceOrderFlowTest {
         assertEquals("redirect:/dashboard#flashSaleControl", viewName);
         String msg = String.valueOf(session.getAttribute(inventory.utils.constant.MSG_SUCCESS));
         assertTrue(msg.contains("2 suất Flash Sale"), "Success flash message should report 2 released slots");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void flashSaleCartQtyIncreaseClaimsQuotaAndDecreaseReleasesSlot() {
+        inventory.dao.productInfoDA0 mockProductDao = Mockito.mock(inventory.dao.productInfoDA0.class);
+        ShopCatalogService mockCatalog = Mockito.mock(ShopCatalogService.class);
+        VoucherService mockVoucher = Mockito.mock(VoucherService.class);
+
+        ProductInfo p = new ProductInfo();
+        p.setId(401);
+        p.setCode("IP16-QTY");
+        p.setName("iPhone 16 Pro Max Flash Qty");
+        p.setSellPrice(new BigDecimal("37000000"));
+        p.setActiveFlag(1);
+
+        inventory.model.ShopProductView view = new inventory.model.ShopProductView(
+                p, "iPhone", 1, new BigDecimal("37000000"), 10, 12, 5.0, 2);
+        when(mockProductDao.findById(ProductInfo.class, 401)).thenReturn(p);
+        when(mockCatalog.getProductView(401)).thenReturn(view);
+
+        inventory.service.FlashSaleService fsService = new inventory.service.FlashSaleService(mockProductDao, mockCatalog);
+        fsService.configureFlashSale(401, new BigDecimal("34000000"), 2, true);
+
+        inventory.controller.CartController cartCtrl = new inventory.controller.CartController(mockCatalog, mockVoucher, fsService);
+        MockHttpSession session = new MockHttpSession();
+        java.util.Map<String, Object> buyBody = new java.util.LinkedHashMap<>();
+        buyBody.put("productId", 401);
+        buyBody.put("qty", 1);
+        assertEquals(200, cartCtrl.apiBuyFlashSale(buyBody, session).getStatusCodeValue());
+        assertEquals(1, p.getFlashSaleRemaining());
+
+        // Increasing qty from 1 -> 2 claims the 2nd Flash Sale slot -> remaining = 0
+        java.util.Map<String, Object> up2 = new java.util.LinkedHashMap<>();
+        up2.put("productId", 401);
+        up2.put("qty", 2);
+        assertEquals(200, cartCtrl.apiUpdateCart(up2, session).getStatusCodeValue());
+        assertEquals(0, p.getFlashSaleRemaining());
+
+        // Increasing qty from 2 -> 3 must fail because Flash Sale quota is sold out
+        java.util.Map<String, Object> up3 = new java.util.LinkedHashMap<>();
+        up3.put("productId", 401);
+        up3.put("qty", 3);
+        assertEquals(400, cartCtrl.apiUpdateCart(up3, session).getStatusCodeValue());
+        assertEquals(0, p.getFlashSaleRemaining());
+
+        // Decreasing qty from 2 -> 1 immediately releases 1 slot back to remaining = 1
+        java.util.Map<String, Object> down1 = new java.util.LinkedHashMap<>();
+        down1.put("productId", 401);
+        down1.put("qty", 1);
+        assertEquals(200, cartCtrl.apiUpdateCart(down1, session).getStatusCodeValue());
+        assertEquals(1, p.getFlashSaleRemaining());
+    }
+
+    @Test
+    void voucherServiceStripsSpacesAndRejectsInvalidRanges() {
+        inventory.dao.VoucherDAO mockDao = Mockito.mock(inventory.dao.VoucherDAO.class);
+        when(mockDao.findByCodeIgnoreCase(Mockito.anyString())).thenReturn(List.of());
+        VoucherService vs = new VoucherService(mockDao);
+
+        Voucher badDate = new Voucher();
+        badDate.setCode("TEST 2026");
+        badDate.setName("Test");
+        badDate.setDiscountType(Voucher.TYPE_FIXED);
+        badDate.setDiscountValue(new BigDecimal("100000"));
+        badDate.setStartDate(java.time.LocalDate.of(2026, 12, 20));
+        badDate.setEndDate(java.time.LocalDate.of(2026, 12, 10));
+        assertThrows(IllegalArgumentException.class, () -> vs.saveOrUpdate(badDate));
+
+        Voucher valid = new Voucher();
+        valid.setCode("  noel  2026  ");
+        valid.setName("Giáng Sinh 2026");
+        valid.setDiscountType(Voucher.TYPE_FIXED);
+        valid.setDiscountValue(new BigDecimal("500000"));
+        valid.setStartDate(java.time.LocalDate.of(2026, 12, 1));
+        valid.setEndDate(java.time.LocalDate.of(2026, 12, 31));
+        vs.saveOrUpdate(valid);
+        assertEquals("NOEL2026", valid.getCode());
+    }
+
+    @Test
+    void warrantyItemRecordCalculatesRemainingPercentAccurately() {
+        java.time.LocalDate start = java.time.LocalDate.of(2026, 1, 1);
+        java.time.LocalDate expiry = java.time.LocalDate.of(2027, 1, 1);
+
+        ServiceTicketService.WarrantyItemRecord full = new ServiceTicketService.WarrantyItemRecord(
+                10, "IP16PM", "iPhone 16 Pro Max", 1, 12, start, expiry, 365, true);
+        assertEquals(100, full.getRemainingPercent());
+
+        ServiceTicketService.WarrantyItemRecord half = new ServiceTicketService.WarrantyItemRecord(
+                10, "IP16PM", "iPhone 16 Pro Max", 1, 12, start, expiry, 183, true);
+        assertEquals(50, half.getRemainingPercent());
+
+        ServiceTicketService.WarrantyItemRecord nearlyDone = new ServiceTicketService.WarrantyItemRecord(
+                10, "IP16PM", "iPhone 16 Pro Max", 1, 12, start, expiry, 2, true);
+        assertEquals(4, nearlyDone.getRemainingPercent());
+
+        ServiceTicketService.WarrantyItemRecord expired = new ServiceTicketService.WarrantyItemRecord(
+                10, "IP16PM", "iPhone 16 Pro Max", 1, 12, start, expiry, 0, false);
+        assertEquals(0, expired.getRemainingPercent());
     }
 }

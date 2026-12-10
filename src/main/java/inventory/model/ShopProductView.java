@@ -149,11 +149,23 @@ public class ShopProductView {
             return list;
         }
 
-        if (lower.contains("iphone") && (lower.contains("pro") || lower.contains("16"))) {
-            String[] tiers = lower.contains("pro max")
+        if (lower.contains("iphone 8") || lower.contains("64gb")) {
+            String[] tiers = {"64GB", "128GB", "256GB"};
+            long[] offsets = {0L, 1_200_000L, 2_400_000L};
+            int defIdx = lower.contains("256gb") ? 2 : (lower.contains("128gb") ? 1 : 0);
+            long baseOffset = offsets[defIdx];
+            for (int i = 0; i < tiers.length; i++) {
+                list.add(buildStorageOption(tiers[i], offsets[i] - baseOffset, i == defIdx));
+            }
+            return list;
+        }
+
+        if (lower.contains("iphone") && (lower.contains("pro") || lower.contains("16") || lower.contains("17") || lower.contains("18"))) {
+            boolean isProMax = lower.contains("pro max") || lower.contains("17 air") || lower.contains("17 pro") || lower.contains("18 pro");
+            String[] tiers = isProMax
                     ? new String[]{"256GB", "512GB", "1TB"}
                     : new String[]{"128GB", "256GB", "512GB"};
-            long[] offsets = lower.contains("pro max")
+            long[] offsets = isProMax
                     ? new long[]{0L, 3_800_000L, 9_200_000L}
                     : new long[]{0L, 3_000_000L, 7_500_000L};
             int defIdx = 0;
@@ -215,46 +227,84 @@ public class ShopProductView {
         String img2 = imgs.size() > 2 ? imgs.get(2) : img0;
         String img3 = imgs.size() > 3 ? imgs.get(3) : img1;
 
-        if (lower.contains("iphone") && lower.contains("pro")) {
-            String[] names = {"Titan Sa Mạc", "Titan Tự Nhiên", "Titan Đen", "Titan Trắng"};
-            String[] hexes = {"#C8B094", "#A9A6A0", "#2C2D30", "#EAEAE6"};
+        if (lower.contains("iphone 18") || lower.contains("iphone 17 pro")) {
+            String[] names = {"Titan Đen Vũ Trụ", "Titan Bạc", "Titan Sa Mạc", "Titan Tự Nhiên"};
+            String[] hexes = {"#23252A", "#DCE0E5", "#C8B094", "#A9A6A0"};
             String[] thumbs = {
-                img0.isEmpty() ? "/assets/img/products/iphone-16-pro-max.jpg" : img0,
-                "/assets/img/products/iphone-16-pro.jpg",
-                "/assets/img/products/iphone-15-pro-max.jpg",
-                img1.isEmpty() ? "/assets/img/products/iphone-16-pro-max-2.jpg" : img1
+                "/assets/img/products/iphone-18-pro-max-1.jpg",
+                "/assets/img/products/iphone-17-pro-max-1.jpg",
+                "/assets/img/products/iphone-16-pro-max-1.jpg",
+                "/assets/img/products/iphone-16-pro-1.jpg"
             };
-            int defIdx = lower.contains("tự nhiên") ? 1 : (lower.contains("đen") ? 2 : (lower.contains("trắng") ? 3 : 0));
+            int defIdx = lower.contains("bạc") ? 1 : (lower.contains("sa mạc") ? 2 : (lower.contains("tự nhiên") ? 3 : 0));
             for (int i = 0; i < names.length; i++) {
                 list.add(buildColorOption(names[i], hexes[i], i == defIdx ? img0 : thumbs[i], i == defIdx));
+            }
+            return list;
+        }
+
+        if (lower.contains("iphone") && lower.contains("pro")) {
+            String[] names = {"Titan Sa Mạc", "Titan Tự Nhiên", "Titan Xanh", "Titan Trắng"};
+            String[] hexes = {"#C8B094", "#A9A6A0", "#384B63", "#EAEAE6"};
+            String[] thumbs = {
+                "/assets/img/products/iphone-16-pro-max-1.jpg",
+                "/assets/img/products/iphone-16-pro-1.jpg",
+                "/assets/img/products/iphone-15-pro-max-1.jpg",
+                img1.isEmpty() ? "/assets/img/products/iphone-16-pro-max-2.jpg" : img1
+            };
+            int defIdx = lower.contains("tự nhiên") ? 1 : (lower.contains("xanh") ? 2 : (lower.contains("trắng") ? 3 : 0));
+            for (int i = 0; i < names.length; i++) {
+                list.add(buildColorOption(names[i], hexes[i], i == defIdx ? img0 : thumbs[i], i == defIdx));
+            }
+            return list;
+        }
+
+        if (lower.contains("iphone 8")) {
+            String[] names = {"Vàng Gold", "Bạc Silver", "Xám Không Gian"};
+            String[] hexes = {"#E8D0BA", "#E3E5E8", "#4A4D52"};
+            String[] thumbs = {img0, img1, img3};
+            for (int i = 0; i < names.length; i++) {
+                list.add(buildColorOption(names[i], hexes[i], thumbs[i], i == 0));
             }
             return list;
         }
 
         if (lower.contains("iphone") || catLower.contains("iphone")) {
-            String[] names = {"Xanh Lưu Ly", "Hồng Pastel", "Trắng Ánh Sao", "Đen Midnight"};
-            String[] hexes = {"#768CE8", "#F3C3D8", "#F2EFEA", "#25272C"};
+            String[] names = {"Xanh Lưu Ly", "Hồng Pastel", "Ánh Sao", "Đêm Xanh Thẳm", "Tím Pastel"};
+            String[] hexes = {"#5E7BE8", "#F3C3D8", "#F2EFEA", "#222938", "#B497D6"};
             String[] thumbs = {
-                "/assets/img/products/iphone-16-blue.jpg",
-                "/assets/img/products/iphone-15-pink.jpg",
-                "/assets/img/products/iphone-16-pro-2.jpg",
-                "/assets/img/products/iphone-16-blue-2.jpg"
+                "/assets/img/products/iphone-16-blue-1.jpg",
+                "/assets/img/products/iphone-15-pink-1.jpg",
+                "/assets/img/products/iphone-14-1.jpg",
+                "/assets/img/products/iphone-13-1.jpg",
+                "/assets/img/products/iphone-11-1.jpg"
             };
-            int defIdx = lower.contains("hồng") ? 1 : (lower.contains("trắng") ? 2 : (lower.contains("đen") ? 3 : 0));
-            for (int i = 0; i < names.length; i++) {
-                list.add(buildColorOption(names[i], hexes[i], i == defIdx ? img0 : thumbs[i], i == defIdx));
+            int defIdx = lower.contains("hồng") ? 1
+                    : (lower.contains("ánh sao") || lower.contains("trắng") ? 2
+                    : (lower.contains("đêm") || lower.contains("đen") ? 3
+                    : (lower.contains("tím") ? 4 : 0)));
+            // Keep 4 crisp options centered on this model's signature palette
+            int[] order = (defIdx == 4) ? new int[]{4, 0, 2, 3} : new int[]{0, 1, 2, 3};
+            for (int idx : order) {
+                list.add(buildColorOption(names[idx], hexes[idx], idx == defIdx ? img0 : thumbs[idx], idx == defIdx));
             }
             return list;
         }
 
         if (lower.contains("macbook") || catLower.contains("macbook")) {
-            String[] names = {"Đêm Xanh Thẳm", "Ánh Sao", "Xám Không Gian", "Bạc Silver"};
-            String[] hexes = {"#26303F", "#E6DEC8", "#7B7E84", "#D8DCE2"};
-            String[] thumbs = {img0, img1, img2, img3};
+            String[] names = {"Đêm Xanh Thẳm", "Ánh Sao", "Đen Không Gian", "Bạc Silver"};
+            String[] hexes = {"#26303F", "#E6DEC8", "#202226", "#D8DCE2"};
+            String[] thumbs = {
+                "/assets/img/products/macbook-air-m3-1.jpg",
+                "/assets/img/products/macbook-air-m3-15-1.jpg",
+                "/assets/img/products/macbook-pro-m4-1.jpg",
+                img1
+            };
             int defIdx = lower.contains("ánh sao") || lower.contains("starlight") ? 1
-                    : (lower.contains("xám") ? 2 : (lower.contains("bạc") || lower.contains("silver") ? 3 : 0));
+                    : (lower.contains("đen không gian") || lower.contains("pro") ? 2
+                    : (lower.contains("bạc") || lower.contains("silver") ? 3 : 0));
             for (int i = 0; i < names.length; i++) {
-                list.add(buildColorOption(names[i], hexes[i], thumbs[i], i == defIdx));
+                list.add(buildColorOption(names[i], hexes[i], i == defIdx ? img0 : thumbs[i], i == defIdx));
             }
             return list;
         }
@@ -263,9 +313,9 @@ public class ShopProductView {
             String[] names = {"Đen Không Gian", "Ánh Sao", "Bạc Silver"};
             String[] hexes = {"#26272B", "#E5DCCB", "#D9DDE3"};
             String[] thumbs = {
-                "/assets/img/products/ipad-pro-m4.jpg",
-                "/assets/img/products/ipad-air-m2.jpg",
-                img1.isEmpty() ? img0 : img1
+                "/assets/img/products/ipad-pro-m4-1.jpg",
+                "/assets/img/products/ipad-air-m2-1.jpg",
+                "/assets/img/products/ipad-pro-m4-13-1.jpg"
             };
             int defIdx = lower.contains("air") || lower.contains("ánh sao") ? 1 : (lower.contains("bạc") ? 2 : 0);
             for (int i = 0; i < names.length; i++) {
@@ -274,13 +324,13 @@ public class ShopProductView {
             return list;
         }
 
-        // Accessories / Watch / AirPods
+        // Accessories / Combo
         String[] names = lower.contains("ốp") || lower.contains("case")
                 ? new String[]{"Xanh Đêm", "Đen Bóng", "Xám Đá"}
-                : new String[]{"Trắng Nguyên Bản", "Titan Tự Nhiên"};
+                : new String[]{"Trắng Nguyên Bản", "Bản Chính Hãng VN/A"};
         String[] hexes = lower.contains("ốp") || lower.contains("case")
                 ? new String[]{"#283655", "#1E2024", "#8E939C"}
-                : new String[]{"#F4F5F7", "#B8B4AC"};
+                : new String[]{"#F4F5F7", "#D8DCE2"};
         String[] thumbs = {img0, img1, img2};
         for (int i = 0; i < names.length; i++) {
             list.add(buildColorOption(names[i], hexes[i], thumbs[i % thumbs.length], i == 0));

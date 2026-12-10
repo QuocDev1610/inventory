@@ -92,7 +92,12 @@ public class SystemPublicController {
     }
 
     private String resolveBaseUrl(HttpServletRequest req) {
-        String scheme = req.getScheme();
+        String fwdProto = req.getHeader("X-Forwarded-Proto");
+        String fwdHost = req.getHeader("X-Forwarded-Host");
+        String scheme = (fwdProto != null && !fwdProto.isBlank()) ? fwdProto.split(",")[0].trim() : req.getScheme();
+        if (fwdHost != null && !fwdHost.isBlank()) {
+            return scheme + "://" + fwdHost.split(",")[0].trim();
+        }
         String host = req.getServerName();
         int port = req.getServerPort();
         boolean defaultPort = ("http".equalsIgnoreCase(scheme) && port == 80)

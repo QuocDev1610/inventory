@@ -134,7 +134,10 @@ public class VoucherService {
             throw new IllegalArgumentException("Tên chương trình không được để trống.");
         }
 
-        String normalizedCode = form.getCode().trim().toUpperCase();
+        String normalizedCode = form.getCode().trim().replaceAll("\\s+", "").toUpperCase();
+        if (normalizedCode.isEmpty()) {
+            throw new IllegalArgumentException("Mã giảm giá không hợp lệ.");
+        }
         String type = Voucher.TYPE_FIXED.equalsIgnoreCase(form.getDiscountType())
                 ? Voucher.TYPE_FIXED : Voucher.TYPE_PERCENT;
 

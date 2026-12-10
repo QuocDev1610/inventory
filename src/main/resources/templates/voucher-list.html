@@ -114,19 +114,30 @@
             </td>
             <td class="text-end ui-num"
                 th:text="${#numbers.formatDecimal(v.minOrderAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
-            <td class="text-center ui-num">
-              <strong th:text="${v.usedCount}">0</strong> / <span th:text="${v.usageLimit}">100</span>
+            <td class="text-center ui-num" style="min-width:120px;"
+                th:with="lim=${v.usageLimit != null ? v.usageLimit : 0},
+                         used=${v.usedCount != null ? v.usedCount : 0},
+                         pct=${lim > 0 ? (used * 100 / lim) : 0}">
+              <div><strong th:text="${used}">0</strong> / <span th:text="${lim > 0 ? lim : '∞'}">100</span></div>
+              <div class="progress mt-1" style="height:5px;" th:if="${lim > 0}">
+                <div class="progress-bar"
+                     th:classappend="${pct >= 90} ? 'bg-danger' : (${pct >= 65} ? 'bg-warning' : 'bg-primary')"
+                     th:style="'width:' + ${pct > 100 ? 100 : pct} + '%'"></div>
+              </div>
             </td>
             <td class="small ui-num">
               <span th:text="${v.startDate != null ? #temporals.format(v.startDate, 'dd/MM/yyyy') : '—'}">01/12</span>
               &rarr;
               <span th:text="${v.endDate != null ? #temporals.format(v.endDate, 'dd/MM/yyyy') : 'Không hạn'}">31/12</span>
             </td>
-            <td>
+            <td th:with="lim=${v.usageLimit != null ? v.usageLimit : 0},
+                         used=${v.usedCount != null ? v.usedCount : 0},
+                         outOfUses=${lim > 0 and used >= lim},
+                         expired=${v.endDate != null and v.endDate.isBefore(T(java.time.LocalDate).now())}">
               <form th:action="@{/voucher/toggle/{id}(id=${v.id})}" method="post" class="d-inline">
                 <button type="submit" class="ui-badge border-0"
-                        th:classappend="${v.activeFlag == 1} ? 'ui-badge-success' : 'ui-badge-danger'"
-                        th:text="${v.activeFlag == 1} ? 'Đang bật' : 'Đã tắt'">Đang bật</button>
+                        th:classappend="${v.activeFlag != 1} ? 'ui-badge-danger' : (${expired or outOfUses} ? 'ui-badge-warning' : 'ui-badge-success')"
+                        th:text="${v.activeFlag != 1} ? 'Đã tắt' : (${expired} ? 'Hết hạn' : (${outOfUses} ? 'Hết lượt' : 'Đang bật'))">Đang bật</button>
               </form>
             </td>
             <td class="text-end">
