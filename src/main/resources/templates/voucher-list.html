@@ -135,19 +135,25 @@
                          expired=${v.endDate != null and v.endDate.isBefore(T(java.time.LocalDate).now())}">
               <form th:action="@{/voucher/toggle/{id}(id=${v.id})}" method="post" class="d-inline">
                 <button type="submit" class="ui-badge border-0"
+                        th:title="${v.activeFlag != 1} ? 'Nhấn để bật lại mã giảm giá' : 'Nhấn để tạm tắt mã giảm giá'"
                         th:classappend="${v.activeFlag != 1} ? 'ui-badge-danger' : (${expired or outOfUses} ? 'ui-badge-warning' : 'ui-badge-success')"
                         th:text="${v.activeFlag != 1} ? 'Đã tắt' : (${expired} ? 'Hết hạn' : (${outOfUses} ? 'Hết lượt' : 'Đang bật'))">Đang bật</button>
               </form>
             </td>
             <td class="text-end">
-              <div class="d-inline-flex gap-1">
+              <div class="d-inline-flex gap-1 align-items-center">
                 <a th:href="@{/api/shop/voucher/banner/{id}.png(id=${v.id}, download=true)}"
                    class="btn btn-sm btn-outline-secondary" title="Tải ảnh Banner PNG">PNG</a>
                 <a th:href="@{/voucher/edit/{id}(id=${v.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
-                <a th:href="@{/voucher/delete/{id}(id=${v.id})}"
+                <a th:if="${v.activeFlag == 1}"
+                   th:href="@{/voucher/delete/{id}(id=${v.id})}"
                    class="btn btn-sm btn-outline-danger"
-                   data-confirm="Bạn có chắc muốn vô hiệu hóa mã giảm giá này?"
-                   data-confirm-title="Vô hiệu hóa Voucher">Tắt</a>
+                   data-confirm="Bạn có chắc muốn tạm tắt mã giảm giá này?"
+                   data-confirm-title="Tạm tắt Voucher">Tắt</a>
+                <form th:if="${v.activeFlag != 1}"
+                      th:action="@{/voucher/toggle/{id}(id=${v.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-success">Bật lại</button>
+                </form>
               </div>
             </td>
           </tr>

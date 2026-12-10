@@ -377,8 +377,6 @@
                      th:alt="${fp.product.name}"
                      th:attr="loading=${fStat.index == 0} ? 'eager' : 'lazy'"
                      decoding="async" />
-                <span class="shop-spotlight-photos shop-num" th:if="${#lists.size(fp.allImages) > 1}"
-                      th:text="${#lists.size(fp.allImages)} + ' góc'">3 góc</span>
               </a>
 
               <div class="shop-spotlight-info">
