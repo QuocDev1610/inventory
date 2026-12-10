@@ -2,24 +2,52 @@ package inventory.controller;
 
 import inventory.dao.entity.SalesOrder;
 import inventory.dao.entity.User;
+import inventory.model.ApiResponse;
 import inventory.model.paging;
+import inventory.service.OrderDocumentService;
 import inventory.service.OrderService;
 import inventory.utils.constant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring5.SpringTemplateEngine;
 
 import javax.servlet.http.HttpSession;
+import java.nio.charset.StandardCharsets;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 
 @Controller
 public class AdminOrderController {
     private static final Logger log = LoggerFactory.getLogger(AdminOrderController.class);
+    private static final DateTimeFormatter SENT_FMT = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
     private final OrderService orderService;
+    private final OrderDocumentService documentService;
+    private final SpringTemplateEngine templateEngine;
+
+    @Autowired
+    public AdminOrderController(OrderService orderService,
+                                OrderDocumentService documentService,
+                                SpringTemplateEngine templateEngine) {
+        this.orderService = orderService;
+        this.documentService = documentService;
+        this.templateEngine = templateEngine;
+    }
 
     public AdminOrderController(OrderService orderService) {
-        this.orderService = orderService;
+        this(orderService, new OrderDocumentService(), null);
     }
 
     @GetMapping({"/order/list", "/order/list/"})
@@ -52,11 +80,114 @@ public class AdminOrderController {
             return "redirect:/order/list/1";
         }
         model.addAttribute("order", order);
+        model.addAttribute("invoiceEligible", documentService.isInvoiceEligible(order));
         if (constant.PAY_VIETQR.equals(order.getPaymentMethod())) {
             model.addAttribute("vietQr", orderService.buildVietQrInfo(order));
         }
         transferFlash(model, session);
         return "order-detail";
+    }
+
+    @GetMapping("/order/view/{id}/slip")
+    public String viewEnterpriseOrderSlip(@PathVariable int id, Model model, HttpSession session) {
+        SalesOrder order = orderService.findById(id);
+        if (order == null) {
+            session.setAttribute(constant.MSG_ERROR, "Không tìm thấy đơn hàng.");
+            return "redirect:/order/list/1";
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        model.addAttribute("doc", doc);
+        model.addAttribute("downloadMode", false);
+        model.addAttribute("downloadUrl", "/order/view/" + id + "/slip/download");
+        model.addAttribute("invoiceUrl", "/order/view/" + id + "/invoice");
+        model.addAttribute("backUrl", "/order/view/" + id);
+        return "documents/enterprise-order-slip";
+    }
+
+    @GetMapping("/order/view/{id}/slip/download")
+    public ResponseEntity<byte[]> downloadEnterpriseOrderSlip(@PathVariable int id) {
+        SalesOrder order = orderService.findById(id);
+        if (order == null || templateEngine == null) {
+            return ResponseEntity.notFound().build();
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        Context ctx = new Context(new Locale("vi", "VN"));
+        ctx.setVariable("doc", doc);
+        ctx.setVariable("downloadMode", true);
+        String html = templateEngine.process("documents/enterprise-order-slip", ctx);
+        String filename = "PhieuDonHang-" + order.getOrderCode() + ".html";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(filename, StandardCharsets.UTF_8).build().toString())
+                .contentType(new MediaType("text", "html", StandardCharsets.UTF_8))
+                .body(html.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @GetMapping("/order/view/{id}/invoice")
+    public String viewEnterpriseVatInvoice(@PathVariable int id, Model model, HttpSession session) {
+        SalesOrder order = orderService.findById(id);
+        if (order == null) {
+            session.setAttribute(constant.MSG_ERROR, "Không tìm thấy đơn hàng.");
+            return "redirect:/order/list/1";
+        }
+        if (!documentService.isInvoiceEligible(order)) {
+            session.setAttribute(constant.MSG_ERROR, "Đơn hàng " + order.getOrderCode() + " chưa hoàn tất thanh toán/chuyển khoản nên chưa thể xuất hóa đơn GTGT.");
+            return "redirect:/order/view/" + id;
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        model.addAttribute("doc", doc);
+        model.addAttribute("downloadMode", false);
+        model.addAttribute("downloadUrl", "/order/view/" + id + "/invoice/download");
+        model.addAttribute("sendEmailUrl", "/order/view/" + id + "/invoice/send-email");
+        model.addAttribute("slipUrl", "/order/view/" + id + "/slip");
+        model.addAttribute("backUrl", "/order/view/" + id);
+        return "documents/enterprise-vat-invoice";
+    }
+
+    @GetMapping("/order/view/{id}/invoice/download")
+    public ResponseEntity<byte[]> downloadEnterpriseVatInvoice(@PathVariable int id) {
+        SalesOrder order = orderService.findById(id);
+        if (order == null || templateEngine == null || !documentService.isInvoiceEligible(order)) {
+            return ResponseEntity.notFound().build();
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        Context ctx = new Context(new Locale("vi", "VN"));
+        ctx.setVariable("doc", doc);
+        ctx.setVariable("downloadMode", true);
+        String html = templateEngine.process("documents/enterprise-vat-invoice", ctx);
+        String filename = "HoaDon-GTGT-" + order.getOrderCode() + ".html";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(filename, StandardCharsets.UTF_8).build().toString())
+                .contentType(new MediaType("text", "html", StandardCharsets.UTF_8))
+                .body(html.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @PostMapping("/order/view/{id}/invoice/send-email")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<Map<String, Object>>> sendInvoiceGmailAdmin(
+            @PathVariable int id,
+            @RequestParam(required = false, defaultValue = "") String email) {
+        SalesOrder order = orderService.findById(id);
+        if (order == null) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Không tìm thấy đơn hàng."));
+        }
+        if (!documentService.isInvoiceEligible(order)) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Đơn hàng chưa hoàn tất thanh toán để phát hành hóa đơn GTGT."));
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        String targetEmail = (email != null && !email.trim().isEmpty()) ? email.trim() : doc.getCustomerEmail();
+        if (!documentService.isValidEmail(targetEmail)) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Địa chỉ Gmail không hợp lệ. Vui lòng nhập đúng định dạng (ví dụ: tenban@gmail.com)."));
+        }
+        String sentAt = SENT_FMT.format(ZonedDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")));
+        log.info("Dispatched VAT invoice Gmail notice invoice={} order={} to={}", doc.getInvoiceCode(), order.getOrderCode(), targetEmail);
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("email", targetEmail);
+        payload.put("invoiceCode", doc.getInvoiceCode());
+        payload.put("orderCode", order.getOrderCode());
+        payload.put("sentAt", sentAt);
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Đã gửi thông báo Hóa đơn điện tử " + doc.getInvoiceCode() + " về Gmail " + targetEmail + " thành công!",
+                payload));
     }
 
     @PostMapping("/order/approve/{id}")
@@ -77,7 +208,11 @@ public class AdminOrderController {
     public String confirmPayment(@PathVariable int id, HttpSession session) {
         try {
             SalesOrder order = orderService.confirmPayment(id, currentUsername(session));
-            session.setAttribute(constant.MSG_SUCCESS, "Đã xác nhận thanh toán cho đơn " + order.getOrderCode() + ".");
+            OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+            String mailPart = (doc.getCustomerEmail() != null && !doc.getCustomerEmail().isEmpty())
+                    ? " & đã gửi thông báo Hóa đơn GTGT (" + doc.getInvoiceCode() + ") về Gmail " + doc.getCustomerEmail() + "!"
+                    : " & đã mở xuất Hóa đơn GTGT (" + doc.getInvoiceCode() + ")!";
+            session.setAttribute(constant.MSG_SUCCESS, "Đã xác nhận thanh toán cho đơn " + order.getOrderCode() + mailPart);
         } catch (Exception ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
         }

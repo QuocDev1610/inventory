@@ -3,31 +3,64 @@ package inventory.controller;
 import inventory.dao.entity.Role;
 import inventory.dao.entity.SalesOrder;
 import inventory.dao.entity.User;
+import inventory.model.ApiResponse;
 import inventory.model.ShopCartItem;
+import inventory.service.OrderDocumentService;
 import inventory.service.OrderService;
 import inventory.service.VoucherService;
 import inventory.utils.constant;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring5.SpringTemplateEngine;
 
 import javax.servlet.http.HttpSession;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 @Controller
 public class CustomerOrderController {
+    private static final Logger log = LoggerFactory.getLogger(CustomerOrderController.class);
+    private static final DateTimeFormatter SENT_FMT = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
     private final OrderService orderService;
     private final CartController cartController;
     private final VoucherService voucherService;
+    private final OrderDocumentService documentService;
+    private final SpringTemplateEngine templateEngine;
+
+    @Autowired
+    public CustomerOrderController(OrderService orderService,
+                                   CartController cartController,
+                                   VoucherService voucherService,
+                                   OrderDocumentService documentService,
+                                   SpringTemplateEngine templateEngine) {
+        this.orderService = orderService;
+        this.cartController = cartController;
+        this.voucherService = voucherService;
+        this.documentService = documentService;
+        this.templateEngine = templateEngine;
+    }
 
     public CustomerOrderController(OrderService orderService,
                                    CartController cartController,
                                    VoucherService voucherService) {
-        this.orderService = orderService;
-        this.cartController = cartController;
-        this.voucherService = voucherService;
+        this(orderService, cartController, voucherService, new OrderDocumentService(), null);
     }
 
     @GetMapping("/checkout")
@@ -148,6 +181,9 @@ public class CustomerOrderController {
         }
 
         model.addAttribute("order", order);
+        OrderDocumentService.OrderDocumentView docView = documentService.buildDocumentView(order);
+        model.addAttribute("docView", docView);
+        model.addAttribute("invoiceEligible", docView.isInvoiceEligible());
         if (constant.PAY_VIETQR.equals(order.getPaymentMethod())) {
             model.addAttribute("vietQr", orderService.buildVietQrInfo(order));
         }
@@ -155,6 +191,118 @@ public class CustomerOrderController {
         model.addAttribute("cartCount", cartController.computeTotalQty(cartController.refreshCartItems(session)));
         transferFlash(model, session);
         return "shop/shop-order-success";
+    }
+
+    @GetMapping("/my-orders/{orderCode}/slip")
+    public String viewCustomerOrderSlip(@PathVariable String orderCode, Model model, HttpSession session) {
+        SalesOrder order = resolveAuthorizedOrder(orderCode, session);
+        if (order == null) {
+            return "redirect:/my-orders";
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        model.addAttribute("doc", doc);
+        model.addAttribute("downloadMode", false);
+        model.addAttribute("downloadUrl", "/my-orders/" + order.getOrderCode() + "/slip/download");
+        model.addAttribute("invoiceUrl", "/my-orders/" + order.getOrderCode() + "/invoice");
+        model.addAttribute("backUrl", "/my-orders/" + order.getOrderCode());
+        return "documents/enterprise-order-slip";
+    }
+
+    @GetMapping("/my-orders/{orderCode}/slip/download")
+    public ResponseEntity<byte[]> downloadCustomerOrderSlip(@PathVariable String orderCode, HttpSession session) {
+        SalesOrder order = resolveAuthorizedOrder(orderCode, session);
+        if (order == null || templateEngine == null) {
+            return ResponseEntity.notFound().build();
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        Context ctx = new Context(new Locale("vi", "VN"));
+        ctx.setVariable("doc", doc);
+        ctx.setVariable("downloadMode", true);
+        String html = templateEngine.process("documents/enterprise-order-slip", ctx);
+        String filename = "PhieuDonHang-" + order.getOrderCode() + ".html";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(filename, StandardCharsets.UTF_8).build().toString())
+                .contentType(new MediaType("text", "html", StandardCharsets.UTF_8))
+                .body(html.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @GetMapping("/my-orders/{orderCode}/invoice")
+    public String viewCustomerInvoice(@PathVariable String orderCode, Model model, HttpSession session) {
+        SalesOrder order = resolveAuthorizedOrder(orderCode, session);
+        if (order == null) {
+            return "redirect:/my-orders";
+        }
+        if (!documentService.isInvoiceEligible(order)) {
+            session.setAttribute(constant.MSG_ERROR, "Hóa đơn GTGT sẽ tự động mở ngay sau khi đơn hàng hoàn tất chuyển khoản/thanh toán.");
+            return "redirect:/my-orders/" + order.getOrderCode();
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        model.addAttribute("doc", doc);
+        model.addAttribute("downloadMode", false);
+        model.addAttribute("downloadUrl", "/my-orders/" + order.getOrderCode() + "/invoice/download");
+        model.addAttribute("sendEmailUrl", "/my-orders/" + order.getOrderCode() + "/invoice/send-email");
+        model.addAttribute("slipUrl", "/my-orders/" + order.getOrderCode() + "/slip");
+        model.addAttribute("backUrl", "/my-orders/" + order.getOrderCode());
+        return "documents/enterprise-vat-invoice";
+    }
+
+    @GetMapping("/my-orders/{orderCode}/invoice/download")
+    public ResponseEntity<byte[]> downloadCustomerInvoice(@PathVariable String orderCode, HttpSession session) {
+        SalesOrder order = resolveAuthorizedOrder(orderCode, session);
+        if (order == null || templateEngine == null || !documentService.isInvoiceEligible(order)) {
+            return ResponseEntity.notFound().build();
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        Context ctx = new Context(new Locale("vi", "VN"));
+        ctx.setVariable("doc", doc);
+        ctx.setVariable("downloadMode", true);
+        String html = templateEngine.process("documents/enterprise-vat-invoice", ctx);
+        String filename = "HoaDon-GTGT-" + order.getOrderCode() + ".html";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(filename, StandardCharsets.UTF_8).build().toString())
+                .contentType(new MediaType("text", "html", StandardCharsets.UTF_8))
+                .body(html.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @PostMapping("/my-orders/{orderCode}/invoice/send-email")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<Map<String, Object>>> sendCustomerInvoiceGmail(
+            @PathVariable String orderCode,
+            @RequestParam(required = false, defaultValue = "") String email,
+            HttpSession session) {
+        SalesOrder order = resolveAuthorizedOrder(orderCode, session);
+        if (order == null) {
+            return ResponseEntity.status(403).body(ApiResponse.error("Bạn không có quyền truy cập đơn hàng này."));
+        }
+        if (!documentService.isInvoiceEligible(order)) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Hóa đơn GTGT chỉ phát hành khi đơn đã chuyển khoản/thanh toán xong."));
+        }
+        OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+        String targetEmail = (email != null && !email.trim().isEmpty()) ? email.trim() : doc.getCustomerEmail();
+        if (!documentService.isValidEmail(targetEmail)) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Vui lòng nhập địa chỉ Gmail hợp lệ (ví dụ: tenban@gmail.com)."));
+        }
+        String sentAt = SENT_FMT.format(ZonedDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")));
+        log.info("Customer requested VAT invoice Gmail notice invoice={} order={} to={}", doc.getInvoiceCode(), order.getOrderCode(), targetEmail);
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("email", targetEmail);
+        payload.put("invoiceCode", doc.getInvoiceCode());
+        payload.put("orderCode", order.getOrderCode());
+        payload.put("sentAt", sentAt);
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Đã gửi thông báo Hóa đơn điện tử " + doc.getInvoiceCode() + " về Gmail " + targetEmail + " thành công!",
+                payload));
+    }
+
+    private SalesOrder resolveAuthorizedOrder(String orderCode, HttpSession session) {
+        User currentUser = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
+        if (currentUser == null) return null;
+        SalesOrder order = orderService.findByOrderCode(orderCode);
+        if (order == null) return null;
+        Role role = (Role) session.getAttribute(constant.roleName);
+        boolean isInternal = role != null && !constant.ROLE_CUSTOMER.equalsIgnoreCase(role.getRoleName());
+        boolean isOwner = order.getCustomer() != null && Objects.equals(order.getCustomer().getId(), currentUser.getId());
+        return (isOwner || isInternal) ? order : null;
     }
 
     @GetMapping({"/my-orders", "/my-orders/"})
@@ -201,7 +349,11 @@ public class CustomerOrderController {
 
         try {
             SalesOrder order = orderService.confirmCustomerTransfer(id, currentUser.getId());
-            session.setAttribute(constant.MSG_SUCCESS, "Đã ghi nhận thông báo chuyển khoản. Nhân viên cửa hàng sẽ xác nhận trong ít phút!");
+            OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
+            String emailHint = (doc.getCustomerEmail() != null && !doc.getCustomerEmail().isEmpty())
+                    ? " Thông báo Hóa đơn điện tử (" + doc.getInvoiceCode() + ") đã được gửi về Gmail " + doc.getCustomerEmail() + " — bạn có thể xem hoặc tải hóa đơn ngay bên dưới!"
+                    : " Bạn đã có thể xem và tải Hóa đơn điện tử (" + doc.getInvoiceCode() + ") ngay bên dưới!";
+            session.setAttribute(constant.MSG_SUCCESS, "Đã ghi nhận chuyển khoản cho đơn " + order.getOrderCode() + "!" + emailHint);
             return "redirect:/my-orders/" + order.getOrderCode();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());

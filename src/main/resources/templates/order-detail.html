@@ -26,7 +26,17 @@
       </p>
     </div>
     <div class="ui-page-actions d-flex flex-wrap gap-2 d-print-none">
-      <button type="button" class="btn btn-outline-primary" onclick="window.print();">In phiếu đơn</button>
+      <a th:href="@{/order/view/{id}/slip(id=${order.id})}" target="_blank" class="btn btn-outline-primary">
+        In / Xem phiếu đơn
+      </a>
+      <a th:href="@{/order/view/{id}/slip/download(id=${order.id})}" class="btn btn-outline-secondary">
+        Tải phiếu đơn
+      </a>
+      <a th:if="${invoiceEligible}"
+         th:href="@{/order/view/{id}/invoice(id=${order.id})}" target="_blank"
+         class="btn btn-success fw-semibold">
+        Xuất Hóa đơn GTGT
+      </a>
       <a th:href="@{/order/list/1}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
     </div>
   </div>
@@ -48,10 +58,13 @@
       </div>
 
       <div class="d-flex flex-wrap gap-2 d-print-none">
-        <!-- Confirm QR Payment -->
-        <form th:if="${order.paymentMethod == 'VIETQR' and order.paymentStatus != 'PAID' and order.status != 'CANCELLED'}"
+        <!-- Confirm Payment (VietQR or COD) -->
+        <form th:if="${order.paymentStatus != 'PAID' and order.status != 'CANCELLED'}"
               th:action="@{/order/confirm-payment/{id}(id=${order.id})}" method="post">
-          <button type="submit" class="btn btn-sm btn-outline-success">Xác nhận đã nhận tiền QR</button>
+          <button type="submit" class="btn btn-sm btn-outline-success"
+                  th:text="${order.paymentMethod == 'VIETQR'} ? 'Xác nhận đã nhận tiền QR' : 'Xác nhận đã thanh toán'">
+            Xác nhận đã nhận tiền QR
+          </button>
         </form>
 
         <!-- Approve & Dispatch (ACID Stock Deduction) -->
