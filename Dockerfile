@@ -20,9 +20,9 @@ ENV TZ=Asia/Ho_Chi_Minh \
     SPRING_PROFILES_ACTIVE=prod \
     PORT=8080 \
     APP_UPLOAD_DIR=/var/app/uploads \
-    JAVA_OPTS="-Xms128m -Xmx320m -XX:MaxMetaspaceSize=112m -XX:+UseG1GC -XX:+UseStringDeduplication"
+    JAVA_OPTS="-Xms128m -Xmx320m -XX:MaxMetaspaceSize=112m -XX:+UseG1GC -XX:+UseStringDeduplication -Djava.awt.headless=true"
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl tzdata \
+RUN apt-get update && apt-get install -y --no-install-recommends curl tzdata fontconfig fonts-dejavu-core \
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r appgroup && useradd -r -g appgroup appuser \

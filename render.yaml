@@ -14,7 +14,7 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: JAVA_OPTS
-        value: -Xms128m -Xmx320m -XX:MaxMetaspaceSize=112m -XX:+UseG1GC -XX:+UseStringDeduplication
+        value: -Xms128m -Xmx320m -XX:MaxMetaspaceSize=112m -XX:+UseG1GC -XX:+UseStringDeduplication -Djava.awt.headless=true
       - key: DB_URL
         sync: false
       - key: DB_USERNAME

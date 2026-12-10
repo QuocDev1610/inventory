@@ -5,9 +5,12 @@ import inventory.dao.entity.ProductInfo;
 import inventory.model.ShopProductView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -28,12 +31,21 @@ public class FlashSaleService {
 
     private final productInfoDA0 productInfoDAO;
     private final ShopCatalogService catalogService;
+    private final TransactionTemplate transactionTemplate;
     private final ConcurrentHashMap<String, FlashHoldRecord> activeHolds = new ConcurrentHashMap<>();
+
+    @Autowired
+    public FlashSaleService(productInfoDA0 productInfoDAO,
+                            ShopCatalogService catalogService,
+                            PlatformTransactionManager transactionManager) {
+        this.productInfoDAO = productInfoDAO;
+        this.catalogService = catalogService;
+        this.transactionTemplate = (transactionManager != null) ? new TransactionTemplate(transactionManager) : null;
+    }
 
     public FlashSaleService(productInfoDA0 productInfoDAO,
                             ShopCatalogService catalogService) {
-        this.productInfoDAO = productInfoDAO;
-        this.catalogService = catalogService;
+        this(productInfoDAO, catalogService, null);
     }
 
     public static class FlashHoldRecord {
@@ -92,9 +104,26 @@ public class FlashSaleService {
     }
 
     @Scheduled(fixedDelay = 30_000L)
-    @Transactional
     public void scheduledReleaseExpiredHolds() {
-        releaseExpiredHoldsAt(System.currentTimeMillis());
+        if (activeHolds.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        boolean hasExpired = false;
+        for (FlashHoldRecord rec : activeHolds.values()) {
+            if (rec != null && now >= rec.getExpiresAtEpochMs()) {
+                hasExpired = true;
+                break;
+            }
+        }
+        if (!hasExpired) {
+            return;
+        }
+        if (transactionTemplate != null) {
+            transactionTemplate.executeWithoutResult(status -> releaseExpiredHoldsAt(now));
+        } else {
+            releaseExpiredHoldsAt(now);
+        }
     }
 
     @Transactional
