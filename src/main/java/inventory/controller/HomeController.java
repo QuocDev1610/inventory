@@ -71,7 +71,9 @@ public class HomeController {
         List<inventory.dao.entity.Voucher> activeVouchersList = voucherService.findActivePublicVouchers();
         int activeVouchers = activeVouchersList.size();
 
-        List<inventory.model.ShopProductView> flashSales = flashSaleService.findConfiguredFlashSales();
+        flashSaleService.releaseExpiredHoldsIfNeeded();
+        List<inventory.model.ShopProductView> allCatalogProducts = flashSaleService.findAllCatalogProducts();
+        List<inventory.model.ShopProductView> flashSales = flashSaleService.extractFlashSalesFrom(allCatalogProducts);
         java.util.Map<Integer, Integer> flashHeldCounts = flashSaleService.getActiveHeldCountsByProduct();
         int flashOpenCount = 0;
         int flashSoldOutCount = 0;
@@ -94,7 +96,7 @@ public class HomeController {
         model.addAttribute("flashOpenCount", flashOpenCount);
         model.addAttribute("flashSoldOutCount", flashSoldOutCount);
         model.addAttribute("flashHeldTotal", flashHeldTotal);
-        model.addAttribute("allCatalogProducts", flashSaleService.findAllCatalogProducts());
+        model.addAttribute("allCatalogProducts", allCatalogProducts);
 
         if (session != null) {
             Object ok = session.getAttribute(constant.MSG_SUCCESS);

@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/main-layout}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{})}">
 <head>
   <title>Quản lý tài khoản</title>
 </head>
 <body>
-  <div layout:fragment="content">
+  <div th:fragment="pageContent">
     <!-- Page Header -->
     <div class="ui-page-header">
       <div>

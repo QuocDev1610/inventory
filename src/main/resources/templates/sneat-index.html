@@ -1,16 +1,15 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/main-layout}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{::pageStyles}, ~{::pageContent}, ~{::pageScripts})}">
 <head>
   <title>Bảng điều khiển</title>
-  <th:block layout:fragment="styles">
+  <th:block th:fragment="pageStyles">
     <link rel="stylesheet" href="/assets/vendor/libs/apex-charts/apex-charts.css" />
   </th:block>
 </head>
 <body>
-  <div layout:fragment="content">
+  <div th:fragment="pageContent">
     <!-- Tiêu đề trang & Nút tác vụ chính -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
       <div>
@@ -635,7 +634,7 @@
     </div>
   </div>
 
-  <th:block layout:fragment="scripts">
+  <th:block th:fragment="pageScripts">
     <script src="/assets/vendor/libs/apex-charts/apexcharts.js"></script>
     <script>
       document.addEventListener('DOMContentLoaded', function () {

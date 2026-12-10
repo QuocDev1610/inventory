@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/main-layout}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{::pageScripts})}">
 <head>
   <title th:text="'Phiếu dịch vụ ' + ${ticket.ticketCode}">Xử lý phiếu dịch vụ</title>
 </head>
 <body>
-<div layout:fragment="content">
+<div th:fragment="pageContent">
   <div class="ui-page-header app-form-header">
     <div>
       <div class="d-flex align-items-center gap-2 mb-1">
@@ -88,7 +87,7 @@
   </div>
 </div>
 
-<th:block layout:fragment="scripts">
+<th:block th:fragment="pageScripts">
 <script>
 (function () {
   var stSel = document.getElementById('updateStatus');

@@ -3,11 +3,11 @@
       class="layout-menu-fixed layout-compact layout-menu-expanded"
       data-assets-path="/assets/"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+      th:fragment="layout(pageTitle, pageStyles, pageContent, pageScripts)">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title layout:title-pattern="$CONTENT_TITLE | Inventory Pro">Inventory Pro</title>
+  <title th:replace="${pageTitle}">Inventory Pro</title>
 
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="/assets/img/favicon/favicon.ico" />
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/assets/css/custom-theme.css?v=6" />
   <link rel="stylesheet" href="/assets/css/dashboard-clean.css?v=5" />
 
-  <th:block layout:fragment="styles"></th:block>
+  <th:block th:replace="${pageStyles}"></th:block>
 
   <script src="/assets/vendor/js/helpers.js"></script>
   <script src="/assets/js/config.js"></script>
@@ -56,7 +56,7 @@
             </div>
 
             <!-- Page Content -->
-            <div layout:fragment="content"></div>
+            <div th:replace="${pageContent}"></div>
           </div>
 
           <div th:replace="~{fragments/footer :: footer}"></div>
@@ -141,6 +141,6 @@
   <script src="/assets/js/main.js"></script>
   <script src="/assets/js/inventory-ui.js?v=3"></script>
 
-  <th:block layout:fragment="scripts"></th:block>
+  <th:block th:replace="${pageScripts}"></th:block>
 </body>
 </html>

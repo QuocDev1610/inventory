@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/main-layout}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{::pageScripts})}">
 <head>
   <title th:text="${titleForm}">Mã giảm giá</title>
 </head>
 <body>
-<div layout:fragment="content">
+<div th:fragment="pageContent">
   <div class="ui-page-header app-form-header">
     <div>
       <h1 class="ui-page-title" th:text="${titleForm}">Mã giảm giá (Voucher)</h1>
@@ -180,7 +179,7 @@
   </div>
 </div>
 
-<th:block layout:fragment="scripts">
+<th:block th:fragment="pageScripts">
 <script>
 (function () {
   var previewImg = document.getElementById('voucherBannerPreviewImg');

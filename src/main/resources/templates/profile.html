@@ -1,13 +1,12 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout/main-layout}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{::pageScripts})}">
 <head>
   <title>Hồ sơ &amp; Đổi mật khẩu</title>
 </head>
 <body>
-  <div layout:fragment="content">
+  <div th:fragment="pageContent">
     <div class="ui-page-header">
       <div>
         <h1 class="ui-page-title">Tài khoản của tôi</h1>
@@ -120,7 +119,7 @@
     </div>
   </div>
 
-  <th:block layout:fragment="scripts">
+  <th:block th:fragment="pageScripts">
   <script>
   (function () {
     var newPwd = document.getElementById('newPassword');

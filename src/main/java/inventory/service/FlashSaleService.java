@@ -163,7 +163,7 @@ public class FlashSaleService {
     }
 
     public Map<Integer, Integer> getActiveHeldCountsByProduct() {
-        releaseExpiredHoldsAt(System.currentTimeMillis());
+        releaseExpiredHoldsIfNeeded();
         Map<Integer, Integer> counts = new java.util.LinkedHashMap<>();
         long now = System.currentTimeMillis();
         for (FlashHoldRecord rec : activeHolds.values()) {
@@ -267,7 +267,6 @@ public class FlashSaleService {
         return extractFlashSalesFrom(all);
     }
 
-    @Transactional(readOnly = true)
     public List<ShopProductView> findAllCatalogProducts() {
         return catalogService.browseProducts("", null, "default", "", false);
     }
