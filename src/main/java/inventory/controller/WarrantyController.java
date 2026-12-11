@@ -9,6 +9,7 @@ import inventory.utils.constant;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -29,6 +30,15 @@ public class WarrantyController {
         this.ticketService = ticketService;
         this.catalogService = catalogService;
         this.cartController = cartController;
+    }
+
+    @GetMapping("/w/{orderCode}/{token}")
+    public String shortWarrantyQrRedirect(@PathVariable String orderCode,
+                                          @PathVariable String token) {
+        return "redirect:/shop/warranty/lookup?orderCode="
+                + URLEncoder.encode(orderCode != null ? orderCode.trim().toUpperCase() : "", StandardCharsets.UTF_8)
+                + "&token=" + URLEncoder.encode(token != null ? token.trim() : "", StandardCharsets.UTF_8)
+                + "&scanned=true";
     }
 
     @GetMapping({"/shop/warranty", "/shop/warranty/lookup"})

@@ -3834,6 +3834,7 @@
     var nativeRaf = 0;
     var scanLocked = false;
     var libPromise = null;
+    var jsQrPromise = null;
 
     function setFeedback(kind, text) {
       if (!feedbackEl) return;
@@ -3853,7 +3854,12 @@
       var raw = String(rawText || '').trim();
       if (!raw) return null;
 
-      // 1. Signed Warranty QR URL (supports both quocdev.cv and localhost origins)
+      // 1. Short Signed QR URL (/w/{orderCode}/{token}) or Full Query URL
+      var shortMatch = raw.match(/\/w\/([A-Za-z0-9\-]+)\/([A-Za-z0-9]+)/i);
+      if (shortMatch) {
+        return { orderCode: shortMatch[1].toUpperCase(), token: shortMatch[2], phone: '' };
+      }
+
       if (/^https?:\/\//i.test(raw) || raw.indexOf('orderCode=') !== -1) {
         try {
           var parsedUrl = new URL(/^https?:\/\//i.test(raw) ? raw : (window.location.origin + (raw.charAt(0) === '/' ? raw : '/' + raw)));
@@ -3917,6 +3923,20 @@
         document.head.appendChild(s);
       });
       return libPromise;
+    }
+
+    function ensureJsQrLib() {
+      if (window.jsQR) return Promise.resolve(window.jsQR);
+      if (jsQrPromise) return jsQrPromise;
+      jsQrPromise = new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+        s.async = true;
+        s.onload = function () { resolve(window.jsQR || null); };
+        s.onerror = function () { resolve(null); };
+        document.head.appendChild(s);
+      });
+      return jsQrPromise;
     }
 
     function stopCamera() {
@@ -4050,88 +4070,99 @@
 
     function decodeCode128FromImage(img) {
       try {
-        var canvas = document.createElement('canvas');
-        var maxW = 1400;
-        var scale = img.naturalWidth > maxW ? (maxW / img.naturalWidth) : 1;
-        var w = Math.max(1, Math.round(img.naturalWidth * scale));
-        var h = Math.max(1, Math.round(img.naturalHeight * scale));
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        var data = ctx.getImageData(0, 0, w, h).data;
+        var scales = [1, 2];
+        for (var si = 0; si < scales.length; si++) {
+          var mul = scales[si];
+          var canvas = document.createElement('canvas');
+          var baseW = Math.min(1400, img.naturalWidth);
+          var w = Math.max(1, Math.round(baseW * mul));
+          var h = Math.max(1, Math.round((img.naturalHeight * (baseW / Math.max(1, img.naturalWidth))) * mul));
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 0, 0, w, h);
+          var data = ctx.getImageData(0, 0, w, h).data;
 
-        for (var rowIdx = 1; rowIdx < 24; rowIdx++) {
-          var y = Math.floor((h * rowIdx) / 25);
-          var luma = new Uint8Array(w);
-          var minL = 255, maxL = 0;
-          for (var x = 0; x < w; x++) {
-            var p = (y * w + x) * 4;
-            var g = Math.round(0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]);
-            luma[x] = g;
-            if (g < minL) minL = g;
-            if (g > maxL) maxL = g;
-          }
-          if (maxL - minL < 45) continue;
-          var thresh = (minL + maxL) * 0.5;
-
-          var runs = [];
-          var isBlack = luma[0] < thresh;
-          var runLen = 1;
-          for (var x2 = 1; x2 < w; x2++) {
-            var b = luma[x2] < thresh;
-            if (b === isBlack) {
-              runLen++;
-            } else {
-              runs.push({ b: isBlack, w: runLen });
-              isBlack = b;
-              runLen = 1;
+          for (var rowIdx = 2; rowIdx < 38; rowIdx++) {
+            var y = Math.floor((h * rowIdx) / 40);
+            var luma = new Uint8Array(w);
+            for (var x = 0; x < w; x++) {
+              var p = (y * w + x) * 4;
+              luma[x] = Math.round(0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]);
             }
-          }
-          runs.push({ b: isBlack, w: runLen });
-
-          for (var s = 0; s + 18 < runs.length; s++) {
-            if (!runs[s].b) continue;
-            var startSum = runs[s].w + runs[s + 1].w + runs[s + 2].w + runs[s + 3].w + runs[s + 4].w + runs[s + 5].w;
-            var unit = startSum / 11;
-            if (unit < 0.7) continue;
-            var startPat = '';
-            for (var k = 0; k < 6; k++) startPat += String(Math.max(1, Math.min(4, Math.round(runs[s + k].w / unit))));
-            if (startPat !== '211214') continue;
-
-            var codes = [104];
-            var pos = s + 6;
-            var valid = false;
-            while (pos + 6 <= runs.length) {
-              var segSum = runs[pos].w + runs[pos + 1].w + runs[pos + 2].w + runs[pos + 3].w + runs[pos + 4].w + runs[pos + 5].w;
-              var u = segSum / 11;
-              if (pos + 7 <= runs.length) {
-                var stopSum = segSum + runs[pos + 6].w;
-                var us = stopSum / 13;
-                var sp = '';
-                for (var ks = 0; ks < 7; ks++) sp += String(Math.max(1, Math.min(4, Math.round(runs[pos + ks].w / us))));
-                if (sp === '2331112') {
-                  valid = true;
-                  break;
+            // Test multiple contrast thresholds to handle dark blue banner + white card cleanly
+            var thresholds = [128, 105, 155, 85, 175];
+            for (var ti = 0; ti < thresholds.length; ti++) {
+              var thresh = thresholds[ti];
+              var runs = [];
+              var isBlack = luma[0] < thresh;
+              var runLen = 1;
+              for (var x2 = 1; x2 < w; x2++) {
+                var b = luma[x2] < thresh;
+                if (b === isBlack) {
+                  runLen++;
+                } else {
+                  runs.push({ b: isBlack, w: runLen });
+                  isBlack = b;
+                  runLen = 1;
                 }
               }
-              var pat = '';
-              for (var k2 = 0; k2 < 6; k2++) pat += String(Math.max(1, Math.min(4, Math.round(runs[pos + k2].w / u))));
-              var val = C128_MAP[pat];
-              if (val === undefined || val >= 103) break;
-              codes.push(val);
-              pos += 6;
-            }
-            if (valid && codes.length >= 4) {
-              var checkVal = codes[codes.length - 1];
-              var sum = 104;
-              var out = '';
-              for (var ci = 1; ci < codes.length - 1; ci++) {
-                sum += codes[ci] * ci;
-                out += String.fromCharCode(codes[ci] + 32);
-              }
-              if ((sum % 103) === checkVal && out.length >= 4) {
-                return out;
+              runs.push({ b: isBlack, w: runLen });
+
+              for (var s = 0; s + 18 < runs.length; s++) {
+                if (!runs[s].b) continue;
+                var startSum = runs[s].w + runs[s + 1].w + runs[s + 2].w + runs[s + 3].w + runs[s + 4].w + runs[s + 5].w;
+                var unit = startSum / 11;
+                if (unit < 0.75) continue;
+                var startPat = '';
+                for (var k = 0; k < 6; k++) startPat += String(Math.max(1, Math.min(4, Math.round(runs[s + k].w / unit))));
+                if (startPat !== '211214' && startPat !== '211232') continue;
+
+                var startCode = startPat === '211232' ? 105 : 104;
+                var codes = [startCode];
+                var pos = s + 6;
+                var valid = false;
+                while (pos + 6 <= runs.length) {
+                  var segSum = runs[pos].w + runs[pos + 1].w + runs[pos + 2].w + runs[pos + 3].w + runs[pos + 4].w + runs[pos + 5].w;
+                  var u = segSum / 11;
+                  if (pos + 7 <= runs.length) {
+                    var stopSum = segSum + runs[pos + 6].w;
+                    var us = stopSum / 13;
+                    var sp = '';
+                    for (var ks = 0; ks < 7; ks++) sp += String(Math.max(1, Math.min(4, Math.round(runs[pos + ks].w / us))));
+                    if (sp === '2331112') {
+                      valid = true;
+                      break;
+                    }
+                  }
+                  var pat = '';
+                  for (var k2 = 0; k2 < 6; k2++) pat += String(Math.max(1, Math.min(4, Math.round(runs[pos + k2].w / u))));
+                  var val = C128_MAP[pat];
+                  if (val === undefined || val >= 103) break;
+                  codes.push(val);
+                  pos += 6;
+                }
+                if (valid && codes.length >= 4) {
+                  var checkVal = codes[codes.length - 1];
+                  var sum = codes[0];
+                  var inC = (codes[0] === 105);
+                  var out = '';
+                  for (var ci = 1; ci < codes.length - 1; ci++) {
+                    var cVal = codes[ci];
+                    sum += cVal * ci;
+                    if (inC) {
+                      if (cVal === 100) { inC = false; }
+                      else if (cVal <= 99) { out += (cVal < 10 ? '0' + cVal : String(cVal)); }
+                    } else {
+                      if (cVal === 99) { inC = true; }
+                      else if (cVal <= 94) { out += String.fromCharCode(cVal + 32); }
+                    }
+                  }
+                  if ((sum % 103) === checkVal && out.length >= 4) {
+                    return out;
+                  }
+                }
               }
             }
           }
@@ -4140,10 +4171,54 @@
       return null;
     }
 
+    function runJsQrMultiRegion(img, jsQR) {
+      if (!jsQR) return null;
+      // Scan full image + right-half crop (where Warranty QR sits on Order Slip) at 1x and 2.5x upscale
+      var regions = [
+        { sx: 0, sy: 0, sw: 1, sh: 1, scale: 1 },
+        { sx: 0, sy: 0, sw: 1, sh: 1, scale: 2 },
+        { sx: 0.45, sy: 0, sw: 0.55, sh: 1, scale: 2.5 },
+        { sx: 0.55, sy: 0.05, sw: 0.45, sh: 0.9, scale: 3 }
+      ];
+      for (var i = 0; i < regions.length; i++) {
+        var r = regions[i];
+        try {
+          var sx = Math.floor(img.naturalWidth * r.sx);
+          var sy = Math.floor(img.naturalHeight * r.sy);
+          var sw = Math.max(1, Math.floor(img.naturalWidth * r.sw));
+          var sh = Math.max(1, Math.floor(img.naturalHeight * r.sh));
+          var cw = Math.min(1600, Math.max(1, Math.round(sw * r.scale)));
+          var ch = Math.min(1600, Math.max(1, Math.round(sh * r.scale)));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+          var imgData = ctx.getImageData(0, 0, cw, ch);
+          var found = jsQR(imgData.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+          if (found && found.data) return found.data;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function createUpscaledCanvas(img, factor) {
+      var canvas = document.createElement('canvas');
+      var w = Math.min(1800, Math.max(1, Math.round(img.naturalWidth * factor)));
+      var h = Math.min(1800, Math.max(1, Math.round(img.naturalHeight * factor)));
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, w, h);
+      return canvas;
+    }
+
     function decodeUploadedFile(file) {
       if (!file) return;
       scanLocked = false;
-      setFeedback('info', 'Đang phân tích mã vạch / mã QR từ ảnh...');
+      setFeedback('info', 'Đang phân tích mã vạch Code 128 & mã QR từ ảnh...');
 
       var reader = new FileReader();
       reader.onload = function (ev) {
@@ -4155,12 +4230,18 @@
 
         var img = new Image();
         img.onload = function () {
-          // Layer 1: Native BarcodeDetector (Chromium/Edge/Android — instant & offline)
+          // Layer 1: Native BarcodeDetector on original + 2x upscaled canvas
           var tryNative = ('BarcodeDetector' in window)
-            ? new window.BarcodeDetector({ formats: ['code_128', 'qr_code', 'code_39', 'ean_13'] })
-                .detect(img)
-                .then(function (list) { return (list && list.length && list[0].rawValue) ? list[0].rawValue : null; })
-                .catch(function () { return null; })
+            ? (function () {
+                var det = new window.BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] });
+                return det.detect(img)
+                  .then(function (list) {
+                    if (list && list.length && list[0].rawValue) return list[0].rawValue;
+                    return det.detect(createUpscaledCanvas(img, 2))
+                      .then(function (list2) { return (list2 && list2.length && list2[0].rawValue) ? list2[0].rawValue : null; });
+                  })
+                  .catch(function () { return null; });
+              })()
             : Promise.resolve(null);
 
           tryNative.then(function (nativeRes) {
@@ -4168,36 +4249,49 @@
               handleDecodedValue(nativeRes);
               return;
             }
-            // Layer 2: Pure-JS offline Code 128B scanline decoder
+            // Layer 2: Pure-JS offline Code 128B/C multi-threshold decoder
             var offlineCode128 = decodeCode128FromImage(img);
             if (offlineCode128) {
               handleDecodedValue(offlineCode128);
               return;
             }
-            // Layer 3: html5-qrcode full image decoder (QR + Code 128)
-            ensureHtml5QrLib().then(function (Html5QrcodeCls) {
-              if (!Html5QrcodeCls) {
-                setFeedback('err', 'Không đọc được mã từ ảnh này. Hãy thử chụp rõ nét hơn hoặc cắt gần vào vùng mã vạch/QR.');
+            // Layer 3: jsQR multi-region (full image + zoomed QR half!)
+            ensureJsQrLib().then(function (jsQR) {
+              var qrRes = runJsQrMultiRegion(img, jsQR);
+              if (qrRes) {
+                handleDecodedValue(qrRes);
                 return;
               }
-              var tempId = 'warrantyFileDecodeHost';
-              var host = document.getElementById(tempId);
-              if (!host) {
-                host = document.createElement('div');
-                host.id = tempId;
-                host.style.display = 'none';
-                document.body.appendChild(host);
-              }
-              var scanner = new Html5QrcodeCls(tempId, false);
-              scanner.scanFile(file, false)
-                .then(function (decoded) {
-                  try { scanner.clear(); } catch (e) {}
-                  handleDecodedValue(decoded);
-                })
-                .catch(function () {
-                  try { scanner.clear(); } catch (e) {}
-                  setFeedback('err', 'Không tìm thấy mã vạch Code 128 hoặc mã QR hợp lệ trong ảnh. Lưu ý: phiếu đơn cần được mở mới sau bản cập nhật này để có mã vạch chuẩn ISO.');
-                });
+              // Layer 4: html5-qrcode (explicit CODE_128 + QR_CODE formats)
+              ensureHtml5QrLib().then(function (Html5QrcodeCls) {
+                if (!Html5QrcodeCls) {
+                  setFeedback('err', 'Không đọc được mã từ ảnh này. Hãy mở lại Phiếu đơn (F5) để lấy bản mã vạch/QR rõ nét mới nhất rồi chụp lại nhé!');
+                  return;
+                }
+                var tempId = 'warrantyFileDecodeHost';
+                var host = document.getElementById(tempId);
+                if (!host) {
+                  host = document.createElement('div');
+                  host.id = tempId;
+                  host.style.display = 'none';
+                  document.body.appendChild(host);
+                }
+                var formats = window.Html5QrcodeSupportedFormats ? [
+                  window.Html5QrcodeSupportedFormats.QR_CODE,
+                  window.Html5QrcodeSupportedFormats.CODE_128,
+                  window.Html5QrcodeSupportedFormats.CODE_39
+                ] : undefined;
+                var scanner = new Html5QrcodeCls(tempId, formats ? { formatsToSupport: formats, verbose: false } : false);
+                scanner.scanFile(file, false)
+                  .then(function (decoded) {
+                    try { scanner.clear(); } catch (e) {}
+                    handleDecodedValue(decoded);
+                  })
+                  .catch(function () {
+                    try { scanner.clear(); } catch (e) {}
+                    setFeedback('err', 'Ảnh hơi mờ hoặc mã quá nhỏ nên chưa đọc được. Hãy F5 lại Phiếu đơn (bản v48 có mã vạch & QR to rõ hơn) hoặc cắt gần vào vùng mã vạch / QR!');
+                  });
+              });
             });
           });
         };

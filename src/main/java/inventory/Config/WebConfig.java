@@ -32,6 +32,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/**")
                 .excludePathPatterns(
                         "/", "/shop", "/shop/**",
+                        "/w/**",
                         "/cart", "/cart/**",
                         "/api/shop/**",
                         "/login", "/logout", "/register",

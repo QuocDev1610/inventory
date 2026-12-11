@@ -332,11 +332,11 @@ public class OrderDocumentService {
         boolean verified = constant.PAY_PAID.equals(order.getPaymentStatus());
         Code128Barcode barcode = encodeCode128B(cleanCode);
         String warrantyToken = computeWarrantyToken(cleanCode, order.getReceiverPhone());
-        String warrantyLookupPath = "/shop/warranty/lookup?orderCode="
+        String warrantyLookupPath = "/w/"
                 + URLEncoder.encode(cleanCode, StandardCharsets.UTF_8)
-                + "&token=" + URLEncoder.encode(warrantyToken, StandardCharsets.UTF_8);
+                + "/" + URLEncoder.encode(warrantyToken, StandardCharsets.UTF_8);
         String warrantyQrUrl = COMPANY_WEBSITE + warrantyLookupPath;
-        String warrantyQrImageUrl = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&ecc=M&margin=6&data="
+        String warrantyQrImageUrl = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&ecc=L&margin=8&data="
                 + URLEncoder.encode(warrantyQrUrl, StandardCharsets.UTF_8);
 
         return new OrderDocumentView(
@@ -378,7 +378,8 @@ public class OrderDocumentService {
     }
 
     /**
-     * Mã hóa chuỗi ASCII thành mã vạch chuẩn ISO/IEC 15417 Code 128B (kèm vùng trắng Quiet Zone 10 module ở 2 đầu).
+     * Mã hóa chuỗi ASCII thành mã vạch chuẩn ISO/IEC 15417 Code 128 (tự động chuyển sang Code 128C cho cụm >= 4 chữ số
+     * giúp vạch rộng, thoáng và quét cực nhạy cả khi in giấy lẫn chụp màn hình).
      */
     public static Code128Barcode encodeCode128B(String rawText) {
         String text = rawText != null ? rawText.trim() : "";
@@ -395,12 +396,46 @@ public class OrderDocumentService {
         String payload = clean.length() > 0 ? clean.toString() : "DH-00000000";
 
         List<Integer> codes = new ArrayList<>();
-        codes.add(104); // Start Code B
-        int checksum = 104;
-        for (int i = 0; i < payload.length(); i++) {
-            int val = payload.charAt(i) - 32;
-            codes.add(val);
-            checksum += val * (i + 1);
+        boolean inCodeC = false;
+        int i = 0;
+        int leadingDigits = countDigitsFrom(payload, 0);
+        if (leadingDigits >= 4 && (leadingDigits % 2 == 0 || leadingDigits >= 6)) {
+            codes.add(105); // Start Code C
+            inCodeC = true;
+        } else {
+            codes.add(104); // Start Code B
+        }
+
+        while (i < payload.length()) {
+            if (inCodeC) {
+                if (i + 1 < payload.length() && isAsciiDigit(payload.charAt(i)) && isAsciiDigit(payload.charAt(i + 1))) {
+                    int pair = (payload.charAt(i) - '0') * 10 + (payload.charAt(i + 1) - '0');
+                    codes.add(pair);
+                    i += 2;
+                } else {
+                    codes.add(100); // Switch to Code B
+                    inCodeC = false;
+                }
+            } else {
+                int runDigits = countDigitsFrom(payload, i);
+                if (runDigits >= 4) {
+                    if (runDigits % 2 == 1) {
+                        // Xuất 1 chữ số ở Code B để phần còn lại chẵn
+                        codes.add(payload.charAt(i) - 32);
+                        i++;
+                    }
+                    codes.add(99); // Switch to Code C
+                    inCodeC = true;
+                } else {
+                    codes.add(payload.charAt(i) - 32);
+                    i++;
+                }
+            }
+        }
+
+        int checksum = codes.get(0);
+        for (int pos = 1; pos < codes.size(); pos++) {
+            checksum += codes.get(pos) * pos;
         }
         codes.add(checksum % 103);
         codes.add(106); // Stop symbol
@@ -422,10 +457,27 @@ public class OrderDocumentService {
         return new Code128Barcode(payload, bars, totalWidth);
     }
 
+    private static boolean isAsciiDigit(char c) {
+        return c >= '0' && c <= '9';
+    }
+
+    private static int countDigitsFrom(String s, int start) {
+        int cnt = 0;
+        while (start + cnt < s.length() && isAsciiDigit(s.charAt(start + cnt))) {
+            cnt++;
+        }
+        return cnt;
+    }
+
     /**
-     * Sinh chữ ký HMAC-SHA256 rút gọn (16 ký tự hex) để xác thực QR tra cứu bảo hành 1 chạm mà không lộ SĐT trong URL.
+     * Sinh chữ ký HMAC-SHA256 rút gọn (10 ký tự hex) giúp URL mã QR ngắn gọn, mắt QR to rõ cực dễ quét.
      */
     public static String computeWarrantyToken(String orderCode, String receiverPhone) {
+        String full = computeFullWarrantyToken(orderCode, receiverPhone);
+        return full.substring(0, 10);
+    }
+
+    private static String computeFullWarrantyToken(String orderCode, String receiverPhone) {
         String code = orderCode != null ? orderCode.trim().toUpperCase(Locale.ROOT) : "";
         String phoneDigits = receiverPhone != null ? receiverPhone.replaceAll("[^0-9]", "") : "";
         String message = code + "|" + phoneDigits;
@@ -447,8 +499,9 @@ public class OrderDocumentService {
         if (order == null || order.getOrderCode() == null || token == null || token.isBlank()) {
             return false;
         }
-        String expected = computeWarrantyToken(order.getOrderCode(), order.getReceiverPhone());
-        return expected.equalsIgnoreCase(token.trim());
+        String cleanToken = token.trim();
+        String full = computeFullWarrantyToken(order.getOrderCode(), order.getReceiverPhone());
+        return full.equalsIgnoreCase(cleanToken) || full.substring(0, 10).equalsIgnoreCase(cleanToken);
     }
 
     public boolean isValidEmail(String email) {

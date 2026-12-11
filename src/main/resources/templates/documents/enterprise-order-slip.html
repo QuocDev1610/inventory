@@ -131,16 +131,17 @@
     .barcode-card {
       background: #ffffff;
       color: var(--navy);
-      border-radius: 11px;
-      padding: 8px 12px;
+      border-radius: 12px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.42);
+      flex-shrink: 0;
     }
     .barcode-main {
       text-align: center;
-      min-width: 176px;
+      min-width: 248px;
     }
     .barcode-card .copy-tag {
       font-size: 9px;
@@ -148,41 +149,42 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     .barcode-svg {
-      width: 186px;
-      height: 36px;
+      width: 248px;
+      height: 44px;
       display: block;
-      margin: 0 auto 3px;
+      margin: 0 auto 4px;
       background: #ffffff;
     }
     .barcode-code {
       font-family: "IBM Plex Mono", Consolas, monospace;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #000000;
       letter-spacing: 0.05em;
     }
     .barcode-qr-wrap {
       border-left: 1px dashed #cbd5e1;
-      padding-left: 10px;
+      padding-left: 12px;
       text-align: center;
       flex-shrink: 0;
     }
     .barcode-qr-img {
-      width: 56px;
-      height: 56px;
+      width: 78px;
+      height: 78px;
       display: block;
       border-radius: 6px;
       border: 1px solid #e2e8f0;
       background: #ffffff;
+      image-rendering: pixelated;
     }
     .barcode-qr-lbl {
-      font-size: 8.2px;
+      font-size: 8.5px;
       font-weight: 700;
       color: #0369a1;
-      margin-top: 2px;
+      margin-top: 3px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
@@ -506,14 +508,14 @@
         <div class="barcode-main">
           <div class="copy-tag">Liên giao nhận &amp; Bảo hành (Code 128)</div>
           <svg class="barcode-svg"
-               th:attr="viewBox='0 0 ' + ${doc.barcodeTotalWidth} + ' 36', aria-label='Mã vạch Code 128 đơn hàng ' + ${doc.order.orderCode}"
+               th:attr="viewBox='0 0 ' + ${doc.barcodeTotalWidth} + ' 44', aria-label='Mã vạch Code 128 đơn hàng ' + ${doc.order.orderCode}"
                preserveAspectRatio="none"
                shape-rendering="crispEdges"
                xmlns="http://www.w3.org/2000/svg">
-            <rect x="0" y="0" th:attr="width=${doc.barcodeTotalWidth}" height="36" fill="#ffffff"/>
+            <rect x="0" y="0" th:attr="width=${doc.barcodeTotalWidth}" height="44" fill="#ffffff"/>
             <rect th:each="bar : ${doc.barcodeBars}"
                   th:attr="x=${bar[0]}, width=${bar[1]}"
-                  y="2" height="32" fill="#000000"/>
+                  y="2" height="40" fill="#000000"/>
           </svg>
           <div class="barcode-code" th:text="${doc.order.orderCode}">DH-20261210-1525</div>
         </div>

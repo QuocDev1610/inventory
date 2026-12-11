@@ -1043,8 +1043,8 @@ class EcommerceOrderFlowTest {
         OrderDocumentService docService = new OrderDocumentService();
         OrderDocumentService.Code128Barcode barcode = OrderDocumentService.encodeCode128B("DH-20261211-9702");
         assertEquals("DH-20261211-9702", barcode.getEncodedText());
-        // ISO/IEC 15417 module width: 10 quiet + 11*(Start + 16 chars + Check) + 13 Stop + 10 quiet = 231
-        assertEquals(231, barcode.getTotalWidth());
+        // ISO/IEC 15417 Code 128B/C hybrid: 10 quiet + 15*11 + 13 Stop + 10 quiet = 198 modules (wider & crisper bars!)
+        assertEquals(198, barcode.getTotalWidth());
         assertFalse(barcode.getBars().isEmpty());
         assertEquals(10, barcode.getBars().get(0)[0], "Left quiet zone must be 10 modules");
         assertEquals(2, barcode.getBars().get(0)[1], "Start Code B begins with 2-module bar");
@@ -1083,10 +1083,10 @@ class EcommerceOrderFlowTest {
         order.addItem(item);
 
         OrderDocumentService.OrderDocumentView docView = docService.buildDocumentView(order);
-        assertEquals(231, docView.getBarcodeTotalWidth());
+        assertEquals(198, docView.getBarcodeTotalWidth());
         assertTrue(OrderDocumentService.isValidWarrantyToken(order, docView.getWarrantyToken()));
         assertFalse(OrderDocumentService.isValidWarrantyToken(order, "BADTOKEN00000000"));
-        assertTrue(docView.getWarrantyLookupPath().contains("token=" + docView.getWarrantyToken()));
+        assertTrue(docView.getWarrantyLookupPath().contains("/w/DH-20261211-9702/" + docView.getWarrantyToken()));
 
         SalesOrderDAO orderDao = mock(SalesOrderDAO.class);
         when(orderDao.findByOrderCode("DH-20261211-9702")).thenReturn(order);
