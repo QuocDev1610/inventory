@@ -102,6 +102,16 @@ public class MemberLoyaltyService {
         public int getProgressPercent() { return progressPercent; }
         public boolean isHighestTier() { return "diamond".equals(tierKey); }
         public boolean isHasTierDiscount() { return discountPercent > 0; }
+
+        /**
+         * Tỷ lệ hiển thị khớp trực quan với thanh 4 mốc đều nhau: Mới (0%) - Bạc (33%) - Vàng (67%) - Kim Cương (100%).
+         */
+        public int getJourneyBarPercent() {
+            if ("diamond".equals(tierKey)) return 100;
+            if ("gold".equals(tierKey)) return Math.min(100, 67 + (int) Math.round(progressPercent * 0.33));
+            if ("silver".equals(tierKey)) return Math.min(67, 33 + (int) Math.round(progressPercent * 0.34));
+            return Math.min(33, (int) Math.round(progressPercent * 0.33));
+        }
     }
 
     public static class PointsRedemptionPreview {

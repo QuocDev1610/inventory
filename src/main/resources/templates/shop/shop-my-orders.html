@@ -56,7 +56,7 @@
           </div>
 
           <div class="d-flex flex-wrap align-items-baseline gap-3 mb-2">
-            <h2 class="shop-vip-member-name mb-0"
+            <h2 class="shop-vip-member-name text-white mb-0"
                 th:text="${session.userinf != null ? session.userinf.name : 'Thành viên Inventory Pro'}">Nguyễn Minh Quân</h2>
             <span class="shop-vip-discount-tag" th:if="${loyaltyProfile.hasTierDiscount}"
                   th:text="'Ưu đãi tự động -' + ${loyaltyProfile.discountPercent} + '%'">Ưu đãi tự động -2%</span>
@@ -84,7 +84,7 @@
           </div>
 
           <div class="shop-vip-progress-track">
-            <div class="shop-vip-progress-fill" th:style="'width:' + ${loyaltyProfile.progressPercent} + '%'"></div>
+            <div class="shop-vip-progress-fill" th:style="'width:' + ${loyaltyProfile.journeyBarPercent} + '%'"></div>
           </div>
 
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 shop-vip-progress-meta">
@@ -97,7 +97,8 @@
             <span class="shop-vip-accent-text fw-semibold" th:if="${loyaltyProfile.highestTier}">
               Bạn đang ở hạng cao nhất — Hưởng trọn đặc quyền Kim Cương (-3% tối đa 2Tr/đơn)
             </span>
-            <span class="shop-vip-pct-pill shop-num" th:text="${loyaltyProfile.progressPercent} + '%'">29%</span>
+            <span class="shop-vip-pct-pill shop-num"
+                  th:text="${loyaltyProfile.highestTier} ? '100% MAX' : (${loyaltyProfile.progressPercent} + '% lên hạng kế')">29% lên hạng kế</span>
           </div>
         </div>
       </div>
