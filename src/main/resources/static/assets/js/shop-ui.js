@@ -3441,36 +3441,43 @@
   }
 
   function initSideBanners() {
-    function syncSide(side, dismissed) {
-      var bannerId = side === 'left' ? 'shopSideBannerLeft' : 'shopSideBannerRight';
-      var reopenId = side === 'left' ? 'shopSideReopenLeft' : 'shopSideReopenRight';
-      var banner = document.getElementById(bannerId);
-      var reopen = document.getElementById(reopenId);
-      if (banner) banner.classList.toggle('is-dismissed', dismissed);
-      if (reopen) reopen.classList.toggle('is-shown', dismissed);
-    }
+    var leftBanner = document.getElementById('shopSideBannerLeft');
+    var rightBanner = document.getElementById('shopSideBannerRight');
+    if (!leftBanner && !rightBanner) return;
+
+    var scope = (leftBanner && leftBanner.getAttribute('data-banner-scope'))
+      || (rightBanner && rightBanner.getAttribute('data-banner-scope'))
+      || 'guest';
+
+    // Nếu người dùng vừa đăng nhập phiên mới (scope thay đổi) -> tự động mở lại cả 2 banner
+    try {
+      var prevScope = sessionStorage.getItem('shop_side_banner_scope');
+      if (prevScope !== scope) {
+        sessionStorage.removeItem('shop_side_banner_left');
+        sessionStorage.removeItem('shop_side_banner_right');
+        sessionStorage.setItem('shop_side_banner_scope', scope);
+      }
+    } catch (e) {}
 
     ['left', 'right'].forEach(function (side) {
-      var dismissed = false;
+      var el = side === 'left' ? leftBanner : rightBanner;
+      if (!el) return;
       try {
-        dismissed = sessionStorage.getItem('shop_side_banner_' + side) === '1';
+        if (sessionStorage.getItem('shop_side_banner_' + side) === scope) {
+          el.classList.add('is-dismissed');
+        }
       } catch (e) {}
-      syncSide(side, dismissed);
     });
 
     document.querySelectorAll('.js-side-banner-close').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var side = btn.getAttribute('data-side');
-        syncSide(side, true);
-        try { sessionStorage.setItem('shop_side_banner_' + side, '1'); } catch (e) {}
-      });
-    });
-
-    document.querySelectorAll('.js-side-banner-reopen').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var side = btn.getAttribute('data-side');
-        syncSide(side, false);
-        try { sessionStorage.removeItem('shop_side_banner_' + side); } catch (e) {}
+        var banner = btn.closest('.shop-side-banner');
+        if (banner) banner.classList.add('is-dismissed');
+        try {
+          sessionStorage.setItem('shop_side_banner_scope', scope);
+          sessionStorage.setItem('shop_side_banner_' + side, scope);
+        } catch (e) {}
       });
     });
   }

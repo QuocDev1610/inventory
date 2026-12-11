@@ -7,8 +7,10 @@
 </head>
 <body>
 <div id="shopPageContent">
-  <!-- B0. Sticky Floating Vertical Side Promo Banners (Wide Desktop >= 1520px, Zero Overlap) -->
-  <aside id="shopSideBannerLeft" class="shop-side-banner is-left" aria-label="Ưu đãi Giáng Sinh iPhone Flagship">
+  <!-- B0. Sticky Floating Vertical Side Promo Banners (Wide Desktop >= 1520px, Auto-reopens on each login) -->
+  <aside id="shopSideBannerLeft" class="shop-side-banner is-left"
+         th:attr="data-banner-scope=${session.SHOP_LOGIN_EPOCH != null ? session.SHOP_LOGIN_EPOCH : 'guest'}"
+         aria-label="Ưu đãi Giáng Sinh iPhone Flagship">
     <button type="button" class="shop-side-close js-side-banner-close" data-side="left" aria-label="Đóng banner trái">&times;</button>
     <a href="#flashDealsSection" class="shop-side-card is-holiday text-decoration-none">
       <div class="shop-side-holly" aria-hidden="true">❄ ✦ ❄</div>
@@ -33,7 +35,9 @@
     </a>
   </aside>
 
-  <aside id="shopSideBannerRight" class="shop-side-banner is-right" aria-label="Ưu đãi Độc Quyền Apple VN/A">
+  <aside id="shopSideBannerRight" class="shop-side-banner is-right"
+         th:attr="data-banner-scope=${session.SHOP_LOGIN_EPOCH != null ? session.SHOP_LOGIN_EPOCH : 'guest'}"
+         aria-label="Ưu đãi Độc Quyền Apple VN/A">
     <button type="button" class="shop-side-close js-side-banner-close" data-side="right" aria-label="Đóng banner phải">&times;</button>
     <a href="#catalogSection" class="shop-side-card is-violet text-decoration-none">
       <div class="shop-side-top-pill">ƯU ĐÃI CHÍNH HÃNG</div>
@@ -59,18 +63,6 @@
       <span class="shop-side-cta is-violet-cta">Mua Ngay &rarr;</span>
     </a>
   </aside>
-
-  <!-- Floating 1-Click Reopen Pills (visible only when a side banner was closed) -->
-  <button type="button" id="shopSideReopenLeft" class="shop-side-reopen is-left js-side-banner-reopen"
-          data-side="left" aria-label="Mở lại banner ưu đãi bên trái">
-    <span>&#127873;</span>
-    <span>Ưu đãi Noel</span>
-  </button>
-  <button type="button" id="shopSideReopenRight" class="shop-side-reopen is-right js-side-banner-reopen"
-          data-side="right" aria-label="Mở lại banner ưu đãi bên phải">
-    <span>&#9889;</span>
-    <span>Deal iPhone 17</span>
-  </button>
 
   <!-- B1. Apple Keynote Flagship Hero Banner + Interactive Product Spotlight -->
   <section class="shop-hero shop-hero-flagship mb-4">

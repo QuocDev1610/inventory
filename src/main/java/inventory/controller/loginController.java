@@ -163,6 +163,7 @@ public class loginController {
         newSession.setAttribute(constant.ALLOWED_URLS, allowedUrls);
         newSession.setAttribute(constant.DENIED_URLS, deniedUrls);
         newSession.setAttribute(constant.userInf, userInDb);
+        newSession.setAttribute("SHOP_LOGIN_EPOCH", String.valueOf(System.currentTimeMillis()));
 
         if (cartController != null) {
             cartController.hydrateUserCartOnLogin(newSession, userInDb, preservedCart, preservedVoucher);
