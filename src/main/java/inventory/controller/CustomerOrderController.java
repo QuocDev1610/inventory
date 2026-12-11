@@ -14,6 +14,7 @@ import inventory.utils.constant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -47,6 +48,12 @@ public class CustomerOrderController {
     private final InvoiceEmailService invoiceEmailService;
     private final SpringTemplateEngine templateEngine;
     private MemberLoyaltyService memberLoyaltyService;
+
+    @Value("${app.demo.enabled:true}")
+    private boolean demoMode = true;
+
+    @Value("${app.payment.webhook-secret:}")
+    private String paymentWebhookSecret = "";
 
     @Autowired(required = false)
     public void setMemberLoyaltyService(MemberLoyaltyService memberLoyaltyService) {
@@ -124,6 +131,8 @@ public class CustomerOrderController {
         model.addAttribute("flashSavings", flashSavings);
         model.addAttribute("totalSavings", flashSavings.add(discount).add(memberTierDiscount));
         model.addAttribute("finalTotal", afterTier);
+        model.addAttribute("installmentEligible", afterTier.compareTo(OrderService.INSTALLMENT_MIN_AMOUNT) >= 0);
+        model.addAttribute("demoMode", demoMode);
         model.addAttribute("voucherCode", appliedCode);
         model.addAttribute("cartCount", cartController.computeTotalQty(items));
         model.addAttribute("activeNav", "cart");
@@ -141,6 +150,7 @@ public class CustomerOrderController {
                                  @RequestParam(defaultValue = "COD") String paymentMethod,
                                  @RequestParam(required = false, defaultValue = "") String voucherCode,
                                  @RequestParam(required = false, defaultValue = "false") boolean useRewardPoints,
+                                 @RequestParam(required = false, defaultValue = "6") Integer installmentMonths,
                                  Model model,
                                  HttpSession session) {
         User currentUser = (User) session.getAttribute(constant.userInf);
@@ -162,7 +172,8 @@ public class CustomerOrderController {
                     note,
                     paymentMethod,
                     voucherCode,
-                    useRewardPoints
+                    useRewardPoints,
+                    installmentMonths
             );
             cartController.clearUserCartAfterOrder(session, currentUser.getId());
             session.setAttribute(constant.MSG_SUCCESS, "Đặt hàng thành công! Mã đơn của bạn là " + created.getOrderCode());
@@ -190,6 +201,8 @@ public class CustomerOrderController {
             model.addAttribute("flashSavings", flashSavings);
             model.addAttribute("totalSavings", flashSavings.add(memberTierDiscount));
             model.addAttribute("finalTotal", afterTier);
+            model.addAttribute("installmentEligible", afterTier.compareTo(OrderService.INSTALLMENT_MIN_AMOUNT) >= 0);
+            model.addAttribute("demoMode", demoMode);
             model.addAttribute("cartCount", cartController.computeTotalQty(items));
             model.addAttribute("activeNav", "cart");
             model.addAttribute("vouchers", voucherService.findActivePublicVouchers());
@@ -198,6 +211,7 @@ public class CustomerOrderController {
             model.addAttribute("shippingAddress", shippingAddress);
             model.addAttribute("note", note);
             model.addAttribute("paymentMethod", paymentMethod);
+            model.addAttribute("installmentMonths", installmentMonths);
             model.addAttribute("voucherCode", voucherCode);
             return "shop/shop-checkout";
         }
@@ -229,6 +243,8 @@ public class CustomerOrderController {
         model.addAttribute("invoiceEligible", docView.isInvoiceEligible());
         if (constant.PAY_VIETQR.equals(order.getPaymentMethod())) {
             model.addAttribute("vietQr", orderService.buildVietQrInfo(order));
+            long createdMs = order.getCreateDate() != null ? order.getCreateDate().toEpochMilli() : System.currentTimeMillis();
+            model.addAttribute("vietQrExpiresAtEpochMs", createdMs + 15L * 60L * 1000L);
         }
         model.addAttribute("activeNav", "orders");
         model.addAttribute("cartCount", cartController.computeTotalQty(cartController.refreshCartItems(session)));
@@ -488,6 +504,86 @@ public class CustomerOrderController {
             payload.put("loyalty", tierInfo);
         }
         return ResponseEntity.ok(ApiResponse.ok(payload));
+    }
+
+    /**
+     * Endpoint kiểm tra trạng thái thanh toán realtime cho màn hình VietQR (tự reload khi webhook xác nhận PAID).
+     */
+    @GetMapping("/api/shop/orders/{orderCode}/payment-status")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getOrderPaymentStatus(
+            @PathVariable String orderCode, HttpSession session) {
+        SalesOrder order = resolveAuthorizedOrder(orderCode, session);
+        if (order == null) {
+            return ResponseEntity.status(403).body(ApiResponse.error("Không có quyền xem đơn hàng."));
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("orderCode", order.getOrderCode());
+        data.put("status", order.getStatus());
+        data.put("paymentStatus", order.getPaymentStatus());
+        data.put("paid", constant.PAY_PAID.equals(order.getPaymentStatus()));
+        return ResponseEntity.ok(ApiResponse.ok(data));
+    }
+
+    /**
+     * Webhook nhận biến động số dư tự động từ SePay / Casso / PayOS để tự động xác nhận chuyển khoản VietQR.
+     * Cấu hình PAY_WEBHOOK_SECRET trên môi trường production và truyền header X-Webhook-Secret hoặc Authorization: Apikey <secret>.
+     */
+    @PostMapping("/api/payment/vietqr/webhook")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleVietQrWebhook(
+            @RequestHeader(value = "X-Webhook-Secret", required = false) String headerSecret,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody(required = false) Map<String, Object> body) {
+        if (paymentWebhookSecret == null || paymentWebhookSecret.isBlank()) {
+            return ResponseEntity.status(503).body(ApiResponse.error("Webhook VietQR chưa cấu hình PAY_WEBHOOK_SECRET."));
+        }
+        String supplied = (headerSecret != null && !headerSecret.isBlank())
+                ? headerSecret.trim()
+                : (authHeader != null ? authHeader.replaceFirst("(?i)^(Bearer|Apikey)\\s+", "").trim() : "");
+        if (!paymentWebhookSecret.trim().equals(supplied)) {
+            return ResponseEntity.status(401).body(ApiResponse.error("Sai khóa bảo mật Webhook."));
+        }
+        if (body == null || body.isEmpty()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Dữ liệu webhook trống."));
+        }
+
+        String rawContent = String.valueOf(body.getOrDefault("orderCode",
+                body.getOrDefault("content", body.getOrDefault("description", ""))));
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("DH-[A-Z0-9\\-]{4,32}", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(rawContent);
+        if (!matcher.find()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Không tìm thấy mã đơn DH-... trong nội dung chuyển khoản."));
+        }
+        String orderCode = matcher.group().toUpperCase(Locale.ROOT);
+
+        Object rawAmount = body.get("transferAmount");
+        if (rawAmount == null) rawAmount = body.get("amount");
+        BigDecimal paidAmount;
+        try {
+            paidAmount = rawAmount != null ? new BigDecimal(String.valueOf(rawAmount).replaceAll("[^0-9.]", "")) : BigDecimal.ZERO;
+        } catch (NumberFormatException ex) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Số tiền chuyển khoản không hợp lệ."));
+        }
+        String txRef = String.valueOf(body.getOrDefault("referenceCode", body.getOrDefault("id", "")));
+
+        try {
+            SalesOrder confirmed = orderService.confirmOrderPaymentByWebhook(orderCode, paidAmount, txRef);
+            if (invoiceEmailService != null && confirmed.getCustomer() != null
+                    && confirmed.getCustomer().getEmail() != null && !confirmed.getCustomer().getEmail().isBlank()) {
+                try {
+                    invoiceEmailService.sendVatInvoiceEmail(confirmed, confirmed.getCustomer().getEmail());
+                } catch (Exception mailEx) {
+                    log.warn("Auto webhook email dispatch skipped for {}: {}", orderCode, mailEx.getMessage());
+                }
+            }
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("orderCode", confirmed.getOrderCode());
+            data.put("paymentStatus", confirmed.getPaymentStatus());
+            return ResponseEntity.ok(ApiResponse.ok("Đã xác nhận thanh toán tự động cho đơn " + confirmed.getOrderCode(), data));
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
+        }
     }
 
     @PostMapping("/my-orders/{id}/confirm-transfer")

@@ -116,9 +116,9 @@ public class SalesOrder {
 
     @Transient
     public String getPaymentMethodLabel() {
-        return constant.PAY_VIETQR.equals(paymentMethod)
-                ? "Chuyển khoản VietQR"
-                : "Thanh toán khi nhận hàng (COD)";
+        if (constant.PAY_VIETQR.equals(paymentMethod)) return "Chuyển khoản VietQR";
+        if (constant.PAY_INSTALLMENT.equals(paymentMethod)) return "Trả góp 0% lãi suất";
+        return "Thanh toán khi nhận hàng (COD)";
     }
 
     @Transient

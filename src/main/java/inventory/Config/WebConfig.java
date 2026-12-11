@@ -35,6 +35,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/w/**",
                         "/cart", "/cart/**",
                         "/api/shop/**",
+                        "/api/payment/vietqr/webhook",
                         "/login", "/logout", "/register",
                         "/access-denied", "/error",
                         "/health", "/robots.txt", "/sitemap.xml",

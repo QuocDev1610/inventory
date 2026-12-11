@@ -171,24 +171,39 @@ public class ShopProductView {
             chips.add("6.1\" OLED");
             chips.add("A15 Bionic");
             chips.add("Pin 19h");
-        } else if (lower.contains("12")) {
+        } else if (lower.contains("iphone 12")) {
             chips.add("6.1\" OLED");
             chips.add("A14 · 5G");
             chips.add("MagSafe");
-        } else if (lower.contains("11")) {
-            chips.add("6.1\" Retina");
+        } else if (lower.contains("iphone 11")) {
+            chips.add("6.1\" Liquid");
             chips.add("A13 Bionic");
             chips.add("Cam kép 12MP");
         } else if (lower.contains("iphone 8")) {
             chips.add("4.7\" Retina");
             chips.add("Touch ID");
-            chips.add("Sạc không dây");
+            chips.add("Like New 99%");
         } else {
             chips.add("Chính hãng VN/A");
             chips.add("Nguyên seal");
             chips.add("BH " + warrantyMonths + " tháng");
         }
         return chips;
+    }
+
+    public static final BigDecimal INSTALLMENT_MIN_AMOUNT = new BigDecimal("3000000");
+
+    public boolean isInstallmentEligible() {
+        BigDecimal display = isHasFlashDiscount() ? getFlashSaleDisplayPrice() : sellPrice;
+        return display != null && display.compareTo(INSTALLMENT_MIN_AMOUNT) >= 0;
+    }
+
+    public boolean isLikeNewProduct() {
+        if (product == null) return false;
+        String lowerName = product.getName() != null ? product.getName().toLowerCase(Locale.ROOT) : "";
+        String lowerCode = product.getCode() != null ? product.getCode().toLowerCase(Locale.ROOT) : "";
+        return lowerName.contains("like new") || lowerName.contains("máy cũ")
+                || lowerName.contains("iphone 8") || lowerCode.startsWith("ip08");
     }
 
     public boolean isFlashSaleEnabled() {

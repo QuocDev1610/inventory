@@ -29,6 +29,7 @@ public class constant {
 
     public static final String PAY_COD = "COD";
     public static final String PAY_VIETQR = "VIETQR";
+    public static final String PAY_INSTALLMENT = "INSTALLMENT";
 
     public static final String PAY_UNPAID = "UNPAID";
     public static final String PAY_AWAITING_CONFIRM = "AWAITING_CONFIRM";

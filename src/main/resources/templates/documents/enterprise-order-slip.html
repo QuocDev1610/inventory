@@ -607,8 +607,8 @@
             </td>
             <td class="center">Cái</td>
             <td class="center" style="font-weight:700;" th:text="${line.qty}">1</td>
-            <td class="num" th:text="${#numbers.formatDecimal(line.unitPrice, 1, 'COMMA', 0, 'POINT')}">30,990,000</td>
-            <td class="num" style="font-weight:700;" th:text="${#numbers.formatDecimal(line.lineTotal, 1, 'COMMA', 0, 'POINT')}">30,990,000</td>
+            <td class="num" th:text="${#numbers.formatDecimal(line.unitPrice, 1, 'POINT', 0, 'COMMA')}">30,990,000</td>
+            <td class="num" style="font-weight:700;" th:text="${#numbers.formatDecimal(line.lineTotal, 1, 'POINT', 0, 'COMMA')}">30,990,000</td>
           </tr>
         </tbody>
         <tfoot>
@@ -616,7 +616,7 @@
             <td colspan="4" class="num">Tổng số lượng &amp; Cộng tiền hàng:</td>
             <td class="center" th:text="${doc.totalQty}">2</td>
             <td></td>
-            <td class="num" th:text="${#numbers.formatDecimal(doc.subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">57,980,000 ₫</td>
+            <td class="num" th:text="${#numbers.formatDecimal(doc.subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">57,980,000 ₫</td>
           </tr>
         </tfoot>
       </table>
@@ -638,11 +638,11 @@
         <div class="totals-box">
           <div class="total-row">
             <span>Cộng tiền hàng:</span>
-            <strong class="num" th:text="${#numbers.formatDecimal(doc.subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">57,980,000 ₫</strong>
+            <strong class="num" th:text="${#numbers.formatDecimal(doc.subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">57,980,000 ₫</strong>
           </div>
           <div class="total-row discount" th:if="${doc.discountAmount.signum() > 0}">
             <span>Ưu đãi Voucher <span class="mono" th:if="${doc.order.voucherCode != null}" th:text="'(' + ${doc.order.voucherCode} + ')'"></span>:</span>
-            <strong class="num" th:text="'-' + ${#numbers.formatDecimal(doc.discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">-500,000 ₫</strong>
+            <strong class="num" th:text="'-' + ${#numbers.formatDecimal(doc.discountAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">-500,000 ₫</strong>
           </div>
           <div class="total-row">
             <span>Phí vận chuyển &amp; đồng kiểm:</span>
@@ -650,11 +650,11 @@
           </div>
           <div class="total-row" style="font-size:11.3px;color:#64748b;">
             <span>Đã bao gồm thuế GTGT (10%):</span>
-            <span class="num" th:text="${#numbers.formatDecimal(doc.vatAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">5,225,455 ₫</span>
+            <span class="num" th:text="${#numbers.formatDecimal(doc.vatAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">5,225,455 ₫</span>
           </div>
           <div class="total-row grand">
             <span>TỔNG THANH TOÁN</span>
-            <span class="num" th:text="${#numbers.formatDecimal(doc.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">57,480,000 ₫</span>
+            <span class="num" th:text="${#numbers.formatDecimal(doc.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">57,480,000 ₫</span>
           </div>
         </div>
       </section>

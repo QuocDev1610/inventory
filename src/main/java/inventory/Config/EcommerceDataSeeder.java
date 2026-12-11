@@ -213,11 +213,11 @@ public class EcommerceDataSeeder implements ApplicationRunner {
                 "/assets/img/products/magsafe-case-16pm-2.jpg\n/assets/img/products/magsafe-case-16pm-3.jpg\n/assets/img/products/magsafe-case-16pm-4.jpg",
                 15, "1290000", "980000", 18, 6));
 
-        // 11..25: Dải sản phẩm đầy đủ từ iPhone 8 -> iPhone 18 Pro Max + iPad + MacBook + Combo (Tổng 25 SKU)
-        list.add(new SeedSku("CAT-IPHONE", "IP08-64-GD", "iPhone 8 64GB Vàng Gold Chính Hãng",
+        // 11..25: Dải sản phẩm đầy đủ từ iPhone 8 Like New -> iPhone 18 Pro Max + iPad + MacBook + Combo (Tổng 25 SKU)
+        list.add(new SeedSku("CAT-IPHONE", "IP08-64-GD", "iPhone 8 64GB Vàng Gold (Like New 99%)",
                 "/assets/img/products/iphone-8-1.jpg",
                 "/assets/img/products/iphone-8-2.jpg\n/assets/img/products/iphone-8-3.jpg\n/assets/img/products/iphone-8-4.jpg",
-                6, "4290000", "3500000", 14, 12));
+                6, "4290000", "3500000", 14, 6));
         list.add(new SeedSku("CAT-IPHONE", "IP11-128-PR", "iPhone 11 128GB Tím Pastel VN/A",
                 "/assets/img/products/iphone-11-1.jpg",
                 "/assets/img/products/iphone-11-2.jpg\n/assets/img/products/iphone-11-3.jpg\n/assets/img/products/iphone-11-4.jpg",
@@ -315,6 +315,17 @@ public class EcommerceDataSeeder implements ApplicationRunner {
                     if (!spec.galleryUrls.equals(p.getGalleryUrls())) {
                         p.setGalleryUrls(spec.galleryUrls);
                         dirty = true;
+                    }
+                    // Đồng bộ phân loại Like New & bảo hành 6 tháng cho iPhone 8 cũ tuyển chọn
+                    if ("IP08-64-GD".equals(codeKey)) {
+                        if (!spec.name.equals(p.getName())) {
+                            p.setName(spec.name);
+                            dirty = true;
+                        }
+                        if (!Integer.valueOf(spec.warrantyMonths).equals(p.getWarrantyMonths())) {
+                            p.setWarrantyMonths(spec.warrantyMonths);
+                            dirty = true;
+                        }
                     }
                 } else {
                     // Sửa đường dẫn ảnh cũ cho các mã mở rộng cũ (IP16P-256-NT, IP16-256-UL, MBA-M3-13-512) nếu tồn tại

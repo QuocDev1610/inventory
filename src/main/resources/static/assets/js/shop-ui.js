@@ -679,6 +679,9 @@
 
   function renderInstallmentBox(price, termMonths) {
     var p = Math.max(0, Number(price || 0));
+    if (p < 3000000) {
+      return '<div class="small text-muted mt-2">Hỗ trợ thanh toán COD / VietQR 24/7 &middot; Trả góp 0% áp dụng từ 3.000.000 ₫.</div>';
+    }
     var m = Math.max(3, Number(termMonths || 6));
     var monthly = p / m;
     return (
@@ -1321,6 +1324,9 @@
     }).join('');
 
     var instCols = list.map(function (p, i) {
+      if (effPrices[i] < 3000000) {
+        return '<td class="text-center small text-muted">Áp dụng từ 3.000.000 ₫</td>';
+      }
       return '<td class="text-center shop-num small">' + formatVnd(effPrices[i] / 6) + ' / tháng</td>';
     }).join('');
 
@@ -1617,6 +1623,9 @@
       }
       if (finalEl) finalEl.textContent = formatVnd(finalNum);
       if (monthlyEl) monthlyEl.textContent = formatVnd(finalNum / 12) + '/tháng';
+      if (typeof window.shopSyncCheckoutInstallment === 'function') {
+        window.shopSyncCheckoutInstallment(finalNum);
+      }
       if (totalSavingsWrap && totalSavingsVal) {
         totalSavingsWrap.classList.toggle('d-none', combinedSavings <= 0);
         if (combinedSavings > 0) totalSavingsVal.textContent = formatVnd(combinedSavings);
@@ -1832,14 +1841,57 @@
   function initCheckoutPaymentToggle() {
     var radios = document.querySelectorAll('input[name="paymentMethod"]');
     var qrHint = document.getElementById('checkoutQrPreview');
+    var instBox = document.getElementById('checkoutInstallmentBox');
+    var instRadio = document.getElementById('radioPayInstallment');
+    var instOption = document.getElementById('payOptionInstallment');
+    var instMonthlyEl = document.getElementById('checkoutInstallmentMonthly');
     if (!radios.length || !qrHint) return;
+
+    var curTotal = instBox ? Number(instBox.getAttribute('data-order-total') || 0) : 0;
+
+    function updateInstallmentMonthly() {
+      if (!instBox || !instMonthlyEl) return;
+      var activeTerm = instBox.querySelector('input[name="installmentMonths"]:checked');
+      var months = activeTerm ? Number(activeTerm.value || 6) : 6;
+      instBox.querySelectorAll('.js-co-inst-term').forEach(function (lbl) {
+        var r = lbl.querySelector('input[type="radio"]');
+        lbl.classList.toggle('is-active', Boolean(r && r.checked));
+      });
+      instMonthlyEl.textContent = formatVnd(Math.round(curTotal / Math.max(1, months))) + ' / tháng';
+    }
 
     function sync() {
       var selected = document.querySelector('input[name="paymentMethod"]:checked');
-      var isQr = selected && selected.value === 'VIETQR';
-      qrHint.classList.toggle('d-none', !isQr);
+      var val = selected ? selected.value : 'COD';
+      qrHint.classList.toggle('d-none', val !== 'VIETQR');
+      if (instBox) {
+        instBox.classList.toggle('d-none', val !== 'INSTALLMENT');
+        if (val === 'INSTALLMENT') updateInstallmentMonthly();
+      }
     }
+
+    window.shopSyncCheckoutInstallment = function (newTotal) {
+      curTotal = Math.max(0, Number(newTotal || 0));
+      var eligible = curTotal >= 3000000;
+      if (instRadio) {
+        instRadio.disabled = !eligible;
+        if (!eligible && instRadio.checked) {
+          var codRadio = document.querySelector('input[name="paymentMethod"][value="COD"]');
+          if (codRadio) codRadio.checked = true;
+        }
+      }
+      if (instOption) instOption.classList.toggle('opacity-75', !eligible);
+      updateInstallmentMonthly();
+      sync();
+    };
+
     radios.forEach(function (r) { r.addEventListener('change', sync); });
+    if (instBox) {
+      instBox.querySelectorAll('input[name="installmentMonths"]').forEach(function (r) {
+        r.addEventListener('change', updateInstallmentMonthly);
+      });
+    }
+    updateInstallmentMonthly();
     sync();
   }
 
@@ -2564,13 +2616,13 @@
       try { localStorage.setItem('shop_delivery_city', city); } catch (e) {}
       if (city === 'hcm') {
         etaEl.textContent = 'Giao hỏa tốc 2H nội thành TP.HCM · Nhận ngay hôm nay';
-        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Sẵn máy tại Showroom Quận 1, TP.HCM · Hỗ trợ mở seal & chuyển iCloud miễn phí';
+        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Sẵn máy tại Showroom TP.HCM (68 Nguyễn Huệ, Quận 1) · Mở seal & chuyển iCloud miễn phí';
       } else if (city === 'hn') {
         etaEl.textContent = 'Giao hỏa tốc 2H nội thành Hà Nội · Nhận ngay hôm nay';
-        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Sẵn máy tại Showroom Cầu Giấy, Hà Nội · Hỗ trợ mở seal & chuyển iCloud miễn phí';
+        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Sẵn máy tại Showroom Hà Nội (141 Chiến Thắng, Thanh Trì) · Mở seal & chuyển iCloud miễn phí';
       } else if (city === 'dn') {
         etaEl.textContent = 'Giao nhanh tiêu chuẩn Đà Nẵng · Dự kiến nhận vào ' + formatDatePlus(1);
-        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Đóng gói chống sốc nguyên seal · Hỗ trợ đồng kiểm trước khi thanh toán';
+        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Sẵn máy tại Showroom Đà Nẵng (125 Nguyễn Văn Linh, Hải Châu) · Đồng kiểm nguyên seal';
       } else {
         etaEl.textContent = 'Giao toàn quốc đảm bảo · Dự kiến nhận vào ' + formatDatePlus(2);
         if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Bảo hiểm hàng hóa 100% giá trị · Hỗ trợ đồng kiểm nguyên seal khi nhận';
@@ -4412,12 +4464,50 @@
     });
   }
 
+  function initVietQrCountdownAndPolling() {
+    var box = document.getElementById('vietQrHoldBox');
+    var valEl = document.getElementById('vietQrCountdownVal');
+    if (!box || !valEl) return;
+
+    var expiresAt = Number(box.getAttribute('data-expires-at') || 0);
+    var orderCode = (box.getAttribute('data-order-code') || '').trim();
+
+    function tick() {
+      if (!expiresAt) return;
+      var rem = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+      var mm = Math.floor(rem / 60);
+      var ss = rem % 60;
+      valEl.textContent = (mm < 10 ? '0' + mm : String(mm)) + ':' + (ss < 10 ? '0' + ss : String(ss));
+      if (rem <= 0) {
+        valEl.textContent = 'Hết hạn giữ suất';
+      }
+    }
+    tick();
+    window.setInterval(tick, 1000);
+
+    if (orderCode) {
+      var pollTimer = window.setInterval(function () {
+        fetch('/api/shop/orders/' + encodeURIComponent(orderCode) + '/payment-status', { headers: { 'Accept': 'application/json' } })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.success && res.data && res.data.paid) {
+              window.clearInterval(pollTimer);
+              showShopToast('success', '✓ Đã nhận thanh toán VietQR tự động! Đang mở Hóa đơn GTGT...');
+              window.setTimeout(function () { window.location.reload(); }, 900);
+            }
+          })
+          .catch(function () {});
+      }, 10000);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initSideBanners();
     initCustomerNotifications();
     initReviewFiltersAndHelpful();
     initStockNotifyModal();
     initWarrantyBarcodeScanner();
+    initVietQrCountdownAndPolling();
     initScrollProgressBar();
     initHolidaySnow();
     initAnnouncementBar();

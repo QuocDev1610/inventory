@@ -463,17 +463,22 @@
                 <div class="shop-spotlight-price-row">
                   <div class="d-flex flex-wrap align-items-baseline gap-2">
                     <div class="shop-spotlight-price shop-num"
-                         th:text="${#numbers.formatDecimal((fp.hasFlashDiscount and !fp.flashSaleSoldOut) ? fp.flashSaleDisplayPrice : fp.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">
+                         th:text="${#numbers.formatDecimal((fp.hasFlashDiscount and !fp.flashSaleSoldOut) ? fp.flashSaleDisplayPrice : fp.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">
                       37.170.000 ₫
                     </div>
                     <span class="small text-decoration-line-through shop-num"
                           style="color: rgba(203, 213, 225, 0.72);"
                           th:if="${fp.hasFlashDiscount and !fp.flashSaleSoldOut}"
-                          th:text="${#numbers.formatDecimal(fp.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">37.170.000 ₫</span>
+                          th:text="${#numbers.formatDecimal(fp.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">37.170.000 ₫</span>
                   </div>
                   <div class="shop-spotlight-inst shop-num"
-                       th:text="'Trả góp 0% từ ' + ${#numbers.formatDecimal(((fp.hasFlashDiscount and !fp.flashSaleSoldOut) ? fp.flashSaleDisplayPrice : fp.sellPrice) / 12, 1, 'COMMA', 0, 'POINT')} + ' ₫/tháng'">
+                       th:if="${fp.installmentEligible}"
+                       th:text="'Trả góp 0% từ ' + ${#numbers.formatDecimal(((fp.hasFlashDiscount and !fp.flashSaleSoldOut) ? fp.flashSaleDisplayPrice : fp.sellPrice) / 12, 1, 'POINT', 0, 'COMMA')} + ' ₫/tháng'">
                     Trả góp 0% từ 3.097.500 ₫/tháng
+                  </div>
+                  <div class="shop-spotlight-inst"
+                       th:if="${!fp.installmentEligible}">
+                    Thanh toán COD / VietQR &middot; Giao hỏa tốc 2H
                   </div>
                 </div>
 
@@ -583,7 +588,7 @@
         <div class="shop-cat-tile-meta">
           <div class="shop-cat-tile-name" th:text="${cc['name']}">iPhone</div>
           <div class="shop-cat-tile-sub shop-num"
-               th:text="${cc['count']} + ' mẫu · Từ ' + ${#numbers.formatDecimal(cc['minPrice'], 1, 'COMMA', 0, 'POINT')} + ' ₫'">
+               th:text="${cc['count']} + ' mẫu · Từ ' + ${#numbers.formatDecimal(cc['minPrice'], 1, 'POINT', 0, 'COMMA')} + ' ₫'">
             6 mẫu · Từ 17.990.000 ₫
           </div>
         </div>
@@ -711,13 +716,13 @@
           <div class="shop-flash-price-block">
             <div class="d-flex flex-wrap align-items-baseline gap-2">
               <span class="shop-flash-price shop-num mb-0"
-                    th:text="${#numbers.formatDecimal(fd.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">30.990.000 ₫</span>
+                    th:text="${#numbers.formatDecimal(fd.flashSaleDisplayPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">30.990.000 ₫</span>
               <span class="shop-flash-orig shop-num" th:if="${fd.hasFlashDiscount}"
-                    th:text="${#numbers.formatDecimal(fd.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">32.990.000 ₫</span>
+                    th:text="${#numbers.formatDecimal(fd.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">32.990.000 ₫</span>
             </div>
             <div class="shop-flash-save-line shop-num"
                  th:if="${fd.hasFlashDiscount}"
-                 th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(fd.sellPrice.subtract(fd.flashSaleDisplayPrice), 1, 'COMMA', 0, 'POINT')} + ' ₫'">
+                 th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(fd.sellPrice.subtract(fd.flashSaleDisplayPrice), 1, 'POINT', 0, 'COMMA')} + ' ₫'">
               Tiết kiệm 2.000.000 ₫
             </div>
           </div>
@@ -925,7 +930,8 @@
                   th:text="${#lists.size(item.allImages)} + ' ảnh'">3 ảnh</span>
 
             <button type="button" class="shop-quickview-pill js-quick-view"
-                    th:attr="data-product-id=${item.product.id}">
+                    th:attr="data-product-id=${item.product.id}"
+                    th:text="${item.installmentEligible} ? 'Xem nhanh & Trả góp 0%' : 'Xem nhanh sản phẩm'">
               Xem nhanh &amp; Trả góp 0%
             </button>
           </div>
@@ -973,28 +979,35 @@
                   &#9733; <strong class="text-body shop-num" th:text="${item.avgRating}">5.0</strong>
                   <span class="text-muted shop-num" th:text="'(' + ${item.reviewCount} + ')'">(1)</span>
                 </span>
-                <span class="text-muted" th:if="${item.reviewCount == 0}">Mới lên kệ</span>
+                <span class="fw-semibold" style="color:#b45309;font-size:0.76rem;" th:if="${item.reviewCount == 0 and item.likeNewProduct}">&#9851; Like New 99%</span>
+                <span class="text-muted" th:if="${item.reviewCount == 0 and !item.likeNewProduct}">Mới lên kệ</span>
                 <span class="text-muted shop-num" th:text="'BH ' + ${item.warrantyMonths} + 'T'">BH 12T</span>
               </div>
 
               <div class="shop-card-flash-price-box mb-1" th:if="${item.hasFlashDiscount}">
                 <div class="d-flex align-items-center justify-content-between gap-2">
                   <span class="shop-price text-danger mb-0"
-                        th:text="${#numbers.formatDecimal(item.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                        th:text="${#numbers.formatDecimal(item.flashSaleDisplayPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
                   <span class="shop-card-flash-tag shop-num" th:text="'⚡ -' + ${item.flashDiscountPercent} + '%'">⚡ -6%</span>
                 </div>
                 <div class="small text-muted text-decoration-line-through shop-num"
                      style="font-size: 0.74rem; line-height: 1.25;"
-                     th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+                     th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
               </div>
               <div class="shop-price mb-1"
                    th:if="${!item.hasFlashDiscount}"
-                   th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">
+                   th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">
                 0 ₫
               </div>
               <div class="shop-card-installment shop-num mb-3"
-                   th:text="'Trả góp 0% · ' + ${#numbers.formatDecimal(item.flashSaleDisplayPrice / 12, 1, 'COMMA', 0, 'POINT')} + ' ₫/tháng'">
+                   th:if="${item.installmentEligible}"
+                   th:text="'Trả góp 0% · ' + ${#numbers.formatDecimal(item.flashSaleDisplayPrice / 12, 1, 'POINT', 0, 'COMMA')} + ' ₫/tháng'">
                 Trả góp 0% · 0 ₫/tháng
+              </div>
+              <div class="shop-card-installment mb-3"
+                   th:if="${!item.installmentEligible}"
+                   style="background:#f8fafc;color:#475569;border-color:#e2e8f0;">
+                COD / VietQR &middot; Đổi mới 30 ngày
               </div>
 
               <div class="d-flex align-items-center gap-2">
@@ -1065,7 +1078,7 @@
                 <option th:each="target : ${tradeInTargets}"
                         th:value="${target.sellPrice}"
                         th:attr="data-product-id=${target.product.id}, data-product-name=${target.product.name}"
-                        th:text="${target.product.name} + ' (' + ${#numbers.formatDecimal(target.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫)'">
+                        th:text="${target.product.name} + ' (' + ${#numbers.formatDecimal(target.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫)'">
                   iPhone 16 Pro Max
                 </option>
               </select>

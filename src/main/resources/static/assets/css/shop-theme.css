@@ -8878,3 +8878,30 @@ html {
   line-height: 1;
   margin-bottom: 0.5rem;
 }
+
+/* ==========================================================================
+   V49 High-Contrast Quick-View Pill on White Studio Product Cards
+   ========================================================================== */
+.shop-quickview-pill {
+  background: rgba(15, 23, 42, 0.9) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.3) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+}
+
+.shop-quickview-pill:hover {
+  background: #0071e3 !important;
+  border-color: #0071e3 !important;
+  color: #ffffff !important;
+}
+
+.shop-card:hover .shop-card-photo-count {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shop-card-photo-count {
+  transition: opacity 0.16s ease;
+}

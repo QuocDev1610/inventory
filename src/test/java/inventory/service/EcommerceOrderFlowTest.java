@@ -972,19 +972,43 @@ class EcommerceOrderFlowTest {
         completed1.setTotalAmount(new BigDecimal("45000000")); // 45Tr -> Gold (2%), 450 points
         completed1.setPointsRedeemed(50); // 400 available points = 400,000 VND
 
+        SalesOrder shippingPaid = new SalesOrder();
+        shippingPaid.setStatus(constant.ORDER_SHIPPING);
+        shippingPaid.setPaymentStatus(constant.PAY_PAID);
+        shippingPaid.setTotalAmount(new BigDecimal("25000000")); // Not completed yet -> pending points ONLY!
+
         SalesOrder cancelled = new SalesOrder();
         cancelled.setStatus(constant.ORDER_CANCELLED);
         cancelled.setTotalAmount(new BigDecimal("50000000"));
         cancelled.setPointsRedeemed(200); // Ignored because cancelled -> refunded!
 
-        when(mockOrderDao.findByProperty("customer.id", 77)).thenReturn(List.of(completed1, cancelled));
+        when(mockOrderDao.findByProperty("customer.id", 77)).thenReturn(List.of(completed1, shippingPaid, cancelled));
 
         MemberLoyaltyService.MemberLoyaltyProfile profile = loyaltyService.getProfile(77);
         assertEquals("gold", profile.getTierKey());
         assertEquals(2, profile.getDiscountPercent());
+        assertEquals(1, profile.getQualifyingOrders(), "Only COMPLETED orders qualify for VIP tier");
         assertEquals(450, profile.getEarnedPoints());
+        assertEquals(250, profile.getPendingPoints(), "In-progress shipping order points remain pending until COMPLETED");
         assertEquals(400, profile.getAvailablePoints());
         assertEquals(0, new BigDecimal("400000").compareTo(profile.getAvailablePointsValue()));
+
+        // Verify duplicate variant prevention + 3M installment eligibility + iPhone 8 Like New
+        ShopCartItem dupSample = new ShopCartItem(10, "IP16-128-UL", "iPhone 16 128GB Xanh Lưu Ly", "", new BigDecimal("21490000"), 1, 5, 12);
+        dupSample.setSelectedStorage("128GB");
+        dupSample.setSelectedColor("Xanh Lưu Ly");
+        assertEquals("iPhone 16 128GB Xanh Lưu Ly", OrderService.buildCleanVariantDisplayName("iPhone 16 128GB Xanh Lưu Ly", dupSample));
+
+        dupSample.setSelectedStorage("256GB");
+        assertEquals("iPhone 16 128GB Xanh Lưu Ly (256GB)", OrderService.buildCleanVariantDisplayName("iPhone 16 128GB Xanh Lưu Ly", dupSample));
+
+        ProductInfo charger = new ProductInfo();
+        charger.setId(90);
+        charger.setCode("CHG-20W");
+        charger.setName("Củ sạc nhanh Apple USB-C 20W");
+        charger.setSellPrice(new BigDecimal("490000"));
+        ShopProductView chargerView = new ShopProductView(charger, "Phụ kiện", 4, charger.getSellPrice(), 10, 6, 0.0, 0);
+        assertFalse(chargerView.isInstallmentEligible(), "Items under 3M VND must not offer 0% installment");
 
         BigDecimal tierDiscount = loyaltyService.calculateTierDiscount(profile, new BigDecimal("30000000"));
         assertEquals(0, new BigDecimal("600000").compareTo(tierDiscount));

@@ -43,6 +43,7 @@ public class MemberLoyaltyService {
         private final BigDecimal qualifyingSpend;
         private final int qualifyingOrders;
         private final int earnedPoints;
+        private final int pendingPoints;
         private final int redeemedPoints;
         private final int availablePoints;
         private final BigDecimal availablePointsValue;
@@ -60,6 +61,7 @@ public class MemberLoyaltyService {
                                     BigDecimal qualifyingSpend,
                                     int qualifyingOrders,
                                     int earnedPoints,
+                                    int pendingPoints,
                                     int redeemedPoints,
                                     int availablePoints,
                                     BigDecimal availablePointsValue,
@@ -76,6 +78,7 @@ public class MemberLoyaltyService {
             this.qualifyingSpend = qualifyingSpend;
             this.qualifyingOrders = qualifyingOrders;
             this.earnedPoints = earnedPoints;
+            this.pendingPoints = pendingPoints;
             this.redeemedPoints = redeemedPoints;
             this.availablePoints = availablePoints;
             this.availablePointsValue = availablePointsValue;
@@ -94,6 +97,7 @@ public class MemberLoyaltyService {
         public BigDecimal getQualifyingSpend() { return qualifyingSpend; }
         public int getQualifyingOrders() { return qualifyingOrders; }
         public int getEarnedPoints() { return earnedPoints; }
+        public int getPendingPoints() { return pendingPoints; }
         public int getRedeemedPoints() { return redeemedPoints; }
         public int getAvailablePoints() { return availablePoints; }
         public BigDecimal getAvailablePointsValue() { return availablePointsValue; }
@@ -138,6 +142,7 @@ public class MemberLoyaltyService {
 
     public MemberLoyaltyProfile buildProfile(Integer userId, List<SalesOrder> orders) {
         BigDecimal spend = BigDecimal.ZERO;
+        BigDecimal pendingSpend = BigDecimal.ZERO;
         int qualifyingOrders = 0;
         int redeemedPoints = 0;
 
@@ -147,16 +152,20 @@ public class MemberLoyaltyService {
                     continue;
                 }
                 redeemedPoints += o.getEffectivePointsRedeemed();
-                boolean qualified = constant.ORDER_COMPLETED.equals(o.getStatus())
-                        || constant.PAY_PAID.equals(o.getPaymentStatus());
-                if (qualified && o.getTotalAmount() != null && o.getTotalAmount().signum() > 0) {
-                    spend = spend.add(o.getTotalAmount());
+                // Chuẩn nghiệp vụ bán lẻ: chỉ cộng điểm thưởng & xét hạng khi đơn thực sự HOÀN THÀNH
+                if (constant.ORDER_COMPLETED.equals(o.getStatus())) {
+                    if (o.getTotalAmount() != null && o.getTotalAmount().signum() > 0) {
+                        spend = spend.add(o.getTotalAmount());
+                    }
                     qualifyingOrders++;
+                } else if (o.getTotalAmount() != null && o.getTotalAmount().signum() > 0) {
+                    pendingSpend = pendingSpend.add(o.getTotalAmount());
                 }
             }
         }
 
         int earnedPoints = spend.divide(SPEND_PER_POINT_VND, 0, RoundingMode.DOWN).intValue();
+        int pendingPoints = pendingSpend.divide(SPEND_PER_POINT_VND, 0, RoundingMode.DOWN).intValue();
         int availablePoints = Math.max(0, earnedPoints - redeemedPoints);
         BigDecimal availableValue = BigDecimal.valueOf(availablePoints).multiply(POINT_VALUE_VND);
 
@@ -221,6 +230,7 @@ public class MemberLoyaltyService {
                 spend,
                 qualifyingOrders,
                 earnedPoints,
+                pendingPoints,
                 redeemedPoints,
                 availablePoints,
                 availableValue,

@@ -65,9 +65,14 @@
           <div class="shop-vip-spend-line mb-3">
             <span>Chi tiêu tích lũy hợp lệ:</span>
             <strong class="shop-num"
-                    th:text="${#numbers.formatDecimal(loyaltyProfile.qualifyingSpend, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                    th:text="${#numbers.formatDecimal(loyaltyProfile.qualifyingSpend, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</strong>
             <span class="shop-vip-sep">&bull;</span>
-            <span class="shop-num" th:text="${loyaltyProfile.qualifyingOrders} + ' đơn hoàn thành / đã thanh toán'">0 đơn</span>
+            <span class="shop-num" th:text="${loyaltyProfile.qualifyingOrders} + ' đơn hoàn thành'">0 đơn hoàn thành</span>
+            <th:block th:if="${loyaltyProfile.pendingPoints > 0}">
+              <span class="shop-vip-sep">&bull;</span>
+              <span class="shop-vip-accent-text shop-num"
+                    th:text="'+' + ${loyaltyProfile.pendingPoints} + ' điểm chờ cộng khi hoàn thành'">+0 điểm chờ cộng</span>
+            </th:block>
           </div>
         </div>
 
@@ -91,7 +96,7 @@
             <span th:if="${!loyaltyProfile.highestTier}">
               Mua thêm
               <strong class="shop-num text-white"
-                      th:text="${#numbers.formatDecimal(loyaltyProfile.amountToNextTier, 1, 'COMMA', 0, 'POINT')} + ' ₫'">15.000.000 ₫</strong>
+                      th:text="${#numbers.formatDecimal(loyaltyProfile.amountToNextTier, 1, 'POINT', 0, 'COMMA')} + ' ₫'">15.000.000 ₫</strong>
               để mở khóa <strong class="shop-vip-accent-text" th:text="${loyaltyProfile.nextTierName}">Hạng Kim Cương</strong>
             </span>
             <span class="shop-vip-accent-text fw-semibold" th:if="${loyaltyProfile.highestTier}">
@@ -113,10 +118,10 @@
             </div>
 
             <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
-              <span class="shop-vip-points-val shop-num" th:text="${#numbers.formatInteger(loyaltyProfile.availablePoints, 1, 'COMMA')}">0</span>
+              <span class="shop-vip-points-val shop-num" th:text="${#numbers.formatInteger(loyaltyProfile.availablePoints, 1, 'POINT')}">0</span>
               <span class="shop-vip-points-unit">điểm</span>
               <span class="shop-vip-points-vnd shop-num"
-                    th:text="'≈ ' + ${#numbers.formatDecimal(loyaltyProfile.availablePointsValue, 1, 'COMMA', 0, 'POINT')} + ' ₫'">≈ 0 ₫</span>
+                    th:text="'≈ ' + ${#numbers.formatDecimal(loyaltyProfile.availablePointsValue, 1, 'POINT', 0, 'COMMA')} + ' ₫'">≈ 0 ₫</span>
             </div>
           </div>
 
@@ -189,7 +194,7 @@
         <div class="min-w-0">
           <div class="small text-muted">Tổng chi tiêu</div>
           <div class="h6 fw-bold mb-0 shop-num text-truncate"
-               th:text="${orderTotalSpent != null ? #numbers.formatDecimal(orderTotalSpent, 1, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">0 ₫</div>
+               th:text="${orderTotalSpent != null ? #numbers.formatDecimal(orderTotalSpent, 1, 'POINT', 0, 'COMMA') + ' ₫' : '0 ₫'}">0 ₫</div>
         </div>
       </div>
     </div>
@@ -222,8 +227,10 @@
              th:each="o : ${orders}"
              th:with="isPaid=${o.paymentStatus == 'PAID'},
                       isCancelled=${o.status == 'CANCELLED'},
-                      stepIdx=${o.status == 'COMPLETED' ? 4 : (o.status == 'SHIPPING' ? 3 : (o.status == 'APPROVED' ? 2 : 1))},
-                      earnedPts=${(!isCancelled and (o.status == 'COMPLETED' or isPaid) and o.totalAmount != null) ? (o.totalAmount.longValue() / 100000) : 0}"
+                      isCompleted=${o.status == 'COMPLETED'},
+                      stepIdx=${isCompleted ? 4 : (o.status == 'SHIPPING' ? 3 : (o.status == 'APPROVED' ? 2 : 1))},
+                      earnedPts=${(isCompleted and o.totalAmount != null) ? (o.totalAmount.longValue() / 100000) : 0},
+                      pendingPts=${(!isCancelled and !isCompleted and o.totalAmount != null) ? (o.totalAmount.longValue() / 100000) : 0}"
              th:attr="data-order-status=${o.status}, data-order-search=${o.orderCode + ' ' + o.receiverName + ' ' + o.paymentMethodLabel}">
 
       <!-- Zone 1: Card Top Header -->
@@ -247,6 +254,8 @@
         <div class="d-flex flex-wrap align-items-center gap-2">
           <span class="shop-ocard-vip-pts shop-num" th:if="${earnedPts > 0}"
                 th:text="'★ +' + ${earnedPts} + ' điểm VIP'">★ +250 điểm VIP</span>
+          <span class="shop-badge shop-badge-neutral shop-num" th:if="${earnedPts == 0 and pendingPts > 0}"
+                th:text="'⏳ +' + ${pendingPts} + ' điểm khi hoàn thành'">⏳ +250 điểm khi hoàn thành</span>
           <span class="shop-badge"
                 th:classappend="${o.status == 'COMPLETED'} ? 'shop-badge-success' : (${isCancelled} ? 'shop-badge-danger' : (${o.status == 'PENDING'} ? 'shop-badge-pending' : 'shop-badge-info'))"
                 th:text="${o.statusLabel}">Đang giao hàng</span>
@@ -295,9 +304,9 @@
 
             <div class="text-end flex-shrink-0 ms-2">
               <div class="shop-ocard-line-total shop-num"
-                   th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">26,990,000 ₫</div>
+                   th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">26,990,000 ₫</div>
               <div class="small text-muted shop-num"
-                   th:text="${it.qty} + ' × ' + ${#numbers.formatDecimal(it.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">1 × 26,990,000 ₫</div>
+                   th:text="${it.qty} + ' × ' + ${#numbers.formatDecimal(it.unitPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">1 × 26,990,000 ₫</div>
             </div>
           </div>
         </div>
@@ -381,14 +390,14 @@
                th:if="${o.discountAmount != null and o.discountAmount.signum() > 0}">
             <span class="small text-muted text-decoration-line-through shop-num"
                   th:if="${o.subtotal != null}"
-                  th:text="${#numbers.formatDecimal(o.subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">26,990,000 ₫</span>
+                  th:text="${#numbers.formatDecimal(o.subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">26,990,000 ₫</span>
             <span class="shop-ocard-save-pill shop-num"
-                  th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(o.discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">Tiết kiệm 2,000,000 ₫</span>
+                  th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(o.discountAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">Tiết kiệm 2,000,000 ₫</span>
           </div>
           <div class="d-flex flex-wrap align-items-baseline gap-2">
             <span class="small text-muted fw-medium">Tổng thanh toán</span>
             <span class="shop-ocard-grand-total shop-num"
-                  th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">24,990,000 ₫</span>
+                  th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">24,990,000 ₫</span>
           </div>
         </div>
 

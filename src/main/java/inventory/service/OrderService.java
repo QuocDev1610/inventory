@@ -98,6 +98,8 @@ public class OrderService {
         public BigDecimal completedRevenue = BigDecimal.ZERO;
     }
 
+    public static final BigDecimal INSTALLMENT_MIN_AMOUNT = new BigDecimal("3000000");
+
     public SalesOrder placeOrder(int customerId,
                                  List<ShopCartItem> cartItems,
                                  String receiverName,
@@ -107,7 +109,7 @@ public class OrderService {
                                  String paymentMethod,
                                  String voucherCode) {
         return placeOrder(customerId, cartItems, receiverName, receiverPhone,
-                shippingAddress, note, paymentMethod, voucherCode, false);
+                shippingAddress, note, paymentMethod, voucherCode, false, null);
     }
 
     public SalesOrder placeOrder(int customerId,
@@ -119,6 +121,20 @@ public class OrderService {
                                  String paymentMethod,
                                  String voucherCode,
                                  boolean useRewardPoints) {
+        return placeOrder(customerId, cartItems, receiverName, receiverPhone,
+                shippingAddress, note, paymentMethod, voucherCode, useRewardPoints, null);
+    }
+
+    public SalesOrder placeOrder(int customerId,
+                                 List<ShopCartItem> cartItems,
+                                 String receiverName,
+                                 String receiverPhone,
+                                 String shippingAddress,
+                                 String note,
+                                 String paymentMethod,
+                                 String voucherCode,
+                                 boolean useRewardPoints,
+                                 Integer installmentMonths) {
         if (cartItems == null || cartItems.isEmpty()) {
             throw new IllegalArgumentException("Giỏ hàng đang trống, vui lòng chọn sản phẩm trước khi đặt hàng.");
         }
@@ -137,8 +153,14 @@ public class OrderService {
             throw new IllegalArgumentException("Tài khoản đặt hàng không hợp lệ.");
         }
 
-        String payMethod = constant.PAY_VIETQR.equalsIgnoreCase(paymentMethod)
-                ? constant.PAY_VIETQR : constant.PAY_COD;
+        String payMethod;
+        if (constant.PAY_VIETQR.equalsIgnoreCase(paymentMethod)) {
+            payMethod = constant.PAY_VIETQR;
+        } else if (constant.PAY_INSTALLMENT.equalsIgnoreCase(paymentMethod)) {
+            payMethod = constant.PAY_INSTALLMENT;
+        } else {
+            payMethod = constant.PAY_COD;
+        }
 
         Instant now = Instant.now();
         SalesOrder order = new SalesOrder();
@@ -237,13 +259,7 @@ public class OrderService {
                 }
             }
 
-            String displayName = product.getName();
-            if (sample != null && sample.hasVariant()) {
-                displayName = displayName + " (" + sample.getVariantLabel() + ")";
-                if (displayName.length() > 240) {
-                    displayName = displayName.substring(0, 240);
-                }
-            }
+            String displayName = buildCleanVariantDisplayName(product.getName(), sample);
 
             SalesOrderItem item = new SalesOrderItem();
             item.setProduct(product);
@@ -299,6 +315,19 @@ public class OrderService {
         BigDecimal totalMemberLoyaltyDiscount = memberDiscount.add(pointsDiscount);
         BigDecimal totalDiscount = discount.add(totalMemberLoyaltyDiscount).min(subtotal);
         BigDecimal total = subtotal.subtract(totalDiscount).max(BigDecimal.ZERO);
+
+        if (constant.PAY_INSTALLMENT.equals(payMethod)) {
+            if (total.compareTo(INSTALLMENT_MIN_AMOUNT) < 0) {
+                throw new IllegalArgumentException("Phương thức Trả góp 0% chỉ áp dụng cho đơn hàng từ 3.000.000 ₫ trở lên.");
+            }
+            int months = (installmentMonths != null && (installmentMonths == 3 || installmentMonths == 6 || installmentMonths == 12))
+                    ? installmentMonths : 6;
+            BigDecimal monthly = total.divide(BigDecimal.valueOf(months), 0, java.math.RoundingMode.HALF_UP);
+            if (loyaltyNote.length() > 0) loyaltyNote.append(" ");
+            loyaltyNote.append("[Trả góp 0% · ").append(months).append(" tháng (~")
+                    .append(String.format(Locale.forLanguageTag("vi-VN"), "%,d", monthly.longValue()).replace(',', '.'))
+                    .append(" ₫/tháng)]");
+        }
 
         if (loyaltyNote.length() > 0) {
             String baseNote = order.getNote() != null ? order.getNote().trim() : "";
@@ -600,6 +629,70 @@ public class OrderService {
         info.put("amount", String.valueOf(amount));
         info.put("qrUrl", qrUrl);
         return info;
+    }
+
+    /**
+     * Tránh lặp lại phiên bản bộ nhớ/màu sắc nếu tên sản phẩm gốc đã chứa sẵn (vd: "iPhone 16 128GB Xanh Lưu Ly").
+     */
+    public static String buildCleanVariantDisplayName(String baseName, ShopCartItem sample) {
+        String safeBase = baseName != null ? baseName.trim() : "Sản phẩm";
+        if (sample == null || !sample.hasVariant()) {
+            return safeBase.length() > 240 ? safeBase.substring(0, 240) : safeBase;
+        }
+        String lowerBase = safeBase.toLowerCase(Locale.ROOT);
+        List<String> extraParts = new ArrayList<>();
+        String storage = sample.getSelectedStorage() != null ? sample.getSelectedStorage().trim() : "";
+        String color = sample.getSelectedColor() != null ? sample.getSelectedColor().trim() : "";
+        if (!storage.isEmpty() && !lowerBase.contains(storage.toLowerCase(Locale.ROOT))) {
+            extraParts.add(storage);
+        }
+        if (!color.isEmpty() && !lowerBase.contains(color.toLowerCase(Locale.ROOT))) {
+            extraParts.add(color);
+        }
+        if (extraParts.isEmpty()) {
+            return safeBase.length() > 240 ? safeBase.substring(0, 240) : safeBase;
+        }
+        String displayName = safeBase + " (" + String.join(" · ", extraParts) + ")";
+        return displayName.length() > 240 ? displayName.substring(0, 240) : displayName;
+    }
+
+    /**
+     * Xác nhận thanh toán tự động từ Webhook ngân hàng (SePay / Casso / PayOS) khi số tiền khớp đơn hàng.
+     */
+    public SalesOrder confirmOrderPaymentByWebhook(String orderCode, BigDecimal paidAmount, String transactionRef) {
+        if (orderCode == null || orderCode.isBlank()) {
+            throw new IllegalArgumentException("Thiếu mã đơn hàng trong dữ liệu webhook.");
+        }
+        SalesOrder order = salesOrderDAO.findByOrderCode(orderCode.trim().toUpperCase(Locale.ROOT));
+        if (order == null || !Integer.valueOf(1).equals(order.getActiveFlag())) {
+            throw new IllegalArgumentException("Không tìm thấy đơn hàng " + orderCode + ".");
+        }
+        if (constant.ORDER_CANCELLED.equals(order.getStatus())) {
+            throw new IllegalStateException("Đơn hàng " + order.getOrderCode() + " đã hủy.");
+        }
+        if (constant.PAY_PAID.equals(order.getPaymentStatus())) {
+            initializeOrder(order);
+            return order;
+        }
+        BigDecimal required = order.getTotalAmount() != null ? order.getTotalAmount() : BigDecimal.ZERO;
+        if (paidAmount == null || paidAmount.compareTo(required) < 0) {
+            throw new IllegalArgumentException("Số tiền chuyển khoản chưa đủ theo tổng đơn hàng.");
+        }
+        order.setPaymentStatus(constant.PAY_PAID);
+        order.setUpdateDate(Instant.now());
+        if (transactionRef != null && !transactionRef.isBlank()) {
+            String baseNote = order.getNote() != null ? order.getNote().trim() : "";
+            String refTag = "[Auto-VietQR #" + transactionRef.trim() + "]";
+            if (!baseNote.contains(refTag)) {
+                String merged = baseNote.isEmpty() ? refTag : baseNote + " · " + refTag;
+                order.setNote(merged.length() > 500 ? merged.substring(0, 500) : merged);
+            }
+        }
+        salesOrderDAO.update(order);
+        initializeOrder(order);
+        log.info("Auto-confirmed VietQR payment via webhook orderCode={} amount={} ref={}",
+                order.getOrderCode(), paidAmount, transactionRef);
+        return order;
     }
 
     private void initializeOrder(SalesOrder order) {

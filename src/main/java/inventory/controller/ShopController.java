@@ -137,6 +137,8 @@ public class ShopController {
         m.put("secondaryImgUrl", v.getSecondaryImgUrl());
         m.put("images", v.getAllImages());
         m.put("sellPrice", v.getSellPrice());
+        m.put("installmentEligible", v.isInstallmentEligible());
+        m.put("likeNew", v.isLikeNewProduct());
         m.put("flashSaleEnabled", v.isFlashSaleEnabled());
         m.put("hasFlashDiscount", v.isHasFlashDiscount());
         m.put("flashSaleDisplayPrice", v.getFlashSaleDisplayPrice());

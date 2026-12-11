@@ -671,8 +671,8 @@
                 </td>
                 <td class="center">Cái</td>
                 <td class="center" style="font-weight:700;" th:text="${line.qty}">1</td>
-                <td class="num" th:text="${#numbers.formatDecimal(line.unitPriceBeforeVat, 1, 'COMMA', 0, 'POINT')}">28,172,727</td>
-                <td class="num" style="font-weight:700;" th:text="${#numbers.formatDecimal(line.lineTotalBeforeVat, 1, 'COMMA', 0, 'POINT')}">28,172,727</td>
+                <td class="num" th:text="${#numbers.formatDecimal(line.unitPriceBeforeVat, 1, 'POINT', 0, 'COMMA')}">28,172,727</td>
+                <td class="num" style="font-weight:700;" th:text="${#numbers.formatDecimal(line.lineTotalBeforeVat, 1, 'POINT', 0, 'COMMA')}">28,172,727</td>
               </tr>
             </tbody>
           </table>
@@ -681,19 +681,19 @@
           <table class="vat-summary">
             <tr>
               <td class="lbl">Cộng tiền hàng (chưa có thuế GTGT)</td>
-              <td class="val" th:text="${#numbers.formatDecimal(doc.subtotalBeforeVat, 1, 'COMMA', 0, 'POINT')} + ' ₫'">52,709,091 ₫</td>
+              <td class="val" th:text="${#numbers.formatDecimal(doc.subtotalBeforeVat, 1, 'POINT', 0, 'COMMA')} + ' ₫'">52,709,091 ₫</td>
             </tr>
             <tr th:if="${doc.discountAmount.signum() > 0}">
               <td class="lbl">Chiết khấu thương mại / Mã ưu đãi <span class="mono" th:if="${doc.order.voucherCode != null}" th:text="'(' + ${doc.order.voucherCode} + ')'"></span> (chưa VAT)</td>
-              <td class="val" style="color:#059669;" th:text="'-' + ${#numbers.formatDecimal(doc.discountBeforeVat, 1, 'COMMA', 0, 'POINT')} + ' ₫'">-454,545 ₫</td>
+              <td class="val" style="color:#059669;" th:text="'-' + ${#numbers.formatDecimal(doc.discountBeforeVat, 1, 'POINT', 0, 'COMMA')} + ' ₫'">-454,545 ₫</td>
             </tr>
             <tr>
               <td class="lbl">Thuế suất GTGT: <strong>10%</strong> &mdash; Tiền thuế GTGT</td>
-              <td class="val" th:text="${#numbers.formatDecimal(doc.vatAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">5,225,455 ₫</td>
+              <td class="val" th:text="${#numbers.formatDecimal(doc.vatAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">5,225,455 ₫</td>
             </tr>
             <tr class="grand">
               <td class="lbl" style="background:transparent;color:#0b2545;">TỔNG CỘNG TIỀN THANH TOÁN (ĐÃ GỒM VAT 10%)</td>
-              <td class="val" th:text="${#numbers.formatDecimal(doc.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">57,480,000 ₫</td>
+              <td class="val" th:text="${#numbers.formatDecimal(doc.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">57,480,000 ₫</td>
             </tr>
           </table>
 

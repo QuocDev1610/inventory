@@ -40,6 +40,7 @@
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h2 class="h6 fw-bold mb-0">1. Thông tin người nhận hàng</h2>
             <button type="button" class="shop-sample-chip js-fill-checkout-sample"
+                    th:if="${demoMode == null or demoMode}"
                     data-phone="0909123456"
                     data-address="141 Chiến Thắng, Tân Triều, Thanh Trì, Hà Nội"
                     data-note="Giao giờ hành chính, hỗ trợ kiểm tra nguyên seal khi nhận máy.">
@@ -135,15 +136,61 @@
                      th:checked="${paymentMethod == 'VIETQR'}" />
               <div>
                 <div class="fw-semibold">Chuyển khoản nhanh qua mã VietQR <span class="shop-badge shop-badge-info ms-1">Khuyên dùng</span></div>
-                <div class="small text-muted">Hệ thống tự động sinh mã QR đúng số tiền và mã đơn hàng ngay sau khi đặt, hỗ trợ mọi ứng dụng ngân hàng 24/7.</div>
+                <div class="small text-muted">Hệ thống tự động sinh mã QR đúng số tiền và mã đơn hàng ngay sau khi đặt, đối soát 24/7.</div>
               </div>
             </label>
+
+            <label class="shop-pay-option" id="payOptionInstallment"
+                   th:classappend="${installmentEligible != null and !installmentEligible} ? 'opacity-75' : ''">
+              <input type="radio" id="radioPayInstallment" name="paymentMethod" value="INSTALLMENT" class="form-check-input mt-1"
+                     th:disabled="${installmentEligible != null and !installmentEligible}"
+                     th:checked="${paymentMethod == 'INSTALLMENT' and (installmentEligible == null or installmentEligible)}" />
+              <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="fw-semibold">Trả góp 0% lãi suất (Thẻ tín dụng / Duyệt online)</span>
+                  <span class="shop-badge shop-badge-success" th:if="${installmentEligible == null or installmentEligible}">0% lãi suất</span>
+                  <span class="shop-badge shop-badge-neutral" th:if="${installmentEligible != null and !installmentEligible}">Đơn từ 3.000.000 ₫</span>
+                </div>
+                <div class="small text-muted" th:if="${installmentEligible == null or installmentEligible}">
+                  Chia nhỏ thanh toán kỳ hạn 3 / 6 / 12 tháng, 0₫ phí chuyển đổi, giao máy nguyên seal ngay.
+                </div>
+                <div class="small text-muted" th:if="${installmentEligible != null and !installmentEligible}">
+                  Phương thức Trả góp 0% áp dụng cho đơn hàng có tổng thanh toán từ 3.000.000 ₫ trở lên.
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <div id="checkoutInstallmentBox" class="shop-qr-box mt-3 d-none"
+               th:attr="data-order-total=${finalTotal != null ? finalTotal.longValue() : subtotal.longValue()}">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <div class="fw-semibold small text-primary">Chọn kỳ hạn Trả góp 0%</div>
+              <div class="shop-term-pills" role="group" aria-label="Chọn kỳ hạn trả góp">
+                <label class="shop-term-pill js-co-inst-term" style="cursor:pointer;">
+                  <input type="radio" name="installmentMonths" value="3" class="d-none" th:checked="${installmentMonths == 3}" />
+                  3 tháng
+                </label>
+                <label class="shop-term-pill js-co-inst-term is-active" style="cursor:pointer;">
+                  <input type="radio" name="installmentMonths" value="6" class="d-none" th:checked="${installmentMonths == null or installmentMonths == 6}" />
+                  6 tháng
+                </label>
+                <label class="shop-term-pill js-co-inst-term" style="cursor:pointer;">
+                  <input type="radio" name="installmentMonths" value="12" class="d-none" th:checked="${installmentMonths == 12}" />
+                  12 tháng
+                </label>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+              <span class="text-secondary">Góp mỗi tháng (0% lãi suất):</span>
+              <strong id="checkoutInstallmentMonthly" class="text-primary fs-6 shop-num"
+                      th:text="${#numbers.formatDecimal((finalTotal != null ? finalTotal : subtotal) / 6, 1, 'POINT', 0, 'COMMA')} + ' ₫ / tháng'">0 ₫ / tháng</strong>
+            </div>
           </div>
 
           <div id="checkoutQrPreview" class="shop-qr-box mt-3 d-none">
             <div class="fw-semibold small text-primary mb-1">Hướng dẫn thanh toán VietQR</div>
             <div class="small text-secondary">
-              Ngay khi bấm <strong>Xác nhận đặt hàng</strong>, mã VietQR kèm số tài khoản, số tiền chính xác và nội dung chuyển khoản sẽ hiển thị để bạn quét trực tiếp và xác nhận.
+              Ngay khi bấm <strong>Xác nhận đặt hàng</strong>, mã VietQR kèm đồng hồ giữ suất 15 phút, số tiền chính xác và nội dung chuyển khoản sẽ hiển thị để bạn quét trực tiếp và tự động đối soát.
             </div>
           </div>
         </div>
@@ -177,12 +224,12 @@
                     </span>
                   </div>
                   <div class="text-muted shop-num">SL: <span th:text="${ci.qty}">1</span> &times;
-                    <span th:text="${#numbers.formatDecimal(ci.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                    <span th:text="${#numbers.formatDecimal(ci.unitPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
                   </div>
                 </div>
               </div>
               <div class="fw-semibold text-dark shop-num text-nowrap ms-2"
-                   th:text="${#numbers.formatDecimal(ci.lineTotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+                   th:text="${#numbers.formatDecimal(ci.lineTotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
             </div>
           </div>
 
@@ -245,7 +292,7 @@
                       th:attr="data-voucher-code=${v.code}">
                 <div class="shop-vticket-stub">
                   <span class="shop-vticket-off shop-num"
-                        th:text="${isPct} ? ('-' + ${#numbers.formatDecimal(v.discountValue, 1, 'COMMA', 0, 'POINT')} + '%') : (${v.discountValue != null and v.discountValue.longValue() >= 1000} ? ('-' + ${#numbers.formatInteger(v.discountValue.longValue() / 1000, 1, 'COMMA')} + 'K') : ('-' + ${v.discountValue} + '₫'))">-10%</span>
+                        th:text="${isPct} ? ('-' + ${#numbers.formatDecimal(v.discountValue, 1, 'POINT', 0, 'COMMA')} + '%') : (${v.discountValue != null and v.discountValue.longValue() >= 1000} ? ('-' + ${#numbers.formatInteger(v.discountValue.longValue() / 1000, 1, 'POINT')} + 'K') : ('-' + ${v.discountValue} + '₫'))">-10%</span>
                   <span class="shop-vticket-tag" th:text="${isShip ? 'FREESHIP' : (isPct ? 'GIẢM %' : 'VOUCHER')}">VOUCHER</span>
                 </div>
                 <div class="shop-vticket-body">
@@ -253,17 +300,17 @@
                     <span class="shop-vticket-code shop-mono" th:text="${v.code}">APPLE10</span>
                     <span class="shop-vticket-cap shop-num"
                           th:if="${isPct and v.maxDiscount != null and v.maxDiscount.longValue() >= 1000000}"
-                          th:text="'Tối đa ' + ${#numbers.formatInteger(v.maxDiscount.longValue() / 1000000, 1, 'COMMA')} + 'Tr'">Tối đa 2Tr</span>
+                          th:text="'Tối đa ' + ${#numbers.formatInteger(v.maxDiscount.longValue() / 1000000, 1, 'POINT')} + 'Tr'">Tối đa 2Tr</span>
                   </div>
                   <div class="shop-vticket-desc" th:text="${v.name != null and !#strings.isEmpty(v.name) ? v.name : 'Ưu đãi chính hãng Apple VN/A'}">
                     Giảm giá trực tiếp trên đơn hàng
                   </div>
                   <div class="shop-vticket-foot">
                     <span class="shop-vticket-min shop-num"
-                          th:text="${minLong >= 1000000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000000, 1, 'COMMA')} + 'Tr') : (${minLong >= 1000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000, 1, 'COMMA')} + 'K') : 'Mọi đơn hàng')">Đơn từ 5Tr</span>
+                          th:text="${minLong >= 1000000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000000, 1, 'POINT')} + 'Tr') : (${minLong >= 1000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000, 1, 'POINT')} + 'K') : 'Mọi đơn hàng')">Đơn từ 5Tr</span>
                     <span class="shop-vticket-action js-vmini-status"
                           th:classappend="${isApplied} ? 'is-used' : (${eligible} ? 'is-ready' : 'is-lock')"
-                          th:text="${isApplied} ? '✓ Đang dùng' : (${eligible} ? 'Dùng mã' : 'Thêm ' + ${#numbers.formatInteger(minLong - subLong, 1, 'COMMA')} + '₫')">Dùng mã</span>
+                          th:text="${isApplied} ? '✓ Đang dùng' : (${eligible} ? 'Dùng mã' : 'Thêm ' + ${#numbers.formatInteger(minLong - subLong, 1, 'POINT')} + '₫')">Dùng mã</span>
                   </div>
                 </div>
               </button>
@@ -284,7 +331,7 @@
                     th:classappend="' is-' + ${loyaltyProfile.tierKey}"
                     th:text="${loyaltyProfile.tierIcon} + ' ' + ${loyaltyProfile.tierName}">⭐ Thành viên Mới</span>
               <span class="small fw-semibold text-primary shop-num"
-                    th:text="${loyaltyProfile.availablePoints} + ' điểm (' + ${#numbers.formatDecimal(loyaltyProfile.availablePointsValue, 1, 'COMMA', 0, 'POINT')} + ' ₫)'">0 điểm</span>
+                    th:text="${loyaltyProfile.availablePoints} + ' điểm (' + ${#numbers.formatDecimal(loyaltyProfile.availablePointsValue, 1, 'POINT', 0, 'COMMA')} + ' ₫)'">0 điểm</span>
             </div>
             <div class="small text-muted mb-2" th:if="${loyaltyProfile.hasTierDiscount}">
               Tự động giảm thêm <strong class="text-success" th:text="${loyaltyProfile.discountPercent} + '%'">1%</strong> theo hạng thành viên trên đơn này.
@@ -302,30 +349,30 @@
                 </span>
               </span>
               <strong class="text-success shop-num"
-                      th:text="'-' + ${#numbers.formatDecimal(pointsPreview.discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">-0 ₫</strong>
+                      th:text="'-' + ${#numbers.formatDecimal(pointsPreview.discountAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">-0 ₫</strong>
             </label>
           </div>
 
           <div class="d-flex justify-content-between small mb-2">
             <span class="text-muted">Tạm tính</span>
-            <span class="fw-semibold shop-num" th:text="${#numbers.formatDecimal(subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+            <span class="fw-semibold shop-num" th:text="${#numbers.formatDecimal(subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
           </div>
           <div class="d-flex justify-content-between small mb-2" th:if="${flashSavings != null and flashSavings.signum() > 0}">
             <span class="text-muted">&#9889; Tiết kiệm Flash Sale</span>
             <span class="fw-semibold text-success shop-num"
-                  th:text="'-' + ${#numbers.formatDecimal(flashSavings, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                  th:text="'-' + ${#numbers.formatDecimal(flashSavings, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
           </div>
           <div class="d-flex justify-content-between small mb-2">
             <span class="text-muted">Giảm giá Voucher</span>
             <span id="summaryDiscountVal" class="fw-semibold text-success shop-num"
-                  th:text="${discountAmount != null and discountAmount.signum() > 0} ? '-' + ${#numbers.formatDecimal(discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫' : '0 ₫'">0 ₫</span>
+                  th:text="${discountAmount != null and discountAmount.signum() > 0} ? '-' + ${#numbers.formatDecimal(discountAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫' : '0 ₫'">0 ₫</span>
           </div>
           <div class="d-flex justify-content-between small mb-2"
                id="summaryMemberTierRow"
                th:if="${loyaltyProfile != null and loyaltyProfile.hasTierDiscount}">
             <span class="text-muted" th:text="'👑 Ưu đãi ' + ${loyaltyProfile.tierName} + ' (-' + ${loyaltyProfile.discountPercent} + '%)'">👑 Ưu đãi Thành viên</span>
             <span id="summaryMemberTierVal" class="fw-semibold text-success shop-num"
-                  th:text="${memberTierDiscount != null and memberTierDiscount.signum() > 0} ? '-' + ${#numbers.formatDecimal(memberTierDiscount, 1, 'COMMA', 0, 'POINT')} + ' ₫' : '0 ₫'">0 ₫</span>
+                  th:text="${memberTierDiscount != null and memberTierDiscount.signum() > 0} ? '-' + ${#numbers.formatDecimal(memberTierDiscount, 1, 'POINT', 0, 'COMMA')} + ' ₫' : '0 ₫'">0 ₫</span>
           </div>
           <div class="d-flex justify-content-between small mb-2 d-none" id="summaryPointsRow">
             <span class="text-muted">&#127873; Trừ điểm thưởng VIP</span>
@@ -343,13 +390,13 @@
                th:classappend="${totalSavings == null or totalSavings.signum() <= 0} ? 'd-none' : ''">
             <span>&#10003; Tổng tiết kiệm đơn này:</span>
             <strong id="summaryTotalSavingsVal" class="shop-num"
-                    th:text="${totalSavings != null ? #numbers.formatDecimal(totalSavings, 1, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">0 ₫</strong>
+                    th:text="${totalSavings != null ? #numbers.formatDecimal(totalSavings, 1, 'POINT', 0, 'COMMA') + ' ₫' : '0 ₫'}">0 ₫</strong>
           </div>
 
           <div class="d-flex justify-content-between align-items-center pt-3 border-top mb-4">
             <span class="fw-bold">Tổng thanh toán</span>
             <span id="summaryFinalVal" class="shop-price shop-price-accent shop-num"
-                  th:text="${#numbers.formatDecimal(finalTotal != null ? finalTotal : subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                  th:text="${#numbers.formatDecimal(finalTotal != null ? finalTotal : subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
           </div>
 
           <button type="submit" id="btnCheckoutSubmit" class="btn btn-primary w-100 py-2 fw-semibold">

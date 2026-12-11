@@ -121,7 +121,7 @@
               <div class="col-12 col-sm-6">
                 <span class="text-muted">Tổng giá trị:</span>
                 <strong class="text-primary shop-num ms-1"
-                        th:text="${lookupResult.order.totalAmount != null ? #numbers.formatDecimal(lookupResult.order.totalAmount, 1, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">26,990,000 ₫</strong>
+                        th:text="${lookupResult.order.totalAmount != null ? #numbers.formatDecimal(lookupResult.order.totalAmount, 1, 'POINT', 0, 'COMMA') + ' ₫' : '0 ₫'}">26,990,000 ₫</strong>
               </div>
               <div class="col-12 col-sm-6">
                 <span class="text-muted">Thanh toán:</span>
@@ -272,8 +272,9 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                   </span>
                   <div>
-                    <div class="text-muted">Trung tâm bảo hành ủy quyền</div>
-                    <strong class="text-dark">141 Chiến Thắng, Hà Nội &middot; Kiểm định &amp; phản hồi trong 24h</strong>
+                    <div class="text-muted">Hệ thống Showroom &amp; Trung tâm Bảo hành ủy quyền</div>
+                    <strong class="text-dark d-block">Hà Nội: 141 Chiến Thắng, Thanh Trì</strong>
+                    <span class="text-muted">TP.HCM: 68 Nguyễn Huệ, Quận 1 &middot; Đà Nẵng: 125 Nguyễn Văn Linh, Hải Châu</span>
                   </div>
                 </div>
               </div>

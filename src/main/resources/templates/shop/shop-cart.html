@@ -53,12 +53,12 @@
                     pct5=${sub >= 5000000 ? 100 : (sub * 100 / 5000000)},
                     pct10=${sub >= 10000000 ? 100 : (sub * 100 / 10000000)}">
         <div th:if="${sub < 5000000}">
-          Mua thêm <strong class="text-primary shop-num" th:text="${#numbers.formatInteger(5000000 - sub, 1, 'COMMA')} + ' ₫'">0 ₫</strong>
+          Mua thêm <strong class="text-primary shop-num" th:text="${#numbers.formatInteger(5000000 - sub, 1, 'POINT')} + ' ₫'">0 ₫</strong>
           để mở khóa mã <strong class="shop-mono">APPLE10</strong> (giảm 10% tối đa 2 triệu).
         </div>
         <div th:if="${sub >= 5000000 and sub < 10000000}">
           &#10003; Đã đủ điều kiện dùng <strong class="shop-mono text-success">APPLE10</strong>! Thêm
-          <strong class="text-primary shop-num" th:text="${#numbers.formatInteger(10000000 - sub, 1, 'COMMA')} + ' ₫'">0 ₫</strong>
+          <strong class="text-primary shop-num" th:text="${#numbers.formatInteger(10000000 - sub, 1, 'POINT')} + ' ₫'">0 ₫</strong>
           để mở khóa thêm mã <strong class="shop-mono">WELCOME500K</strong>.
         </div>
         <div class="text-success fw-semibold" th:if="${sub >= 10000000}">
@@ -111,7 +111,7 @@
                   </div>
                 </td>
                 <td class="text-end shop-num text-muted">
-                  <div th:text="${#numbers.formatDecimal(ci.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+                  <div th:text="${#numbers.formatDecimal(ci.unitPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
                   <span class="badge bg-danger mt-1" style="font-size:0.65rem;" th:if="${ci.flashHoldActive}">&#9889; Flash Sale</span>
                 </td>
                 <td class="text-center">
@@ -127,7 +127,7 @@
                   </form>
                 </td>
                 <td class="text-end fw-bold text-dark shop-num"
-                    th:text="${#numbers.formatDecimal(ci.lineTotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                    th:text="${#numbers.formatDecimal(ci.lineTotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
                 <td class="text-end">
                   <form th:action="@{/cart/remove}" method="post" class="d-inline">
                     <input type="hidden" name="productId" th:value="${ci.productId}" />
@@ -204,7 +204,7 @@
                     th:attr="data-voucher-code=${v.code}">
               <div class="shop-vticket-stub">
                 <span class="shop-vticket-off shop-num"
-                      th:text="${isPct} ? ('-' + ${#numbers.formatDecimal(v.discountValue, 1, 'COMMA', 0, 'POINT')} + '%') : (${v.discountValue != null and v.discountValue.longValue() >= 1000} ? ('-' + ${#numbers.formatInteger(v.discountValue.longValue() / 1000, 1, 'COMMA')} + 'K') : ('-' + ${v.discountValue} + '₫'))">-10%</span>
+                      th:text="${isPct} ? ('-' + ${#numbers.formatDecimal(v.discountValue, 1, 'POINT', 0, 'COMMA')} + '%') : (${v.discountValue != null and v.discountValue.longValue() >= 1000} ? ('-' + ${#numbers.formatInteger(v.discountValue.longValue() / 1000, 1, 'POINT')} + 'K') : ('-' + ${v.discountValue} + '₫'))">-10%</span>
                 <span class="shop-vticket-tag" th:text="${isShip ? 'FREESHIP' : (isPct ? 'GIẢM %' : 'VOUCHER')}">VOUCHER</span>
               </div>
               <div class="shop-vticket-body">
@@ -212,17 +212,17 @@
                   <span class="shop-vticket-code shop-mono" th:text="${v.code}">APPLE10</span>
                   <span class="shop-vticket-cap shop-num"
                         th:if="${isPct and v.maxDiscount != null and v.maxDiscount.longValue() >= 1000000}"
-                        th:text="'Tối đa ' + ${#numbers.formatInteger(v.maxDiscount.longValue() / 1000000, 1, 'COMMA')} + 'Tr'">Tối đa 2Tr</span>
+                        th:text="'Tối đa ' + ${#numbers.formatInteger(v.maxDiscount.longValue() / 1000000, 1, 'POINT')} + 'Tr'">Tối đa 2Tr</span>
                 </div>
                 <div class="shop-vticket-desc" th:text="${v.name != null and !#strings.isEmpty(v.name) ? v.name : 'Ưu đãi chính hãng Apple VN/A'}">
                   Giảm giá trực tiếp trên đơn hàng
                 </div>
                 <div class="shop-vticket-foot">
                   <span class="shop-vticket-min shop-num"
-                        th:text="${minLong >= 1000000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000000, 1, 'COMMA')} + 'Tr') : (${minLong >= 1000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000, 1, 'COMMA')} + 'K') : 'Mọi đơn hàng')">Đơn từ 5Tr</span>
+                        th:text="${minLong >= 1000000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000000, 1, 'POINT')} + 'Tr') : (${minLong >= 1000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000, 1, 'POINT')} + 'K') : 'Mọi đơn hàng')">Đơn từ 5Tr</span>
                   <span class="shop-vticket-action js-vmini-status"
                         th:classappend="${isApplied} ? 'is-used' : (${eligible} ? 'is-ready' : 'is-lock')"
-                        th:text="${isApplied} ? '✓ Đang dùng' : (${eligible} ? 'Dùng mã' : 'Thêm ' + ${#numbers.formatInteger(minLong - subLong, 1, 'COMMA')} + '₫')">Dùng mã</span>
+                        th:text="${isApplied} ? '✓ Đang dùng' : (${eligible} ? 'Dùng mã' : 'Thêm ' + ${#numbers.formatInteger(minLong - subLong, 1, 'POINT')} + '₫')">Dùng mã</span>
                 </div>
               </div>
             </button>
@@ -233,17 +233,17 @@
 
         <div class="d-flex justify-content-between small mb-2">
           <span class="text-muted">Tạm tính (<span class="shop-num" th:text="${cartCount}">0</span> sản phẩm)</span>
-          <span class="fw-semibold shop-num" th:text="${#numbers.formatDecimal(subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+          <span class="fw-semibold shop-num" th:text="${#numbers.formatDecimal(subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
         </div>
         <div class="d-flex justify-content-between small mb-2" th:if="${flashSavings != null and flashSavings.signum() > 0}">
           <span class="text-muted">&#9889; Tiết kiệm Flash Sale</span>
           <span class="fw-semibold text-success shop-num"
-                th:text="'-' + ${#numbers.formatDecimal(flashSavings, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                th:text="'-' + ${#numbers.formatDecimal(flashSavings, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
         </div>
         <div class="d-flex justify-content-between small mb-2">
           <span class="text-muted">Giảm giá Voucher</span>
           <span id="summaryDiscountVal" class="fw-semibold text-success shop-num"
-                th:text="${discountAmount != null and discountAmount.signum() > 0} ? '-' + ${#numbers.formatDecimal(discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫' : '0 ₫'">0 ₫</span>
+                th:text="${discountAmount != null and discountAmount.signum() > 0} ? '-' + ${#numbers.formatDecimal(discountAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫' : '0 ₫'">0 ₫</span>
         </div>
         <div class="d-flex justify-content-between small mb-3">
           <span class="text-muted">Phí vận chuyển</span>
@@ -256,18 +256,24 @@
              th:classappend="${totalSavings == null or totalSavings.signum() <= 0} ? 'd-none' : ''">
           <span>&#10003; Tổng tiết kiệm đơn này:</span>
           <strong id="summaryTotalSavingsVal" class="shop-num"
-                  th:text="${totalSavings != null ? #numbers.formatDecimal(totalSavings, 1, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">0 ₫</strong>
+                  th:text="${totalSavings != null ? #numbers.formatDecimal(totalSavings, 1, 'POINT', 0, 'COMMA') + ' ₫' : '0 ₫'}">0 ₫</strong>
         </div>
 
         <div class="pt-3 border-top mb-4">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <span class="fw-bold">Tổng thanh toán</span>
             <span id="summaryFinalVal" class="shop-price shop-price-accent shop-num"
-                  th:text="${#numbers.formatDecimal(finalTotal != null ? finalTotal : subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                  th:text="${#numbers.formatDecimal(finalTotal != null ? finalTotal : subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
           </div>
           <div class="text-end small text-muted shop-num"
-               th:with="tot=${finalTotal != null ? finalTotal : subtotal}">
-            Hoặc trả góp 0% chỉ từ <strong id="summaryMonthlyVal" class="text-dark" th:text="${#numbers.formatDecimal(tot / 12, 1, 'COMMA', 0, 'POINT')} + ' ₫/tháng'">0 ₫/tháng</strong>
+               th:with="tot=${finalTotal != null ? finalTotal : subtotal}"
+               th:if="${tot != null and tot.longValue() >= 3000000}">
+            Hoặc trả góp 0% chỉ từ <strong id="summaryMonthlyVal" class="text-dark" th:text="${#numbers.formatDecimal(tot / 12, 1, 'POINT', 0, 'COMMA')} + ' ₫/tháng'">0 ₫/tháng</strong>
+          </div>
+          <div class="text-end small text-muted"
+               th:with="tot=${finalTotal != null ? finalTotal : subtotal}"
+               th:if="${tot == null or tot.longValue() < 3000000}">
+            Trả góp 0% áp dụng cho đơn từ 3.000.000 ₫
           </div>
         </div>
 
