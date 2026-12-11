@@ -1,9 +1,11 @@
 package inventory.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import inventory.controller.CartController;
 import inventory.dao.*;
 import inventory.dao.entity.*;
 import inventory.model.ShopCartItem;
+import inventory.model.ShopProductView;
 import inventory.security.FilterSystem;
 import inventory.utils.constant;
 import org.junit.jupiter.api.Test;
@@ -17,7 +19,10 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -877,5 +882,82 @@ class EcommerceOrderFlowTest {
         ServiceTicketService.WarrantyItemRecord expired = new ServiceTicketService.WarrantyItemRecord(
                 10, "IP16PM", "iPhone 16 Pro Max", 1, 12, start, expiry, 0, false);
         assertEquals(0, expired.getRemainingPercent());
+    }
+
+    @Test
+    void userCartPersistsAcrossLogoutAndReLoginAndMergesGuestCart() {
+        ShopCatalogService catalogService = mock(ShopCatalogService.class);
+        VoucherService voucherService = mock(VoucherService.class);
+        productInfoDA0 productDAO = mock(productInfoDA0.class);
+        UserCartItemDAO userCartItemDAO = mock(UserCartItemDAO.class);
+
+        List<UserCartItem> inMemoryDb = new ArrayList<>();
+        when(userCartItemDAO.findByUserId(42)).thenAnswer(inv -> new ArrayList<>(inMemoryDb));
+        doAnswer(inv -> { inMemoryDb.clear(); return null; }).when(userCartItemDAO).deleteByUserId(42);
+        doAnswer(inv -> { inMemoryDb.add(inv.getArgument(0)); return null; }).when(userCartItemDAO).save(any(UserCartItem.class));
+
+        ProductInfo p1 = new ProductInfo();
+        p1.setId(101);
+        p1.setCode("IP16PM-256-DT");
+        p1.setName("iPhone 16 Pro Max 256GB Titan Sa Mạc");
+        p1.setImgUrl("/assets/img/products/iphone-16-pro-max-1.jpg");
+        p1.setSellPrice(new BigDecimal("32990000"));
+        p1.setWarrantyMonths(12);
+        p1.setActiveFlag(1);
+        p1.setFlashSaleActive(1);
+        p1.setFlashSalePrice(new BigDecimal("30990000"));
+        p1.setFlashSaleQty(3);
+        p1.setFlashSaleSold(0);
+
+        ProductInfo p2 = new ProductInfo();
+        p2.setId(202);
+        p2.setCode("CHG-20W-USBC");
+        p2.setName("Củ sạc nhanh Apple USB-C 20W");
+        p2.setImgUrl("/assets/img/products/apple-charger-20w-1.jpg");
+        p2.setSellPrice(new BigDecimal("490000"));
+        p2.setWarrantyMonths(6);
+        p2.setActiveFlag(1);
+
+        when(productDAO.findById(ProductInfo.class, 101)).thenReturn(p1);
+        when(catalogService.getProductView(101)).thenAnswer(inv -> new ShopProductView(p1, "iPhone", 1, p1.getSellPrice(), 10, 12, 5.0, 2));
+        when(catalogService.getProductView(202)).thenAnswer(inv -> new ShopProductView(p2, "Phụ kiện", 4, p2.getSellPrice(), 20, 6, 5.0, 1));
+
+        FlashSaleService flashSaleService = new FlashSaleService(productDAO, catalogService);
+        UserCartService userCartService = new UserCartService(userCartItemDAO);
+        CartController cartController = new CartController(catalogService, voucherService, flashSaleService, userCartService);
+
+        User customer = new User();
+        customer.setId(42);
+        customer.setUserName("customer");
+
+        // 1. Logged-in session adds Flash Sale item + applies voucher
+        org.springframework.mock.web.MockHttpSession session1 = new org.springframework.mock.web.MockHttpSession();
+        session1.setAttribute(constant.userInf, customer);
+        cartController.apiBuyFlashSale(Map.of("productId", 101, "qty", 1), session1);
+        session1.setAttribute(constant.APPLIED_VOUCHER_SESSION, "WELCOME500K");
+        assertEquals(1, p1.getEffectiveFlashSaleSold());
+
+        // 2. Logout saves cart to DB AND releases temporary 15m Flash Sale hold
+        cartController.saveAndReleaseHoldsOnLogout(session1);
+        session1.invalidate();
+        assertEquals(1, inMemoryDb.size());
+        assertEquals("WELCOME500K", inMemoryDb.get(0).getAppliedVoucherCode());
+        assertEquals(0, p1.getEffectiveFlashSaleSold());
+
+        // 3. Re-login with a brand-new session + a guest item (p2) -> merges cleanly!
+        Map<Integer, ShopCartItem> guestCart = new LinkedHashMap<>();
+        guestCart.put(202, new ShopCartItem(202, p2.getCode(), p2.getName(), p2.getImgUrl(), p2.getSellPrice(), 1, 20, 6));
+        org.springframework.mock.web.MockHttpSession session2 = new org.springframework.mock.web.MockHttpSession();
+        session2.setAttribute(constant.userInf, customer);
+        cartController.hydrateUserCartOnLogin(session2, customer, guestCart, null);
+
+        List<ShopCartItem> restored = cartController.refreshCartItems(session2);
+        assertEquals(2, restored.size());
+        assertEquals("WELCOME500K", cartController.getSessionVoucherCode(session2));
+
+        // 4. Clearing after placing order wipes both session and DB
+        cartController.clearUserCartAfterOrder(session2, 42);
+        assertTrue(inMemoryDb.isEmpty());
+        assertTrue(cartController.refreshCartItems(session2).isEmpty());
     }
 }

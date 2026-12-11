@@ -181,15 +181,25 @@ public class OrderService {
                 // Suất giữ 15 phút đã hết hạn trước khi bấm đặt đơn
                 sample.clearFlashHold();
             }
-            BigDecimal effectiveBase = (!activeFlashHold && product.isFlashSaleEnabled() && !product.isFlashSaleSoldOut())
-                    ? product.resolveEffectiveFlashPrice(baseUnitPrice)
-                    : baseUnitPrice;
-            BigDecimal delta = (sample != null) ? sample.getVariantPriceDelta() : BigDecimal.ZERO;
-            if (delta.compareTo(new BigDecimal("-15000000")) < 0 || delta.compareTo(new BigDecimal("25000000")) > 0) {
-                delta = BigDecimal.ZERO;
+
+            BigDecimal rawDelta = (sample != null && sample.getVariantPriceDelta() != null)
+                    ? sample.getVariantPriceDelta() : BigDecimal.ZERO;
+            BigDecimal unitPrice;
+            boolean consumeNormalFlash = false;
+            if (activeFlashHold) {
+                // Dùng chính xác giá Flash Sale từ server (chống lệch giá hoặc giả mạo delta âm)
+                unitPrice = product.resolveEffectiveFlashPrice(baseUnitPrice).max(new BigDecimal("100000"));
+            } else {
+                // Luồng thường: chỉ cho phép phụ trội dương khi chọn phiên bản bộ nhớ cao hơn (không cho delta âm cũ)
+                BigDecimal safeUpgradeDelta = (rawDelta.signum() > 0 && rawDelta.compareTo(new BigDecimal("25000000")) <= 0)
+                        ? rawDelta : BigDecimal.ZERO;
+                if (safeUpgradeDelta.signum() == 0 && product.isFlashSaleEnabled() && !product.isFlashSaleSoldOut()) {
+                    unitPrice = product.resolveEffectiveFlashPrice(baseUnitPrice).max(new BigDecimal("100000"));
+                    consumeNormalFlash = true;
+                } else {
+                    unitPrice = baseUnitPrice.add(safeUpgradeDelta).max(new BigDecimal("100000"));
+                }
             }
-            BigDecimal unitPrice = (activeFlashHold ? baseUnitPrice.add(delta) : effectiveBase.add(delta))
-                    .max(new BigDecimal("100000"));
             BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(qty));
             subtotal = subtotal.add(lineTotal);
 
@@ -198,7 +208,7 @@ public class OrderService {
                 for (String token : sample.getFlashHoldTokens()) {
                     flashSaleService.confirmHold(token);
                 }
-            } else if (!activeFlashHold && product.isFlashSaleEnabled() && !product.isFlashSaleSoldOut()) {
+            } else if (consumeNormalFlash) {
                 int rem = product.getFlashSaleRemaining();
                 int consume = Math.min(qty, rem);
                 if (consume > 0) {
@@ -420,6 +430,19 @@ public class OrderService {
 
         if (order.getVoucherCode() != null && !order.getVoucherCode().isBlank()) {
             voucherService.decrementUsageByCode(order.getVoucherCode());
+        }
+
+        // Hoàn lại suất Flash Sale đã tiêu thụ nếu đơn hủy có sản phẩm mua ở giá Flash Sale
+        if (flashSaleService != null && order.getItems() != null) {
+            for (SalesOrderItem item : order.getItems()) {
+                ProductInfo prod = item.getProduct();
+                if (prod != null && prod.isFlashSaleEnabled() && prod.getEffectiveFlashSaleSold() > 0) {
+                    BigDecimal sellPrice = prod.resolveSellPrice(BigDecimal.ZERO);
+                    if (item.getUnitPrice() != null && sellPrice.signum() > 0 && item.getUnitPrice().compareTo(sellPrice) < 0) {
+                        flashSaleService.releaseFlashSaleUnits(prod, item.getQty());
+                    }
+                }
+            }
         }
 
         order.setStatus(constant.ORDER_CANCELLED);

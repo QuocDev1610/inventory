@@ -138,8 +138,7 @@ public class CustomerOrderController {
                     paymentMethod,
                     voucherCode
             );
-            session.removeAttribute(constant.CART_SESSION);
-            session.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
+            cartController.clearUserCartAfterOrder(session, currentUser.getId());
             session.setAttribute(constant.MSG_SUCCESS, "Đặt hàng thành công! Mã đơn của bạn là " + created.getOrderCode());
             return "redirect:/shop/order-success/" + created.getOrderCode();
         } catch (IllegalArgumentException | IllegalStateException ex) {

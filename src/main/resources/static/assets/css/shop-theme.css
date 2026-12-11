@@ -7638,3 +7638,49 @@ html {
   font-weight: 600;
   color: #93c5fd;
 }
+
+/* 1-Click Reopen Edge Pills for Dismissed Side Promo Banners */
+.shop-side-reopen {
+  position: fixed;
+  top: 140px;
+  z-index: 980;
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.78rem;
+  border: none;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shop-side-reopen.is-left {
+  left: 0;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+  color: #fef3c7;
+  border: 1px solid rgba(254, 215, 170, 0.45);
+  border-left: none;
+}
+
+.shop-side-reopen.is-right {
+  right: 0;
+  border-radius: 999px 0 0 999px;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
+  border: 1px solid rgba(199, 210, 254, 0.45);
+  border-right: none;
+}
+
+.shop-side-reopen:hover {
+  transform: scale(1.05);
+  box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.48);
+}
+
+@media (min-width: 1520px) {
+  .shop-side-reopen.is-shown {
+    display: inline-flex;
+  }
+}

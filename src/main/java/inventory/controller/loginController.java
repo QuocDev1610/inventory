@@ -28,10 +28,19 @@ import java.util.*;
 public class loginController {
     private final UserService userService;
     private final loginValidator loginValidator;
+    private final CartController cartController;
 
-    public loginController(UserService userService, loginValidator loginValidator) {
+    @org.springframework.beans.factory.annotation.Autowired
+    public loginController(UserService userService,
+                           loginValidator loginValidator,
+                           @org.springframework.beans.factory.annotation.Autowired(required = false) CartController cartController) {
         this.userService = userService;
         this.loginValidator = loginValidator;
+        this.cartController = cartController;
+    }
+
+    public loginController(UserService userService, loginValidator loginValidator) {
+        this(userService, loginValidator, null);
     }
 
     @InitBinder
@@ -59,7 +68,7 @@ public class loginController {
         return "login";
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     @PostMapping("/login")
     public String processLogin(@Valid @ModelAttribute("user") User user,
                                BindingResult bindingResult,
@@ -149,17 +158,22 @@ public class loginController {
         }
 
         HttpSession newSession = request.getSession(true);
-        if (preservedCart != null) {
-            newSession.setAttribute(constant.CART_SESSION, preservedCart);
-        }
-        if (preservedVoucher != null) {
-            newSession.setAttribute(constant.APPLIED_VOUCHER_SESSION, preservedVoucher);
-        }
         newSession.setAttribute(constant.roleName, primaryRole);
         newSession.setAttribute(constant.MENU_SEASION, menuList);
         newSession.setAttribute(constant.ALLOWED_URLS, allowedUrls);
         newSession.setAttribute(constant.DENIED_URLS, deniedUrls);
         newSession.setAttribute(constant.userInf, userInDb);
+
+        if (cartController != null) {
+            cartController.hydrateUserCartOnLogin(newSession, userInDb, preservedCart, preservedVoucher);
+        } else {
+            if (preservedCart != null) {
+                newSession.setAttribute(constant.CART_SESSION, preservedCart);
+            }
+            if (preservedVoucher != null) {
+                newSession.setAttribute(constant.APPLIED_VOUCHER_SESSION, preservedVoucher);
+            }
+        }
 
         boolean isCustomer = primaryRole != null && constant.ROLE_CUSTOMER.equalsIgnoreCase(primaryRole.getRoleName());
         if (isCustomer) {
@@ -183,6 +197,9 @@ public class loginController {
     @GetMapping("/logout")
     public String logout(HttpSession session) {
         if (session != null) {
+            if (cartController != null) {
+                cartController.saveAndReleaseHoldsOnLogout(session);
+            }
             session.invalidate();
         }
         return "redirect:/shop";

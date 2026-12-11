@@ -1,10 +1,13 @@
 package inventory.controller;
 
+import inventory.dao.entity.User;
+import inventory.dao.entity.UserCartItem;
 import inventory.model.ApiResponse;
 import inventory.model.ShopCartItem;
 import inventory.model.ShopProductView;
 import inventory.service.FlashSaleService;
 import inventory.service.ShopCatalogService;
+import inventory.service.UserCartService;
 import inventory.service.VoucherService;
 import inventory.utils.constant;
 import org.springframework.http.ResponseEntity;
@@ -18,21 +21,32 @@ import java.util.*;
 
 @Controller
 public class CartController {
+    private static final String CART_DB_HYDRATED_ATTR = "SHOP_CART_DB_HYDRATED";
+
     private final ShopCatalogService catalogService;
     private final VoucherService voucherService;
     private final FlashSaleService flashSaleService;
+    private final UserCartService userCartService;
 
     @org.springframework.beans.factory.annotation.Autowired
     public CartController(ShopCatalogService catalogService,
                           VoucherService voucherService,
-                          FlashSaleService flashSaleService) {
+                          FlashSaleService flashSaleService,
+                          @org.springframework.beans.factory.annotation.Autowired(required = false) UserCartService userCartService) {
         this.catalogService = catalogService;
         this.voucherService = voucherService;
         this.flashSaleService = flashSaleService;
+        this.userCartService = userCartService;
+    }
+
+    public CartController(ShopCatalogService catalogService,
+                          VoucherService voucherService,
+                          FlashSaleService flashSaleService) {
+        this(catalogService, voucherService, flashSaleService, null);
     }
 
     public CartController(ShopCatalogService catalogService, VoucherService voucherService) {
-        this(catalogService, voucherService, null);
+        this(catalogService, voucherService, null, null);
     }
 
     @GetMapping({"/cart", "/cart/"})
@@ -107,6 +121,7 @@ public class CartController {
         Map<Integer, ShopCartItem> cart = getCartMap(session);
         ShopCartItem removed = cart.remove(productId);
         releaseCartItemFlashHolds(removed);
+        persistSessionCartIfLoggedIn(session);
         session.setAttribute(constant.MSG_SUCCESS, "Đã xóa sản phẩm khỏi giỏ hàng.");
         return "redirect:/cart";
     }
@@ -153,7 +168,144 @@ public class CartController {
         cart.clear();
         if (session != null) {
             session.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
+            User u = getLoggedInUser(session);
+            if (u != null && userCartService != null) {
+                userCartService.clearUserCart(u.getId());
+            }
         }
+    }
+
+    /**
+     * Lưu giỏ hàng hiện tại vào DB và giải phóng suất giữ Flash Sale tạm 15p trước khi đăng xuất.
+     * Nhờ đó khách đăng nhập lại vẫn giữ nguyên toàn bộ sản phẩm đã chọn, mà không khóa suất Flash Sale khi đã thoát.
+     */
+    public void saveAndReleaseHoldsOnLogout(HttpSession session) {
+        if (session == null) return;
+        Map<Integer, ShopCartItem> cart = getExistingCartMapOrNull(session);
+        User u = getLoggedInUser(session);
+        if (u != null && userCartService != null && cart != null) {
+            userCartService.saveUserCart(u.getId(), cart.values(), getSessionVoucherCode(session));
+        }
+        if (cart != null) {
+            for (ShopCartItem it : new ArrayList<>(cart.values())) {
+                releaseCartItemFlashHolds(it);
+            }
+        }
+    }
+
+    /**
+     * Khôi phục giỏ hàng đã lưu trong DB của tài khoản khi đăng nhập và gộp thông minh với giỏ vãng lai (nếu có).
+     */
+    @SuppressWarnings("unchecked")
+    public void hydrateUserCartOnLogin(HttpSession newSession, User user, Object guestCartObj, Object guestVoucherObj) {
+        if (newSession == null) return;
+        Map<Integer, ShopCartItem> merged = new LinkedHashMap<>();
+        String resolvedVoucher = "";
+
+        if (user != null && userCartService != null) {
+            UserCartService.SavedCartSnapshot snap = userCartService.loadUserCart(user.getId());
+            for (UserCartItem row : snap.getItems()) {
+                ShopProductView view = catalogService.getProductView(row.getProductId());
+                if (view == null || view.getAvailableQty() <= 0) continue;
+                int qty = Math.min(Math.max(1, row.getQty() != null ? row.getQty() : 1), view.getAvailableQty());
+                String normStorage = normalizeSelectedStorage(view, row.getSelectedStorage());
+                String normColor = normalizeSelectedColor(view, row.getSelectedColor());
+                BigDecimal effPrice = resolveEffectiveUnitPrice(view, normStorage);
+                String effImg = resolveEffectiveColorImage(view, normColor);
+                ShopCartItem item = new ShopCartItem(
+                        row.getProductId(),
+                        view.getProduct().getCode(),
+                        view.getProduct().getName(),
+                        effImg,
+                        effPrice,
+                        qty,
+                        view.getAvailableQty(),
+                        view.getWarrantyMonths()
+                );
+                item.setSelectedStorage(normStorage);
+                item.setSelectedColor(normColor);
+                item.setVariantPriceDelta(effPrice.subtract(view.getSellPrice()));
+                merged.put(row.getProductId(), item);
+            }
+            if (!snap.getAppliedVoucherCode().isEmpty()) {
+                resolvedVoucher = snap.getAppliedVoucherCode();
+            }
+        }
+
+        if (guestCartObj instanceof Map) {
+            Map<Integer, ShopCartItem> guestCart = (Map<Integer, ShopCartItem>) guestCartObj;
+            for (Map.Entry<Integer, ShopCartItem> entry : guestCart.entrySet()) {
+                Integer pid = entry.getKey();
+                ShopCartItem gItem = entry.getValue();
+                if (pid == null || gItem == null || gItem.getQty() <= 0) continue;
+                ShopProductView view = catalogService.getProductView(pid);
+                if (view == null || view.getAvailableQty() <= 0) continue;
+                ShopCartItem existing = merged.get(pid);
+                if (existing == null) {
+                    gItem.setQty(Math.min(gItem.getQty(), view.getAvailableQty()));
+                    merged.put(pid, gItem);
+                } else {
+                    int combinedQty = Math.min(existing.getQty() + gItem.getQty(), view.getAvailableQty());
+                    if (gItem.isFlashHoldActive()) {
+                        gItem.setQty(combinedQty);
+                        merged.put(pid, gItem);
+                    } else {
+                        existing.setQty(combinedQty);
+                    }
+                }
+            }
+        }
+
+        if (guestVoucherObj != null && !String.valueOf(guestVoucherObj).trim().isEmpty()) {
+            resolvedVoucher = String.valueOf(guestVoucherObj).trim().toUpperCase();
+        }
+
+        newSession.setAttribute(constant.CART_SESSION, merged);
+        newSession.setAttribute(CART_DB_HYDRATED_ATTR, Boolean.TRUE);
+        if (!resolvedVoucher.isEmpty()) {
+            newSession.setAttribute(constant.APPLIED_VOUCHER_SESSION, resolvedVoucher);
+        } else {
+            newSession.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
+        }
+
+        if (user != null && userCartService != null && !merged.isEmpty()) {
+            userCartService.saveUserCart(user.getId(), merged.values(), resolvedVoucher);
+        }
+    }
+
+    /**
+     * Xóa sạch cả giỏ Session lẫn giỏ DB ngay khi khách đặt hàng thành công.
+     */
+    public void clearUserCartAfterOrder(HttpSession session, Integer userId) {
+        if (session != null) {
+            session.removeAttribute(constant.CART_SESSION);
+            session.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
+            session.setAttribute(CART_DB_HYDRATED_ATTR, Boolean.TRUE);
+        }
+        if (userId != null && userCartService != null) {
+            userCartService.clearUserCart(userId);
+        }
+    }
+
+    private User getLoggedInUser(HttpSession session) {
+        if (session == null) return null;
+        Object raw = session.getAttribute(constant.userInf);
+        return (raw instanceof User) ? (User) raw : null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<Integer, ShopCartItem> getExistingCartMapOrNull(HttpSession session) {
+        if (session == null) return null;
+        Object raw = session.getAttribute(constant.CART_SESSION);
+        return (raw instanceof Map) ? (Map<Integer, ShopCartItem>) raw : null;
+    }
+
+    private void persistSessionCartIfLoggedIn(HttpSession session) {
+        if (session == null || userCartService == null) return;
+        User u = getLoggedInUser(session);
+        if (u == null) return;
+        Map<Integer, ShopCartItem> cart = getExistingCartMapOrNull(session);
+        userCartService.saveUserCart(u.getId(), cart != null ? cart.values() : List.of(), getSessionVoucherCode(session));
     }
 
     @GetMapping("/api/shop/cart/summary")
@@ -215,6 +367,7 @@ public class CartController {
                 }
             }
 
+            persistSessionCartIfLoggedIn(session);
             List<ShopCartItem> items = refreshCartItems(session);
             int soldPct = claim.getTotalQty() > 0
                     ? (int) Math.round(claim.getSoldQty() * 100.0 / claim.getTotalQty())
@@ -281,6 +434,7 @@ public class CartController {
         Map<Integer, ShopCartItem> cart = getCartMap(session);
         ShopCartItem removed = cart.remove(productId);
         releaseCartItemFlashHolds(removed);
+        persistSessionCartIfLoggedIn(session);
         List<ShopCartItem> items = refreshCartItems(session);
         return ResponseEntity.ok(ApiResponse.ok("Đã xóa khỏi giỏ hàng.", buildCartSummaryPayload(items)));
     }
@@ -298,6 +452,7 @@ public class CartController {
         }
         if (code.isEmpty()) {
             session.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
+            persistSessionCartIfLoggedIn(session);
             Map<String, Object> reset = new LinkedHashMap<>();
             reset.put("code", "");
             reset.put("subtotal", subtotal);
@@ -314,6 +469,7 @@ public class CartController {
 
         String normalizedCode = vr.getVoucher().getCode();
         session.setAttribute(constant.APPLIED_VOUCHER_SESSION, normalizedCode);
+        persistSessionCartIfLoggedIn(session);
 
         BigDecimal finalTotal = subtotal.subtract(vr.getDiscountAmount()).max(BigDecimal.ZERO);
         Map<String, Object> data = new LinkedHashMap<>();
@@ -334,6 +490,17 @@ public class CartController {
     public List<ShopCartItem> refreshCartItems(HttpSession session) {
         if (flashSaleService != null) {
             flashSaleService.releaseExpiredHoldsAt(System.currentTimeMillis());
+        }
+        if (session != null && userCartService != null && !Boolean.TRUE.equals(session.getAttribute(CART_DB_HYDRATED_ATTR))) {
+            User loggedIn = getLoggedInUser(session);
+            if (loggedIn != null) {
+                Map<Integer, ShopCartItem> current = getExistingCartMapOrNull(session);
+                if (current == null || current.isEmpty()) {
+                    hydrateUserCartOnLogin(session, loggedIn, null, session.getAttribute(constant.APPLIED_VOUCHER_SESSION));
+                } else {
+                    session.setAttribute(CART_DB_HYDRATED_ATTR, Boolean.TRUE);
+                }
+            }
         }
         Map<Integer, ShopCartItem> cart = getCartMap(session);
         List<ShopCartItem> refreshed = new ArrayList<>();
@@ -436,15 +603,30 @@ public class CartController {
             item.setVariantPriceDelta(priceDelta);
             cart.put(productId, item);
         } else {
-            existing.setQty(targetQty);
-            if (!normStorage.isEmpty()) existing.setSelectedStorage(normStorage);
-            if (!normColor.isEmpty()) existing.setSelectedColor(normColor);
-            BigDecimal updatedPrice = resolveEffectiveUnitPrice(view, existing.getSelectedStorage());
-            existing.setUnitPrice(updatedPrice);
-            existing.setVariantPriceDelta(updatedPrice.subtract(view.getSellPrice()));
-            existing.setImgUrl(resolveEffectiveColorImage(view, existing.getSelectedColor()));
-            existing.setAvailableStock(view.getAvailableQty());
+            if (existing.isFlashHoldActive() && flashSaleService != null) {
+                FlashSaleService.FlashClaimResult extraClaim = flashSaleService.claimFlashSaleStrict(productId, addQty);
+                existing.setQty(targetQty);
+                existing.addFlashHoldToken(extraClaim.getHoldToken());
+                existing.setFlashHoldExpiresAtEpochMs(extraClaim.getHoldExpiresAtEpochMs());
+                existing.setUnitPrice(extraClaim.getEffectivePrice());
+                existing.setVariantPriceDelta(extraClaim.getEffectivePrice().subtract(view.getSellPrice()));
+                if (!normColor.isEmpty()) {
+                    existing.setSelectedColor(normColor);
+                    existing.setImgUrl(resolveEffectiveColorImage(view, existing.getSelectedColor()));
+                }
+                existing.setAvailableStock(view.getAvailableQty());
+            } else {
+                existing.setQty(targetQty);
+                if (!normStorage.isEmpty()) existing.setSelectedStorage(normStorage);
+                if (!normColor.isEmpty()) existing.setSelectedColor(normColor);
+                BigDecimal updatedPrice = resolveEffectiveUnitPrice(view, existing.getSelectedStorage());
+                existing.setUnitPrice(updatedPrice);
+                existing.setVariantPriceDelta(updatedPrice.subtract(view.getSellPrice()));
+                existing.setImgUrl(resolveEffectiveColorImage(view, existing.getSelectedColor()));
+                existing.setAvailableStock(view.getAvailableQty());
+            }
         }
+        persistSessionCartIfLoggedIn(session);
     }
 
     private String normalizeSelectedStorage(ShopProductView view, String requested) {
@@ -500,12 +682,14 @@ public class CartController {
         if (qty <= 0) {
             ShopCartItem removed = cart.remove(productId);
             releaseCartItemFlashHolds(removed);
+            persistSessionCartIfLoggedIn(session);
             return;
         }
         ShopProductView view = catalogService.getProductView(productId);
         if (view == null) {
             ShopCartItem removed = cart.remove(productId);
             releaseCartItemFlashHolds(removed);
+            persistSessionCartIfLoggedIn(session);
             throw new IllegalArgumentException("Sản phẩm không tồn tại.");
         }
         if (qty > view.getAvailableQty()) {
@@ -534,6 +718,7 @@ public class CartController {
                 item.setUnitPrice(updatedPrice);
                 item.setVariantPriceDelta(updatedPrice.subtract(view.getSellPrice()));
             }
+            persistSessionCartIfLoggedIn(session);
         }
     }
 
@@ -578,6 +763,7 @@ public class CartController {
             existing.setUnitPrice(view.getSellPrice());
             existing.setAvailableStock(view.getAvailableQty());
         }
+        persistSessionCartIfLoggedIn(session);
         return canAdd;
     }
 
