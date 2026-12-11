@@ -732,7 +732,17 @@
 
           <footer class="inv-footer">
             <span>Phát hành điện tử theo NĐ 123/2020/NĐ-CP &amp; TT 78/2021/TT-BTC &middot; Tra cứu tại <strong th:text="${doc.companyWebsite}">https://quocdev.cv</strong></span>
-            <span>Mã tra cứu: <strong class="mono" th:text="${doc.invoiceCode}">HD-GTGT-DH</strong></span>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <a th:href="${doc.warrantyLookupPath}" target="_blank" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#0b2545;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:4px 9px;">
+                <img th:src="${doc.warrantyQrImageUrl}" th:alt="'QR bảo hành ' + ${doc.order.orderCode}"
+                     style="width:36px;height:36px;border-radius:4px;background:#fff;" onerror="this.style.display='none'" />
+                <span style="line-height:1.35;">
+                  <strong style="display:block;font-size:10.5px;">Quét QR Bảo hành</strong>
+                  <span class="mono" style="font-size:10px;color:#0369a1;" th:text="${doc.order.orderCode}">DH-2026</span>
+                </span>
+              </a>
+              <span>Mã tra cứu: <strong class="mono" th:text="${doc.invoiceCode}">HD-GTGT-DH</strong></span>
+            </div>
           </footer>
         </div>
       </main>

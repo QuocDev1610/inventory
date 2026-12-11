@@ -5,8 +5,12 @@ import inventory.dao.entity.SalesOrderItem;
 import inventory.utils.constant;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -42,6 +46,42 @@ public class OrderDocumentService {
             "không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"
     };
     private static final String[] SCALES = {"", "nghìn", "triệu", "tỷ", "nghìn tỷ", "triệu tỷ"};
+
+    private static final String WARRANTY_HMAC_SECRET = "INVENTORY-PRO-VN-A-WARRANTY-KEY-" + COMPANY_TAX_CODE;
+
+    /**
+     * Bảng mã chuẩn ISO/IEC 15417 Code 128 (107 ký hiệu: 0..106).
+     * Mỗi chuỗi là độ rộng (theo module) luân phiên Vạch đen - Khoảng trắng (Start/Data/Check = 6 phần tử = 11 module; Stop = 7 phần tử = 13 module).
+     */
+    private static final String[] CODE128_PATTERNS = {
+            "212222", "222122", "222221", "121223", "121322", "131222", "122213", "122312", "132212", "221213",
+            "221312", "231212", "112232", "122132", "122231", "113222", "123122", "123221", "223211", "221132",
+            "221231", "213212", "223112", "312131", "311222", "321122", "321221", "312212", "322112", "322211",
+            "212123", "212321", "232121", "111323", "131123", "131321", "112313", "132113", "132311", "211313",
+            "231113", "231311", "112133", "112331", "132131", "113123", "113321", "133121", "313121", "211331",
+            "231131", "213113", "213311", "213131", "311123", "311321", "331121", "312113", "312311", "332111",
+            "314111", "221411", "431111", "111224", "111422", "121124", "121421", "141122", "141221", "112214",
+            "112412", "122114", "122411", "142112", "142211", "241211", "221114", "413111", "241112", "134111",
+            "111242", "121142", "121241", "114212", "124112", "124211", "411212", "421112", "421211", "212141",
+            "214121", "412121", "111143", "111341", "131141", "114113", "114311", "411113", "411311", "113141",
+            "114131", "311141", "411131", "211412", "211214", "211232", "2331112"
+    };
+
+    public static class Code128Barcode {
+        private final String encodedText;
+        private final List<int[]> bars;
+        private final int totalWidth;
+
+        public Code128Barcode(String encodedText, List<int[]> bars, int totalWidth) {
+            this.encodedText = encodedText;
+            this.bars = bars;
+            this.totalWidth = totalWidth;
+        }
+
+        public String getEncodedText() { return encodedText; }
+        public List<int[]> getBars() { return bars; }
+        public int getTotalWidth() { return totalWidth; }
+    }
 
     public static class InvoiceLineItem {
         private final int index;
@@ -112,6 +152,11 @@ public class OrderDocumentService {
         private final BigDecimal vatAmount;
         private final String amountInWords;
         private final String customerEmail;
+        private final Code128Barcode barcode;
+        private final String warrantyToken;
+        private final String warrantyLookupPath;
+        private final String warrantyQrUrl;
+        private final String warrantyQrImageUrl;
 
         public OrderDocumentView(SalesOrder order, String invoiceFormNo, String invoiceSerial,
                                  String invoiceNumber, String invoiceCode, String taxAuthorityCode,
@@ -124,7 +169,9 @@ public class OrderDocumentService {
                                  BigDecimal subtotal, BigDecimal discountAmount, BigDecimal totalAmount,
                                  BigDecimal subtotalBeforeVat, BigDecimal discountBeforeVat,
                                  BigDecimal netBeforeVat, BigDecimal vatAmount,
-                                 String amountInWords, String customerEmail) {
+                                 String amountInWords, String customerEmail,
+                                 Code128Barcode barcode, String warrantyToken,
+                                 String warrantyLookupPath, String warrantyQrUrl, String warrantyQrImageUrl) {
             this.order = order;
             this.invoiceFormNo = invoiceFormNo;
             this.invoiceSerial = invoiceSerial;
@@ -154,6 +201,11 @@ public class OrderDocumentService {
             this.vatAmount = vatAmount;
             this.amountInWords = amountInWords;
             this.customerEmail = customerEmail;
+            this.barcode = barcode;
+            this.warrantyToken = warrantyToken;
+            this.warrantyLookupPath = warrantyLookupPath;
+            this.warrantyQrUrl = warrantyQrUrl;
+            this.warrantyQrImageUrl = warrantyQrImageUrl;
         }
 
         public SalesOrder getOrder() { return order; }
@@ -194,6 +246,13 @@ public class OrderDocumentService {
         public BigDecimal getVatAmount() { return vatAmount; }
         public String getAmountInWords() { return amountInWords; }
         public String getCustomerEmail() { return customerEmail; }
+        public Code128Barcode getBarcode() { return barcode; }
+        public List<int[]> getBarcodeBars() { return barcode != null ? barcode.getBars() : List.of(); }
+        public int getBarcodeTotalWidth() { return barcode != null ? barcode.getTotalWidth() : 180; }
+        public String getWarrantyToken() { return warrantyToken; }
+        public String getWarrantyLookupPath() { return warrantyLookupPath; }
+        public String getWarrantyQrUrl() { return warrantyQrUrl; }
+        public String getWarrantyQrImageUrl() { return warrantyQrImageUrl; }
     }
 
     public boolean isInvoiceEligible(SalesOrder order) {
@@ -271,6 +330,14 @@ public class OrderDocumentService {
 
         boolean eligible = isInvoiceEligible(order);
         boolean verified = constant.PAY_PAID.equals(order.getPaymentStatus());
+        Code128Barcode barcode = encodeCode128B(cleanCode);
+        String warrantyToken = computeWarrantyToken(cleanCode, order.getReceiverPhone());
+        String warrantyLookupPath = "/shop/warranty/lookup?orderCode="
+                + URLEncoder.encode(cleanCode, StandardCharsets.UTF_8)
+                + "&token=" + URLEncoder.encode(warrantyToken, StandardCharsets.UTF_8);
+        String warrantyQrUrl = COMPANY_WEBSITE + warrantyLookupPath;
+        String warrantyQrImageUrl = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&ecc=M&margin=6&data="
+                + URLEncoder.encode(warrantyQrUrl, StandardCharsets.UTF_8);
 
         return new OrderDocumentView(
                 order,
@@ -301,8 +368,87 @@ public class OrderDocumentService {
                 netBeforeVat,
                 vatAmount,
                 toVietnameseWords(totalAmount),
-                email
+                email,
+                barcode,
+                warrantyToken,
+                warrantyLookupPath,
+                warrantyQrUrl,
+                warrantyQrImageUrl
         );
+    }
+
+    /**
+     * Mã hóa chuỗi ASCII thành mã vạch chuẩn ISO/IEC 15417 Code 128B (kèm vùng trắng Quiet Zone 10 module ở 2 đầu).
+     */
+    public static Code128Barcode encodeCode128B(String rawText) {
+        String text = rawText != null ? rawText.trim() : "";
+        if (text.isEmpty()) {
+            text = "DH-00000000";
+        }
+        StringBuilder clean = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= 32 && c <= 126) {
+                clean.append(c);
+            }
+        }
+        String payload = clean.length() > 0 ? clean.toString() : "DH-00000000";
+
+        List<Integer> codes = new ArrayList<>();
+        codes.add(104); // Start Code B
+        int checksum = 104;
+        for (int i = 0; i < payload.length(); i++) {
+            int val = payload.charAt(i) - 32;
+            codes.add(val);
+            checksum += val * (i + 1);
+        }
+        codes.add(checksum % 103);
+        codes.add(106); // Stop symbol
+
+        int quietZone = 10;
+        int x = quietZone;
+        List<int[]> bars = new ArrayList<>();
+        for (int code : codes) {
+            String pattern = CODE128_PATTERNS[code];
+            for (int j = 0; j < pattern.length(); j++) {
+                int w = pattern.charAt(j) - '0';
+                if (j % 2 == 0) {
+                    bars.add(new int[]{x, w});
+                }
+                x += w;
+            }
+        }
+        int totalWidth = x + quietZone;
+        return new Code128Barcode(payload, bars, totalWidth);
+    }
+
+    /**
+     * Sinh chữ ký HMAC-SHA256 rút gọn (16 ký tự hex) để xác thực QR tra cứu bảo hành 1 chạm mà không lộ SĐT trong URL.
+     */
+    public static String computeWarrantyToken(String orderCode, String receiverPhone) {
+        String code = orderCode != null ? orderCode.trim().toUpperCase(Locale.ROOT) : "";
+        String phoneDigits = receiverPhone != null ? receiverPhone.replaceAll("[^0-9]", "") : "";
+        String message = code + "|" + phoneDigits;
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(WARRANTY_HMAC_SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] digest = mac.doFinal(message.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder(16);
+            for (int i = 0; i < 8; i++) {
+                hex.append(String.format("%02X", digest[i] & 0xFF));
+            }
+            return hex.toString();
+        } catch (Exception ex) {
+            return String.format("%016X", Math.abs(message.hashCode()));
+        }
+    }
+
+    public static boolean isValidWarrantyToken(SalesOrder order, String token) {
+        if (order == null || order.getOrderCode() == null || token == null || token.isBlank()) {
+            return false;
+        }
+        String expected = computeWarrantyToken(order.getOrderCode(), order.getReceiverPhone());
+        return expected.equalsIgnoreCase(token.trim());
     }
 
     public boolean isValidEmail(String email) {

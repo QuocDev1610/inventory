@@ -131,27 +131,60 @@
     .barcode-card {
       background: #ffffff;
       color: var(--navy);
-      border-radius: 10px;
-      padding: 8px 13px 7px;
+      border-radius: 11px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.42);
+    }
+    .barcode-main {
       text-align: center;
-      min-width: 204px;
-      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.4);
+      min-width: 176px;
     }
     .barcode-card .copy-tag {
-      font-size: 9.5px;
-      font-weight: 700;
+      font-size: 9px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
       margin-bottom: 4px;
     }
-    .barcode-svg { width: 176px; height: 30px; display: block; margin: 0 auto 3px; }
+    .barcode-svg {
+      width: 186px;
+      height: 36px;
+      display: block;
+      margin: 0 auto 3px;
+      background: #ffffff;
+    }
     .barcode-code {
       font-family: "IBM Plex Mono", Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
-      color: var(--navy);
-      letter-spacing: 0.04em;
+      color: #000000;
+      letter-spacing: 0.05em;
+    }
+    .barcode-qr-wrap {
+      border-left: 1px dashed #cbd5e1;
+      padding-left: 10px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .barcode-qr-img {
+      width: 56px;
+      height: 56px;
+      display: block;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .barcode-qr-lbl {
+      font-size: 8.2px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .sheet-body { padding: 22px 34px 28px; }
@@ -470,27 +503,27 @@
       </div>
 
       <div class="barcode-card">
-        <div class="copy-tag">Liên giao nhận &amp; Bảo hành</div>
-        <svg class="barcode-svg" viewBox="0 0 180 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="2" y="0" width="3" height="30" fill="#0b192c"/><rect x="7" y="0" width="1.5" height="30" fill="#0b192c"/>
-          <rect x="11" y="0" width="3" height="30" fill="#0b192c"/><rect x="17" y="0" width="2" height="30" fill="#0b192c"/>
-          <rect x="21" y="0" width="4" height="30" fill="#0b192c"/><rect x="28" y="0" width="1.5" height="30" fill="#0b192c"/>
-          <rect x="32" y="0" width="2.5" height="30" fill="#0b192c"/><rect x="37" y="0" width="3.5" height="30" fill="#0b192c"/>
-          <rect x="43" y="0" width="1.5" height="30" fill="#0b192c"/><rect x="47" y="0" width="3" height="30" fill="#0b192c"/>
-          <rect x="52" y="0" width="2" height="30" fill="#0b192c"/><rect x="57" y="0" width="4" height="30" fill="#0b192c"/>
-          <rect x="64" y="0" width="1.5" height="30" fill="#0b192c"/><rect x="68" y="0" width="3" height="30" fill="#0b192c"/>
-          <rect x="74" y="0" width="2" height="30" fill="#0b192c"/><rect x="79" y="0" width="3.5" height="30" fill="#0b192c"/>
-          <rect x="85" y="0" width="1.5" height="30" fill="#0b192c"/><rect x="89" y="0" width="2.5" height="30" fill="#0b192c"/>
-          <rect x="94" y="0" width="4" height="30" fill="#0b192c"/><rect x="101" y="0" width="1.5" height="30" fill="#0b192c"/>
-          <rect x="105" y="0" width="3" height="30" fill="#0b192c"/><rect x="111" y="0" width="2" height="30" fill="#0b192c"/>
-          <rect x="116" y="0" width="3.5" height="30" fill="#0b192c"/><rect x="122" y="0" width="1.5" height="30" fill="#0b192c"/>
-          <rect x="126" y="0" width="2.5" height="30" fill="#0b192c"/><rect x="131" y="0" width="4" height="30" fill="#0b192c"/>
-          <rect x="138" y="0" width="2" height="30" fill="#0b192c"/><rect x="143" y="0" width="1.5" height="30" fill="#0b192c"/>
-          <rect x="147" y="0" width="3.5" height="30" fill="#0b192c"/><rect x="153" y="0" width="2" height="30" fill="#0b192c"/>
-          <rect x="158" y="0" width="3" height="30" fill="#0b192c"/><rect x="164" y="0" width="1.5" height="30" fill="#0b192c"/>
-          <rect x="168" y="0" width="3" height="30" fill="#0b192c"/><rect x="174" y="0" width="3.5" height="30" fill="#0b192c"/>
-        </svg>
-        <div class="barcode-code" th:text="${doc.order.orderCode}">DH-20261210-1525</div>
+        <div class="barcode-main">
+          <div class="copy-tag">Liên giao nhận &amp; Bảo hành (Code 128)</div>
+          <svg class="barcode-svg"
+               th:attr="viewBox='0 0 ' + ${doc.barcodeTotalWidth} + ' 36', aria-label='Mã vạch Code 128 đơn hàng ' + ${doc.order.orderCode}"
+               preserveAspectRatio="none"
+               shape-rendering="crispEdges"
+               xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" th:attr="width=${doc.barcodeTotalWidth}" height="36" fill="#ffffff"/>
+            <rect th:each="bar : ${doc.barcodeBars}"
+                  th:attr="x=${bar[0]}, width=${bar[1]}"
+                  y="2" height="32" fill="#000000"/>
+          </svg>
+          <div class="barcode-code" th:text="${doc.order.orderCode}">DH-20261210-1525</div>
+        </div>
+        <a class="barcode-qr-wrap" th:href="${doc.warrantyLookupPath}" target="_blank" style="text-decoration:none;" title="Quét QR để tra cứu bảo hành điện tử ngay">
+          <img class="barcode-qr-img"
+               th:src="${doc.warrantyQrImageUrl}"
+               th:alt="'QR tra cứu bảo hành ' + ${doc.order.orderCode}"
+               onerror="this.style.display='none'" />
+          <div class="barcode-qr-lbl">QR Bảo hành</div>
+        </a>
       </div>
     </header>
 

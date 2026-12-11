@@ -1,5 +1,6 @@
 package inventory.controller;
 
+import inventory.dao.entity.Role;
 import inventory.dao.entity.ServiceTicket;
 import inventory.dao.entity.User;
 import inventory.service.ServiceTicketService;
@@ -35,12 +36,29 @@ public class WarrantyController {
                                  HttpSession session,
                                  @RequestParam(required = false, defaultValue = "") String orderCode,
                                  @RequestParam(required = false, defaultValue = "") String phone,
+                                 @RequestParam(required = false, defaultValue = "") String token,
+                                 @RequestParam(required = false, defaultValue = "false") boolean scanned,
                                  @RequestParam(required = false) Integer productId) {
-        if (!orderCode.isBlank() && !phone.isBlank()) {
-            model.addAttribute("lookupResult", ticketService.lookupWarranty(orderCode, phone));
+        User currentUser = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
+        Role role = (session != null) ? (Role) session.getAttribute(constant.roleName) : null;
+        boolean isInternalStaff = currentUser != null && role != null
+                && !constant.ROLE_CUSTOMER.equalsIgnoreCase(role.getRoleName());
+
+        String effectivePhone = phone;
+        if (!orderCode.isBlank()) {
+            ServiceTicketService.WarrantyLookupResult result = ticketService.lookupWarrantySmart(
+                    orderCode, phone, token,
+                    currentUser != null ? currentUser.getId() : null,
+                    isInternalStaff
+            );
+            model.addAttribute("lookupResult", result);
+            if (result.getOrder() != null && effectivePhone.isBlank()) {
+                if (isInternalStaff || "OWNER".equals(result.getAuthSource())) {
+                    effectivePhone = result.getOrder().getReceiverPhone() != null ? result.getOrder().getReceiverPhone() : "";
+                }
+            }
         }
 
-        User currentUser = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
         if (currentUser != null) {
             model.addAttribute("myTickets", ticketService.findByUserId(currentUser.getId()));
             model.addAttribute("defaultCustomerName", currentUser.getName());
@@ -50,8 +68,10 @@ public class WarrantyController {
         }
 
         model.addAttribute("products", catalogService.browseProducts("", null, "default"));
-        model.addAttribute("lookupOrderCode", orderCode);
-        model.addAttribute("lookupPhone", phone);
+        model.addAttribute("lookupOrderCode", orderCode.trim().toUpperCase());
+        model.addAttribute("lookupPhone", effectivePhone);
+        model.addAttribute("lookupScanned", scanned || !token.isBlank());
+        model.addAttribute("isInternalStaff", isInternalStaff);
         model.addAttribute("prefillProductId", productId);
         model.addAttribute("activeNav", "warranty");
         model.addAttribute("cartCount", cartController.computeTotalQty(cartController.refreshCartItems(session)));

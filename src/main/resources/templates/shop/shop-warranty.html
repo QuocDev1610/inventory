@@ -32,42 +32,63 @@
     <!-- Card 1: Public Warranty Lookup -->
     <div class="col-12 col-lg-6">
       <section class="shop-panel p-4 h-100 d-flex flex-column">
-        <div class="d-flex align-items-start gap-3 mb-3">
-          <span class="shop-card-icon-badge" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
-              <circle cx="11" cy="11" r="3"/>
-              <path d="m13.5 13.5 2 2"/>
-            </svg>
-          </span>
-          <div>
-            <h2 class="h6 fw-bold mb-1">1. Tra cứu thời hạn bảo hành điện tử</h2>
-            <p class="small text-muted mb-0">Kiểm tra nhanh ngày kích hoạt và số ngày bảo hành còn lại của từng sản phẩm.</p>
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+          <div class="d-flex align-items-start gap-3">
+            <span class="shop-card-icon-badge" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                <circle cx="11" cy="11" r="3"/>
+                <path d="m13.5 13.5 2 2"/>
+              </svg>
+            </span>
+            <div>
+              <h2 class="h6 fw-bold mb-1">1. Tra cứu &amp; Quét mã bảo hành điện tử</h2>
+              <p class="small text-muted mb-0">Quét mã vạch Code 128 / QR trên phiếu đơn hoặc nhập mã để kiểm tra thông tin đơn &amp; bảo hành.</p>
+            </div>
           </div>
-        </div>
 
-        <div class="mb-3">
-          <button type="button" class="shop-sample-chip js-fill-warranty-sample"
-                  data-order="DH-20261120-1001" data-phone="0909123456">
-            <span>Dùng thử dữ liệu mẫu:</span>
-            <strong class="shop-mono">DH-20261120-1001</strong> &middot; <strong class="shop-mono">0909123456</strong>
+          <button type="button" id="btnOpenWarrantyScanner" class="shop-scan-trigger-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <path d="M7 8v8"/><path d="M11 8v8"/><path d="M15 8v8"/><path d="M18 8v8"/>
+            </svg>
+            <span>Quét mã vạch / QR</span>
           </button>
         </div>
 
-        <form th:action="@{/shop/warranty/lookup}" method="get" class="row g-3 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <button type="button" class="shop-sample-chip js-fill-warranty-sample"
+                  data-order="DH-20261120-1001" data-phone="0909123456">
+            <span>Dùng thử:</span>
+            <strong class="shop-mono">DH-20261120-1001</strong> &middot; <strong class="shop-mono">0909123456</strong>
+          </button>
+          <span class="shop-scan-hint-chip" title="Cắm máy quét mã vạch cầm tay USB rồi quét trực tiếp vào phiếu đơn">
+            &#128247; Camera &middot; Tải ảnh &middot; Máy quét USB
+          </span>
+        </div>
+
+        <form id="warrantyLookupForm" th:action="@{/shop/warranty/lookup}" method="get" class="row g-3 mb-3">
           <div class="col-12 col-sm-6">
             <label for="lookupOrderCode" class="form-label small fw-semibold">Mã đơn hàng <span class="text-danger">*</span></label>
             <input type="text" id="lookupOrderCode" name="orderCode" class="form-control shop-mono text-uppercase"
-                   th:value="${lookupOrderCode}" placeholder="VD: DH-20261120-1001" required />
+                   th:value="${lookupOrderCode}" placeholder="VD: DH-20261211-9702" required />
           </div>
           <div class="col-12 col-sm-6">
-            <label for="lookupPhone" class="form-label small fw-semibold">Số điện thoại đặt mua <span class="text-danger">*</span></label>
+            <label for="lookupPhone" class="form-label small fw-semibold">
+              Số điện thoại đặt mua
+              <span class="text-danger" th:if="${session.userinf == null}">*</span>
+              <span class="text-muted fw-normal" th:if="${session.userinf != null}">(tự động nếu là đơn của bạn)</span>
+            </label>
             <input type="text" id="lookupPhone" name="phone" class="form-control shop-mono"
-                   th:value="${lookupPhone}" placeholder="VD: 0909123456" required />
+                   th:classappend="${lookupResult != null and lookupResult.phoneRequiredHint} ? 'is-invalid border-warning' : ''"
+                   th:value="${lookupPhone}"
+                   th:required="${session.userinf == null}"
+                   placeholder="VD: 0909123456" />
           </div>
-          <div class="col-12">
-            <button type="submit" class="btn btn-primary w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+          <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1 py-2 d-inline-flex align-items-center justify-content-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/>
@@ -81,9 +102,48 @@
         <!-- Lookup Results -->
         <div th:if="${lookupResult != null}" class="mt-1">
           <div class="alert small mb-3"
-               th:classappend="${lookupResult.found} ? 'alert-success' : 'alert-warning'"
+               th:classappend="${lookupResult.found} ? 'alert-success' : (${lookupResult.phoneRequiredHint} ? 'alert-info' : 'alert-warning')"
                th:text="${lookupResult.message}">
             Kết quả tra cứu
+          </div>
+
+          <!-- Verified Order Information Summary Card (Shown on Barcode/QR or Lookup Hit) -->
+          <div class="shop-w-order-card mb-3" th:if="${lookupResult.order != null}">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-bold shop-mono text-primary" th:text="${lookupResult.order.orderCode}">DH-20261211-9702</span>
+                <span class="shop-badge"
+                      th:classappend="${lookupResult.order.status == 'COMPLETED'} ? 'shop-badge-success' : (${lookupResult.order.status == 'CANCELLED'} ? 'shop-badge-danger' : 'shop-badge-info')"
+                      th:text="${lookupResult.order.statusLabel}">Đang giao hàng</span>
+                <span class="shop-badge"
+                      th:classappend="${lookupResult.order.paymentStatus == 'PAID'} ? 'shop-badge-success' : 'shop-badge-neutral'"
+                      th:text="${lookupResult.order.paymentStatusLabel}">Đã thanh toán</span>
+              </div>
+              <span class="small text-muted shop-num"
+                    th:if="${lookupResult.order.createDate != null}"
+                    th:text="${#temporals.format(lookupResult.order.createDate, 'dd/MM/yyyy HH:mm')}">11/12/2026</span>
+            </div>
+
+            <div class="row g-2 small">
+              <div class="col-12 col-sm-6">
+                <span class="text-muted">Khách hàng:</span>
+                <strong class="text-dark ms-1" th:text="${lookupResult.order.receiverName}">Phạm Minh Anh</strong>
+              </div>
+              <div class="col-12 col-sm-6">
+                <span class="text-muted">Tổng giá trị:</span>
+                <strong class="text-primary shop-num ms-1"
+                        th:text="${lookupResult.order.totalAmount != null ? #numbers.formatDecimal(lookupResult.order.totalAmount, 1, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">26,990,000 ₫</strong>
+              </div>
+              <div class="col-12 col-sm-6">
+                <span class="text-muted">Thanh toán:</span>
+                <span class="text-dark ms-1" th:text="${lookupResult.order.paymentMethodLabel}">VietQR</span>
+              </div>
+              <div class="col-12 col-sm-6" th:if="${session.userinf != null}">
+                <a th:href="@{/my-orders/{code}(code=${lookupResult.order.orderCode})}" class="fw-semibold text-decoration-none">
+                  Mở chi tiết đơn &amp; Hóa đơn &rarr;
+                </a>
+              </div>
+            </div>
           </div>
 
           <div class="table-responsive" th:if="${lookupResult.found and !#lists.isEmpty(lookupResult.items)}">
@@ -123,6 +183,70 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- 3-Mode Barcode & QR Scanner Modal -->
+        <div id="shopWarrantyScannerModal" class="shop-modal-overlay" role="dialog" aria-modal="true" aria-label="Quét mã vạch hoặc QR phiếu đơn hàng">
+          <div class="shop-modal-dialog p-4" style="max-width: 540px;">
+            <div class="d-flex align-items-center justify-content-between pb-3 border-bottom mb-3">
+              <div>
+                <h2 class="h6 fw-bold mb-0">&#128247; Quét mã vạch Code 128 / QR Bảo hành</h2>
+                <p class="small text-muted mb-0">Đưa mã vạch hoặc mã QR trên Phiếu đơn hàng để tra cứu thông tin ngay lập tức.</p>
+              </div>
+              <button type="button" class="btn-close js-close-scanner" aria-label="Đóng"></button>
+            </div>
+
+            <!-- 3 Scanner Mode Tabs -->
+            <div class="shop-scan-tabs mb-3" role="tablist">
+              <button type="button" class="shop-scan-tab is-active js-scan-tab" data-mode="camera" role="tab">
+                &#128247; Camera / Webcam
+              </button>
+              <button type="button" class="shop-scan-tab js-scan-tab" data-mode="upload" role="tab">
+                &#128444; Tải ảnh phiếu đơn
+              </button>
+              <button type="button" class="shop-scan-tab js-scan-tab" data-mode="usb" role="tab">
+                &#128268; Máy quét USB
+              </button>
+            </div>
+
+            <!-- Mode 1: Live Camera / Webcam -->
+            <div id="scanPaneCamera" class="shop-scan-pane is-active">
+              <div class="shop-scan-viewport">
+                <div id="warrantyCameraReader" class="shop-scan-reader"></div>
+                <video id="warrantyNativeVideo" class="shop-scan-native-video d-none" autoplay playsinline muted></video>
+                <div class="shop-scan-laser" aria-hidden="true"></div>
+              </div>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                <span id="scanCameraStatus" class="small text-muted">Đang khởi động camera...</span>
+                <button type="button" id="btnRestartCamera" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Khởi động lại</button>
+              </div>
+            </div>
+
+            <!-- Mode 2: Upload Image / Screenshot -->
+            <div id="scanPaneUpload" class="shop-scan-pane">
+              <label for="warrantyScanFileInput" id="warrantyDropZone" class="shop-scan-dropzone">
+                <input type="file" id="warrantyScanFileInput" accept="image/*" class="d-none" />
+                <div class="shop-scan-drop-ico" aria-hidden="true">&#128444;</div>
+                <div class="fw-bold small text-dark mb-1">Chọn hoặc kéo thả ảnh chụp mã vạch / mã QR</div>
+                <div class="small text-muted">Hỗ trợ ảnh chụp điện thoại, ảnh Zalo hoặc ảnh cắt màn hình Phiếu đơn (JPG, PNG, WebP).</div>
+              </label>
+              <div id="scanUploadPreviewWrap" class="text-center mt-3 d-none">
+                <img id="scanUploadPreviewImg" src="" alt="Xem trước ảnh mã vạch" style="max-height:130px;max-width:100%;border-radius:10px;border:1px solid #e2e8f0;background:#fff;padding:4px;" />
+              </div>
+            </div>
+
+            <!-- Mode 3: USB Handheld Barcode Scanner (POS) -->
+            <div id="scanPaneUsb" class="shop-scan-pane">
+              <div class="p-3 rounded-4 bg-light border text-center">
+                <div class="fw-bold small text-dark mb-1">&#128268; Sẵn sàng nhận tín hiệu từ Máy quét mã vạch cầm tay USB</div>
+                <p class="small text-muted mb-3">Đặt con trỏ vào ô bên dưới và bấm cò quét vào mã vạch trên phiếu đơn giấy hoặc màn hình — hệ thống sẽ tự tra cứu ngay.</p>
+                <input type="text" id="warrantyUsbScanInput" class="form-control shop-mono text-center fw-bold text-uppercase"
+                       placeholder="Bấm quét mã vạch tại đây (VD: DH-20261211-9702)..." autocomplete="off" />
+              </div>
+            </div>
+
+            <div id="warrantyScannerFeedback" class="small mt-3 d-none"></div>
           </div>
         </div>
 

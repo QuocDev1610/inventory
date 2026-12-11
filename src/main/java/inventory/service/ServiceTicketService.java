@@ -90,18 +90,29 @@ public class ServiceTicketService {
         private final String message;
         private final SalesOrder order;
         private final List<WarrantyItemRecord> items;
+        private final boolean phoneRequiredHint;
+        private final String authSource;
 
         public WarrantyLookupResult(boolean found, String message, SalesOrder order, List<WarrantyItemRecord> items) {
+            this(found, message, order, items, false, "PHONE");
+        }
+
+        public WarrantyLookupResult(boolean found, String message, SalesOrder order, List<WarrantyItemRecord> items,
+                                    boolean phoneRequiredHint, String authSource) {
             this.found = found;
             this.message = message;
             this.order = order;
             this.items = items != null ? items : List.of();
+            this.phoneRequiredHint = phoneRequiredHint;
+            this.authSource = authSource != null ? authSource : "PHONE";
         }
 
         public boolean isFound() { return found; }
         public String getMessage() { return message; }
         public SalesOrder getOrder() { return order; }
         public List<WarrantyItemRecord> getItems() { return items; }
+        public boolean isPhoneRequiredHint() { return phoneRequiredHint; }
+        public String getAuthSource() { return authSource; }
     }
 
     @Transactional(readOnly = true)
@@ -109,22 +120,65 @@ public class ServiceTicketService {
         if (orderCode == null || orderCode.isBlank() || phone == null || phone.isBlank()) {
             return new WarrantyLookupResult(false, "Vui lòng nhập đầy đủ Mã đơn hàng và Số điện thoại đặt hàng.", null, List.of());
         }
+        return lookupWarrantySmart(orderCode, phone, null, null, false);
+    }
+
+    /**
+     * Tra cứu bảo hành thông minh cho cả quét Mã vạch Code 128, quét QR có chữ ký số và nhập tay:
+     * - Tự động mở thẳng thông tin đơn hàng + bảo hành khi: quét QR có token hợp lệ, là chủ đơn đang đăng nhập,
+     *   hoặc là nhân viên/Admin đang kiểm tra tại quầy kỹ thuật.
+     * - Nếu khách vãng lai chưa đăng nhập quét mã vạch thường: nhận diện mã đơn và yêu cầu nhập SĐT để bảo mật.
+     */
+    @Transactional(readOnly = true)
+    public WarrantyLookupResult lookupWarrantySmart(String orderCode,
+                                                    String phone,
+                                                    String token,
+                                                    Integer currentUserId,
+                                                    boolean isInternalStaff) {
+        if (orderCode == null || orderCode.isBlank()) {
+            return new WarrantyLookupResult(false, "Vui lòng nhập hoặc quét Mã đơn hàng.", null, List.of());
+        }
         SalesOrder order = salesOrderDAO.findByOrderCode(orderCode);
         if (order == null) {
             return new WarrantyLookupResult(false, "Không tìm thấy đơn hàng mang mã " + orderCode.trim().toUpperCase() + ".", null, List.of());
         }
 
+        boolean validToken = OrderDocumentService.isValidWarrantyToken(order, token);
+        boolean isOwner = currentUserId != null && order.getCustomer() != null
+                && Objects.equals(order.getCustomer().getId(), currentUserId);
         String normalizedInputPhone = normalizeDigits(phone);
         String normalizedOrderPhone = normalizeDigits(order.getReceiverPhone());
-        if (normalizedInputPhone.isEmpty() || !normalizedInputPhone.equals(normalizedOrderPhone)) {
+        boolean phoneMatched = !normalizedInputPhone.isEmpty() && normalizedInputPhone.equals(normalizedOrderPhone);
+
+        String authSource;
+        if (validToken) {
+            authSource = "QR_TOKEN";
+        } else if (isInternalStaff) {
+            authSource = "STAFF";
+        } else if (isOwner) {
+            authSource = "OWNER";
+        } else if (phoneMatched) {
+            authSource = "PHONE";
+        } else if (normalizedInputPhone.isEmpty()) {
+            return new WarrantyLookupResult(
+                    false,
+                    "Đã nhận diện mã đơn " + order.getOrderCode()
+                            + "! Vui lòng nhập Số điện thoại đặt hàng (hoặc đăng nhập tài khoản mua hàng) để mở thông tin bảo hành.",
+                    null,
+                    List.of(),
+                    true,
+                    "NONE"
+            );
+        } else {
             return new WarrantyLookupResult(false, "Số điện thoại không trùng khớp với đơn hàng " + order.getOrderCode() + ".", null, List.of());
         }
 
         if (constant.ORDER_CANCELLED.equals(order.getStatus())) {
-            return new WarrantyLookupResult(false, "Đơn hàng " + order.getOrderCode() + " đã bị hủy nên không áp dụng bảo hành.", order, List.of());
+            return new WarrantyLookupResult(false, "Đơn hàng " + order.getOrderCode() + " đã bị hủy nên không áp dụng bảo hành.", order, List.of(), false, authSource);
         }
         if (constant.ORDER_PENDING.equals(order.getStatus())) {
-            return new WarrantyLookupResult(false, "Đơn hàng " + order.getOrderCode() + " đang chờ duyệt xuất kho. Bảo hành sẽ được kích hoạt ngay khi xuất kho.", order, List.of());
+            Hibernate.initialize(order.getItems());
+            return new WarrantyLookupResult(false, "Đơn hàng " + order.getOrderCode() + " đang chờ duyệt xuất kho. Bảo hành sẽ được kích hoạt ngay khi xuất kho.", order, List.of(), false, authSource);
         }
 
         Hibernate.initialize(order.getItems());
@@ -151,7 +205,15 @@ public class ServiceTicketService {
             ));
         }
 
-        return new WarrantyLookupResult(true, "Tìm thấy thông tin bảo hành cho đơn hàng " + order.getOrderCode() + ".", order, records);
+        String okMsg = "QR_TOKEN".equals(authSource)
+                ? "✓ Đã xác thực qua mã QR chính hãng — Thông tin đơn hàng & bảo hành " + order.getOrderCode() + "."
+                : ("STAFF".equals(authSource)
+                ? "✓ Xác thực quầy kỹ thuật — Thông tin đơn hàng & bảo hành " + order.getOrderCode() + "."
+                : ("OWNER".equals(authSource)
+                ? "✓ Nhận diện tự động chủ đơn hàng — Thông tin bảo hành " + order.getOrderCode() + "."
+                : "Tìm thấy thông tin bảo hành cho đơn hàng " + order.getOrderCode() + "."));
+
+        return new WarrantyLookupResult(true, okMsg, order, records, false, authSource);
     }
 
     public ServiceTicket submitTicket(Integer userId,

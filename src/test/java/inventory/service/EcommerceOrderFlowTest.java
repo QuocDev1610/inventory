@@ -1037,4 +1037,89 @@ class EcommerceOrderFlowTest {
         int afterRemove = rs.voteHelpful(12, false);
         assertEquals(2, afterRemove);
     }
+
+    @Test
+    void code128BarcodeEncoderAndSignedWarrantyQrSmartLookupWorkAccurately() {
+        OrderDocumentService docService = new OrderDocumentService();
+        OrderDocumentService.Code128Barcode barcode = OrderDocumentService.encodeCode128B("DH-20261211-9702");
+        assertEquals("DH-20261211-9702", barcode.getEncodedText());
+        // ISO/IEC 15417 module width: 10 quiet + 11*(Start + 16 chars + Check) + 13 Stop + 10 quiet = 231
+        assertEquals(231, barcode.getTotalWidth());
+        assertFalse(barcode.getBars().isEmpty());
+        assertEquals(10, barcode.getBars().get(0)[0], "Left quiet zone must be 10 modules");
+        assertEquals(2, barcode.getBars().get(0)[1], "Start Code B begins with 2-module bar");
+
+        User owner = new User();
+        owner.setId(55);
+        owner.setName("Nguyễn Minh Quân");
+        owner.setEmail("quan@gmail.com");
+
+        ProductInfo prod = new ProductInfo();
+        prod.setId(101);
+        prod.setCode("IP16PM-256-DT");
+        prod.setName("iPhone 16 Pro Max 256GB Titan Sa Mạc");
+
+        SalesOrder order = new SalesOrder();
+        order.setId(702);
+        order.setOrderCode("DH-20261211-9702");
+        order.setCustomer(owner);
+        order.setReceiverName("Nguyễn Minh Quân");
+        order.setReceiverPhone("0909123456");
+        order.setStatus(constant.ORDER_SHIPPING);
+        order.setPaymentStatus(constant.PAY_PAID);
+        order.setTotalAmount(new BigDecimal("30990000"));
+        order.setSubtotal(new BigDecimal("30990000"));
+        order.setCreateDate(Instant.now());
+        order.setApprovedAt(Instant.now());
+
+        SalesOrderItem item = new SalesOrderItem();
+        item.setProduct(prod);
+        item.setProductCode(prod.getCode());
+        item.setProductName(prod.getName());
+        item.setQty(1);
+        item.setWarrantyMonths(12);
+        item.setUnitPrice(new BigDecimal("30990000"));
+        item.setLineTotal(new BigDecimal("30990000"));
+        order.addItem(item);
+
+        OrderDocumentService.OrderDocumentView docView = docService.buildDocumentView(order);
+        assertEquals(231, docView.getBarcodeTotalWidth());
+        assertTrue(OrderDocumentService.isValidWarrantyToken(order, docView.getWarrantyToken()));
+        assertFalse(OrderDocumentService.isValidWarrantyToken(order, "BADTOKEN00000000"));
+        assertTrue(docView.getWarrantyLookupPath().contains("token=" + docView.getWarrantyToken()));
+
+        SalesOrderDAO orderDao = mock(SalesOrderDAO.class);
+        when(orderDao.findByOrderCode("DH-20261211-9702")).thenReturn(order);
+        ServiceTicketService svc = new ServiceTicketService(
+                mock(inventory.dao.ServiceTicketDAO.class),
+                orderDao,
+                mock(productInfoDA0.class),
+                mock(UserDAO.class)
+        );
+
+        // 1. Guest scanning signed QR token -> unlocked directly without phone
+        ServiceTicketService.WarrantyLookupResult byQr =
+                svc.lookupWarrantySmart("DH-20261211-9702", "", docView.getWarrantyToken(), null, false);
+        assertTrue(byQr.isFound());
+        assertEquals("QR_TOKEN", byQr.getAuthSource());
+        assertEquals(1, byQr.getItems().size());
+
+        // 2. Logged-in owner scanning plain Code 128 barcode -> unlocked directly
+        ServiceTicketService.WarrantyLookupResult byOwner =
+                svc.lookupWarrantySmart("DH-20261211-9702", "", "", 55, false);
+        assertTrue(byOwner.isFound());
+        assertEquals("OWNER", byOwner.getAuthSource());
+
+        // 3. Internal staff scanning plain Code 128 barcode at desk -> unlocked directly
+        ServiceTicketService.WarrantyLookupResult byStaff =
+                svc.lookupWarrantySmart("DH-20261211-9702", "", "", 1, true);
+        assertTrue(byStaff.isFound());
+        assertEquals("STAFF", byStaff.getAuthSource());
+
+        // 4. Unauthenticated guest scanning plain barcode without phone -> asks for phone for privacy
+        ServiceTicketService.WarrantyLookupResult byGuest =
+                svc.lookupWarrantySmart("DH-20261211-9702", "", "", null, false);
+        assertFalse(byGuest.isFound());
+        assertTrue(byGuest.isPhoneRequiredHint());
+    }
 }

@@ -3797,11 +3797,533 @@
     });
   }
 
+  function initWarrantyBarcodeScanner() {
+    var openBtn = document.getElementById('btnOpenWarrantyScanner');
+    var modal = document.getElementById('shopWarrantyScannerModal');
+    var orderInput = document.getElementById('lookupOrderCode');
+    var phoneInput = document.getElementById('lookupPhone');
+    if (!openBtn || !modal || !orderInput) return;
+
+    // Auto-focus phone field when a guest scanned a barcode and needs phone verification
+    if (phoneInput && phoneInput.classList.contains('is-invalid')) {
+      window.setTimeout(function () {
+        phoneInput.focus();
+      }, 220);
+    }
+
+    var tabs = modal.querySelectorAll('.js-scan-tab');
+    var panes = {
+      camera: document.getElementById('scanPaneCamera'),
+      upload: document.getElementById('scanPaneUpload'),
+      usb: document.getElementById('scanPaneUsb')
+    };
+    var camStatus = document.getElementById('scanCameraStatus');
+    var feedbackEl = document.getElementById('warrantyScannerFeedback');
+    var nativeVideo = document.getElementById('warrantyNativeVideo');
+    var readerDiv = document.getElementById('warrantyCameraReader');
+    var fileInput = document.getElementById('warrantyScanFileInput');
+    var dropZone = document.getElementById('warrantyDropZone');
+    var previewWrap = document.getElementById('scanUploadPreviewWrap');
+    var previewImg = document.getElementById('scanUploadPreviewImg');
+    var usbInput = document.getElementById('warrantyUsbScanInput');
+    var restartCamBtn = document.getElementById('btnRestartCamera');
+
+    var activeMode = 'camera';
+    var html5QrInstance = null;
+    var nativeStream = null;
+    var nativeRaf = 0;
+    var scanLocked = false;
+    var libPromise = null;
+
+    function setFeedback(kind, text) {
+      if (!feedbackEl) return;
+      if (!text) {
+        feedbackEl.className = 'small mt-3 d-none';
+        feedbackEl.textContent = '';
+        return;
+      }
+      var cls = kind === 'ok' ? 'alert alert-success py-2 px-3 small mt-3 mb-0 fw-semibold'
+        : (kind === 'err' ? 'alert alert-danger py-2 px-3 small mt-3 mb-0'
+        : 'alert alert-info py-2 px-3 small mt-3 mb-0');
+      feedbackEl.className = cls;
+      feedbackEl.textContent = text;
+    }
+
+    function parseScannedPayload(rawText) {
+      var raw = String(rawText || '').trim();
+      if (!raw) return null;
+
+      // 1. Signed Warranty QR URL (supports both quocdev.cv and localhost origins)
+      if (/^https?:\/\//i.test(raw) || raw.indexOf('orderCode=') !== -1) {
+        try {
+          var parsedUrl = new URL(/^https?:\/\//i.test(raw) ? raw : (window.location.origin + (raw.charAt(0) === '/' ? raw : '/' + raw)));
+          var oc = (parsedUrl.searchParams.get('orderCode') || '').trim().toUpperCase();
+          var tk = (parsedUrl.searchParams.get('token') || '').trim();
+          var ph = (parsedUrl.searchParams.get('phone') || '').trim();
+          if (oc) {
+            return { orderCode: oc, token: tk, phone: ph };
+          }
+        } catch (e) {}
+      }
+
+      // 2. Direct Code 128B order code (DH-..., XK-DH-..., HD-GTGT-DH-...)
+      var upper = raw.toUpperCase();
+      var dhMatch = upper.match(/DH-[A-Z0-9\-]{4,32}/);
+      if (dhMatch) {
+        return { orderCode: dhMatch[0], token: '', phone: '' };
+      }
+
+      // 3. Fallback: clean alphanumeric barcode text
+      var cleaned = upper.replace(/[^A-Z0-9\-]/g, '');
+      if (cleaned.length >= 5) {
+        return { orderCode: cleaned, token: '', phone: '' };
+      }
+      return null;
+    }
+
+    function handleDecodedValue(rawText) {
+      if (scanLocked) return;
+      var parsed = parseScannedPayload(rawText);
+      if (!parsed || !parsed.orderCode) {
+        setFeedback('err', 'Đã đọc được chuỗi "' + rawText + '" nhưng không phải mã đơn hàng hợp lệ (VD: DH-20261211-9702).');
+        return;
+      }
+      scanLocked = true;
+      stopCamera();
+      setFeedback('ok', '✓ Đã nhận diện mã đơn ' + parsed.orderCode + '! Đang mở thông tin bảo hành...');
+      showShopToast('success', 'Đã quét mã đơn ' + parsed.orderCode + ' — đang tra cứu...');
+
+      var params = new URLSearchParams();
+      params.set('orderCode', parsed.orderCode);
+      var existingPhone = parsed.phone || (phoneInput ? phoneInput.value.trim() : '');
+      if (existingPhone) params.set('phone', existingPhone);
+      if (parsed.token) params.set('token', parsed.token);
+      params.set('scanned', 'true');
+
+      window.setTimeout(function () {
+        window.location.href = '/shop/warranty/lookup?' + params.toString();
+      }, 360);
+    }
+
+    function ensureHtml5QrLib() {
+      if (window.Html5Qrcode) return Promise.resolve(window.Html5Qrcode);
+      if (libPromise) return libPromise;
+      libPromise = new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+        s.async = true;
+        s.onload = function () { resolve(window.Html5Qrcode || null); };
+        s.onerror = function () { resolve(null); };
+        document.head.appendChild(s);
+      });
+      return libPromise;
+    }
+
+    function stopCamera() {
+      if (nativeRaf) {
+        window.cancelAnimationFrame(nativeRaf);
+        nativeRaf = 0;
+      }
+      if (nativeStream) {
+        try {
+          nativeStream.getTracks().forEach(function (t) { t.stop(); });
+        } catch (e) {}
+        nativeStream = null;
+      }
+      if (nativeVideo) {
+        nativeVideo.srcObject = null;
+        nativeVideo.classList.add('d-none');
+      }
+      if (html5QrInstance) {
+        var inst = html5QrInstance;
+        html5QrInstance = null;
+        try {
+          inst.stop().then(function () {
+            try { inst.clear(); } catch (e) {}
+          }).catch(function () {
+            try { inst.clear(); } catch (e) {}
+          });
+        } catch (e) {}
+      }
+    }
+
+    function startNativeCameraScanner() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (camStatus) camStatus.textContent = 'Trình duyệt không hỗ trợ Camera. Hãy chuyển sang tab "Tải ảnh phiếu đơn".';
+        return;
+      }
+      if (!('BarcodeDetector' in window)) {
+        if (camStatus) camStatus.textContent = 'Không thể tải bộ quét camera trực tiếp. Hãy chuyển sang tab "Tải ảnh phiếu đơn" hoặc dùng máy quét USB.';
+        return;
+      }
+      if (camStatus) camStatus.textContent = 'Đang mở camera (chế độ BarcodeDetector)...';
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(function (stream) {
+          nativeStream = stream;
+          if (nativeVideo) {
+            nativeVideo.srcObject = stream;
+            nativeVideo.classList.remove('d-none');
+            nativeVideo.play().catch(function () {});
+          }
+          if (camStatus) camStatus.textContent = 'Camera đã sẵn sàng — Đưa mã vạch hoặc mã QR vào khung ngắm.';
+          var detector = new window.BarcodeDetector({ formats: ['code_128', 'qr_code', 'code_39', 'ean_13'] });
+          function tick() {
+            if (!nativeStream || scanLocked) return;
+            if (nativeVideo && nativeVideo.readyState >= 2) {
+              detector.detect(nativeVideo)
+                .then(function (codes) {
+                  if (codes && codes.length && codes[0].rawValue) {
+                    handleDecodedValue(codes[0].rawValue);
+                  } else if (nativeStream && !scanLocked) {
+                    nativeRaf = window.requestAnimationFrame(tick);
+                  }
+                })
+                .catch(function () {
+                  if (nativeStream && !scanLocked) nativeRaf = window.requestAnimationFrame(tick);
+                });
+            } else {
+              nativeRaf = window.requestAnimationFrame(tick);
+            }
+          }
+          nativeRaf = window.requestAnimationFrame(tick);
+        })
+        .catch(function () {
+          if (camStatus) camStatus.textContent = 'Không có quyền truy cập Camera hoặc thiết bị không có Webcam. Hãy dùng tab "Tải ảnh phiếu đơn".';
+        });
+    }
+
+    function startCamera() {
+      stopCamera();
+      scanLocked = false;
+      setFeedback('', '');
+      if (camStatus) camStatus.textContent = 'Đang khởi động camera...';
+
+      ensureHtml5QrLib().then(function (Html5QrcodeCls) {
+        if (activeMode !== 'camera' || !modal.classList.contains('is-open')) return;
+        if (!Html5QrcodeCls) {
+          startNativeCameraScanner();
+          return;
+        }
+        try {
+          if (readerDiv) readerDiv.innerHTML = '';
+          var formats = window.Html5QrcodeSupportedFormats ? [
+            window.Html5QrcodeSupportedFormats.CODE_128,
+            window.Html5QrcodeSupportedFormats.QR_CODE,
+            window.Html5QrcodeSupportedFormats.CODE_39
+          ] : undefined;
+          html5QrInstance = new Html5QrcodeCls('warrantyCameraReader', formats ? { formatsToSupport: formats, verbose: false } : false);
+          html5QrInstance.start(
+            { facingMode: 'environment' },
+            { fps: 12, qrbox: { width: 280, height: 150 }, aspectRatio: 1.5 },
+            function (decodedText) {
+              handleDecodedValue(decodedText);
+            },
+            function () {}
+          ).then(function () {
+            if (camStatus) camStatus.textContent = 'Camera đã sẵn sàng — Hướng mã vạch Code 128 hoặc QR vào giữa khung.';
+          }).catch(function () {
+            stopCamera();
+            if (camStatus) camStatus.textContent = 'Không tìm thấy Camera hoặc chưa cấp quyền. Hãy chuyển sang tab "Tải ảnh phiếu đơn".';
+          });
+        } catch (e) {
+          startNativeCameraScanner();
+        }
+      });
+    }
+
+    // Pure-JS offline Code 128B horizontal scanline decoder fallback for uploaded screenshots
+    var C128_TABLE = [
+      '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
+      '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
+      '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
+      '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
+      '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
+      '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
+      '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
+      '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
+      '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
+      '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
+      '114131','311141','411131','211412','211214','211232','2331112'
+    ];
+    var C128_MAP = {};
+    C128_TABLE.forEach(function (pat, idx) { C128_MAP[pat] = idx; });
+
+    function decodeCode128FromImage(img) {
+      try {
+        var canvas = document.createElement('canvas');
+        var maxW = 1400;
+        var scale = img.naturalWidth > maxW ? (maxW / img.naturalWidth) : 1;
+        var w = Math.max(1, Math.round(img.naturalWidth * scale));
+        var h = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        var data = ctx.getImageData(0, 0, w, h).data;
+
+        for (var rowIdx = 1; rowIdx < 24; rowIdx++) {
+          var y = Math.floor((h * rowIdx) / 25);
+          var luma = new Uint8Array(w);
+          var minL = 255, maxL = 0;
+          for (var x = 0; x < w; x++) {
+            var p = (y * w + x) * 4;
+            var g = Math.round(0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]);
+            luma[x] = g;
+            if (g < minL) minL = g;
+            if (g > maxL) maxL = g;
+          }
+          if (maxL - minL < 45) continue;
+          var thresh = (minL + maxL) * 0.5;
+
+          var runs = [];
+          var isBlack = luma[0] < thresh;
+          var runLen = 1;
+          for (var x2 = 1; x2 < w; x2++) {
+            var b = luma[x2] < thresh;
+            if (b === isBlack) {
+              runLen++;
+            } else {
+              runs.push({ b: isBlack, w: runLen });
+              isBlack = b;
+              runLen = 1;
+            }
+          }
+          runs.push({ b: isBlack, w: runLen });
+
+          for (var s = 0; s + 18 < runs.length; s++) {
+            if (!runs[s].b) continue;
+            var startSum = runs[s].w + runs[s + 1].w + runs[s + 2].w + runs[s + 3].w + runs[s + 4].w + runs[s + 5].w;
+            var unit = startSum / 11;
+            if (unit < 0.7) continue;
+            var startPat = '';
+            for (var k = 0; k < 6; k++) startPat += String(Math.max(1, Math.min(4, Math.round(runs[s + k].w / unit))));
+            if (startPat !== '211214') continue;
+
+            var codes = [104];
+            var pos = s + 6;
+            var valid = false;
+            while (pos + 6 <= runs.length) {
+              var segSum = runs[pos].w + runs[pos + 1].w + runs[pos + 2].w + runs[pos + 3].w + runs[pos + 4].w + runs[pos + 5].w;
+              var u = segSum / 11;
+              if (pos + 7 <= runs.length) {
+                var stopSum = segSum + runs[pos + 6].w;
+                var us = stopSum / 13;
+                var sp = '';
+                for (var ks = 0; ks < 7; ks++) sp += String(Math.max(1, Math.min(4, Math.round(runs[pos + ks].w / us))));
+                if (sp === '2331112') {
+                  valid = true;
+                  break;
+                }
+              }
+              var pat = '';
+              for (var k2 = 0; k2 < 6; k2++) pat += String(Math.max(1, Math.min(4, Math.round(runs[pos + k2].w / u))));
+              var val = C128_MAP[pat];
+              if (val === undefined || val >= 103) break;
+              codes.push(val);
+              pos += 6;
+            }
+            if (valid && codes.length >= 4) {
+              var checkVal = codes[codes.length - 1];
+              var sum = 104;
+              var out = '';
+              for (var ci = 1; ci < codes.length - 1; ci++) {
+                sum += codes[ci] * ci;
+                out += String.fromCharCode(codes[ci] + 32);
+              }
+              if ((sum % 103) === checkVal && out.length >= 4) {
+                return out;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function decodeUploadedFile(file) {
+      if (!file) return;
+      scanLocked = false;
+      setFeedback('info', 'Đang phân tích mã vạch / mã QR từ ảnh...');
+
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var dataUrl = ev.target && ev.target.result ? String(ev.target.result) : '';
+        if (previewImg && previewWrap && dataUrl) {
+          previewImg.src = dataUrl;
+          previewWrap.classList.remove('d-none');
+        }
+
+        var img = new Image();
+        img.onload = function () {
+          // Layer 1: Native BarcodeDetector (Chromium/Edge/Android — instant & offline)
+          var tryNative = ('BarcodeDetector' in window)
+            ? new window.BarcodeDetector({ formats: ['code_128', 'qr_code', 'code_39', 'ean_13'] })
+                .detect(img)
+                .then(function (list) { return (list && list.length && list[0].rawValue) ? list[0].rawValue : null; })
+                .catch(function () { return null; })
+            : Promise.resolve(null);
+
+          tryNative.then(function (nativeRes) {
+            if (nativeRes) {
+              handleDecodedValue(nativeRes);
+              return;
+            }
+            // Layer 2: Pure-JS offline Code 128B scanline decoder
+            var offlineCode128 = decodeCode128FromImage(img);
+            if (offlineCode128) {
+              handleDecodedValue(offlineCode128);
+              return;
+            }
+            // Layer 3: html5-qrcode full image decoder (QR + Code 128)
+            ensureHtml5QrLib().then(function (Html5QrcodeCls) {
+              if (!Html5QrcodeCls) {
+                setFeedback('err', 'Không đọc được mã từ ảnh này. Hãy thử chụp rõ nét hơn hoặc cắt gần vào vùng mã vạch/QR.');
+                return;
+              }
+              var tempId = 'warrantyFileDecodeHost';
+              var host = document.getElementById(tempId);
+              if (!host) {
+                host = document.createElement('div');
+                host.id = tempId;
+                host.style.display = 'none';
+                document.body.appendChild(host);
+              }
+              var scanner = new Html5QrcodeCls(tempId, false);
+              scanner.scanFile(file, false)
+                .then(function (decoded) {
+                  try { scanner.clear(); } catch (e) {}
+                  handleDecodedValue(decoded);
+                })
+                .catch(function () {
+                  try { scanner.clear(); } catch (e) {}
+                  setFeedback('err', 'Không tìm thấy mã vạch Code 128 hoặc mã QR hợp lệ trong ảnh. Lưu ý: phiếu đơn cần được mở mới sau bản cập nhật này để có mã vạch chuẩn ISO.');
+                });
+            });
+          });
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function switchMode(mode) {
+      activeMode = mode;
+      tabs.forEach(function (t) {
+        t.classList.toggle('is-active', t.getAttribute('data-mode') === mode);
+      });
+      Object.keys(panes).forEach(function (k) {
+        if (panes[k]) panes[k].classList.toggle('is-active', k === mode);
+      });
+      setFeedback('', '');
+      if (mode === 'camera') {
+        startCamera();
+      } else {
+        stopCamera();
+        if (mode === 'usb' && usbInput) {
+          usbInput.value = '';
+          window.setTimeout(function () { usbInput.focus(); }, 100);
+        }
+      }
+    }
+
+    function closeScannerModal() {
+      stopCamera();
+      closeShopModal('shopWarrantyScannerModal');
+    }
+
+    openBtn.addEventListener('click', function () {
+      openShopModal('shopWarrantyScannerModal');
+      switchMode('camera');
+    });
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        switchMode(tab.getAttribute('data-mode') || 'camera');
+      });
+    });
+
+    if (restartCamBtn) {
+      restartCamBtn.addEventListener('click', function () {
+        startCamera();
+      });
+    }
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('.js-close-scanner')) {
+        closeScannerModal();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeScannerModal();
+      }
+    });
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files && fileInput.files[0]) {
+          decodeUploadedFile(fileInput.files[0]);
+        }
+      });
+    }
+
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(function (evt) {
+        dropZone.addEventListener(evt, function (e) {
+          e.preventDefault();
+          dropZone.classList.add('is-dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(function (evt) {
+        dropZone.addEventListener(evt, function (e) {
+          e.preventDefault();
+          dropZone.classList.remove('is-dragover');
+        });
+      });
+      dropZone.addEventListener('drop', function (e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) decodeUploadedFile(f);
+      });
+    }
+
+    if (usbInput) {
+      usbInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleDecodedValue(usbInput.value);
+        }
+      });
+    }
+
+    // Global rapid-keystroke listener for USB handheld POS barcode scanners directly on /shop/warranty
+    var usbBuf = '';
+    var usbLastTs = 0;
+    document.addEventListener('keydown', function (e) {
+      if (modal.classList.contains('is-open')) return;
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'TEXTAREA' || (tag === 'INPUT' && e.target !== orderInput)) return;
+      var now = Date.now();
+      if (now - usbLastTs > 120) usbBuf = '';
+      usbLastTs = now;
+      if (e.key === 'Enter') {
+        if (usbBuf.length >= 8 && /DH-[A-Z0-9\-]{4,}/i.test(usbBuf)) {
+          e.preventDefault();
+          handleDecodedValue(usbBuf);
+        }
+        usbBuf = '';
+      } else if (e.key && e.key.length === 1) {
+        usbBuf += e.key;
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initSideBanners();
     initCustomerNotifications();
     initReviewFiltersAndHelpful();
     initStockNotifyModal();
+    initWarrantyBarcodeScanner();
     initScrollProgressBar();
     initHolidaySnow();
     initAnnouncementBar();
