@@ -216,137 +216,231 @@
     </div>
   </section>
 
-  <!-- Orders List -->
-  <div class="d-flex flex-column gap-3 mb-4" th:if="${orders != null and !#lists.isEmpty(orders)}">
-    <article class="shop-order-card js-order-card"
+  <!-- Orders List (Modern Full-Context Order Cards) -->
+  <div class="d-flex flex-column gap-4 mb-4" th:if="${orders != null and !#lists.isEmpty(orders)}">
+    <article class="shop-ocard js-order-card"
              th:each="o : ${orders}"
+             th:with="isPaid=${o.paymentStatus == 'PAID'},
+                      isCancelled=${o.status == 'CANCELLED'},
+                      stepIdx=${o.status == 'COMPLETED' ? 4 : (o.status == 'SHIPPING' ? 3 : (o.status == 'APPROVED' ? 2 : 1))},
+                      earnedPts=${(!isCancelled and (o.status == 'COMPLETED' or isPaid) and o.totalAmount != null) ? (o.totalAmount.longValue() / 100000) : 0}"
              th:attr="data-order-status=${o.status}, data-order-search=${o.orderCode + ' ' + o.receiverName + ' ' + o.paymentMethodLabel}">
-      <!-- Card Header -->
-      <div class="px-4 py-3 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+
+      <!-- Zone 1: Card Top Header -->
+      <div class="shop-ocard-head">
         <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="shop-ocard-ico" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/></svg>
+          </span>
           <a th:href="@{/my-orders/{code}(code=${o.orderCode})}"
-             class="shop-order-code-link"
+             class="shop-order-code-link shop-mono"
              th:text="${o.orderCode}">DH-2026</a>
           <button type="button" class="shop-inline-copy js-copy-text"
                   th:attr="data-copy-value=${o.orderCode}, data-copy-label='mã đơn hàng'">Chép mã</button>
-          <span class="text-muted small">&middot;</span>
+          <span class="shop-ocard-dot" aria-hidden="true">&middot;</span>
           <span class="small text-muted shop-num"
-                th:text="${#temporals.format(o.createDate, 'dd/MM/yyyy HH:mm')}">04/12/2026</span>
+                th:text="${#temporals.format(o.createDate, 'dd/MM/yyyy · HH:mm')}">10/12/2026 · 23:09</span>
+          <span class="shop-ocard-qty-chip shop-num"
+                th:text="${o.totalQty} + ' SP'">1 SP</span>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="shop-ocard-vip-pts shop-num" th:if="${earnedPts > 0}"
+                th:text="'★ +' + ${earnedPts} + ' điểm VIP'">★ +250 điểm VIP</span>
           <span class="shop-badge"
-                th:classappend="${o.status == 'COMPLETED'} ? 'shop-badge-success' : (${o.status == 'CANCELLED'} ? 'shop-badge-danger' : (${o.status == 'PENDING'} ? 'shop-badge-pending' : 'shop-badge-info'))"
-                th:text="${o.statusLabel}">Chờ duyệt</span>
+                th:classappend="${o.status == 'COMPLETED'} ? 'shop-badge-success' : (${isCancelled} ? 'shop-badge-danger' : (${o.status == 'PENDING'} ? 'shop-badge-pending' : 'shop-badge-info'))"
+                th:text="${o.statusLabel}">Đang giao hàng</span>
           <span class="shop-badge"
-                th:classappend="${o.paymentStatus == 'PAID'} ? 'shop-badge-success' : (${o.paymentStatus == 'AWAITING_CONFIRM'} ? 'shop-badge-info' : 'shop-badge-neutral')"
-                th:text="${o.paymentStatusLabel}">Chưa TT</span>
+                th:classappend="${isPaid} ? 'shop-badge-success' : (${o.paymentStatus == 'AWAITING_CONFIRM'} ? 'shop-badge-info' : 'shop-badge-neutral')"
+                th:text="${o.paymentStatusLabel}">Đã thanh toán</span>
         </div>
       </div>
 
-      <!-- Product Items with Thumbnails -->
-      <div class="px-4 py-3">
-        <div class="shop-order-item-row" th:each="it : ${o.items}">
-          <div class="d-flex align-items-center gap-3 min-w-0">
-            <img th:if="${it.product != null and it.product.imgUrl != null and !#strings.isEmpty(it.product.imgUrl)}"
-                 th:src="${it.product.imgUrl}"
-                 th:alt="${it.productName}"
-                 class="shop-order-thumb" />
-            <div th:if="${it.product == null or it.product.imgUrl == null or #strings.isEmpty(it.product.imgUrl)}"
-                 class="shop-order-thumb d-flex align-items-center justify-content-center small text-muted">SP</div>
-            <div class="min-w-0">
+      <!-- Zone 2: Product Items + Delivery & Payment Context -->
+      <div class="shop-ocard-body">
+        <div class="shop-ocard-items">
+          <div class="shop-ocard-item" th:each="it : ${o.items}">
+            <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
               <a th:if="${it.product != null}"
                  th:href="@{/shop/product/{id}(id=${it.product.id})}"
-                 class="fw-semibold text-dark text-decoration-none d-block text-truncate"
-                 th:text="${it.productName}">Sản phẩm</a>
-              <div th:if="${it.product == null}" class="fw-semibold text-dark text-truncate" th:text="${it.productName}">Sản phẩm</div>
-              <div class="small text-muted mt-1">
-                <span class="shop-mono" th:text="${it.productCode}">SKU</span>
-                &middot; <span class="shop-num" th:text="'SL: ' + ${it.qty}">SL: 1</span>
-                &middot; <span class="shop-num" th:text="'BH ' + ${it.warrantyMonths} + ' tháng'">BH 12 tháng</span>
+                 class="shop-ocard-thumb-wrap text-decoration-none">
+                <img th:if="${it.product.imgUrl != null and !#strings.isEmpty(it.product.imgUrl)}"
+                     th:src="${it.product.imgUrl}"
+                     th:alt="${it.productName}"
+                     class="shop-ocard-thumb" loading="lazy" />
+                <span th:if="${it.product.imgUrl == null or #strings.isEmpty(it.product.imgUrl)}"
+                      class="small text-muted fw-semibold">SP</span>
+                <span class="shop-ocard-thumb-qty shop-num" th:text="'×' + ${it.qty}">×1</span>
+              </a>
+              <div th:if="${it.product == null}" class="shop-ocard-thumb-wrap">
+                <span class="small text-muted fw-semibold">SP</span>
+                <span class="shop-ocard-thumb-qty shop-num" th:text="'×' + ${it.qty}">×1</span>
+              </div>
+
+              <div class="min-w-0 flex-grow-1">
+                <a th:if="${it.product != null}"
+                   th:href="@{/shop/product/{id}(id=${it.product.id})}"
+                   class="shop-ocard-prod-name text-truncate"
+                   th:text="${it.productName}">iPad Pro M4 11 inch Wi-Fi 256GB Đen Không Gian</a>
+                <div th:if="${it.product == null}" class="shop-ocard-prod-name text-truncate" th:text="${it.productName}">Sản phẩm</div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                  <span class="shop-ocard-sku shop-mono" th:text="${it.productCode}">IPAD-PRO-M4</span>
+                  <span class="shop-ocard-warr shop-num">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span th:text="'Bảo hành ' + ${it.warrantyMonths} + ' tháng'">Bảo hành 12 tháng</span>
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="text-end flex-shrink-0">
-            <div class="fw-semibold shop-num"
-                 th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
-            <div class="small text-muted shop-num"
-                 th:text="${#numbers.formatDecimal(it.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫ / SP'">0 ₫</div>
+
+            <div class="text-end flex-shrink-0 ms-2">
+              <div class="shop-ocard-line-total shop-num"
+                   th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">26,990,000 ₫</div>
+              <div class="small text-muted shop-num"
+                   th:text="${it.qty} + ' × ' + ${#numbers.formatDecimal(it.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">1 × 26,990,000 ₫</div>
+            </div>
           </div>
         </div>
 
-        <!-- Compact Order Progress Bar with Checkmarks -->
-        <div class="shop-steps mt-3" th:if="${o.status != 'CANCELLED'}">
-          <div class="shop-step"
-               th:classappend="${o.status == 'PENDING'} ? 'is-active' : 'is-done'">
-            <span th:if="${o.status != 'PENDING'}">&#10003; </span>1. Đã đặt
+        <!-- Compact Delivery, Receiver & Payment Context Bar -->
+        <div class="shop-ocard-meta-bar">
+          <div class="shop-ocard-meta-cell">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="text-muted">Người nhận:</span>
+            <strong class="text-dark" th:text="${o.receiverName}">Phạm Minh Anh</strong>
+            <span class="text-muted shop-num" th:if="${o.receiverPhone != null}" th:text="'· ' + ${o.receiverPhone}">· 0909123456</span>
           </div>
-          <div class="shop-step"
-               th:classappend="${o.status == 'APPROVED'} ? 'is-active' : (${o.status == 'SHIPPING' or o.status == 'COMPLETED'} ? 'is-done' : '')">
-            <span th:if="${o.status == 'SHIPPING' or o.status == 'COMPLETED'}">&#10003; </span>2. Xuất kho
+          <div class="shop-ocard-meta-cell is-addr" th:if="${o.shippingAddress != null and !#strings.isEmpty(o.shippingAddress)}" th:title="${o.shippingAddress}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span class="text-truncate" th:text="${o.shippingAddress}">141 Chiến Thắng, Hà Nội</span>
           </div>
-          <div class="shop-step"
-               th:classappend="${o.status == 'SHIPPING'} ? 'is-active' : (${o.status == 'COMPLETED'} ? 'is-done' : '')">
-            <span th:if="${o.status == 'COMPLETED'}">&#10003; </span>3. Đang giao
+          <div class="shop-ocard-meta-cell">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            <span th:text="${o.paymentMethodLabel}">Chuyển khoản VietQR</span>
+            <span class="shop-ocard-vcode shop-mono" th:if="${o.voucherCode != null and !#strings.isEmpty(o.voucherCode)}"
+                  th:text="'🎟 ' + ${o.voucherCode}">🎟 WELCOME500K</span>
           </div>
-          <div class="shop-step"
-               th:classappend="${o.status == 'COMPLETED'} ? 'is-done' : ''">
-            <span th:if="${o.status == 'COMPLETED'}">&#10003; </span>4. Hoàn thành
+        </div>
+
+        <!-- Zone 3: Modern Connected 4-Stage Stepper -->
+        <div class="shop-ocard-stepper" th:if="${!isCancelled}"
+             th:style="'--step-fill:' + (${stepIdx == 4 ? '100%' : (stepIdx == 3 ? '66.6%' : (stepIdx == 2 ? '33.3%' : '8%'))})">
+          <div class="shop-ocard-stepper-track" aria-hidden="true">
+            <div class="shop-ocard-stepper-fill"></div>
           </div>
+
+          <div class="shop-ocard-step" th:classappend="${stepIdx > 1} ? 'is-done' : 'is-active'">
+            <span class="shop-ocard-node">
+              <svg th:if="${stepIdx > 1}" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span th:if="${stepIdx == 1}" class="shop-num">1</span>
+            </span>
+            <span class="shop-ocard-step-lbl">Đã đặt đơn</span>
+            <span class="shop-ocard-step-sub">Tiếp nhận hệ thống</span>
+          </div>
+
+          <div class="shop-ocard-step" th:classappend="${stepIdx > 2} ? 'is-done' : (${stepIdx == 2} ? 'is-active' : '')">
+            <span class="shop-ocard-node">
+              <svg th:if="${stepIdx > 2}" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span th:if="${stepIdx <= 2}" class="shop-num">2</span>
+            </span>
+            <span class="shop-ocard-step-lbl">Xuất kho VN/A</span>
+            <span class="shop-ocard-step-sub">Đóng gói nguyên seal</span>
+          </div>
+
+          <div class="shop-ocard-step" th:classappend="${stepIdx > 3} ? 'is-done' : (${stepIdx == 3} ? 'is-active' : '')">
+            <span class="shop-ocard-node">
+              <svg th:if="${stepIdx > 3}" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span th:if="${stepIdx <= 3}" class="shop-num">3</span>
+            </span>
+            <span class="shop-ocard-step-lbl">Đang giao hàng</span>
+            <span class="shop-ocard-step-sub">Vận chuyển hỏa tốc</span>
+          </div>
+
+          <div class="shop-ocard-step" th:classappend="${stepIdx == 4} ? 'is-done' : ''">
+            <span class="shop-ocard-node">
+              <svg th:if="${stepIdx == 4}" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span th:if="${stepIdx < 4}" class="shop-num">4</span>
+            </span>
+            <span class="shop-ocard-step-lbl">Hoàn thành</span>
+            <span class="shop-ocard-step-sub">Kích hoạt bảo hành</span>
+          </div>
+        </div>
+
+        <!-- Cancelled Notice Banner -->
+        <div class="shop-ocard-cancel-bar" th:if="${isCancelled}">
+          <span class="fw-semibold text-danger">&#10005; Đơn hàng đã hủy</span>
+          <span class="small text-muted"
+                th:text="${o.cancelReason != null and !#strings.isEmpty(o.cancelReason)} ? ('Lý do: ' + ${o.cancelReason}) : 'Đơn hàng đã được hủy và hoàn lại tồn kho / suất ưu đãi.'"></span>
         </div>
       </div>
 
-      <!-- Card Footer Actions -->
-      <div class="shop-order-summary-foot d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="d-flex flex-wrap align-items-baseline gap-2 small">
-          <span class="text-muted">Tổng thanh toán:</span>
-          <span class="shop-price shop-price-accent shop-num"
-                th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
-          <span class="text-muted" th:text="'(' + ${o.paymentMethodLabel} + ')'"></span>
-          <span class="shop-badge shop-badge-success"
-                th:if="${o.discountAmount != null and o.discountAmount.signum() > 0}"
-                th:text="'Đã giảm ' + ${#numbers.formatDecimal(o.discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'"></span>
+      <!-- Zone 4: Structured Financial Summary & Action Bar -->
+      <div class="shop-ocard-foot">
+        <div class="shop-ocard-total-col">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1"
+               th:if="${o.discountAmount != null and o.discountAmount.signum() > 0}">
+            <span class="small text-muted text-decoration-line-through shop-num"
+                  th:if="${o.subtotal != null}"
+                  th:text="${#numbers.formatDecimal(o.subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">26,990,000 ₫</span>
+            <span class="shop-ocard-save-pill shop-num"
+                  th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(o.discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">Tiết kiệm 2,000,000 ₫</span>
+          </div>
+          <div class="d-flex flex-wrap align-items-baseline gap-2">
+            <span class="small text-muted fw-medium">Tổng thanh toán</span>
+            <span class="shop-ocard-grand-total shop-num"
+                  th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">24,990,000 ₫</span>
+          </div>
         </div>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <a th:href="@{/my-orders/{code}(code=${o.orderCode})}" class="btn btn-sm btn-outline-primary text-nowrap">
-            Chi tiết &amp; Thanh toán
-          </a>
-          <a th:if="${o.status != 'CANCELLED' and o.paymentStatus == 'PAID'}"
-             th:href="@{/my-orders/{code}/slip(code=${o.orderCode})}" target="_blank"
-             class="btn btn-sm btn-shop-ghost text-nowrap">
-            Phiếu đơn
-          </a>
-          <a th:if="${o.status != 'CANCELLED' and o.paymentStatus == 'PAID'}"
-             th:href="@{/my-orders/{code}/invoice(code=${o.orderCode})}" target="_blank"
-             class="btn btn-sm btn-outline-success fw-semibold text-nowrap">
-            Xem Hóa đơn
-          </a>
-          <a th:if="${o.status != 'CANCELLED' and o.paymentStatus == 'PAID'}"
-             th:href="@{/my-orders/{code}/invoice/download(code=${o.orderCode})}"
-             class="btn btn-sm btn-shop-ghost text-nowrap" title="Tải file Hóa đơn GTGT về máy">
-            &#8681; Tải HĐ
-          </a>
-          <form th:action="@{/my-orders/{id}/reorder(id=${o.id})}" method="post" class="d-inline">
-            <button type="submit" class="btn btn-sm btn-primary text-nowrap">Mua lại</button>
-          </form>
-          <a th:if="${o.status != 'PENDING' and o.status != 'CANCELLED'}"
-             th:href="@{/shop/warranty/lookup(orderCode=${o.orderCode}, phone=${o.receiverPhone})}"
-             class="btn btn-sm btn-shop-ghost text-nowrap">
-            Bảo hành
-          </a>
-          <a th:if="${o.status == 'COMPLETED' and o.items != null and !#lists.isEmpty(o.items) and o.items[0].product != null}"
-             th:href="@{/shop/product/{id}#reviews(id=${o.items[0].product.id})}"
-             class="btn btn-sm btn-shop-ghost text-nowrap">
-            &#9733; Đánh giá
-          </a>
-          <form th:if="${o.status == 'PENDING'}"
-                th:action="@{/my-orders/{id}/cancel(id=${o.id})}"
-                method="post" class="d-inline">
-            <button type="submit" class="btn btn-sm btn-shop-danger-subtle text-nowrap"
-                    onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
-              Hủy đơn
-            </button>
-          </form>
+
+        <div class="shop-ocard-actions">
+          <!-- Enterprise Invoice & Slip Pill Cluster (Unlocked when Paid) -->
+          <div class="shop-ocard-doc-group" th:if="${!isCancelled and isPaid}">
+            <a th:href="@{/my-orders/{code}/invoice(code=${o.orderCode})}" target="_blank"
+               class="shop-ocard-doc-btn is-vat">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+              <span>Hóa đơn GTGT</span>
+            </a>
+            <a th:href="@{/my-orders/{code}/slip(code=${o.orderCode})}" target="_blank"
+               class="shop-ocard-doc-btn">
+              <span>Phiếu đơn</span>
+            </a>
+            <a th:href="@{/my-orders/{code}/invoice/download(code=${o.orderCode})}"
+               class="shop-ocard-doc-btn" title="Tải file Hóa đơn GTGT về máy">
+              <span>&#8681; Tải HĐ</span>
+            </a>
+          </div>
+
+          <span class="shop-ocard-doc-lock" th:if="${!isCancelled and !isPaid}">
+            &#128274; Hóa đơn GTGT mở sau khi xác nhận thanh toán
+          </span>
+
+          <!-- Core Order Actions -->
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <a th:if="${o.status != 'PENDING' and !isCancelled}"
+               th:href="@{/shop/warranty/lookup(orderCode=${o.orderCode}, phone=${o.receiverPhone})}"
+               class="btn btn-sm btn-shop-ghost text-nowrap">
+              &#128737; Bảo hành
+            </a>
+            <a th:if="${o.status == 'COMPLETED' and o.items != null and !#lists.isEmpty(o.items) and o.items[0].product != null}"
+               th:href="@{/shop/product/{id}#reviews(id=${o.items[0].product.id})}"
+               class="btn btn-sm btn-shop-ghost text-nowrap">
+              &#9733; Đánh giá
+            </a>
+            <form th:if="${o.status == 'PENDING'}"
+                  th:action="@{/my-orders/{id}/cancel(id=${o.id})}"
+                  method="post" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-shop-danger-subtle text-nowrap"
+                      onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+                Hủy đơn
+              </button>
+            </form>
+            <a th:href="@{/my-orders/{code}(code=${o.orderCode})}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold text-nowrap">
+              Chi tiết đơn
+            </a>
+            <form th:action="@{/my-orders/{id}/reorder(id=${o.id})}" method="post" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold text-nowrap">Mua lại</button>
+            </form>
+          </div>
         </div>
       </div>
     </article>
