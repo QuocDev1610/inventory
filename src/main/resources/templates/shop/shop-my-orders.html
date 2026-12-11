@@ -28,60 +28,117 @@
     </div>
   </section>
 
-  <!-- VIP Member Tier & Reward Points Card -->
+  <!-- Luxury Obsidian-Metallic VIP Member Card -->
   <section class="shop-vip-card mb-4"
            th:if="${loyaltyProfile != null}"
            th:classappend="' is-tier-' + ${loyaltyProfile.tierKey}">
-    <div class="row align-items-center g-3 position-relative">
-      <div class="col-12 col-lg-7">
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <span class="shop-vip-badge">
-            <span th:text="${loyaltyProfile.tierIcon}">⭐</span>
-            <span th:text="${loyaltyProfile.tierName}">Thành viên Mới</span>
-          </span>
-          <span class="shop-mono small opacity-75" th:text="${loyaltyProfile.memberCode}">IP-VIP-0001</span>
-        </div>
-        <h2 class="h5 fw-bold text-white mb-1"
-            th:text="${session.userinf != null ? session.userinf.name : 'Thành viên Inventory Pro'}">Khách hàng</h2>
-        <div class="small text-white-50 mb-3">
-          Chi tiêu tích lũy hợp lệ:
-          <strong class="text-white shop-num"
-                  th:text="${#numbers.formatDecimal(loyaltyProfile.qualifyingSpend, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
-          &middot; <span class="shop-num" th:text="${loyaltyProfile.qualifyingOrders}">0</span> đơn hoàn thành/đã thanh toán
+    <div class="shop-vip-sheen" aria-hidden="true"></div>
+    <div class="shop-vip-grid-pattern" aria-hidden="true"></div>
+
+    <div class="row align-items-stretch g-4 position-relative" style="z-index:2;">
+      <!-- Left: Identity, Tier Journey & Progress -->
+      <div class="col-12 col-lg-7 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="shop-vip-tier-pill">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+                </svg>
+                <span th:text="${loyaltyProfile.tierName}">Hạng Vàng</span>
+              </span>
+              <span class="shop-vip-code shop-mono" th:text="${loyaltyProfile.memberCode}">IP-VIP-0001</span>
+            </div>
+            <span class="shop-vip-status-pill">
+              <span class="shop-vip-status-dot"></span>
+              <span>Đang hoạt động</span>
+            </span>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-baseline gap-3 mb-2">
+            <h2 class="shop-vip-member-name mb-0"
+                th:text="${session.userinf != null ? session.userinf.name : 'Thành viên Inventory Pro'}">Nguyễn Minh Quân</h2>
+            <span class="shop-vip-discount-tag" th:if="${loyaltyProfile.hasTierDiscount}"
+                  th:text="'Ưu đãi tự động -' + ${loyaltyProfile.discountPercent} + '%'">Ưu đãi tự động -2%</span>
+          </div>
+
+          <div class="shop-vip-spend-line mb-3">
+            <span>Chi tiêu tích lũy hợp lệ:</span>
+            <strong class="shop-num"
+                    th:text="${#numbers.formatDecimal(loyaltyProfile.qualifyingSpend, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+            <span class="shop-vip-sep">&bull;</span>
+            <span class="shop-num" th:text="${loyaltyProfile.qualifyingOrders} + ' đơn hoàn thành / đã thanh toán'">0 đơn</span>
+          </div>
         </div>
 
-        <div class="shop-vip-progress-track mb-2">
-          <div class="shop-vip-progress-fill" th:style="'width:' + ${loyaltyProfile.progressPercent} + '%'"></div>
-        </div>
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
-          <span class="text-white-50" th:if="${!loyaltyProfile.highestTier}">
-            Mua thêm <strong class="text-white shop-num"
-                             th:text="${#numbers.formatDecimal(loyaltyProfile.amountToNextTier, 1, 'COMMA', 0, 'POINT')} + ' ₫'">15.000.000 ₫</strong>
-            để thăng <strong class="text-warning" th:text="${loyaltyProfile.nextTierName}">Hạng Bạc</strong>
-          </span>
-          <span class="text-warning fw-semibold" th:if="${loyaltyProfile.highestTier}">
-            &#128142; Bạn đang ở hạng cao nhất — Hưởng toàn bộ đặc quyền VIP Kim Cương!
-          </span>
-          <span class="shop-num fw-bold text-white" th:text="${loyaltyProfile.progressPercent} + '%'">0%</span>
+        <!-- Tier Milestones & Progress -->
+        <div class="shop-vip-journey">
+          <div class="shop-vip-milestones">
+            <span class="shop-vip-ms is-reached">Mới</span>
+            <span class="shop-vip-ms"
+                  th:classappend="${loyaltyProfile.tierKey == 'silver' or loyaltyProfile.tierKey == 'gold' or loyaltyProfile.tierKey == 'diamond'} ? 'is-reached' : ''">Bạc · 15Tr</span>
+            <span class="shop-vip-ms"
+                  th:classappend="${loyaltyProfile.tierKey == 'gold' or loyaltyProfile.tierKey == 'diamond'} ? 'is-reached' : ''">Vàng · 40Tr</span>
+            <span class="shop-vip-ms"
+                  th:classappend="${loyaltyProfile.tierKey == 'diamond'} ? 'is-reached' : ''">Kim Cương · 80Tr</span>
+          </div>
+
+          <div class="shop-vip-progress-track">
+            <div class="shop-vip-progress-fill" th:style="'width:' + ${loyaltyProfile.progressPercent} + '%'"></div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 shop-vip-progress-meta">
+            <span th:if="${!loyaltyProfile.highestTier}">
+              Mua thêm
+              <strong class="shop-num text-white"
+                      th:text="${#numbers.formatDecimal(loyaltyProfile.amountToNextTier, 1, 'COMMA', 0, 'POINT')} + ' ₫'">15.000.000 ₫</strong>
+              để mở khóa <strong class="shop-vip-accent-text" th:text="${loyaltyProfile.nextTierName}">Hạng Kim Cương</strong>
+            </span>
+            <span class="shop-vip-accent-text fw-semibold" th:if="${loyaltyProfile.highestTier}">
+              Bạn đang ở hạng cao nhất — Hưởng trọn đặc quyền Kim Cương (-3% tối đa 2Tr/đơn)
+            </span>
+            <span class="shop-vip-pct-pill shop-num" th:text="${loyaltyProfile.progressPercent} + '%'">29%</span>
+          </div>
         </div>
       </div>
 
-      <div class="col-12 col-lg-5">
-        <div class="shop-vip-points-box">
-          <div class="d-flex align-items-center justify-content-between mb-1">
-            <span class="small text-white-50">Điểm thưởng khả dụng</span>
-            <span class="small text-warning fw-semibold">1 điểm = 1.000 ₫</span>
+      <!-- Right: Frosted Glass Points Wallet -->
+      <div class="col-12 col-lg-5 d-flex">
+        <div class="shop-vip-wallet w-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+              <span class="shop-vip-wallet-label">ĐIỂM THƯỞNG KHẢ DỤNG</span>
+              <span class="shop-vip-rate-pill shop-num">1 điểm = 1.000 ₫</span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+              <span class="shop-vip-points-val shop-num" th:text="${#numbers.formatInteger(loyaltyProfile.availablePoints, 1, 'COMMA')}">0</span>
+              <span class="shop-vip-points-unit">điểm</span>
+              <span class="shop-vip-points-vnd shop-num"
+                    th:text="'≈ ' + ${#numbers.formatDecimal(loyaltyProfile.availablePointsValue, 1, 'COMMA', 0, 'POINT')} + ' ₫'">≈ 0 ₫</span>
+            </div>
           </div>
-          <div class="d-flex align-items-baseline gap-2 mb-2">
-            <span class="h4 fw-bold text-white mb-0 shop-num" th:text="${loyaltyProfile.availablePoints}">0</span>
-            <span class="small text-white-50 shop-num"
-                  th:text="'(≈ ' + ${#numbers.formatDecimal(loyaltyProfile.availablePointsValue, 1, 'COMMA', 0, 'POINT')} + ' ₫)'">(≈ 0 ₫)</span>
-          </div>
-          <div class="d-flex flex-wrap gap-2">
-            <span class="shop-vip-perk-chip" th:if="${loyaltyProfile.hasTierDiscount}"
-                  th:text="'✓ Giảm thêm ' + ${loyaltyProfile.discountPercent} + '% mọi đơn'">✓ Giảm thêm 1% mọi đơn</span>
-            <span class="shop-vip-perk-chip">&#10003; Tích 1% mỗi đơn</span>
-            <span class="shop-vip-perk-chip">&#10003; Trừ điểm trực tiếp khi thanh toán</span>
+
+          <div>
+            <div class="shop-vip-perks-grid mb-3">
+              <div class="shop-vip-perk-item" th:if="${loyaltyProfile.hasTierDiscount}">
+                <span class="shop-vip-perk-check">&#10003;</span>
+                <span th:text="'Giảm thêm ' + ${loyaltyProfile.discountPercent} + '% mọi đơn'">Giảm thêm 2% mọi đơn</span>
+              </div>
+              <div class="shop-vip-perk-item">
+                <span class="shop-vip-perk-check">&#10003;</span>
+                <span>Hoàn 1% điểm thưởng mỗi đơn</span>
+              </div>
+              <div class="shop-vip-perk-item">
+                <span class="shop-vip-perk-check">&#10003;</span>
+                <span>Đổi điểm trực tiếp tại Thanh toán</span>
+              </div>
+            </div>
+
+            <a th:href="@{/shop}" class="shop-vip-wallet-cta">
+              <span>Mua sắm &amp; sử dụng ưu đãi VIP</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
           </div>
         </div>
       </div>

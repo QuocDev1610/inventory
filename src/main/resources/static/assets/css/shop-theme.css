@@ -7688,89 +7688,347 @@ html {
 }
 
 /* ==========================================================================
-   V43 VIP Member Tier Card & Checkout Loyalty Strip
+   V44 Luxury Obsidian-Metallic VIP Member Card & Checkout Loyalty Strip
    ========================================================================== */
 .shop-vip-card {
+  --vip-accent: #60a5fa;
+  --vip-accent-2: #93c5fd;
+  --vip-ink: #081326;
+  --vip-glow: rgba(59, 130, 246, 0.24);
+  --vip-border: rgba(147, 197, 253, 0.28);
+
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
-  padding: 1.4rem 1.6rem;
-  color: #ffffff;
-  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.shop-vip-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.22), transparent 52%);
-  pointer-events: none;
-}
-
-.shop-vip-card.is-tier-new {
-  background: linear-gradient(135deg, #1e293b 0%, #334155 55%, #0f172a 100%);
+  border-radius: 22px;
+  padding: 1.65rem 1.85rem;
+  color: #f8fafc;
+  background:
+    radial-gradient(circle at 88% 12%, var(--vip-glow), transparent 46%),
+    radial-gradient(circle at 10% 96%, rgba(255, 255, 255, 0.05), transparent 42%),
+    linear-gradient(135deg, #090d16 0%, #121a2b 52%, #0c1220 100%);
+  border: 1px solid var(--vip-border);
+  box-shadow:
+    0 22px 48px rgba(9, 13, 22, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .shop-vip-card.is-tier-silver {
-  background: linear-gradient(135deg, #334155 0%, #64748b 50%, #1e293b 100%);
+  --vip-accent: #e2e8f0;
+  --vip-accent-2: #cbd5e1;
+  --vip-ink: #0f172a;
+  --vip-glow: rgba(226, 232, 240, 0.2);
+  --vip-border: rgba(226, 232, 240, 0.28);
 }
 
 .shop-vip-card.is-tier-gold {
-  background: linear-gradient(135deg, #78350f 0%, #b45309 48%, #d97706 100%);
+  --vip-accent: #f8e1a0;
+  --vip-accent-2: #e5b853;
+  --vip-ink: #1e1304;
+  --vip-glow: rgba(229, 184, 83, 0.25);
+  --vip-border: rgba(248, 225, 160, 0.34);
 }
 
 .shop-vip-card.is-tier-diamond {
-  background: linear-gradient(135deg, #0b1120 0%, #1e3a8a 48%, #0284c7 100%);
+  --vip-accent: #67e8f9;
+  --vip-accent-2: #a78bfa;
+  --vip-ink: #071321;
+  --vip-glow: rgba(56, 189, 248, 0.26);
+  --vip-border: rgba(103, 232, 249, 0.36);
 }
 
-.shop-vip-badge {
+.shop-vip-sheen {
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(
+    118deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.055) 48%,
+    rgba(255, 255, 255, 0.02) 52%,
+    transparent 62%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.shop-vip-grid-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 72% 40%, rgba(0, 0, 0, 0.7), transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at 72% 40%, rgba(0, 0, 0, 0.7), transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.shop-vip-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--vip-accent) 0%, var(--vip-accent-2) 100%);
+  color: var(--vip-ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  box-shadow: 0 6px 18px var(--vip-glow);
+}
+
+.shop-vip-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.26rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.shop-vip-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  padding: 0.28rem 0.72rem;
+  padding: 0.24rem 0.68rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  backdrop-filter: blur(8px);
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  color: #6ee7b7;
+  font-size: 0.71rem;
+  font-weight: 600;
 }
 
-.shop-vip-points-box {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+.shop-vip-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+.shop-vip-member-name {
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.shop-vip-discount-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--vip-border);
+  color: var(--vip-accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.shop-vip-spend-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: #94a3b8;
+}
+
+.shop-vip-spend-line strong {
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+.shop-vip-sep {
+  opacity: 0.45;
+}
+
+.shop-vip-journey {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 14px;
-  padding: 0.75rem 1rem;
-  backdrop-filter: blur(8px);
+  padding: 0.88rem 1rem;
+}
+
+.shop-vip-milestones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+}
+
+.shop-vip-ms {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.01em;
+}
+
+.shop-vip-ms.is-reached {
+  color: var(--vip-accent);
+  font-weight: 700;
 }
 
 .shop-vip-progress-track {
-  height: 7px;
+  height: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.11);
   overflow: hidden;
 }
 
 .shop-vip-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #fde047 0%, #ffffff 100%);
-  transition: width 0.5s ease;
+  background: linear-gradient(90deg, var(--vip-accent-2) 0%, var(--vip-accent) 100%);
+  box-shadow: 0 0 14px var(--vip-glow);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.shop-vip-perk-chip {
+.shop-vip-progress-meta {
+  font-size: 0.79rem;
+  color: #cbd5e1;
+}
+
+.shop-vip-accent-text {
+  color: var(--vip-accent);
+}
+
+.shop-vip-pct-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.24rem 0.62rem;
+  padding: 0.14rem 0.54rem;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.26);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: 0.74rem;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--vip-accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.shop-vip-wallet {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 18px;
+  padding: 1.2rem 1.3rem;
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.shop-vip-wallet-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.shop-vip-rate-pill {
+  padding: 0.16rem 0.56rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--vip-border);
+  color: var(--vip-accent);
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
+.shop-vip-points-val {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #ffffff 10%, var(--vip-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.shop-vip-points-unit {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.shop-vip-points-vnd {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  color: #6ee7b7;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.shop-vip-perks-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.shop-vip-perk-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.79rem;
+  color: #e2e8f0;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.94);
+}
+
+.shop-vip-perk-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--vip-accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.shop-vip-wallet-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.58rem 0.95rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--vip-accent) 0%, var(--vip-accent-2) 100%);
+  color: var(--vip-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 8px 20px var(--vip-glow);
+}
+
+.shop-vip-wallet-cta:hover {
+  color: var(--vip-ink);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px var(--vip-glow);
+}
+
+@media (max-width: 575.98px) {
+  .shop-vip-card {
+    padding: 1.2rem 1.15rem;
+    border-radius: 18px;
+  }
+
+  .shop-vip-member-name {
+    font-size: 1.24rem;
+  }
+
+  .shop-vip-milestones {
+    font-size: 0.64rem;
+  }
 }
 
 .shop-checkout-vip-box {
