@@ -7346,8 +7346,225 @@ html {
   border: 1px solid #0071e3;
 }
 
-.shop-vticket-action.is-lock {
+  .shop-vticket-action.is-lock {
   background: #f1f5f9;
   color: #64748b;
   border: 1px solid #e2e8f0;
+}
+
+/* ==========================================================================
+   V39 Banner Scale & Proportion Calibration (1200px Storefront + Bigger Posters)
+   ========================================================================== */
+@media (min-width: 1400px) {
+  .shop-header > .container,
+  .shop-main > .container,
+  .shop-footer > .container {
+    max-width: 1200px;
+  }
+}
+
+/* Larger, Magazine-Grade Vertical Side Posters with Clean Zero-Overlap Gap */
+.shop-side-banner {
+  top: 102px;
+  width: 148px;
+}
+
+.shop-side-banner.is-left {
+  left: calc(50% - 600px - 162px);
+}
+
+.shop-side-banner.is-right {
+  right: calc(50% - 600px - 162px);
+}
+
+@media (min-width: 1520px) {
+  .shop-side-banner {
+    display: block;
+  }
+}
+
+@media (min-width: 1640px) {
+  .shop-side-banner {
+    width: 168px;
+  }
+  .shop-side-banner.is-left {
+    left: calc(50% - 600px - 186px);
+  }
+  .shop-side-banner.is-right {
+    right: calc(50% - 600px - 186px);
+  }
+}
+
+.shop-side-card {
+  border-radius: 20px;
+  padding: 16px 12px 15px;
+}
+
+.shop-side-title {
+  font-size: 0.96rem;
+  margin: 5px 0 6px;
+}
+
+.shop-side-santa-pill {
+  padding: 2px 9px;
+  font-size: 0.78rem;
+}
+
+.shop-side-brand {
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+}
+
+.shop-side-stage {
+  width: 100%;
+  height: 148px;
+  border-radius: 15px;
+  padding: 10px;
+  margin-bottom: 11px;
+}
+
+.shop-side-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1);
+}
+
+.shop-side-card:hover .shop-side-stage img {
+  transform: scale(1.06);
+}
+
+.shop-side-stage.is-violet-stage {
+  height: 138px;
+  margin-bottom: 10px;
+}
+
+.shop-side-perk {
+  padding: 7px 10px;
+  margin-bottom: 7px;
+}
+
+.shop-side-perk span {
+  font-size: 0.66rem;
+}
+
+.shop-side-perk strong {
+  font-size: 0.96rem;
+}
+
+.shop-side-cta {
+  margin-top: 4px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+
+.shop-side-top-pill {
+  font-size: 0.64rem;
+  padding: 5px 8px;
+  margin-bottom: 8px;
+}
+
+.shop-side-vtitle {
+  font-size: 1.15rem;
+}
+
+.shop-side-vprice {
+  font-size: 0.72rem;
+  margin: 3px 0 9px;
+}
+
+.shop-side-vprice strong {
+  font-size: 0.82rem;
+}
+
+.shop-side-vgrid {
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.shop-side-vcell {
+  padding: 6px 5px;
+  border-radius: 10px;
+}
+
+.shop-side-vcell span {
+  font-size: 0.61rem;
+}
+
+.shop-side-vcell strong {
+  font-size: 0.86rem;
+}
+
+/* Bigger, Taller, More Cinematic Horizontal Neon Campaign Banner */
+.shop-promo-ribbon-wrap {
+  padding: 5px;
+  border-radius: 24px;
+}
+
+.shop-promo-ribbon {
+  grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1.45fr) auto;
+  gap: 1.35rem;
+  padding: 1.25rem 1.65rem;
+  min-height: 132px;
+  border-radius: 20px;
+}
+
+.shop-promo-ribbon-brand {
+  font-size: 0.86rem;
+}
+
+.shop-promo-ribbon-date {
+  font-size: 0.72rem;
+  padding: 0.14rem 0.62rem;
+}
+
+.shop-promo-ribbon-headline {
+  font-size: clamp(1.18rem, 1.7vw, 1.44rem);
+  letter-spacing: -0.02em;
+}
+
+.shop-promo-ribbon-sub {
+  font-size: 0.78rem;
+  color: #a7f3d0;
+  margin-top: 0.28rem;
+  opacity: 0.92;
+}
+
+.shop-promo-ribbon-visual {
+  gap: 0.65rem;
+}
+
+.shop-promo-device {
+  width: 86px;
+  height: 86px;
+  border-radius: 16px;
+  padding: 7px;
+}
+
+.shop-promo-ribbon-perks {
+  gap: 0.7rem;
+}
+
+.shop-promo-perk-box {
+  padding: 0.62rem 0.75rem;
+  border-radius: 14px;
+}
+
+.shop-promo-perk-top {
+  font-size: 0.68rem;
+}
+
+.shop-promo-perk-val {
+  font-size: 0.84rem;
+  margin-top: 2px;
+}
+
+.shop-promo-perk-val strong {
+  font-size: 1.18rem;
+}
+
+.shop-promo-ribbon-cta {
+  padding: 0.82rem 1.42rem;
+  border-radius: 14px;
+  font-size: 0.92rem;
 }
