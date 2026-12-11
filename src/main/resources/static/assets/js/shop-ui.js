@@ -1583,6 +1583,8 @@
       if (combined > 0) totalSavingsVal.textContent = formatVnd(combined);
     }
 
+    var feedbackWrap = document.getElementById('voucherFeedbackWrap');
+
     function syncMiniVoucherCards(activeCode) {
       var upper = (activeCode || '').trim().toUpperCase();
       document.querySelectorAll('.shop-voucher-mini-card').forEach(function (card) {
@@ -1591,11 +1593,22 @@
         card.classList.toggle('is-applied', applied);
         var st = card.querySelector('.js-vmini-status');
         if (st && !card.classList.contains('is-locked')) {
-          st.textContent = applied ? '✓ Đang dùng' : 'Áp dụng ngay';
-          st.classList.toggle('text-primary', applied);
-          st.classList.toggle('text-success', !applied);
+          st.textContent = applied ? '✓ Đang dùng' : 'Dùng mã';
+          st.classList.toggle('is-used', applied);
+          st.classList.toggle('is-ready', !applied);
         }
       });
+    }
+
+    function setFeedbackState(cls, msg, showBar) {
+      if (feedbackEl) {
+        feedbackEl.className = cls;
+        feedbackEl.textContent = msg || '';
+      }
+      if (feedbackWrap) {
+        feedbackWrap.classList.toggle('is-visible', Boolean(showBar || (msg && msg.trim().length > 0)));
+        feedbackWrap.classList.toggle('is-error', cls.indexOf('text-danger') !== -1);
+      }
     }
 
     function submitVoucherCode(code) {
@@ -1621,14 +1634,13 @@
             if (hiddenVoucher) hiddenVoucher.value = d.code || '';
             if (removeBtn) removeBtn.classList.toggle('d-none', !d.code);
             syncMiniVoucherCards(d.code || '');
-            if (feedbackEl) {
-              feedbackEl.className = discNum > 0 ? 'small text-success fw-medium' : 'small text-muted';
-              feedbackEl.textContent = discNum > 0
-                ? (res.body.message + ' (Giảm ' + formatVnd(discNum) + ')')
-                : res.body.message;
+            if (discNum > 0) {
+              setFeedbackState('small text-success fw-semibold', '✓ ' + res.body.message + ' (-' + formatVnd(discNum) + ')', true);
+              showShopToast('success', res.body.message);
+            } else {
+              setFeedbackState('small text-muted', res.body.message, Boolean(d.code));
+              if (!d.code) showShopToast('success', 'Đã gỡ mã giảm giá.');
             }
-            if (discNum > 0) showShopToast('success', res.body.message);
-            else if (!d.code) showShopToast('success', 'Đã gỡ mã giảm giá.');
           } else {
             if (discountEl) discountEl.textContent = '0 ₫';
             if (finalEl && baseSubtotal > 0) finalEl.textContent = formatVnd(baseSubtotal);
@@ -1637,17 +1649,11 @@
             if (hiddenVoucher) hiddenVoucher.value = '';
             if (removeBtn) removeBtn.classList.add('d-none');
             syncMiniVoucherCards('');
-            if (feedbackEl) {
-              feedbackEl.className = 'small text-danger';
-              feedbackEl.textContent = (res.body && res.body.message) || 'Mã giảm giá không hợp lệ.';
-            }
+            setFeedbackState('small text-danger fw-medium', (res.body && res.body.message) || 'Mã giảm giá không hợp lệ.', true);
           }
         })
         .catch(function () {
-          if (feedbackEl) {
-            feedbackEl.className = 'small text-danger';
-            feedbackEl.textContent = 'Không thể kiểm tra mã giảm giá lúc này.';
-          }
+          setFeedbackState('small text-danger fw-medium', 'Không thể kiểm tra mã giảm giá lúc này.', true);
         })
         .finally(function () {
           applyBtn.disabled = false;

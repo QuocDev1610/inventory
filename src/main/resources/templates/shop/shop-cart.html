@@ -146,19 +146,43 @@
       <div class="shop-panel p-4">
         <h2 class="h6 fw-bold mb-3">Tóm tắt đơn hàng</h2>
 
-        <div class="mb-3">
-          <label for="voucherCodeInput" class="form-label small fw-semibold">Mã giảm giá (Voucher)</label>
-          <div class="input-group input-group-sm">
-            <input type="text" id="voucherCodeInput" class="form-control shop-mono text-uppercase"
-                   th:value="${appliedVoucherCode}" placeholder="VD: APPLE10" />
-            <button type="button" id="btnApplyVoucher" class="btn btn-outline-primary text-nowrap"
+        <div class="shop-voucher-wallet mb-3">
+          <div class="shop-vw-head">
+            <label for="voucherCodeInput" class="shop-vw-title mb-0">
+              <span class="shop-vw-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                  <path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                </svg>
+              </span>
+              <span>Mã giảm giá &amp; Ưu đãi</span>
+            </label>
+            <span class="shop-vw-count shop-num"
+                  th:if="${vouchers != null and !#lists.isEmpty(vouchers)}"
+                  th:text="${#lists.size(vouchers)} + ' mã có sẵn'">3 mã có sẵn</span>
+          </div>
+
+          <div class="shop-vw-input-shell">
+            <span class="shop-vw-input-ico" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                <line x1="7" y1="7" x2="7.01" y2="7"/>
+              </svg>
+            </span>
+            <input type="text" id="voucherCodeInput" class="shop-vw-input shop-mono text-uppercase"
+                   th:value="${appliedVoucherCode}" placeholder="Nhập mã ưu đãi (VD: APPLE10)..." autocomplete="off" />
+            <button type="button" id="btnApplyVoucher" class="shop-vw-apply-btn"
                     th:attr="data-subtotal=${subtotal}">Áp dụng</button>
           </div>
-          <div id="voucherFeedbackWrap" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
-            <div id="voucherFeedback" class="small fw-medium text-success"
-                 th:text="${appliedVoucherCode != null and !#strings.isEmpty(appliedVoucherCode)} ? 'Đang áp dụng mã ' + ${appliedVoucherCode} : ''"></div>
+
+          <div id="voucherFeedbackWrap" class="shop-vw-feedback"
+               th:classappend="${appliedVoucherCode != null and !#strings.isEmpty(appliedVoucherCode)} ? 'is-visible' : ''">
+            <div id="voucherFeedback" class="small fw-semibold text-success"
+                 th:text="${appliedVoucherCode != null and !#strings.isEmpty(appliedVoucherCode)} ? '✓ Đang áp dụng mã ' + ${appliedVoucherCode} : ''"></div>
             <button type="button" id="btnRemoveVoucher"
-                    class="btn btn-link btn-sm text-danger p-0 text-decoration-none small"
+                    class="shop-vw-remove-btn"
                     th:classappend="${appliedVoucherCode == null or #strings.isEmpty(appliedVoucherCode)} ? 'd-none' : ''">
               &times; Gỡ mã
             </button>
@@ -171,21 +195,35 @@
                     th:each="v : ${vouchers}"
                     th:with="minLong=${v.minOrderAmount != null ? v.minOrderAmount.longValue() : 0},
                              eligible=${subLong >= minLong},
-                             isApplied=${appliedVoucherCode != null and appliedVoucherCode == v.code}"
-                    class="shop-voucher-mini-card js-copy-voucher"
-                    th:classappend="${isApplied} ? 'is-applied' : (${!eligible} ? 'is-locked' : '')"
+                             isApplied=${appliedVoucherCode != null and appliedVoucherCode == v.code},
+                             isPct=${v.discountType == 'PERCENT'},
+                             isShip=${#strings.containsIgnoreCase(v.code, 'SHIP')},
+                             isNoel=${#strings.containsIgnoreCase(v.code, 'NOEL')}"
+                    class="shop-voucher-mini-card shop-vticket js-copy-voucher"
+                    th:classappend="${isApplied ? 'is-applied' : (!eligible ? 'is-locked' : '')} + ${isShip ? ' is-tone-teal' : (isNoel ? ' is-tone-crimson' : (isPct ? ' is-tone-blue' : ' is-tone-indigo'))}"
                     th:attr="data-voucher-code=${v.code}">
-              <div class="d-flex align-items-center justify-content-between gap-2 w-100">
-                <span class="shop-mono fw-bold text-dark" th:text="${v.code}">APPLE10</span>
-                <span class="shop-voucher-mini-off shop-num"
-                      th:text="${v.discountType == 'PERCENT'} ? ('-' + ${#numbers.formatDecimal(v.discountValue, 1, 'COMMA', 0, 'POINT')} + '%') : (${v.discountValue != null and v.discountValue.longValue() >= 1000} ? ('-' + ${#numbers.formatInteger(v.discountValue.longValue() / 1000, 1, 'COMMA')} + 'K') : ('-' + ${v.discountValue} + '₫'))">-10%</span>
+              <div class="shop-vticket-stub">
+                <span class="shop-vticket-off shop-num"
+                      th:text="${isPct} ? ('-' + ${#numbers.formatDecimal(v.discountValue, 1, 'COMMA', 0, 'POINT')} + '%') : (${v.discountValue != null and v.discountValue.longValue() >= 1000} ? ('-' + ${#numbers.formatInteger(v.discountValue.longValue() / 1000, 1, 'COMMA')} + 'K') : ('-' + ${v.discountValue} + '₫'))">-10%</span>
+                <span class="shop-vticket-tag" th:text="${isShip ? 'FREESHIP' : (isPct ? 'GIẢM %' : 'VOUCHER')}">VOUCHER</span>
               </div>
-              <div class="d-flex align-items-center justify-content-between gap-2 w-100 mt-1" style="font-size:0.72rem;">
-                <span class="text-muted shop-num"
-                      th:text="${minLong >= 1000000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000000, 1, 'COMMA')} + 'Tr') : (${minLong >= 1000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000, 1, 'COMMA')} + 'K') : 'Mọi đơn hàng')">Đơn từ 5Tr</span>
-                <span class="fw-semibold js-vmini-status"
-                      th:classappend="${isApplied} ? 'text-primary' : (${eligible} ? 'text-success' : 'text-muted')"
-                      th:text="${isApplied} ? '✓ Đang dùng' : (${eligible} ? 'Áp dụng ngay' : 'Thêm ' + ${#numbers.formatInteger(minLong - subLong, 1, 'COMMA')} + '₫')">Áp dụng ngay</span>
+              <div class="shop-vticket-body">
+                <div class="shop-vticket-top">
+                  <span class="shop-vticket-code shop-mono" th:text="${v.code}">APPLE10</span>
+                  <span class="shop-vticket-cap shop-num"
+                        th:if="${isPct and v.maxDiscount != null and v.maxDiscount.longValue() >= 1000000}"
+                        th:text="'Tối đa ' + ${#numbers.formatInteger(v.maxDiscount.longValue() / 1000000, 1, 'COMMA')} + 'Tr'">Tối đa 2Tr</span>
+                </div>
+                <div class="shop-vticket-desc" th:text="${v.description != null and !#strings.isEmpty(v.description) ? v.description : 'Ưu đãi chính hãng Apple VN/A'}">
+                  Giảm giá trực tiếp trên đơn hàng
+                </div>
+                <div class="shop-vticket-foot">
+                  <span class="shop-vticket-min shop-num"
+                        th:text="${minLong >= 1000000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000000, 1, 'COMMA')} + 'Tr') : (${minLong >= 1000} ? ('Đơn từ ' + ${#numbers.formatInteger(minLong / 1000, 1, 'COMMA')} + 'K') : 'Mọi đơn hàng')">Đơn từ 5Tr</span>
+                  <span class="shop-vticket-action js-vmini-status"
+                        th:classappend="${isApplied} ? 'is-used' : (${eligible} ? 'is-ready' : 'is-lock')"
+                        th:text="${isApplied} ? '✓ Đang dùng' : (${eligible} ? 'Dùng mã' : 'Thêm ' + ${#numbers.formatInteger(minLong - subLong, 1, 'COMMA')} + '₫')">Dùng mã</span>
+                </div>
               </div>
             </button>
           </div>

@@ -6976,3 +6976,366 @@ html {
   color: #64748b !important;
   box-shadow: none !important;
 }
+
+/* ==========================================================================
+   V37 Modern Perforated Ticket Voucher Wallet (Cart & Checkout)
+   ========================================================================== */
+.shop-voucher-wallet {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  padding: 0.9rem;
+}
+
+.shop-vw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.shop-vw-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--shop-ink);
+  cursor: pointer;
+}
+
+.shop-vw-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0071e3 0%, #3b82f6 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px -3px rgba(0, 113, 227, 0.45);
+}
+
+.shop-vw-count {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+}
+
+/* Unified Pill Input Shell */
+.shop-vw-input-shell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #ffffff;
+  border: 1.5px solid #dbe2ec;
+  border-radius: 13px;
+  padding: 4px 4px 4px 11px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shop-vw-input-shell:focus-within {
+  border-color: var(--shop-primary);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+}
+
+.shop-vw-input-ico {
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.shop-vw-input-shell:focus-within .shop-vw-input-ico {
+  color: var(--shop-primary);
+}
+
+.shop-vw-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--shop-ink);
+  padding: 0.36rem 0.2rem;
+}
+
+.shop-vw-input::placeholder {
+  font-family: var(--shop-font-sans, inherit);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #94a3b8;
+}
+
+.shop-vw-apply-btn {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  padding: 0.44rem 0.92rem;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.shop-vw-apply-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0071e3 0%, #005ecb 100%);
+  box-shadow: 0 6px 14px -4px rgba(0, 113, 227, 0.5);
+  transform: translateY(-1px);
+}
+
+.shop-vw-apply-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Active Feedback Strip */
+.shop-vw-feedback {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding: 0.46rem 0.7rem;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+}
+
+.shop-vw-feedback.is-visible {
+  display: flex;
+}
+
+.shop-vw-feedback.is-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.shop-vw-remove-btn {
+  flex-shrink: 0;
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  background: #ffffff;
+  color: #dc2626;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.shop-vw-remove-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Perforated Coupon Tickets */
+.shop-voucher-wallet .shop-voucher-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+  margin-top: 0.72rem !important;
+}
+
+.shop-voucher-mini-card.shop-vticket {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 10px -6px rgba(15, 23, 42, 0.12);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shop-voucher-mini-card.shop-vticket:hover:not(.is-locked) {
+  transform: translateY(-2px);
+  border-color: rgba(0, 113, 227, 0.45);
+  box-shadow: 0 10px 22px -12px rgba(0, 113, 227, 0.34);
+}
+
+.shop-voucher-mini-card.shop-vticket.is-applied {
+  background: #f0f7ff;
+  border-color: #0071e3;
+  box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.14), 0 10px 20px -12px rgba(0, 113, 227, 0.35);
+}
+
+.shop-voucher-mini-card.shop-vticket.is-locked {
+  opacity: 0.62;
+  background: #f8fafc;
+}
+
+/* Semicircular ticket cutout notches on stub seam */
+.shop-vticket-stub {
+  position: relative;
+  width: 78px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.4rem;
+  color: #ffffff;
+  background: linear-gradient(155deg, #0071e3 0%, #2563eb 100%);
+  border-right: 1.5px dashed rgba(255, 255, 255, 0.55);
+}
+
+.shop-vticket.is-tone-indigo .shop-vticket-stub {
+  background: linear-gradient(155deg, #4f46e5 0%, #6366f1 100%);
+}
+
+.shop-vticket.is-tone-teal .shop-vticket-stub {
+  background: linear-gradient(155deg, #0d9488 0%, #10b981 100%);
+}
+
+.shop-vticket.is-tone-crimson .shop-vticket-stub {
+  background: linear-gradient(155deg, #dc2626 0%, #f97316 100%);
+}
+
+.shop-vticket.is-locked .shop-vticket-stub {
+  background: linear-gradient(155deg, #64748b 0%, #94a3b8 100%);
+}
+
+.shop-vticket-stub::before,
+.shop-vticket-stub::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #f8fafc;
+  z-index: 2;
+}
+
+.shop-vticket-stub::before {
+  top: -6px;
+}
+
+.shop-vticket-stub::after {
+  bottom: -6px;
+}
+
+.shop-vticket-off {
+  font-family: var(--shop-font-display);
+  font-size: 0.96rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.shop-vticket-tag {
+  margin-top: 3px;
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+  text-transform: uppercase;
+}
+
+.shop-vticket-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.56rem 0.72rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.16rem;
+}
+
+.shop-vticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.shop-vticket-code {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: 0.02em;
+}
+
+.shop-vticket-cap {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.shop-vticket-desc {
+  font-size: 0.7rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.shop-vticket-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.18rem;
+}
+
+.shop-vticket-min {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.shop-vticket-action {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.14rem 0.58rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.shop-vticket-action.is-ready {
+  background: #eff6ff;
+  color: #0071e3;
+  border: 1px solid rgba(0, 113, 227, 0.25);
+}
+
+.shop-vticket:hover:not(.is-locked):not(.is-applied) .shop-vticket-action.is-ready {
+  background: #0071e3;
+  color: #ffffff;
+  border-color: #0071e3;
+}
+
+.shop-vticket-action.is-used {
+  background: #0071e3;
+  color: #ffffff;
+  border: 1px solid #0071e3;
+}
+
+.shop-vticket-action.is-lock {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
