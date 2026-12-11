@@ -277,7 +277,10 @@ public class OrderService {
 
         BigDecimal discount = BigDecimal.ZERO;
         if (voucherCode != null && !voucherCode.isBlank()) {
-            VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(voucherCode, subtotal);
+            VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(voucherCode, subtotal, customerId, receiverPhone);
+            if (vr == null) {
+                vr = voucherService.validateForOrder(voucherCode, subtotal);
+            }
             if (!vr.isValid()) {
                 throw new IllegalArgumentException(vr.getMessage());
             }
@@ -378,6 +381,9 @@ public class OrderService {
         }
         if (constant.ORDER_CANCELLED.equals(order.getStatus())) {
             throw new IllegalStateException("Không thể xác nhận thanh toán cho đơn đã hủy.");
+        }
+        if (constant.PAY_COD.equals(order.getPaymentMethod()) && !constant.ORDER_COMPLETED.equals(order.getStatus())) {
+            throw new IllegalStateException("Đơn thanh toán COD chỉ được xác nhận Đã thanh toán sau khi giao hàng thành công (Hoàn thành) và đối soát tiền thu hộ.");
         }
         order.setPaymentStatus(constant.PAY_PAID);
         order.setUpdateDate(Instant.now());

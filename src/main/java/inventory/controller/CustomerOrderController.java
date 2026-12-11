@@ -97,7 +97,11 @@ public class CustomerOrderController {
         String appliedCode = cartController.getSessionVoucherCode(session);
         BigDecimal discount = BigDecimal.ZERO;
         if (!appliedCode.isEmpty()) {
-            VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(appliedCode, subtotal);
+            VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(
+                    appliedCode, subtotal, currentUser.getId(), null);
+            if (vr == null) {
+                vr = voucherService.validateForOrder(appliedCode, subtotal);
+            }
             if (vr.isValid()) {
                 discount = vr.getDiscountAmount();
                 appliedCode = vr.getVoucher().getCode();

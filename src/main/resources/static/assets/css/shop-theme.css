@@ -8144,10 +8144,66 @@ html {
 
 .shop-notif-item.is-unread {
   background: #f0f7ff;
+  box-shadow: inset 3px 0 0 #0071e3;
 }
 
 .shop-notif-item.is-unread:hover {
   background: #e0f2fe;
+}
+
+.shop-notif-item.is-read {
+  background: #ffffff;
+  opacity: 0.82;
+}
+
+.shop-notif-item.is-read:hover {
+  opacity: 1;
+}
+
+.shop-notif-unread-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #0071e3;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18);
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.shop-wish-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.15;
+  padding: 0.16rem 0.44rem;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.shop-wish-badge.is-flash {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.shop-wish-badge.is-in {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.shop-wish-badge.is-low {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.shop-wish-badge.is-out {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
 }
 
 .shop-notif-ico {

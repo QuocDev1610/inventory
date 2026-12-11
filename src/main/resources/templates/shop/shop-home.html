@@ -646,7 +646,9 @@
   </section>
 
   <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown -->
-  <section id="flashDealsSection" class="shop-flash-panel mb-4" th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}">
+  <section id="flashDealsSection" class="shop-flash-panel mb-4"
+           th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}"
+           th:attr="data-flash-end=${flashSaleEndEpochMs != null ? flashSaleEndEpochMs : 0}">
     <div class="shop-flash-header">
       <div class="shop-flash-title-group">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">

@@ -1,5 +1,6 @@
 package inventory.service;
 
+import inventory.dao.SalesOrderDAO;
 import inventory.dao.VoucherDAO;
 import inventory.dao.entity.Voucher;
 import inventory.model.paging;
@@ -21,6 +22,12 @@ public class VoucherService {
     private static final Logger log = LoggerFactory.getLogger(VoucherService.class);
     private final VoucherDAO voucherDAO;
     private final VoucherBannerGeneratorService bannerGenerator;
+    private SalesOrderDAO salesOrderDAO;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setSalesOrderDAO(SalesOrderDAO salesOrderDAO) {
+        this.salesOrderDAO = salesOrderDAO;
+    }
 
     @Value("${app.catalog.cache-ttl-ms:0}")
     private long cacheTtlMs = 0L;
@@ -124,14 +131,44 @@ public class VoucherService {
         return list.isEmpty() ? null : list.get(0);
     }
 
+    public boolean isSingleUseNewCustomerVoucher(Voucher v) {
+        if (v == null) return false;
+        String code = v.getCode() != null ? v.getCode().trim().toUpperCase(Locale.ROOT) : "";
+        String name = v.getName() != null ? v.getName().toLowerCase(Locale.ROOT) : "";
+        return code.startsWith("WELCOME")
+                || code.startsWith("NEW")
+                || code.startsWith("FIRST")
+                || code.contains("KHACHMOI")
+                || name.contains("khách mới")
+                || name.contains("chào mừng")
+                || name.contains("đơn đầu tiên");
+    }
+
     @Transactional(readOnly = true)
     public VoucherValidationResult validateForOrder(String code, BigDecimal subtotal) {
+        return validateForOrder(code, subtotal, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public VoucherValidationResult validateForOrder(String code, BigDecimal subtotal, Integer userId, String receiverPhone) {
         if (code == null || code.isBlank()) {
             return new VoucherValidationResult(false, "Vui lòng nhập mã giảm giá.", null, BigDecimal.ZERO);
         }
         Voucher v = findByCode(code);
         if (v == null || !Integer.valueOf(1).equals(v.getActiveFlag())) {
             return new VoucherValidationResult(false, "Mã giảm giá không tồn tại hoặc đã bị vô hiệu hóa.", null, BigDecimal.ZERO);
+        }
+
+        if (salesOrderDAO != null && isSingleUseNewCustomerVoucher(v)
+                && ((userId != null && userId > 0) || (receiverPhone != null && !receiverPhone.isBlank()))) {
+            if (salesOrderDAO.hasCustomerUsedVoucher(userId, receiverPhone, v.getCode())) {
+                return new VoucherValidationResult(
+                        false,
+                        "Mã ưu đãi khách mới " + v.getCode() + " chỉ được sử dụng tối đa 1 lần cho mỗi tài khoản / số điện thoại.",
+                        v,
+                        BigDecimal.ZERO
+                );
+            }
         }
 
         LocalDate today = LocalDate.now();

@@ -57,21 +57,34 @@
         </span>
       </div>
 
-      <div class="d-flex flex-wrap gap-2 d-print-none">
-        <!-- Confirm Payment (VietQR or COD) -->
-        <form th:if="${order.paymentStatus != 'PAID' and order.status != 'CANCELLED'}"
+      <div class="d-flex flex-wrap align-items-center gap-2 d-print-none">
+        <!-- Confirm Payment (VietQR/Installment anytime before cancel; COD strictly only when COMPLETED) -->
+        <form th:if="${order.paymentStatus != 'PAID' and order.status != 'CANCELLED' and (order.paymentMethod != 'COD' or order.status == 'COMPLETED')}"
               th:action="@{/order/confirm-payment/{id}(id=${order.id})}" method="post">
           <button type="submit" class="btn btn-sm btn-outline-success"
-                  th:text="${order.paymentMethod == 'VIETQR'} ? 'Xác nhận đã nhận tiền QR' : 'Xác nhận đã thanh toán'">
+                  th:text="${order.paymentMethod == 'VIETQR'} ? 'Xác nhận đã nhận tiền QR' : (${order.paymentMethod == 'INSTALLMENT'} ? 'Xác nhận đã duyệt trả góp' : 'Xác nhận đã thanh toán')">
             Xác nhận đã nhận tiền QR
           </button>
         </form>
+        <span th:if="${order.paymentStatus != 'PAID' and order.status != 'CANCELLED' and order.paymentMethod == 'COD' and order.status != 'COMPLETED'}"
+              class="badge bg-label-secondary py-2 px-2"
+              title="Đơn COD chỉ ghi nhận Đã thanh toán sau khi giao hàng thành công và đối soát tiền thu hộ">
+          COD: Thu hộ khi hoàn thành đơn
+        </span>
 
         <!-- Approve & Dispatch (ACID Stock Deduction) -->
-        <form th:if="${order.status == 'PENDING'}"
+        <form th:if="${order.status == 'PENDING' and !(order.paymentMethod == 'VIETQR' and order.paymentStatus != 'PAID')}"
               th:action="@{/order/approve/{id}(id=${order.id})}" method="post">
           <button type="submit" class="btn btn-sm btn-primary fw-semibold">
             &#10003; Duyệt &amp; Xuất kho tự động
+          </button>
+        </form>
+        <form th:if="${order.status == 'PENDING' and order.paymentMethod == 'VIETQR' and order.paymentStatus != 'PAID'}"
+              th:action="@{/order/approve/{id}(id=${order.id})}" method="post"
+              onsubmit="return confirm('CẢNH BÁO: Đơn VietQR này CHƯA xác nhận đã nhận tiền chuyển khoản!\n\nKhuyến nghị bấm «Xác nhận đã nhận tiền QR» sau khi kiểm tra sao kê ngân hàng.\nBạn vẫn chắc chắn muốn duyệt xuất kho ngay?');">
+          <button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold"
+                  title="Đơn VietQR chưa xác nhận nhận tiền — cần kiểm tra sao kê trước khi duyệt">
+            &#9888; Duyệt &amp; Xuất kho (Chưa TT QR)
           </button>
         </form>
 
@@ -135,10 +148,10 @@
                   </div>
                 </td>
                 <td class="text-center ui-num fw-bold" th:text="${it.qty}">1</td>
-                <td class="text-end ui-num"
-                    th:text="${#numbers.formatDecimal(it.unitPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
-                <td class="text-end ui-num fw-semibold"
-                    th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                <td class="text-end ui-num text-nowrap"
+                    th:text="${#numbers.formatDecimal(it.unitPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                <td class="text-end ui-num fw-semibold text-nowrap"
+                    th:text="${#numbers.formatDecimal(it.lineTotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
               </tr>
             </tbody>
           </table>
@@ -146,17 +159,24 @@
         <div class="card-footer bg-light">
           <div class="d-flex justify-content-between small mb-1">
             <span class="text-muted">Tạm tính</span>
-            <span class="ui-num" th:text="${#numbers.formatDecimal(order.subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+            <span class="ui-num text-nowrap" th:text="${#numbers.formatDecimal(order.subtotal, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
           </div>
           <div class="d-flex justify-content-between small mb-1" th:if="${order.discountAmount != null and order.discountAmount.signum() > 0}">
-            <span class="text-muted">Giảm giá Voucher (<span class="font-monospace" th:text="${order.voucherCode}">CODE</span>)</span>
-            <span class="ui-num text-success fw-semibold"
-                  th:text="'-' + ${#numbers.formatDecimal(order.discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+            <span class="text-muted">
+              <span th:if="${order.voucherCode != null and !#strings.isEmpty(order.voucherCode)}">
+                Giảm giá Voucher (<span class="font-monospace" th:text="${order.voucherCode}">CODE</span>)
+              </span>
+              <span th:if="${order.voucherCode == null or #strings.isEmpty(order.voucherCode)}">
+                Ưu đãi giảm giá / Thành viên VIP
+              </span>
+            </span>
+            <span class="ui-num text-success fw-semibold text-nowrap"
+                  th:text="'-' + ${#numbers.formatDecimal(order.discountAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
           </div>
           <div class="d-flex justify-content-between fw-bold pt-2 border-top mt-2">
             <span>Tổng thanh toán</span>
-            <span class="ui-num text-primary fs-5"
-                  th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+            <span class="ui-num text-primary fs-5 text-nowrap"
+                  th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
           </div>
         </div>
       </div>
@@ -177,6 +197,7 @@
                     th:attr="data-copy=${order.receiverPhone}" title="Sao chép SĐT">Chép</button>
           </div>
           <div><span class="text-muted">Địa chỉ:</span> <strong th:text="${order.shippingAddress}">Địa chỉ</strong></div>
+          <div><span class="text-muted">Thanh toán:</span> <strong th:text="${order.paymentMethodLabel}">COD</strong> &middot; <span th:text="${order.paymentStatusLabel}">Chưa thanh toán</span></div>
           <div th:if="${order.note != null and !#strings.isEmpty(order.note)}">
             <span class="text-muted">Ghi chú:</span> <span th:text="${order.note}">Ghi chú</span>
           </div>

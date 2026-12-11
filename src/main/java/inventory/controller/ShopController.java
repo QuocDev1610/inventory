@@ -88,6 +88,8 @@ public class ShopController {
         model.addAttribute("products", products);
         model.addAttribute("featuredProducts", featuredProducts);
         model.addAttribute("flashDeals", flashDeals);
+        model.addAttribute("flashSaleEndEpochMs",
+                flashSaleService != null ? flashSaleService.resolveActiveFlashEndEpochMs(flashDeals) : 0L);
         model.addAttribute("categoryCards", categoryCards);
         model.addAttribute("tradeInTargets", tradeInTargets);
         model.addAttribute("totalCatalogSkuCount", catalogForHero.size());
@@ -125,6 +127,33 @@ public class ShopController {
             return ResponseEntity.badRequest().body(ApiResponse.error("Sản phẩm không tồn tại hoặc đã ngừng kinh doanh."));
         }
         return ResponseEntity.ok(ApiResponse.ok(toProductJson(view, true)));
+    }
+
+    @GetMapping("/api/shop/products/batch")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> apiProductsBatch(
+            @RequestParam(required = false, defaultValue = "") String ids) {
+        List<Map<String, Object>> payload = new ArrayList<>();
+        if (ids == null || ids.trim().isEmpty()) {
+            return ResponseEntity.ok(ApiResponse.ok(payload));
+        }
+        String[] parts = ids.split("[,;\\s]+");
+        java.util.Set<Integer> seen = new java.util.LinkedHashSet<>();
+        for (String p : parts) {
+            if (seen.size() >= 30) break;
+            try {
+                int pid = Integer.parseInt(p.trim());
+                if (pid > 0) seen.add(pid);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        for (Integer pid : seen) {
+            ShopProductView view = catalogService.getProductView(pid);
+            if (view != null) {
+                payload.add(toProductJson(view, false));
+            }
+        }
+        return ResponseEntity.ok(ApiResponse.ok(payload));
     }
 
     private Map<String, Object> toProductJson(ShopProductView v, boolean includeDescription) {

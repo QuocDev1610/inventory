@@ -111,12 +111,12 @@
             </td>
             <td class="text-center ui-num fw-semibold" th:text="${o.totalQty}">1</td>
             <td class="text-end ui-num">
-              <div class="fw-bold" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+              <div class="fw-bold text-nowrap" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
               <div class="small text-success" th:if="${o.voucherCode != null and !#strings.isEmpty(o.voucherCode)}"
                    th:text="'Mã: ' + ${o.voucherCode}"></div>
             </td>
             <td>
-              <div class="small fw-medium" th:text="${o.paymentMethod == 'VIETQR' ? 'VietQR' : 'COD'}">COD</div>
+              <div class="small fw-medium" th:text="${o.paymentMethodLabel}">COD</div>
               <span class="ui-badge mt-1"
                     th:classappend="${o.paymentStatus == 'PAID'} ? 'ui-badge-success' : (${o.paymentStatus == 'AWAITING_CONFIRM'} ? 'ui-badge-info' : 'ui-badge-neutral')"
                     th:text="${o.paymentStatusLabel}">Chưa TT</span>
@@ -128,10 +128,16 @@
             </td>
             <td class="text-end text-nowrap">
               <div class="d-inline-flex gap-1">
-                <form th:if="${o.status == 'PENDING'}"
+                <form th:if="${o.status == 'PENDING' and !(o.paymentMethod == 'VIETQR' and o.paymentStatus != 'PAID')}"
                       th:action="@{/order/approve/{id}(id=${o.id})}" method="post" class="d-inline">
                   <button type="submit" class="btn btn-sm btn-primary"
                           title="Duyệt &amp; tự động xuất kho ACID">&#10003; Duyệt</button>
+                </form>
+                <form th:if="${o.status == 'PENDING' and o.paymentMethod == 'VIETQR' and o.paymentStatus != 'PAID'}"
+                      th:action="@{/order/approve/{id}(id=${o.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('CẢNH BÁO: Đơn VietQR này CHƯA xác nhận nhận tiền chuyển khoản!\n\nKhuyến nghị vào Chi tiết xác nhận đã nhận tiền QR trước khi xuất kho.\nBạn vẫn chắc chắn muốn duyệt xuất kho ngay?');">
+                  <button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold"
+                          title="Đơn VietQR chưa xác nhận nhận tiền — cần kiểm tra sao kê trước khi duyệt">&#9888; Duyệt (Chưa TT)</button>
                 </form>
                 <a th:href="@{/order/view/{id}/slip(id=${o.id})}" target="_blank"
                    class="btn btn-sm btn-outline-secondary" title="Mở mẫu phiếu đơn chuẩn doanh nghiệp">

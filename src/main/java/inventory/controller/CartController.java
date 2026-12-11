@@ -461,7 +461,13 @@ public class CartController {
             return ResponseEntity.ok(ApiResponse.ok("Đã gỡ mã giảm giá.", reset));
         }
 
-        VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(code, subtotal);
+        User loggedIn = getLoggedInUser(session);
+        Integer userId = loggedIn != null ? loggedIn.getId() : null;
+        String phone = body.get("phone") != null ? String.valueOf(body.get("phone")).trim() : null;
+        VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(code, subtotal, userId, phone);
+        if (vr == null) {
+            vr = voucherService.validateForOrder(code, subtotal);
+        }
         if (!vr.isValid()) {
             session.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
             return ResponseEntity.badRequest().body(ApiResponse.error(vr.getMessage()));

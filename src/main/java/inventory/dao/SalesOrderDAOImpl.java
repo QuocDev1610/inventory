@@ -44,4 +44,39 @@ public class SalesOrderDAOImpl extends BaseDAOimpl<SalesOrder> implements SalesO
                 .uniqueResult();
         return count != null && count > 0;
     }
+
+    @Override
+    public boolean hasCustomerUsedVoucher(Integer userId, String receiverPhone, String voucherCode) {
+        if (voucherCode == null || voucherCode.isBlank()) {
+            return false;
+        }
+        String cleanCode = voucherCode.trim().toUpperCase();
+        String phoneDigits = receiverPhone != null ? receiverPhone.replaceAll("[^0-9]", "") : "";
+        if ((userId == null || userId <= 0) && phoneDigits.isEmpty()) {
+            return false;
+        }
+        String hql = "from " + SalesOrder.class.getName() + " as o "
+                + "where o.activeFlag = 1 "
+                + "and o.status <> :cancelled "
+                + "and upper(o.voucherCode) = :code";
+        List<SalesOrder> matches = getSession().createQuery(hql, SalesOrder.class)
+                .setParameter("cancelled", constant.ORDER_CANCELLED)
+                .setParameter("code", cleanCode)
+                .list();
+        if (matches == null || matches.isEmpty()) {
+            return false;
+        }
+        for (SalesOrder o : matches) {
+            if (userId != null && userId > 0 && o.getCustomer() != null && userId.equals(o.getCustomer().getId())) {
+                return true;
+            }
+            if (!phoneDigits.isEmpty() && o.getReceiverPhone() != null) {
+                String existingDigits = o.getReceiverPhone().replaceAll("[^0-9]", "");
+                if (!existingDigits.isEmpty() && existingDigits.equals(phoneDigits)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }

@@ -7,6 +7,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -65,6 +68,12 @@ public class ProductInfo {
 
     @Column(name = "flash_sale_sold")
     private Integer flashSaleSold;
+
+    @Column(name = "flash_sale_start")
+    private Instant flashSaleStart;
+
+    @Column(name = "flash_sale_end")
+    private Instant flashSaleEnd;
 
     @ColumnDefault("1")
     @Column(name = "active_flag", nullable = false)
@@ -233,10 +242,69 @@ public class ProductInfo {
     public Integer getFlashSaleSold() { return flashSaleSold; }
     public void setFlashSaleSold(Integer flashSaleSold) { this.flashSaleSold = flashSaleSold; }
 
+    public Instant getFlashSaleStart() { return flashSaleStart; }
+    public void setFlashSaleStart(Instant flashSaleStart) { this.flashSaleStart = flashSaleStart; }
+
+    public Instant getFlashSaleEnd() { return flashSaleEnd; }
+    public void setFlashSaleEnd(Instant flashSaleEnd) { this.flashSaleEnd = flashSaleEnd; }
+
     @Transient
-    public boolean isFlashSaleEnabled() {
+    public boolean isFlashSaleConfigured() {
         return Integer.valueOf(1).equals(flashSaleActive)
                 && flashSaleQty != null && flashSaleQty > 0;
+    }
+
+    @Transient
+    public boolean isFlashSaleWithinWindow(Instant now) {
+        Instant t = (now != null) ? now : Instant.now();
+        if (flashSaleStart != null && t.isBefore(flashSaleStart)) {
+            return false;
+        }
+        if (flashSaleEnd != null && !t.isBefore(flashSaleEnd)) {
+            return false;
+        }
+        return true;
+    }
+
+    @Transient
+    public boolean isFlashSaleEnabled() {
+        return isFlashSaleConfigured() && isFlashSaleWithinWindow(Instant.now());
+    }
+
+    @Transient
+    public String getFlashSaleScheduleStatus() {
+        if (!isFlashSaleConfigured()) return "OFF";
+        Instant now = Instant.now();
+        if (flashSaleStart != null && now.isBefore(flashSaleStart)) return "UPCOMING";
+        if (flashSaleEnd != null && !now.isBefore(flashSaleEnd)) return "ENDED";
+        if (isFlashSaleSoldOut()) return "SOLD_OUT";
+        return "ACTIVE";
+    }
+
+    @Transient
+    public String getFlashSaleStartInput() {
+        if (flashSaleStart == null) return "";
+        return LocalDateTime.ofInstant(flashSaleStart, ZoneId.of("Asia/Ho_Chi_Minh"))
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
+    }
+
+    @Transient
+    public String getFlashSaleEndInput() {
+        if (flashSaleEnd == null) return "";
+        return LocalDateTime.ofInstant(flashSaleEnd, ZoneId.of("Asia/Ho_Chi_Minh"))
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
+    }
+
+    @Transient
+    public String getFlashSaleWindowLabel() {
+        if (flashSaleStart == null && flashSaleEnd == null) {
+            return "Chạy liên tục (hết ngày)";
+        }
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM HH:mm");
+        ZoneId vn = ZoneId.of("Asia/Ho_Chi_Minh");
+        String s = flashSaleStart != null ? LocalDateTime.ofInstant(flashSaleStart, vn).format(fmt) : "Ngay lập tức";
+        String e = flashSaleEnd != null ? LocalDateTime.ofInstant(flashSaleEnd, vn).format(fmt) : "Không giới hạn";
+        return s + " → " + e;
     }
 
     @Transient

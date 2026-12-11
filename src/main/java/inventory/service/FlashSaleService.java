@@ -246,7 +246,7 @@ public class FlashSaleService {
             return flash;
         }
         for (ShopProductView v : source) {
-            if (v != null && v.isFlashSaleEnabled()) {
+            if (v != null && v.isFlashSaleEnabled() && hasValidFlashDiscountConfigured(v)) {
                 flash.add(v);
             }
         }
@@ -258,6 +258,55 @@ public class FlashSaleService {
             return b.getSellPrice().compareTo(a.getSellPrice());
         });
         return flash;
+    }
+
+    public List<ShopProductView> extractAdminFlashSalesFrom(List<ShopProductView> source) {
+        List<ShopProductView> list = new ArrayList<>();
+        if (source != null) {
+            for (ShopProductView v : source) {
+                if (v != null && v.getProduct() != null && v.getProduct().isFlashSaleConfigured()) {
+                    list.add(v);
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Danh sách Flash Sale hiển thị trên Admin Dashboard (bao gồm cả khung giờ Sắp chạy / Đã kết thúc để quản trị sửa/gỡ).
+     */
+    @Transactional
+    public List<ShopProductView> findAdminConfiguredFlashSales() {
+        releaseExpiredHoldsAt(System.currentTimeMillis());
+        List<ShopProductView> all = catalogService.browseProducts("", null, "default", "", false);
+        return extractAdminFlashSalesFrom(all);
+    }
+
+    private boolean hasValidFlashDiscountConfigured(ShopProductView v) {
+        if (v == null || v.getProduct() == null) return false;
+        BigDecimal base = v.getSellPrice();
+        BigDecimal fp = v.getProduct().getFlashSalePrice();
+        if (fp == null || fp.compareTo(BigDecimal.ZERO) <= 0) return false;
+        return base == null || base.compareTo(BigDecimal.ZERO) <= 0 || fp.compareTo(base) < 0;
+    }
+
+    /**
+     * Lấy mốc kết thúc gần nhất (epoch ms) trong các deal Flash Sale đang chạy để đồng bộ đồng hồ đếm ngược ngoài trang chủ.
+     */
+    public long resolveActiveFlashEndEpochMs(List<ShopProductView> deals) {
+        long now = System.currentTimeMillis();
+        long earliest = 0L;
+        if (deals != null) {
+            for (ShopProductView v : deals) {
+                if (v != null && v.getProduct() != null && v.getProduct().getFlashSaleEnd() != null) {
+                    long endMs = v.getProduct().getFlashSaleEnd().toEpochMilli();
+                    if (endMs > now && (earliest == 0L || endMs < earliest)) {
+                        earliest = endMs;
+                    }
+                }
+            }
+        }
+        return earliest;
     }
 
     @Transactional
@@ -273,8 +322,21 @@ public class FlashSaleService {
 
     @Transactional
     public ProductInfo configureFlashSale(int productId, BigDecimal flashPrice, int quotaQty, boolean resetSold) {
+        return configureFlashSale(productId, flashPrice, quotaQty, resetSold, null, null);
+    }
+
+    @Transactional
+    public ProductInfo configureFlashSale(int productId,
+                                          BigDecimal flashPrice,
+                                          int quotaQty,
+                                          boolean resetSold,
+                                          Instant startAt,
+                                          Instant endAt) {
         if (quotaQty <= 0) {
             throw new IllegalArgumentException("Số suất Flash Sale phải lớn hơn 0.");
+        }
+        if (startAt != null && endAt != null && !endAt.isAfter(startAt)) {
+            throw new IllegalArgumentException("Thời gian kết thúc Flash Sale phải sau thời gian bắt đầu.");
         }
         ProductInfo product = productInfoDAO.findById(ProductInfo.class, productId);
         if (product == null || !Integer.valueOf(1).equals(product.getActiveFlag())) {
@@ -291,17 +353,22 @@ public class FlashSaleService {
                 resolvedFlashPrice = regularPrice.multiply(new BigDecimal("0.94"))
                         .divide(new BigDecimal("10000"), 0, RoundingMode.HALF_UP)
                         .multiply(new BigDecimal("10000"));
+                if (resolvedFlashPrice.compareTo(regularPrice) >= 0) {
+                    resolvedFlashPrice = regularPrice.subtract(new BigDecimal("10000")).max(new BigDecimal("1000"));
+                }
             } else {
                 resolvedFlashPrice = regularPrice;
             }
         }
         if (regularPrice.compareTo(BigDecimal.ZERO) > 0 && resolvedFlashPrice.compareTo(regularPrice) >= 0) {
-            throw new IllegalArgumentException("Giá Flash Sale phải nhỏ hơn giá bán hiện tại (" + regularPrice.longValue() + " ₫).");
+            throw new IllegalArgumentException("Giá Flash Sale phải nhỏ hơn giá niêm yết (" + regularPrice.longValue() + " ₫) — không được giảm 0%.");
         }
 
         product.setFlashSaleActive(1);
         product.setFlashSalePrice(resolvedFlashPrice);
         product.setFlashSaleQty(quotaQty);
+        product.setFlashSaleStart(startAt);
+        product.setFlashSaleEnd(endAt);
         if (resetSold || product.getFlashSaleSold() == null) {
             product.setFlashSaleSold(0);
             clearHoldsForProduct(productId);
@@ -311,8 +378,8 @@ public class FlashSaleService {
         product.setUpdateDate(Instant.now());
         productInfoDAO.update(product);
         evictCatalogCache();
-        log.info("Configured flash sale productId={} price={} qty={} sold={}",
-                productId, resolvedFlashPrice, quotaQty, product.getFlashSaleSold());
+        log.info("Configured flash sale productId={} price={} qty={} sold={} start={} end={}",
+                productId, resolvedFlashPrice, quotaQty, product.getFlashSaleSold(), startAt, endAt);
         return product;
     }
 
@@ -323,6 +390,8 @@ public class FlashSaleService {
         clearHoldsForProduct(productId);
         product.setFlashSaleActive(0);
         product.setFlashSaleSold(0);
+        product.setFlashSaleStart(null);
+        product.setFlashSaleEnd(null);
         product.setUpdateDate(Instant.now());
         productInfoDAO.update(product);
         evictCatalogCache();
@@ -333,7 +402,7 @@ public class FlashSaleService {
     public void resetFlashSaleSold(int productId) {
         ProductInfo product = productInfoDAO.findById(ProductInfo.class, productId);
         if (product == null) return;
-        if (!product.isFlashSaleEnabled()) {
+        if (!product.isFlashSaleConfigured()) {
             throw new IllegalStateException("Sản phẩm hiện không nằm trong danh sách Flash Sale.");
         }
         clearHoldsForProduct(productId);
@@ -397,7 +466,7 @@ public class FlashSaleService {
 
     @Transactional
     public void releaseFlashSaleUnits(ProductInfo product, int qty) {
-        if (product == null || qty <= 0 || !product.isFlashSaleEnabled()) return;
+        if (product == null || qty <= 0 || !product.isFlashSaleConfigured()) return;
         int sold = product.getEffectiveFlashSaleSold();
         if (sold <= 0) return;
         product.setFlashSaleSold(Math.max(0, sold - qty));

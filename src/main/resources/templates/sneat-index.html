@@ -216,15 +216,22 @@
                   <span class="badge bg-label-info ms-1" th:text="${ro.paymentStatusLabel}">Chưa TT</span>
                 </td>
                 <td class="text-end fw-semibold app-num text-nowrap"
-                    th:text="${#numbers.formatDecimal(ro.totalAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                    th:text="${#numbers.formatDecimal(ro.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
                 <td class="text-nowrap">
                   <span class="badge"
                         th:classappend="${ro.status == 'COMPLETED'} ? 'bg-label-success' : (${ro.status == 'CANCELLED'} ? 'bg-label-danger' : (${ro.status == 'PENDING'} ? 'bg-label-warning' : 'bg-label-primary'))"
                         th:text="${ro.statusLabel}">Chờ duyệt</span>
                 </td>
                 <td class="text-end text-nowrap">
-                  <a th:href="@{/order/view/{id}(id=${ro.id})}" class="btn btn-xs btn-outline-primary text-nowrap">
+                  <a th:if="${ro.status == 'PENDING'}"
+                     th:href="@{/order/view/{id}(id=${ro.id})}"
+                     class="btn btn-xs btn-outline-primary text-nowrap">
                     Xem &amp; Duyệt &rarr;
+                  </a>
+                  <a th:if="${ro.status != 'PENDING'}"
+                     th:href="@{/order/view/{id}(id=${ro.id})}"
+                     class="btn btn-xs btn-outline-secondary text-nowrap">
+                    Xem chi tiết
                   </a>
                 </td>
               </tr>
@@ -280,7 +287,7 @@
               <option th:each="p : ${allCatalogProducts}"
                       th:value="${p.product.id}"
                       th:attr="data-sell-price=${p.sellPrice}"
-                      th:text="${p.product.name} + ' — ' + ${#numbers.formatDecimal(p.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫ (Kho: ' + ${p.availableQty} + ')'">
+                      th:text="${p.product.name} + ' — ' + ${#numbers.formatDecimal(p.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫ (Kho: ' + ${p.availableQty} + ')'">
                 iPhone 16 Pro Max
               </option>
             </select>
@@ -300,6 +307,17 @@
             </label>
             <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold">+ Lưu Flash Sale</button>
           </div>
+          <div class="col-12 col-md-6 col-lg-4">
+            <label for="fsStart" class="form-label small fw-semibold mb-1">Bắt đầu khung giờ <span class="text-muted fw-normal">(tùy chọn)</span></label>
+            <input type="datetime-local" id="fsStart" name="flashStart" class="form-control form-control-sm app-num" />
+          </div>
+          <div class="col-12 col-md-6 col-lg-4">
+            <label for="fsEnd" class="form-label small fw-semibold mb-1">Kết thúc khung giờ <span class="text-muted fw-normal">(đồng bộ đồng hồ trang chủ)</span></label>
+            <input type="datetime-local" id="fsEnd" name="flashEnd" class="form-control form-control-sm app-num" />
+          </div>
+          <div class="col-12 col-lg-4 small text-muted pb-1">
+            Để trống thời gian = mở bán ngay &amp; tự đếm ngược tới cuối ngày. Giá Flash Sale bắt buộc nhỏ hơn giá niêm yết.
+          </div>
         </form>
 
         <!-- Bảng danh sách thiết bị đang chạy Flash Sale -->
@@ -311,12 +329,15 @@
                 <th class="text-end">Giá niêm yết</th>
                 <th class="text-end">Giá Flash Sale</th>
                 <th style="min-width: 190px;">Tiến độ suất bán</th>
-                <th>Trạng thái</th>
+                <th>Khung giờ &amp; Trạng thái</th>
                 <th class="text-end">Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              <tr th:each="fs : ${flashSales}">
+              <tr th:each="fs : ${flashSales}"
+                  th:with="cfgPrice=${(fs.product.flashSalePrice != null and fs.product.flashSalePrice.signum() > 0) ? fs.product.flashSalePrice : fs.flashSaleDisplayPrice},
+                           cfgPct=${(fs.sellPrice != null and fs.sellPrice.signum() > 0 and cfgPrice.compareTo(fs.sellPrice) < 0) ? T(java.lang.Math).round((fs.sellPrice.doubleValue() - cfgPrice.doubleValue()) * 100.0 / fs.sellPrice.doubleValue()) : 0},
+                           schedStatus=${fs.product.flashSaleScheduleStatus}">
                 <td>
                   <div class="d-flex align-items-center gap-2">
                     <img th:if="${fs.product.imgUrl != null and !#strings.isEmpty(fs.product.imgUrl)}"
@@ -329,10 +350,11 @@
                   </div>
                 </td>
                 <td class="text-end text-muted text-decoration-line-through app-num text-nowrap"
-                    th:text="${#numbers.formatDecimal(fs.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+                    th:text="${#numbers.formatDecimal(fs.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
                 <td class="text-end fw-bold text-danger app-num text-nowrap">
-                  <span th:text="${#numbers.formatDecimal(fs.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
-                  <span class="badge bg-label-danger ms-1" th:if="${fs.flashDiscountPercent > 0}" th:text="'-' + ${fs.flashDiscountPercent} + '%'">-6%</span>
+                  <span th:text="${#numbers.formatDecimal(cfgPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                  <span class="badge bg-label-danger ms-1" th:if="${cfgPct > 0}" th:text="'-' + ${cfgPct} + '%'">-6%</span>
+                  <span class="badge bg-label-warning ms-1" th:if="${cfgPct <= 0}" title="Giá sale chưa thấp hơn giá niêm yết — vui lòng sửa lại">Cần chỉnh giá</span>
                 </td>
                 <td>
                   <div class="d-flex justify-content-between app-num mb-1" style="font-size:0.75rem;">
@@ -352,13 +374,16 @@
                   </div>
                 </td>
                 <td class="text-nowrap">
-                  <span class="badge bg-label-danger fw-bold" th:if="${fs.flashSaleSoldOut}">Đã bán hết suất</span>
-                  <span class="badge bg-label-success" th:if="${!fs.flashSaleSoldOut}">Đang mở bán</span>
+                  <span class="badge bg-label-success" th:if="${schedStatus == 'ACTIVE'}">Đang mở bán</span>
+                  <span class="badge bg-label-info" th:if="${schedStatus == 'UPCOMING'}">Sắp diễn ra</span>
+                  <span class="badge bg-label-secondary" th:if="${schedStatus == 'ENDED'}">Đã kết thúc</span>
+                  <span class="badge bg-label-danger fw-bold" th:if="${schedStatus == 'SOLD_OUT'}">Đã bán hết suất</span>
+                  <div class="text-muted mt-1 app-num" style="font-size:0.72rem;" th:text="${fs.product.flashSaleWindowLabel}">Chạy liên tục</div>
                 </td>
                 <td class="text-end text-nowrap">
                   <button type="button"
                           class="btn btn-xs btn-outline-secondary me-1 js-edit-flashsale"
-                          th:attr="data-pid=${fs.product.id}, data-price=${fs.flashSaleDisplayPrice.longValue()}, data-qty=${fs.flashSaleQty}"
+                          th:attr="data-pid=${fs.product.id}, data-price=${cfgPrice.longValue()}, data-qty=${fs.flashSaleQty}, data-start=${fs.product.flashSaleStartInput}, data-end=${fs.product.flashSaleEndInput}"
                           title="Đổ thông tin lên biểu mẫu để chỉnh sửa nhanh">Sửa</button>
                   <form th:action="@{/dashboard/flash-sale/reset}" method="post" class="d-inline">
                     <input type="hidden" name="productId" th:value="${fs.product.id}" />
@@ -702,6 +727,8 @@
         var priceIn = document.getElementById('fsPrice');
         var qtyIn = document.getElementById('fsQty');
         var resetCb = document.getElementById('fsResetSold');
+        var startIn = document.getElementById('fsStart');
+        var endIn = document.getElementById('fsEnd');
         var hint = document.getElementById('fsPriceHint');
 
         if (sel && hint) {
@@ -710,7 +737,7 @@
             var base = opt ? Number(opt.getAttribute('data-sell-price') || 0) : 0;
             if (base > 0) {
               var suggested = Math.round((base * 0.94) / 10000) * 10000;
-              hint.textContent = '(gợi ý -6%: ' + suggested.toLocaleString('en-US') + ' ₫)';
+              hint.textContent = '(gợi ý -6%: ' + suggested.toLocaleString('vi-VN') + ' ₫)';
               if (priceIn && !priceIn.value.trim()) {
                 priceIn.placeholder = String(suggested);
               }
@@ -725,6 +752,8 @@
             if (sel) sel.value = btn.getAttribute('data-pid') || '';
             if (priceIn) priceIn.value = btn.getAttribute('data-price') || '';
             if (qtyIn) qtyIn.value = btn.getAttribute('data-qty') || '5';
+            if (startIn) startIn.value = btn.getAttribute('data-start') || '';
+            if (endIn) endIn.value = btn.getAttribute('data-end') || '';
             if (resetCb) resetCb.checked = false;
             var sec = document.getElementById('flashSaleControl');
             if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });

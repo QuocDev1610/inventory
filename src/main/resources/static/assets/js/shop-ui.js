@@ -361,7 +361,7 @@
     var wishTrigger = document.getElementById('shopWishlistTrigger');
     if (wishTrigger && wishlistDrawer) {
       wishTrigger.addEventListener('click', function () {
-        renderWishlistDrawer();
+        renderWishlistDrawer(true);
         openSlideDrawer(wishlistDrawer);
       });
     }
@@ -1163,7 +1163,67 @@
     });
   }
 
-  function renderWishlistDrawer() {
+  var wishlistSyncInFlight = false;
+
+  function syncWishlistFromServer(rerenderAfter) {
+    var list = readStore(LS_WISHLIST);
+    if (!list.length || wishlistSyncInFlight) return Promise.resolve();
+    var ids = list.map(function (x) { return Number(x.id || 0); }).filter(function (id) { return id > 0; });
+    if (!ids.length) return Promise.resolve();
+
+    wishlistSyncInFlight = true;
+    return fetch('/api/shop/products/batch?ids=' + encodeURIComponent(ids.join(',')), {
+      headers: { 'Accept': 'application/json' }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.success || !Array.isArray(res.data)) return;
+        var byId = {};
+        res.data.forEach(function (item) {
+          if (item && item.id) byId[Number(item.id)] = item;
+        });
+        var latest = readStore(LS_WISHLIST);
+        var updated = [];
+        latest.forEach(function (old) {
+          var pid = Number(old.id || 0);
+          var live = byId[pid];
+          if (!live) {
+            // Skip discontinued / removed products when batch returned successfully
+            return;
+          }
+          var hasFlash = Boolean(live.hasFlashDiscount && !live.flashSaleSoldOut);
+          updated.push({
+            id: pid,
+            code: live.code || old.code || '',
+            name: live.name || old.name || '',
+            categoryName: live.categoryName || old.categoryName || '',
+            imgUrl: live.imgUrl || old.imgUrl || '',
+            sellPrice: Number(live.sellPrice || 0),
+            flashPrice: hasFlash ? Number(live.flashSaleDisplayPrice || 0) : 0,
+            flashPct: hasFlash ? Number(live.flashDiscountPercent || 0) : 0,
+            hasFlashDiscount: hasFlash,
+            inStock: Boolean(live.inStock),
+            isLowStock: Boolean(live.isLowStock),
+            availableQty: Number(live.availableQty || 0),
+            stockStatusLabel: live.stockStatusLabel || (live.inStock ? 'Còn hàng' : 'Tạm hết hàng'),
+            warrantyMonths: Number(live.warrantyMonths || old.warrantyMonths || 12),
+            avgRating: Number(live.avgRating || 0),
+            syncedAt: Date.now()
+          });
+        });
+        writeStore(LS_WISHLIST, updated);
+        syncWishlistUI();
+        if (rerenderAfter) {
+          renderWishlistDrawer(false);
+        }
+      })
+      .catch(function () {})
+      .finally(function () {
+        wishlistSyncInFlight = false;
+      });
+  }
+
+  function renderWishlistDrawer(refreshFromServer) {
     var body = document.getElementById('wishlistBody');
     var countEl = document.getElementById('wishlistCount');
     if (!body) return;
@@ -1185,30 +1245,66 @@
       var imgTag = p.imgUrl
         ? '<img src="' + escapeHtml(p.imgUrl) + '" alt="' + escapeHtml(p.name) + '" class="shop-minicart-thumb" />'
         : '<div class="shop-minicart-thumb d-flex align-items-center justify-content-center small text-muted">SP</div>';
-      var effectivePrice = (Number(p.flashPrice || 0) > 0 && Number(p.flashPrice) < Number(p.sellPrice || 0))
-        ? Number(p.flashPrice)
-        : Number(p.sellPrice || 0);
-      var priceHtml = (Number(p.flashPrice || 0) > 0 && Number(p.flashPrice) < Number(p.sellPrice || 0))
-        ? '<div class="d-flex align-items-center gap-1 mb-2"><span class="small text-danger fw-bold shop-num">' + formatVnd(effectivePrice) + '</span><span class="shop-card-flash-tag shop-num" style="font-size:0.62rem;">⚡ -' + Number(p.flashPct || 0) + '%</span></div>'
-        : '<div class="small text-primary fw-bold shop-num mb-2">' + formatVnd(effectivePrice) + '</div>';
+      var sellPrice = Number(p.sellPrice || 0);
+      var flashPrice = Number(p.flashPrice || 0);
+      var isFlash = Boolean(flashPrice > 0 && sellPrice > 0 && flashPrice < sellPrice);
+      var effectivePrice = isFlash ? flashPrice : sellPrice;
+      var flashPct = Number(p.flashPct || 0);
+      if (isFlash && flashPct <= 0 && sellPrice > 0) {
+        flashPct = Math.round(((sellPrice - flashPrice) * 100) / sellPrice);
+      }
+
+      var priceHtml = isFlash
+        ? '<div class="d-flex flex-wrap align-items-baseline gap-1 mt-1 mb-1">' +
+            '<span class="small text-danger fw-bold shop-num">' + formatVnd(effectivePrice) + '</span>' +
+            '<span class="text-muted text-decoration-line-through shop-num" style="font-size:0.72rem;">' + formatVnd(sellPrice) + '</span>' +
+          '</div>'
+        : '<div class="small text-dark fw-bold shop-num mt-1 mb-1">' + formatVnd(effectivePrice) + '</div>';
+
+      var badgesHtml = '<div class="d-flex flex-wrap align-items-center gap-1 mb-2">';
+      if (isFlash) {
+        badgesHtml += '<span class="shop-wish-badge is-flash shop-num">&#9889; Flash Sale -' + flashPct + '%</span>';
+      }
+      if (!p.inStock) {
+        badgesHtml += '<span class="shop-wish-badge is-out">Tạm hết hàng</span>';
+      } else if (p.isLowStock || (Number(p.availableQty || 0) > 0 && Number(p.availableQty) <= 5)) {
+        badgesHtml += '<span class="shop-wish-badge is-low shop-num">&#128293; Sắp hết (còn ' + Number(p.availableQty || 1) + ')</span>';
+      } else {
+        badgesHtml += '<span class="shop-wish-badge is-in">&#10003; Còn hàng</span>';
+      }
+      badgesHtml += '</div>';
+
+      var actionBtn = p.inStock
+        ? '<button type="button" class="btn ' + (isFlash ? 'btn-danger' : 'btn-primary') + ' btn-sm py-1 px-2 js-add-cart" data-product-id="' + Number(p.id) + '">' + (isFlash ? '&#9889; Thêm giỏ' : '+ Thêm giỏ') + '</button>'
+        : '<button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" disabled>Tạm hết</button>';
+
       return (
         '<div class="shop-minicart-item">' +
           imgTag +
           '<div class="flex-grow-1 min-w-0">' +
             '<a href="/shop/product/' + Number(p.id) + '" class="fw-semibold small text-dark text-decoration-none d-block text-truncate">' + escapeHtml(p.name) + '</a>' +
             priceHtml +
+            badgesHtml +
             '<div class="d-flex align-items-center gap-2">' +
-              '<button type="button" class="btn btn-primary btn-sm py-1 px-2 js-add-cart" data-product-id="' + Number(p.id) + '" ' + (!p.inStock ? 'disabled' : '') + '>+ Thêm giỏ</button>' +
+              actionBtn +
               '<button type="button" class="btn btn-sm btn-link text-muted text-decoration-none p-0 small js-wishlist-remove" data-product-id="' + Number(p.id) + '">Bỏ lưu</button>' +
             '</div>' +
           '</div>' +
         '</div>'
       );
     }).join('');
+
+    if (refreshFromServer) {
+      syncWishlistFromServer(true);
+    }
   }
 
   function initWishlist() {
     syncWishlistUI();
+    // Auto-refresh stale localStorage prices/stock silently on page load
+    if (readStore(LS_WISHLIST).length > 0) {
+      syncWishlistFromServer(false);
+    }
 
     document.addEventListener('click', function (e) {
       var toggleBtn = e.target.closest('.js-wishlist-toggle');
@@ -2573,11 +2669,20 @@
     var sEl = document.getElementById('flashSecs');
     if (!hEl || !mEl || !sEl) return;
 
+    var flashSection = document.getElementById('flashDealsSection');
+    var configuredEndMs = flashSection ? Number(flashSection.getAttribute('data-flash-end') || 0) : 0;
+
     function pad(n) { return n < 10 ? '0' + n : String(n); }
     function tick() {
-      var now = new Date();
-      var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-      var diff = Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
+      var nowMs = Date.now();
+      var targetMs;
+      if (configuredEndMs > nowMs) {
+        targetMs = configuredEndMs;
+      } else {
+        var now = new Date(nowMs);
+        targetMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+      }
+      var diff = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
       var hrs = Math.floor(diff / 3600);
       var mins = Math.floor((diff % 3600) / 60);
       var secs = diff % 60;
@@ -3625,10 +3730,13 @@
           : (it.type === 'shipping' ? 'is-shipping'
           : (it.type === 'danger' ? 'is-danger' : 'is-warning'));
         return (
-          '<a href="' + escapeHtml(it.url || '/my-orders') + '" class="shop-notif-item ' + (isUnread ? 'is-unread' : '') + ' js-notif-link" data-notif-id="' + escapeHtml(it.id) + '">' +
+          '<a href="' + escapeHtml(it.url || '/my-orders') + '" class="shop-notif-item ' + (isUnread ? 'is-unread' : 'is-read') + ' js-notif-link" data-notif-id="' + escapeHtml(it.id) + '">' +
             '<span class="shop-notif-ico ' + icoCls + '" aria-hidden="true">' + escapeHtml(it.icon || '🔔') + '</span>' +
             '<div class="flex-grow-1 min-w-0">' +
-              '<div class="shop-notif-title">' + escapeHtml(it.title || '') + '</div>' +
+              '<div class="d-flex align-items-start justify-content-between gap-2">' +
+                '<div class="shop-notif-title">' + escapeHtml(it.title || '') + '</div>' +
+                (isUnread ? '<span class="shop-notif-unread-dot" title="Thông báo mới chưa đọc" aria-label="Chưa đọc"></span>' : '') +
+              '</div>' +
               '<div class="shop-notif-sub">' + escapeHtml(it.subtitle || '') + '</div>' +
               '<div class="shop-notif-meta">' +
                 '<span class="badge bg-light text-dark border">' + escapeHtml(it.badge || 'Đơn hàng') + '</span>' +

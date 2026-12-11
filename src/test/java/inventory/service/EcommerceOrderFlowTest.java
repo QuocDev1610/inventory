@@ -1146,4 +1146,103 @@ class EcommerceOrderFlowTest {
         assertFalse(byGuest.isFound());
         assertTrue(byGuest.isPhoneRequiredHint());
     }
+
+    @Test
+    void auditV51GuardsCodPaymentSingleUseWelcomeVoucherAndFlashSaleSchedule() {
+        // 1. COD order cannot be marked PAID while still SHIPPING; allowed once COMPLETED
+        SalesOrderDAO orderDao = mock(SalesOrderDAO.class);
+        SalesOrder codOrder = new SalesOrder();
+        codOrder.setId(901);
+        codOrder.setOrderCode("DH-20261210-4757");
+        codOrder.setPaymentMethod(constant.PAY_COD);
+        codOrder.setPaymentStatus(constant.PAY_UNPAID);
+        codOrder.setStatus(constant.ORDER_SHIPPING);
+        when(orderDao.findById(SalesOrder.class, 901)).thenReturn(codOrder);
+
+        OrderService orderSvc = new OrderService(
+                orderDao,
+                mock(productInfoDA0.class),
+                mock(ProductinStockDAO.class),
+                mock(UserDAO.class),
+                mock(VoucherService.class),
+                mock(InvoiceService.class),
+                mock(ProductinStockService.class),
+                mock(HistoryDAO.class)
+        );
+        assertThrows(IllegalStateException.class, () -> orderSvc.confirmPayment(901, "admin"),
+                "COD orders in SHIPPING status must not be confirmed PAID");
+
+        codOrder.setStatus(constant.ORDER_COMPLETED);
+        SalesOrder paidCod = orderSvc.confirmPayment(901, "admin");
+        assertEquals(constant.PAY_PAID, paidCod.getPaymentStatus());
+
+        // 2. New-customer voucher WELCOME500K blocked on second use by same account or phone
+        inventory.dao.VoucherDAO voucherDao = mock(inventory.dao.VoucherDAO.class);
+        Voucher welcome = new Voucher();
+        welcome.setId(11);
+        welcome.setCode("WELCOME500K");
+        welcome.setName("Chào khách mới giảm 500K");
+        welcome.setDiscountType(Voucher.TYPE_FIXED);
+        welcome.setDiscountValue(new BigDecimal("500000"));
+        welcome.setMinOrderAmount(new BigDecimal("10000000"));
+        welcome.setUsageLimit(100);
+        welcome.setUsedCount(2);
+        welcome.setActiveFlag(1);
+        when(voucherDao.findByCodeIgnoreCase("WELCOME500K")).thenReturn(List.of(welcome));
+
+        SalesOrderDAO voucherOrderDao = mock(SalesOrderDAO.class);
+        when(voucherOrderDao.hasCustomerUsedVoucher(5, "0909123456", "WELCOME500K")).thenReturn(true);
+        when(voucherOrderDao.hasCustomerUsedVoucher(99, "0988777666", "WELCOME500K")).thenReturn(false);
+
+        VoucherService voucherSvc = new VoucherService(voucherDao);
+        voucherSvc.setSalesOrderDAO(voucherOrderDao);
+        assertTrue(voucherSvc.isSingleUseNewCustomerVoucher(welcome));
+
+        VoucherService.VoucherValidationResult repeatRes =
+                voucherSvc.validateForOrder("WELCOME500K", new BigDecimal("20000000"), 5, "0909123456");
+        assertFalse(repeatRes.isValid(), "Returning customer must be blocked from reusing WELCOME500K");
+        assertTrue(repeatRes.getMessage().contains("1 lần"));
+
+        VoucherService.VoucherValidationResult firstRes =
+                voucherSvc.validateForOrder("WELCOME500K", new BigDecimal("20000000"), 99, "0988777666");
+        assertTrue(firstRes.isValid(), "New customer should be allowed to use WELCOME500K once");
+        assertEquals(new BigDecimal("500000"), firstRes.getDiscountAmount());
+
+        // 3. Flash Sale rejects 0%-discount price (flashPrice >= sellPrice) and enforces Start/End window
+        productInfoDA0 prodDao = mock(productInfoDA0.class);
+        ShopCatalogService catalogSvc = mock(ShopCatalogService.class);
+        ProductInfo ipad = new ProductInfo();
+        ipad.setId(501);
+        ipad.setCode("IPAD-PRO-M4");
+        ipad.setName("iPad Pro M4 11 inch Wi-Fi 256GB");
+        ipad.setSellPrice(new BigDecimal("28490000"));
+        ipad.setActiveFlag(1);
+        inventory.model.ShopProductView ipadView = new inventory.model.ShopProductView(
+                ipad, "iPad", 2, new BigDecimal("28490000"), 5, 12, 5.0, 1);
+        when(prodDao.findById(ProductInfo.class, 501)).thenReturn(ipad);
+        when(catalogSvc.getProductView(501)).thenReturn(ipadView);
+
+        FlashSaleService fsSvc = new FlashSaleService(prodDao, catalogSvc);
+        assertThrows(IllegalArgumentException.class,
+                () -> fsSvc.configureFlashSale(501, new BigDecimal("28490000"), 5, true, null, null),
+                "Flash Sale must reject 0% discount (flashPrice == sellPrice)");
+
+        Instant startFuture = Instant.now().plusSeconds(3600);
+        Instant endFuture = Instant.now().plusSeconds(7200);
+        assertThrows(IllegalArgumentException.class,
+                () -> fsSvc.configureFlashSale(501, new BigDecimal("26990000"), 5, true, endFuture, startFuture),
+                "Flash Sale must reject endAt <= startAt");
+
+        fsSvc.configureFlashSale(501, new BigDecimal("26990000"), 5, true, startFuture, endFuture);
+        assertEquals("UPCOMING", ipad.getFlashSaleScheduleStatus());
+        assertFalse(ipad.isFlashSaleEnabled(), "Upcoming Flash Sale should not yet be active on storefront");
+        assertTrue(ipad.isFlashSaleConfigured(), "Upcoming Flash Sale should still show in Admin table");
+
+        Instant activeStart = Instant.now().minusSeconds(600);
+        Instant activeEnd = Instant.now().plusSeconds(3600);
+        fsSvc.configureFlashSale(501, new BigDecimal("26990000"), 5, true, activeStart, activeEnd);
+        assertEquals("ACTIVE", ipad.getFlashSaleScheduleStatus());
+        assertTrue(ipad.isFlashSaleEnabled());
+        assertEquals(activeEnd.toEpochMilli(), fsSvc.resolveActiveFlashEndEpochMs(List.of(ipadView)));
+    }
 }

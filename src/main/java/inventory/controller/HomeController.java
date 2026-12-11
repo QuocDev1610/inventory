@@ -73,13 +73,14 @@ public class HomeController {
 
         flashSaleService.releaseExpiredHoldsIfNeeded();
         List<inventory.model.ShopProductView> allCatalogProducts = flashSaleService.findAllCatalogProducts();
-        List<inventory.model.ShopProductView> flashSales = flashSaleService.extractFlashSalesFrom(allCatalogProducts);
+        List<inventory.model.ShopProductView> flashSales = flashSaleService.extractAdminFlashSalesFrom(allCatalogProducts);
         java.util.Map<Integer, Integer> flashHeldCounts = flashSaleService.getActiveHeldCountsByProduct();
         int flashOpenCount = 0;
         int flashSoldOutCount = 0;
         for (inventory.model.ShopProductView fs : flashSales) {
-            if (fs.isFlashSaleSoldOut()) flashSoldOutCount++;
-            else flashOpenCount++;
+            String sched = (fs != null && fs.getProduct() != null) ? fs.getProduct().getFlashSaleScheduleStatus() : "OFF";
+            if ("SOLD_OUT".equals(sched)) flashSoldOutCount++;
+            else if ("ACTIVE".equals(sched)) flashOpenCount++;
         }
         int flashHeldTotal = 0;
         for (Integer c : flashHeldCounts.values()) {
@@ -128,6 +129,8 @@ public class HomeController {
                                 @RequestParam(required = false) String flashPrice,
                                 @RequestParam int quotaQty,
                                 @RequestParam(required = false, defaultValue = "false") boolean resetSold,
+                                @RequestParam(required = false) String flashStart,
+                                @RequestParam(required = false) String flashEnd,
                                 HttpSession session) {
         try {
             BigDecimal parsedPrice = null;
@@ -137,12 +140,26 @@ public class HomeController {
                     parsedPrice = new BigDecimal(clean);
                 }
             }
-            flashSaleService.configureFlashSale(productId, parsedPrice, quotaQty, resetSold);
+            java.time.Instant startAt = parseVnDateTimeLocal(flashStart);
+            java.time.Instant endAt = parseVnDateTimeLocal(flashEnd);
+            flashSaleService.configureFlashSale(productId, parsedPrice, quotaQty, resetSold, startAt, endAt);
             session.setAttribute(constant.MSG_SUCCESS, "Đã cập nhật thiết bị Flash Sale thành công!");
         } catch (IllegalArgumentException | IllegalStateException ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
         }
         return "redirect:/dashboard#flashSaleControl";
+    }
+
+    private java.time.Instant parseVnDateTimeLocal(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            java.time.LocalDateTime ldt = java.time.LocalDateTime.parse(raw.trim());
+            return ldt.atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toInstant();
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Định dạng thời gian Flash Sale không hợp lệ.");
+        }
     }
 
     @PostMapping("/dashboard/flash-sale/reset")
