@@ -58,17 +58,6 @@
           </button>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-          <button type="button" class="shop-sample-chip js-fill-warranty-sample"
-                  data-order="DH-20261120-1001" data-phone="0909123456">
-            <span>Dùng thử:</span>
-            <strong class="shop-mono">DH-20261120-1001</strong> &middot; <strong class="shop-mono">0909123456</strong>
-          </button>
-          <span class="shop-scan-hint-chip" title="Cắm máy quét mã vạch cầm tay USB rồi quét trực tiếp vào phiếu đơn">
-            &#128247; Camera &middot; Tải ảnh &middot; Máy quét USB
-          </span>
-        </div>
-
         <form id="warrantyLookupForm" th:action="@{/shop/warranty/lookup}" method="get" class="row g-3 mb-3">
           <div class="col-12 col-sm-6">
             <label for="lookupOrderCode" class="form-label small fw-semibold">Mã đơn hàng <span class="text-danger">*</span></label>
@@ -79,7 +68,7 @@
             <label for="lookupPhone" class="form-label small fw-semibold">
               Số điện thoại đặt mua
               <span class="text-danger" th:if="${session.userinf == null}">*</span>
-              <span class="text-muted fw-normal" th:if="${session.userinf != null}">(tự động nếu là đơn của bạn)</span>
+              <span class="text-muted fw-normal" th:if="${session.userinf != null}">(tùy chọn)</span>
             </label>
             <input type="text" id="lookupPhone" name="phone" class="form-control shop-mono"
                    th:classappend="${lookupResult != null and lookupResult.phoneRequiredHint} ? 'is-invalid border-warning' : ''"
