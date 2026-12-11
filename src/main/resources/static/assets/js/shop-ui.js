@@ -3429,7 +3429,7 @@
                 b.textContent = 'Đã bán hết';
               } else if (b.disabled && b.textContent.indexOf('hết') !== -1) {
                 b.disabled = false;
-                b.textContent = '⚡ Săn ngay · Giữ suất 15p';
+                b.textContent = '⚡ Mua ngay';
               }
             });
           });

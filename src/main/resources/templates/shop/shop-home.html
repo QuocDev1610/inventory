@@ -479,7 +479,7 @@
                           th:if="${fp.flashSaleEnabled and !fp.flashSaleSoldOut and fp.inStock}"
                           class="btn btn-sm shop-flash-buy js-flash-buy rounded-pill px-3 py-2 fw-semibold"
                           th:attr="data-product-id=${fp.product.id}">
-                    &#9889; Giữ suất 15p
+                    &#9889; Mua ngay
                   </button>
                   <button type="button"
                           th:if="${!(fp.flashSaleEnabled and !fp.flashSaleSoldOut and fp.inStock)}"
@@ -650,7 +650,7 @@
           </span>
           <span class="shop-flash-live-pill">
             <span class="shop-flash-live-dot" aria-hidden="true"></span>
-            <span>Đang diễn ra &middot; Giữ suất tối đa 15 phút</span>
+            <span>Đang diễn ra</span>
           </span>
         </div>
         <h2 class="shop-flash-heading mb-0">Siêu Deal Apple VN/A — Số Lượng Giới Hạn Theo Khung Giờ</h2>
@@ -735,8 +735,8 @@
                     class="shop-flash-buy js-flash-buy"
                     th:disabled="${fd.flashSaleSoldOut or !fd.inStock}"
                     th:attr="data-product-id=${fd.product.id}"
-                    th:text="${fd.flashSaleSoldOut or !fd.inStock} ? 'Đã bán hết' : '⚡ Săn ngay · Giữ suất 15p'">
-              ⚡ Săn ngay · Giữ suất 15p
+                    th:text="${fd.flashSaleSoldOut or !fd.inStock} ? 'Đã bán hết' : '⚡ Mua ngay'">
+              ⚡ Mua ngay
             </button>
           </div>
         </div>
