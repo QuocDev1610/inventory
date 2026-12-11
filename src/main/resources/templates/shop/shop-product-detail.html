@@ -506,20 +506,30 @@
     </div>
 
     <div class="row g-4">
-      <!-- Prose Overview & Box Contents -->
+      <!-- Prose Overview, Target Audience & Box Contents -->
       <div class="col-12" th:classappend="${!#lists.isEmpty(item.specEntries)} ? 'col-lg-6' : 'col-lg-12'">
         <div class="shop-spec-prose">
-          <p th:each="para, pStat : ${item.descriptionParagraphs}"
-             th:classappend="${pStat.index == 0} ? 'shop-spec-lead' : 'shop-spec-note'"
-             th:text="${para}">
-            Nội dung chi tiết
-          </p>
+          <div th:each="para, pStat : ${item.descriptionParagraphs}"
+               th:with="isAudience=${#strings.startsWith(para, 'Đối tượng phù hợp:')},
+                        isBox=${#strings.startsWith(para, 'Trong hộp gồm:')}"
+               th:class="${pStat.index == 0} ? 'shop-spec-lead-card' : (${isAudience} ? 'shop-spec-callout is-audience' : (${isBox} ? 'shop-spec-callout is-box' : 'shop-spec-body-para'))">
+            <div class="shop-spec-callout-hd" th:if="${isAudience}">
+              <span>&#127919; Đối tượng phù hợp</span>
+            </div>
+            <div class="shop-spec-callout-hd" th:if="${isBox}">
+              <span>&#128230; Bộ sản phẩm trong hộp</span>
+            </div>
+            <p class="mb-0"
+               th:text="${isAudience} ? ${#strings.trim(#strings.substringAfter(para, 'Đối tượng phù hợp:'))} : (${isBox} ? ${#strings.trim(#strings.substringAfter(para, 'Trong hộp gồm:'))} : ${para})">
+              Nội dung chi tiết
+            </p>
+          </div>
         </div>
 
         <div class="shop-spec-trust mt-3">
           <div class="shop-spec-trust-item">
             <span class="shop-benefit-check">&#10003;</span>
-            <span>Cam kết 100% sản phẩm chính hãng Apple, đầy đủ hóa đơn &amp; bảo hành điện tử.</span>
+            <span>Cam kết 100% sản phẩm chính hãng Apple, đầy đủ hóa đơn GTGT &amp; bảo hành điện tử.</span>
           </div>
           <div class="shop-spec-trust-item">
             <span class="shop-benefit-check">&#10003;</span>
@@ -527,7 +537,7 @@
           </div>
           <div class="shop-spec-trust-item">
             <span class="shop-benefit-check">&#10003;</span>
-            <span>Đồng bộ tồn kho thực tế và cho phép trả góp 0% hoặc thanh toán VietQR / COD linh hoạt.</span>
+            <span>Đồng bộ tồn kho thực tế và hỗ trợ trả góp 0% hoặc thanh toán VietQR / COD linh hoạt.</span>
           </div>
         </div>
       </div>
@@ -535,6 +545,10 @@
       <!-- Structured Technical Specs Table -->
       <div class="col-12 col-lg-6" th:if="${!#lists.isEmpty(item.specEntries)}">
         <div class="shop-spec-table-wrap">
+          <div class="shop-spec-table-head">
+            <span>Thông số kỹ thuật chi tiết</span>
+            <span class="shop-num" th:text="${#lists.size(item.specEntries)} + ' mục chuẩn Apple'">9 mục chuẩn Apple</span>
+          </div>
           <table class="table shop-spec-table mb-0 small">
             <tbody>
               <tr th:each="spec : ${item.specEntries}">

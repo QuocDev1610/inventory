@@ -214,7 +214,7 @@
                         th:if="${isPct and v.maxDiscount != null and v.maxDiscount.longValue() >= 1000000}"
                         th:text="'Tối đa ' + ${#numbers.formatInteger(v.maxDiscount.longValue() / 1000000, 1, 'COMMA')} + 'Tr'">Tối đa 2Tr</span>
                 </div>
-                <div class="shop-vticket-desc" th:text="${v.description != null and !#strings.isEmpty(v.description) ? v.description : 'Ưu đãi chính hãng Apple VN/A'}">
+                <div class="shop-vticket-desc" th:text="${v.name != null and !#strings.isEmpty(v.name) ? v.name : 'Ưu đãi chính hãng Apple VN/A'}">
                   Giảm giá trực tiếp trên đơn hàng
                 </div>
                 <div class="shop-vticket-foot">

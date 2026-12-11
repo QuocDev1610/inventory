@@ -7568,3 +7568,73 @@ html {
   border-radius: 14px;
   font-size: 0.92rem;
 }
+
+/* ==========================================================================
+   V40 Editorial Product Description Callouts & Spec Table Header
+   ========================================================================== */
+.shop-spec-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.shop-spec-lead-card {
+  padding: 0.95rem 1.1rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+  border: 1px solid rgba(0, 113, 227, 0.16);
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.62;
+}
+
+.shop-spec-body-para {
+  font-size: 0.88rem;
+  color: #334155;
+  line-height: 1.68;
+  padding: 0 0.15rem;
+}
+
+.shop-spec-callout {
+  padding: 0.85rem 1rem;
+  border-radius: 13px;
+  font-size: 0.84rem;
+  line-height: 1.58;
+  color: #334155;
+}
+
+.shop-spec-callout.is-audience {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.shop-spec-callout.is-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.shop-spec-callout-hd {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #0f172a;
+  margin-bottom: 0.3rem;
+}
+
+.shop-spec-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.95rem;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.shop-spec-table-head .shop-num {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: #93c5fd;
+}
