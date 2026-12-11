@@ -7,6 +7,60 @@
 </head>
 <body>
 <div id="shopPageContent">
+  <!-- B0. Sticky Floating Vertical Side Promo Banners (Wide Desktop >= 1540px, Dismissible) -->
+  <aside id="shopSideBannerLeft" class="shop-side-banner is-left" aria-label="Ưu đãi Giáng Sinh iPhone Flagship">
+    <button type="button" class="shop-side-close js-side-banner-close" data-side="left" aria-label="Đóng banner trái">&times;</button>
+    <a href="#flashDealsSection" class="shop-side-card is-holiday text-decoration-none">
+      <div class="shop-side-holly" aria-hidden="true">❄ ✦ ❄</div>
+      <div class="shop-side-eyebrow">Mùa lễ hội 2026</div>
+      <div class="shop-side-title">
+        <span class="shop-side-santa-pill">🎅 Gấp đôi</span> cảm hứng.
+      </div>
+      <div class="shop-side-brand"> iPhone 18 Pro Max</div>
+      <div class="shop-side-stage">
+        <img src="/assets/img/products/iphone-18-pro-max-1.jpg" alt="iPhone 18 Pro Max Titan Đen" loading="lazy" decoding="async" />
+        <img src="/assets/img/products/iphone-17-pro-max-1.jpg" alt="iPhone 17 Pro Max Bạc" class="is-back" loading="lazy" decoding="async" />
+      </div>
+      <div class="shop-side-perk is-emerald">
+        <span>Lên đời chỉ từ</span>
+        <strong>35.9 Triệu</strong>
+      </div>
+      <div class="shop-side-perk is-amber">
+        <span>Trợ giá thu cũ đến</span>
+        <strong>2 Triệu</strong>
+      </div>
+      <span class="shop-side-cta is-gold">Săn Deal Ngay &rarr;</span>
+    </a>
+  </aside>
+
+  <aside id="shopSideBannerRight" class="shop-side-banner is-right" aria-label="Ưu đãi Độc Quyền Apple VN/A">
+    <button type="button" class="shop-side-close js-side-banner-close" data-side="right" aria-label="Đóng banner phải">&times;</button>
+    <a href="#catalogSection" class="shop-side-card is-violet text-decoration-none">
+      <div class="shop-side-top-pill">ƯU ĐÃI ĐỘC QUYỀN VN/A</div>
+      <div class="shop-side-vtitle">iPhone <span>17 Series</span></div>
+      <div class="shop-side-vprice shop-num">Giá từ <strong>25.990.000₫</strong></div>
+      <div class="shop-side-vgrid">
+        <div class="shop-side-vcell">
+          <span>Thu cũ trợ giá</span>
+          <strong>2 Triệu</strong>
+        </div>
+        <div class="shop-side-vcell">
+          <span>Trả góp</span>
+          <strong>0%</strong>
+        </div>
+        <div class="shop-side-vcell is-wide">
+          <span>Mã <b>NOEL2026</b> giảm ngay</span>
+          <strong>800.000₫</strong>
+        </div>
+      </div>
+      <div class="shop-side-stage is-violet-stage">
+        <img src="/assets/img/products/iphone-17-air-1.jpg" alt="iPhone 17 Air Xanh Băng" loading="lazy" decoding="async" />
+        <img src="/assets/img/products/iphone-16-pro-max-1.jpg" alt="iPhone 16 Pro Max Sa Mạc" class="is-back" loading="lazy" decoding="async" />
+      </div>
+      <span class="shop-side-cta is-violet-cta">Mua Ngay</span>
+    </a>
+  </aside>
+
   <!-- B1. Apple Keynote Flagship Hero Banner + Interactive Product Spotlight -->
   <section class="shop-hero shop-hero-flagship mb-4">
     <div class="shop-hero-grid-bg" aria-hidden="true"></div>
@@ -535,76 +589,155 @@
     </div>
   </section>
 
-  <!-- B2.6 Hot Flash Deals Strip with Live Countdown -->
-  <section id="flashDealsSection" class="shop-flash-panel mb-4" th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}">
-    <div class="shop-flash-header">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <span class="shop-flash-badge">
-          <svg class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/>
-          </svg>
-          <span>SĂN DEAL GIỜ VÀNG</span>
-        </span>
-        <h2 class="h6 fw-bold text-white mb-0">Thiết bị Apple bán chạy &middot; <span class="fw-normal" style="color:#fed7aa;">Giữ suất tối đa 15 phút</span></h2>
+  <!-- B2.55 Full-Width Neon Promo Ribbon Banner -->
+  <section class="shop-promo-ribbon-wrap mb-4" aria-label="Tuần lễ Apple Noel 2026">
+    <a href="#flashDealsSection" class="shop-promo-ribbon text-decoration-none">
+      <div class="shop-promo-ribbon-glow" aria-hidden="true"></div>
+
+      <div class="shop-promo-ribbon-left">
+        <div class="shop-promo-ribbon-kicker">
+          <span class="shop-promo-ribbon-brand">Tuần Lễ Apple Noel</span>
+          <span class="shop-promo-ribbon-date">Chỉ từ 10 - 25/12</span>
+        </div>
+        <div class="shop-promo-ribbon-headline">Săn Deal Bứt Phá &middot; Chốt Giá Cực Hời</div>
       </div>
 
-      <div class="shop-flash-timer" aria-label="Thời gian còn lại của ưu đãi hôm nay">
+      <div class="shop-promo-ribbon-visual" aria-hidden="true">
+        <div class="shop-promo-device is-mac">
+          <img src="/assets/img/products/macbook-pro-m4-1.jpg" alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="shop-promo-device is-phone">
+          <img src="/assets/img/products/iphone-17-pro-max-1.jpg" alt="" loading="lazy" decoding="async" />
+        </div>
+        <span class="shop-promo-ai-tag">Apple VN/A &middot; A20 &amp; M4</span>
+      </div>
+
+      <div class="shop-promo-ribbon-perks">
+        <div class="shop-promo-perk-box">
+          <span class="shop-promo-perk-top">Tặng Voucher NOEL2026</span>
+          <span class="shop-promo-perk-val shop-num">Giảm <strong>800K</strong></span>
+        </div>
+        <div class="shop-promo-perk-box">
+          <span class="shop-promo-perk-top">Trả góp cực nhẹ</span>
+          <span class="shop-promo-perk-val shop-num"><strong>0%</strong> <em>đến 12T</em></span>
+        </div>
+        <div class="shop-promo-perk-box">
+          <span class="shop-promo-perk-top">Thu cũ lên đời</span>
+          <span class="shop-promo-perk-val shop-num">Trợ giá <strong>2 Triệu</strong></span>
+        </div>
+      </div>
+
+      <div class="shop-promo-ribbon-cta">
+        <span>MUA NGAY</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </div>
+    </a>
+  </section>
+
+  <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown -->
+  <section id="flashDealsSection" class="shop-flash-panel mb-4" th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}">
+    <div class="shop-flash-header">
+      <div class="shop-flash-title-group">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <span class="shop-flash-badge">
+            <svg class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+            </svg>
+            <span>FLASH SALE GIỜ VÀNG</span>
+          </span>
+          <span class="shop-flash-live-pill">
+            <span class="shop-flash-live-dot" aria-hidden="true"></span>
+            <span>Đang diễn ra &middot; Giữ suất tối đa 15 phút</span>
+          </span>
+        </div>
+        <h2 class="shop-flash-heading mb-0">Siêu Deal Apple VN/A — Số Lượng Giới Hạn Theo Khung Giờ</h2>
+      </div>
+
+      <div class="shop-flash-timer-box" aria-label="Thời gian còn lại của ưu đãi hôm nay">
         <span class="shop-flash-timer-lbl">Kết thúc sau</span>
-        <span id="flashHours" class="shop-flash-digit shop-num">04</span>
-        <span class="shop-flash-sep">:</span>
-        <span id="flashMins" class="shop-flash-digit shop-num">59</span>
-        <span class="shop-flash-sep">:</span>
-        <span id="flashSecs" class="shop-flash-digit shop-num">59</span>
+        <div class="shop-flash-timer">
+          <div class="shop-flash-unit">
+            <span id="flashHours" class="shop-flash-digit shop-num">04</span>
+            <span class="shop-flash-unit-lbl">GIỜ</span>
+          </div>
+          <span class="shop-flash-sep">:</span>
+          <div class="shop-flash-unit">
+            <span id="flashMins" class="shop-flash-digit shop-num">59</span>
+            <span class="shop-flash-unit-lbl">PHÚT</span>
+          </div>
+          <span class="shop-flash-sep">:</span>
+          <div class="shop-flash-unit">
+            <span id="flashSecs" class="shop-flash-digit shop-num">59</span>
+            <span class="shop-flash-unit-lbl">GIÂY</span>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="shop-flash-grid">
       <article class="shop-flash-card"
                th:each="fd : ${flashDeals}"
-               th:classappend="${fd.flashSaleSoldOut or !fd.inStock} ? 'is-sold-out' : ''"
+               th:classappend="${(fd.flashSaleSoldOut or !fd.inStock) ? 'is-sold-out' : ''} + ${!#strings.isEmpty(fd.secondaryImgUrl) ? ' has-flash-alt' : ''}"
                th:attr="data-flash-pid=${fd.product.id}">
         <a th:href="@{/shop/product/{id}(id=${fd.product.id})}" class="shop-flash-thumb text-decoration-none">
-          <img th:src="${fd.product.imgUrl}" th:alt="${fd.product.name}" loading="lazy" decoding="async" />
+          <img th:src="${fd.product.imgUrl}" th:alt="${fd.product.name}" loading="lazy" decoding="async" class="shop-flash-img-main" />
+          <img th:if="${!#strings.isEmpty(fd.secondaryImgUrl)}"
+               th:src="${fd.secondaryImgUrl}"
+               th:alt="${fd.product.name} + ' - Góc 2'"
+               loading="lazy" decoding="async" class="shop-flash-img-alt" />
           <span class="shop-flash-discount" th:if="${fd.flashDiscountPercent > 0}"
-                th:text="'-' + ${fd.flashDiscountPercent} + '%'">-6%</span>
+                th:text="'⚡ GIẢM ' + ${fd.flashDiscountPercent} + '%'">⚡ GIẢM 6%</span>
+          <span class="shop-flash-vna-chip">VN/A &middot; 0%</span>
           <span class="shop-flash-soldout-overlay js-flash-overlay"
-                th:classappend="${fd.flashSaleSoldOut or !fd.inStock} ? '' : 'd-none'">ĐÃ BÁN HẾT</span>
+                th:classappend="${fd.flashSaleSoldOut or !fd.inStock} ? '' : 'd-none'">ĐÃ BÁN HẾT SUẤT</span>
         </a>
+
         <div class="shop-flash-info">
+          <div class="shop-flash-cat-row">
+            <span class="shop-flash-cat-tag" th:text="${fd.categoryName}">iPhone</span>
+            <span class="shop-flash-bh-tag shop-num" th:text="'BH ' + ${fd.warrantyMonths} + 'T'">BH 12T</span>
+          </div>
+
           <a th:href="@{/shop/product/{id}(id=${fd.product.id})}"
              class="shop-flash-name text-decoration-none"
-             th:text="${fd.product.name}">iPhone 16 Pro Max</a>
-          <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
-            <span class="shop-flash-price shop-num mb-0"
-                  th:text="${#numbers.formatDecimal(fd.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">34.990.000 ₫</span>
-            <span class="shop-flash-orig shop-num" th:if="${fd.hasFlashDiscount}"
-                  th:text="${#numbers.formatDecimal(fd.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">37.170.000 ₫</span>
+             th:text="${fd.product.name}">iPhone 16 Pro Max 256GB Titan Sa Mạc</a>
+
+          <div class="shop-flash-price-block">
+            <div class="d-flex flex-wrap align-items-baseline gap-2">
+              <span class="shop-flash-price shop-num mb-0"
+                    th:text="${#numbers.formatDecimal(fd.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">30.990.000 ₫</span>
+              <span class="shop-flash-orig shop-num" th:if="${fd.hasFlashDiscount}"
+                    th:text="${#numbers.formatDecimal(fd.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">32.990.000 ₫</span>
+            </div>
+            <div class="shop-flash-save-line shop-num"
+                 th:if="${fd.hasFlashDiscount}"
+                 th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(fd.sellPrice.subtract(fd.flashSaleDisplayPrice), 1, 'COMMA', 0, 'POINT')} + ' ₫'">
+              Tiết kiệm 2.000.000 ₫
+            </div>
           </div>
-          <div class="shop-flash-save-line shop-num mb-1"
-               th:if="${fd.hasFlashDiscount}"
-               th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(fd.sellPrice.subtract(fd.flashSaleDisplayPrice), 1, 'COMMA', 0, 'POINT')} + ' ₫'">
-            Tiết kiệm 2.230.000 ₫
-          </div>
+
           <div class="shop-flash-progress-wrap">
             <div class="shop-flash-bar">
               <div class="shop-flash-bar-fill js-flash-bar-fill"
-                   th:style="'width:' + ${(fd.flashSaleSoldOut or !fd.inStock) ? 100 : (fd.flashSaleSoldPercent < 12 ? 12 : fd.flashSaleSoldPercent)} + '%'"></div>
-            </div>
-            <div class="shop-flash-meta shop-num">
-              <span class="d-inline-flex align-items-center gap-1 js-flash-status">
-                <svg th:if="${!fd.flashSaleSoldOut and fd.inStock}" class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>
+                   th:style="'width:' + ${(fd.flashSaleSoldOut or !fd.inStock) ? 100 : (fd.flashSaleSoldPercent < 16 ? 16 : fd.flashSaleSoldPercent)} + '%'"></div>
+              <span class="shop-flash-bar-label js-flash-status shop-num">
+                <svg th:if="${!fd.flashSaleSoldOut and fd.inStock}" class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>
                 <span th:if="${fd.flashSaleSoldOut or !fd.inStock}" class="shop-flash-soldout-txt">SL đã bán hết</span>
                 <span th:if="${!fd.flashSaleSoldOut and fd.inStock}"
                       th:text="'Còn ' + ${fd.flashSaleRemaining} + '/' + ${fd.flashSaleQty} + ' suất'">Còn 3/5 suất</span>
               </span>
-              <button type="button"
-                      class="shop-flash-buy js-flash-buy"
-                      th:disabled="${fd.flashSaleSoldOut or !fd.inStock}"
-                      th:attr="data-product-id=${fd.product.id}"
-                      th:text="${fd.flashSaleSoldOut or !fd.inStock} ? 'Đã bán hết' : '⚡ Mua ngay'">
-                ⚡ Mua ngay
-              </button>
             </div>
+
+            <button type="button"
+                    class="shop-flash-buy js-flash-buy"
+                    th:disabled="${fd.flashSaleSoldOut or !fd.inStock}"
+                    th:attr="data-product-id=${fd.product.id}"
+                    th:text="${fd.flashSaleSoldOut or !fd.inStock} ? 'Đã bán hết' : '⚡ Săn ngay · Giữ suất 15p'">
+              ⚡ Săn ngay · Giữ suất 15p
+            </button>
           </div>
         </div>
       </article>

@@ -3423,7 +3423,7 @@
                 b.textContent = 'Đã bán hết';
               } else if (b.disabled && b.textContent.indexOf('hết') !== -1) {
                 b.disabled = false;
-                b.textContent = '⚡ Mua ngay';
+                b.textContent = '⚡ Săn ngay · Giữ suất 15p';
               }
             });
           });
@@ -3434,7 +3434,29 @@
     setInterval(syncAllFlashQuota, 20000);
   }
 
+  function initSideBanners() {
+    ['left', 'right'].forEach(function (side) {
+      var id = side === 'left' ? 'shopSideBannerLeft' : 'shopSideBannerRight';
+      var el = document.getElementById(id);
+      if (!el) return;
+      try {
+        if (sessionStorage.getItem('shop_side_banner_' + side) === '1') {
+          el.classList.add('is-dismissed');
+        }
+      } catch (e) {}
+    });
+    document.querySelectorAll('.js-side-banner-close').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var side = btn.getAttribute('data-side');
+        var banner = btn.closest('.shop-side-banner');
+        if (banner) banner.classList.add('is-dismissed');
+        try { sessionStorage.setItem('shop_side_banner_' + side, '1'); } catch (e) {}
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    initSideBanners();
     initScrollProgressBar();
     initHolidaySnow();
     initAnnouncementBar();
