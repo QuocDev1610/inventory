@@ -2350,8 +2350,13 @@
       var colorName = swatch.getAttribute('data-color-name') || '';
       var colorImg = swatch.getAttribute('data-color-img') || '';
       var primaryImg = card.querySelector('.shop-card-img-primary');
+      var secondaryImg = card.querySelector('.shop-card-img-secondary');
       if (primaryImg && colorImg) {
         primaryImg.src = colorImg;
+      }
+      if (secondaryImg) {
+        var isDefault = swatch === card.querySelector('.js-card-color-swatch');
+        card.classList.toggle('has-secondary-img', isDefault || !colorImg);
       }
       var addBtn = card.querySelector('.js-add-cart');
       if (addBtn && colorName) {

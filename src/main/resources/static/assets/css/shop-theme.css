@@ -705,14 +705,14 @@ body.shop-body {
   position: relative;
   height: 196px;
   border-radius: 18px;
-  background: linear-gradient(145deg, #f3f5f8 0%, #e7ecf2 100%);
-  padding: 0;
+  background: #ffffff;
+  padding: 0.7rem;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  box-shadow: 0 20px 42px -14px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 20px 42px -14px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(255, 255, 255, 0.08);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
@@ -722,7 +722,7 @@ body.shop-body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 42%, rgba(7, 13, 25, 0.14) 100%);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%, rgba(15, 23, 42, 0.04) 100%);
 }
 
 .shop-spotlight-pedestal:hover {
@@ -733,14 +733,14 @@ body.shop-body {
 .shop-spotlight-pedestal img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
-  transform: scale(1.03);
+  transform: scale(1);
   transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .shop-spotlight-pedestal:hover img {
-  transform: scale(1.1);
+  transform: scale(1.05);
 }
 
 .shop-spotlight-photos {
@@ -1325,7 +1325,7 @@ body.shop-body {
 
 .shop-card-media {
   position: relative;
-  background: #f4f6f9;
+  background: #ffffff;
   aspect-ratio: 4 / 3;
   display: flex;
   align-items: center;
@@ -1338,13 +1338,16 @@ body.shop-body {
 .shop-card-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 0.85rem 1.05rem;
+  background: #ffffff;
+  box-sizing: border-box;
+  transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.shop-card:hover .shop-card-media img {
-  transform: scale(1.05);
+.shop-card:not(.has-secondary-img):hover .shop-card-media img {
+  transform: scale(1.04);
 }
 
 .shop-stock-pill {
@@ -2645,9 +2648,10 @@ html {
   width: 54px;
   height: 54px;
   border-radius: 10px;
-  background: var(--shop-media-bg);
-  object-fit: cover;
-  padding: 0;
+  background: #ffffff;
+  object-fit: contain;
+  padding: 4px;
+  border: 1px solid var(--shop-border);
   flex-shrink: 0;
 }
 
@@ -2700,33 +2704,45 @@ html {
 }
 
 .shop-card-img-primary {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
-  transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 0.85rem 1.05rem;
+  background: #ffffff;
+  box-sizing: border-box;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .shop-card-img-secondary {
   position: absolute;
   inset: 0;
+  z-index: 2;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
+  padding: 0.85rem 1.05rem;
+  background: #ffffff;
+  box-sizing: border-box;
   opacity: 0;
-  transform: scale(1.02);
-  transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.96);
+  transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
 .shop-card.has-secondary-img:hover .shop-card-img-primary {
   opacity: 0;
+  transform: scale(0.96);
 }
 
 .shop-card.has-secondary-img:hover .shop-card-img-secondary {
   opacity: 1;
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 
 .shop-card-photo-count {
@@ -3481,7 +3497,10 @@ html {
 .shop-cat-tile-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 5px;
+  background: #ffffff;
+  box-sizing: border-box;
   transition: transform 0.3s ease;
 }
 
@@ -3781,7 +3800,9 @@ html {
   width: 46px;
   height: 46px;
   border-radius: 10px;
-  object-fit: cover;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 3px;
   border: 1px solid var(--shop-border);
   background: #f4f6f9;
   flex-shrink: 0;
@@ -4067,7 +4088,9 @@ html {
 .shop-color-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
+  background: #ffffff;
 }
 
 .shop-color-meta {
@@ -4233,16 +4256,18 @@ html {
   width: 72px;
   height: 72px;
   border-radius: 12px;
-  background: #f1f4f9;
+  background: #ffffff;
   overflow: hidden;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 5px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
 .shop-flash-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .shop-flash-info {
@@ -4383,7 +4408,10 @@ html {
   width: 52px;
   height: 52px;
   border-radius: 10px;
-  object-fit: cover;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 4px;
+  border: 1px solid var(--shop-border);
   background: #f1f4f9;
   border: 1px solid rgba(15, 23, 42, 0.08);
   flex-shrink: 0;
@@ -5603,15 +5631,16 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 1.25rem;
+  box-sizing: border-box;
   overflow: hidden;
-  background: #f5f5f7;
+  background: #ffffff;
 }
 
 .shop-pdp-stage img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   border-radius: 0;
   box-shadow: none;
@@ -5698,16 +5727,16 @@ html {
 }
 
 .shop-pdp-thumbs .shop-thumb-btn {
-  padding: 0;
-  background: #f5f5f7;
+  padding: 4px;
+  background: #ffffff;
   border-color: rgba(15, 23, 42, 0.08);
 }
 
 .shop-pdp-thumbs .shop-thumb-btn img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 9px;
+  object-fit: contain;
+  border-radius: 7px;
   mix-blend-mode: normal;
 }
 

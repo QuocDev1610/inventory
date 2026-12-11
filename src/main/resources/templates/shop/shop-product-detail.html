@@ -631,11 +631,18 @@
     <h2 class="h5 fw-bold mb-3">Sản phẩm liên quan</h2>
     <div class="row g-4">
       <div class="col-12 col-sm-6 col-lg-3" th:each="rel : ${relatedProducts}">
-        <article class="shop-card">
-          <a th:href="@{/shop/product/{id}(id=${rel.product.id})}" class="shop-card-media text-decoration-none">
-            <img th:if="${rel.product.imgUrl != null and !#strings.isEmpty(rel.product.imgUrl)}"
-                 th:src="${rel.product.imgUrl}" th:alt="${rel.product.name}" loading="lazy" decoding="async" />
-          </a>
+        <article class="shop-card"
+                 th:classappend="${!#strings.isEmpty(rel.secondaryImgUrl)} ? ' has-secondary-img' : ''">
+          <div class="shop-card-media">
+            <a th:href="@{/shop/product/{id}(id=${rel.product.id})}" class="shop-card-img-wrap text-decoration-none">
+              <img th:if="${rel.product.imgUrl != null and !#strings.isEmpty(rel.product.imgUrl)}"
+                   th:src="${rel.product.imgUrl}" th:alt="${rel.product.name}" loading="lazy" decoding="async"
+                   class="shop-card-img-primary" />
+              <img th:if="${!#strings.isEmpty(rel.secondaryImgUrl)}"
+                   th:src="${rel.secondaryImgUrl}" th:alt="${rel.product.name} + ' - Góc chụp 2'" loading="lazy" decoding="async"
+                   class="shop-card-img-secondary" />
+            </a>
+          </div>
           <div class="shop-card-body">
             <a th:href="@{/shop/product/{id}(id=${rel.product.id})}" class="shop-card-title" th:text="${rel.product.name}">SP</a>
             <div class="shop-card-footer-stack">

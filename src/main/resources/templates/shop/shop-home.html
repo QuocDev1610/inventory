@@ -776,9 +776,9 @@
                    decoding="async"
                    class="shop-card-img-primary" />
               <img th:if="${!#strings.isEmpty(item.secondaryImgUrl)}"
-                   src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                   th:attr="data-hover-src=${item.secondaryImgUrl}"
+                   th:src="${item.secondaryImgUrl}"
                    th:alt="${item.product.name} + ' - Góc chụp 2'"
+                   loading="lazy"
                    decoding="async"
                    class="shop-card-img-secondary" />
               <span th:if="${item.product.imgUrl == null or #strings.isEmpty(item.product.imgUrl)}"
