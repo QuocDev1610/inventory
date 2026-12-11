@@ -4469,21 +4469,29 @@
     var valEl = document.getElementById('vietQrCountdownVal');
     if (!box || !valEl) return;
 
-    var expiresAt = Number(box.getAttribute('data-expires-at') || 0);
     var orderCode = (box.getAttribute('data-order-code') || '').trim();
+    if (box.getAttribute('data-timer-bound') !== '1') {
+      box.setAttribute('data-timer-bound', '1');
+      var remAttr = box.getAttribute('data-remaining-sec');
+      var expAttr = box.getAttribute('data-expires-at');
+      var remSec = (remAttr !== null && remAttr !== '' && !isNaN(Number(remAttr)))
+        ? Math.max(0, Math.floor(Number(remAttr)))
+        : (expAttr && Number(expAttr) > 0 ? Math.max(0, Math.min(900, Math.floor((Number(expAttr) - Date.now()) / 1000))) : 900);
 
-    function tick() {
-      if (!expiresAt) return;
-      var rem = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
-      var mm = Math.floor(rem / 60);
-      var ss = rem % 60;
-      valEl.textContent = (mm < 10 ? '0' + mm : String(mm)) + ':' + (ss < 10 ? '0' + ss : String(ss));
-      if (rem <= 0) {
-        valEl.textContent = 'Hết hạn giữ suất';
+      function tick() {
+        var mm = Math.floor(remSec / 60);
+        var ss = remSec % 60;
+        valEl.textContent = remSec <= 0
+          ? '00:00 (Hết hạn)'
+          : ((mm < 10 ? '0' + mm : String(mm)) + ':' + (ss < 10 ? '0' + ss : String(ss)));
       }
+      tick();
+      var timerId = window.setInterval(function () {
+        remSec = Math.max(0, remSec - 1);
+        tick();
+        if (remSec <= 0) window.clearInterval(timerId);
+      }, 1000);
     }
-    tick();
-    window.setInterval(tick, 1000);
 
     if (orderCode) {
       var pollTimer = window.setInterval(function () {

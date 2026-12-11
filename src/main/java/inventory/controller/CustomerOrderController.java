@@ -244,7 +244,10 @@ public class CustomerOrderController {
         if (constant.PAY_VIETQR.equals(order.getPaymentMethod())) {
             model.addAttribute("vietQr", orderService.buildVietQrInfo(order));
             long createdMs = order.getCreateDate() != null ? order.getCreateDate().toEpochMilli() : System.currentTimeMillis();
-            model.addAttribute("vietQrExpiresAtEpochMs", createdMs + 15L * 60L * 1000L);
+            long expiresMs = createdMs + 15L * 60L * 1000L;
+            long remainingSec = Math.max(0L, Math.min(900L, (expiresMs - System.currentTimeMillis()) / 1000L));
+            model.addAttribute("vietQrExpiresAtEpochMs", expiresMs);
+            model.addAttribute("vietQrRemainingSeconds", remainingSec);
         }
         model.addAttribute("activeNav", "orders");
         model.addAttribute("cartCount", cartController.computeTotalQty(cartController.refreshCartItems(session)));

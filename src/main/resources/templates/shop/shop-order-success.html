@@ -383,10 +383,55 @@
           <div id="vietQrHoldBox"
                class="d-flex align-items-center justify-content-between gap-2 px-3 py-2 rounded-3 mb-3 small"
                style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;"
-               th:attr="data-expires-at=${vietQrExpiresAtEpochMs}, data-order-code=${order.orderCode}">
+               th:attr="data-expires-at=${vietQrExpiresAtEpochMs}, data-remaining-sec=${vietQrRemainingSeconds}, data-order-code=${order.orderCode}">
             <span>&#9203; Thời gian giữ suất &amp; mã VietQR:</span>
             <strong id="vietQrCountdownVal" class="shop-mono fs-6 text-danger">15:00</strong>
           </div>
+          <script>
+            (function () {
+              var box = document.getElementById('vietQrHoldBox');
+              var valEl = document.getElementById('vietQrCountdownVal');
+              if (!box || !valEl || box.getAttribute('data-timer-bound') === '1') return;
+              box.setAttribute('data-timer-bound', '1');
+
+              var orderCode = (box.getAttribute('data-order-code') || 'ORDER').trim();
+              var remAttr = box.getAttribute('data-remaining-sec');
+              var expAttr = box.getAttribute('data-expires-at');
+              var storageKey = 'shop_vietqr_exp_' + orderCode;
+              var remSec;
+
+              if (remAttr !== null && remAttr !== '' && !isNaN(Number(remAttr))) {
+                remSec = Math.max(0, Math.floor(Number(remAttr)));
+              } else if (expAttr !== null && expAttr !== '' && !isNaN(Number(expAttr)) && Number(expAttr) > 0) {
+                remSec = Math.max(0, Math.min(900, Math.floor((Number(expAttr) - Date.now()) / 1000)));
+              } else {
+                var savedExp = 0;
+                try { savedExp = Number(sessionStorage.getItem(storageKey) || 0); } catch (e) {}
+                if (!savedExp || savedExp < Date.now() - 60000) {
+                  savedExp = Date.now() + 15 * 60 * 1000;
+                  try { sessionStorage.setItem(storageKey, String(savedExp)); } catch (e) {}
+                }
+                remSec = Math.max(0, Math.floor((savedExp - Date.now()) / 1000));
+              }
+
+              function render() {
+                if (remSec <= 0) {
+                  valEl.textContent = '00:00 (Hết hạn)';
+                  return false;
+                }
+                var mm = Math.floor(remSec / 60);
+                var ss = remSec % 60;
+                valEl.textContent = (mm < 10 ? '0' + mm : String(mm)) + ':' + (ss < 10 ? '0' + ss : String(ss));
+                return true;
+              }
+
+              render();
+              var t = window.setInterval(function () {
+                remSec = Math.max(0, remSec - 1);
+                if (!render()) window.clearInterval(t);
+              }, 1000);
+            })();
+          </script>
           <div class="d-flex align-items-center gap-2 small text-primary mb-2">
             <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
             <span>Đang tự động đối soát giao dịch VietQR (Webhook ngân hàng 24/7)...</span>
