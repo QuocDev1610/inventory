@@ -38,6 +38,12 @@ public class OrderService {
     private final ProductinStockService productInStockService;
     private final HistoryDAO historyDAO;
     private final FlashSaleService flashSaleService;
+    private MemberLoyaltyService memberLoyaltyService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMemberLoyaltyService(MemberLoyaltyService memberLoyaltyService) {
+        this.memberLoyaltyService = memberLoyaltyService;
+    }
 
     @Value("${app.payment.bank-id:MB}")
     private String bankId;
@@ -100,6 +106,19 @@ public class OrderService {
                                  String note,
                                  String paymentMethod,
                                  String voucherCode) {
+        return placeOrder(customerId, cartItems, receiverName, receiverPhone,
+                shippingAddress, note, paymentMethod, voucherCode, false);
+    }
+
+    public SalesOrder placeOrder(int customerId,
+                                 List<ShopCartItem> cartItems,
+                                 String receiverName,
+                                 String receiverPhone,
+                                 String shippingAddress,
+                                 String note,
+                                 String paymentMethod,
+                                 String voucherCode,
+                                 boolean useRewardPoints) {
         if (cartItems == null || cartItems.isEmpty()) {
             throw new IllegalArgumentException("Giỏ hàng đang trống, vui lòng chọn sản phẩm trước khi đặt hàng.");
         }
@@ -251,9 +270,46 @@ public class OrderService {
             voucherService.incrementUsage(vr.getVoucher());
         }
 
-        BigDecimal total = subtotal.subtract(discount).max(BigDecimal.ZERO);
+        BigDecimal afterVoucher = subtotal.subtract(discount).max(BigDecimal.ZERO);
+        BigDecimal memberDiscount = BigDecimal.ZERO;
+        int pointsUsed = 0;
+        BigDecimal pointsDiscount = BigDecimal.ZERO;
+        StringBuilder loyaltyNote = new StringBuilder();
+
+        if (memberLoyaltyService != null) {
+            MemberLoyaltyService.MemberLoyaltyProfile loyalty = memberLoyaltyService.getProfile(customerId);
+            memberDiscount = memberLoyaltyService.calculateTierDiscount(loyalty, afterVoucher);
+            if (memberDiscount.signum() > 0) {
+                loyaltyNote.append("[Ưu đãi ").append(loyalty.getTierName())
+                        .append(" -").append(loyalty.getDiscountPercent()).append("%]");
+            }
+            if (useRewardPoints) {
+                BigDecimal remaining = afterVoucher.subtract(memberDiscount).max(BigDecimal.ZERO);
+                MemberLoyaltyService.PointsRedemptionPreview preview =
+                        memberLoyaltyService.calculatePointsRedemption(loyalty, subtotal, remaining);
+                pointsUsed = preview.getPointsUsed();
+                pointsDiscount = preview.getDiscountAmount();
+                if (pointsUsed > 0) {
+                    if (loyaltyNote.length() > 0) loyaltyNote.append(" ");
+                    loyaltyNote.append("[Đổi ").append(pointsUsed).append(" điểm thưởng]");
+                }
+            }
+        }
+
+        BigDecimal totalMemberLoyaltyDiscount = memberDiscount.add(pointsDiscount);
+        BigDecimal totalDiscount = discount.add(totalMemberLoyaltyDiscount).min(subtotal);
+        BigDecimal total = subtotal.subtract(totalDiscount).max(BigDecimal.ZERO);
+
+        if (loyaltyNote.length() > 0) {
+            String baseNote = order.getNote() != null ? order.getNote().trim() : "";
+            String combined = baseNote.isEmpty() ? loyaltyNote.toString() : baseNote + " · " + loyaltyNote;
+            order.setNote(combined.length() > 500 ? combined.substring(0, 500) : combined);
+        }
+
         order.setSubtotal(subtotal);
-        order.setDiscountAmount(discount);
+        order.setMemberDiscountAmount(totalMemberLoyaltyDiscount);
+        order.setPointsRedeemed(pointsUsed);
+        order.setDiscountAmount(totalDiscount);
         order.setTotalAmount(total);
 
         salesOrderDAO.save(order);

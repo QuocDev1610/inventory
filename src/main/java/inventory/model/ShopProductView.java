@@ -86,6 +86,111 @@ public class ShopProductView {
         return product != null ? product.getDescriptionParagraphs() : List.of();
     }
 
+    /**
+     * Trả về 3 thông số nổi bật ngắn gọn (Spec Chips) hiển thị ngay trên thẻ sản phẩm trang chủ.
+     */
+    public List<String> getQuickSpecs() {
+        List<String> chips = new ArrayList<>(3);
+        String name = product != null && product.getName() != null ? product.getName() : "";
+        String lower = name.toLowerCase(Locale.ROOT);
+        String catLower = categoryName != null ? categoryName.toLowerCase(Locale.ROOT) : "";
+
+        if (lower.contains("macbook") || catLower.contains("macbook")) {
+            chips.add(lower.contains("15") ? "15.3\" Retina" : (lower.contains("14") ? "14.2\" XDR 120Hz" : "13.6\" Retina"));
+            chips.add(lower.contains("m4") ? "Apple M4" : "Apple M3");
+            chips.add(lower.contains("512") ? "16GB / 512GB" : "16GB / 256GB");
+            return chips;
+        }
+        if (lower.contains("ipad") || catLower.contains("ipad")) {
+            chips.add(lower.contains("pro") ? (lower.contains("13") ? "13\" OLED 120Hz" : "11\" OLED 120Hz")
+                    : (lower.contains("13") ? "13\" Liquid" : "11\" Liquid"));
+            chips.add(lower.contains("m4") ? "Apple M4" : "Apple M2");
+            chips.add(lower.contains("512") ? "512GB" : (lower.contains("256") ? "256GB" : "128GB"));
+            return chips;
+        }
+        if (lower.contains("combo")) {
+            chips.add("Sạc 20W PD");
+            chips.add("Ốp MagSafe");
+            chips.add("Tiết kiệm 160K");
+            return chips;
+        }
+        if (lower.contains("sạc") || lower.contains("20w")) {
+            chips.add("20W USB-C PD");
+            chips.add("50% / 30 phút");
+            chips.add("Chính hãng VN/A");
+            return chips;
+        }
+        if (lower.contains("ốp") || lower.contains("magsafe")) {
+            chips.add("Silicone MagSafe");
+            chips.add("Lót Microfiber");
+            chips.add("Camera Control");
+            return chips;
+        }
+        // iPhone family
+        if (lower.contains("18 pro max")) {
+            chips.add("6.9\" Tandem 120Hz");
+            chips.add("A20 Pro 2nm");
+            chips.add("512GB · Pin 39h");
+        } else if (lower.contains("17 pro max")) {
+            chips.add("6.9\" 120Hz");
+            chips.add("A19 Pro");
+            chips.add("3 Cam 48MP");
+        } else if (lower.contains("17 pro")) {
+            chips.add("6.3\" 120Hz");
+            chips.add("A19 Pro");
+            chips.add("3 Cam 48MP");
+        } else if (lower.contains("17 air")) {
+            chips.add("Mỏng 5.6mm");
+            chips.add("6.6\" 120Hz");
+            chips.add("Chip A19");
+        } else if (lower.contains("16 pro max")) {
+            chips.add("6.9\" 120Hz");
+            chips.add("A18 Pro");
+            chips.add("Tele 5x · 33h");
+        } else if (lower.contains("16 pro")) {
+            chips.add("6.3\" 120Hz");
+            chips.add("A18 Pro");
+            chips.add("Tele 5x");
+        } else if (lower.contains("16")) {
+            chips.add("6.1\" OLED");
+            chips.add("Chip A18");
+            chips.add("Camera Control");
+        } else if (lower.contains("15 pro max")) {
+            chips.add("6.7\" 120Hz");
+            chips.add("A17 Pro");
+            chips.add("Titan · Tele 5x");
+        } else if (lower.contains("15")) {
+            chips.add("6.1\" OLED");
+            chips.add("A16 Bionic");
+            chips.add("Cam 48MP · USB-C");
+        } else if (lower.contains("14")) {
+            chips.add("6.1\" OLED");
+            chips.add("A15 · 6GB RAM");
+            chips.add("Action Mode");
+        } else if (lower.contains("13")) {
+            chips.add("6.1\" OLED");
+            chips.add("A15 Bionic");
+            chips.add("Pin 19h");
+        } else if (lower.contains("12")) {
+            chips.add("6.1\" OLED");
+            chips.add("A14 · 5G");
+            chips.add("MagSafe");
+        } else if (lower.contains("11")) {
+            chips.add("6.1\" Retina");
+            chips.add("A13 Bionic");
+            chips.add("Cam kép 12MP");
+        } else if (lower.contains("iphone 8")) {
+            chips.add("4.7\" Retina");
+            chips.add("Touch ID");
+            chips.add("Sạc không dây");
+        } else {
+            chips.add("Chính hãng VN/A");
+            chips.add("Nguyên seal");
+            chips.add("BH " + warrantyMonths + " tháng");
+        }
+        return chips;
+    }
+
     public boolean isFlashSaleEnabled() {
         return product != null && product.isFlashSaleEnabled();
     }

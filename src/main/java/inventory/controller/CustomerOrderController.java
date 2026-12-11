@@ -6,6 +6,7 @@ import inventory.dao.entity.User;
 import inventory.model.ApiResponse;
 import inventory.model.ShopCartItem;
 import inventory.service.InvoiceEmailService;
+import inventory.service.MemberLoyaltyService;
 import inventory.service.OrderDocumentService;
 import inventory.service.OrderService;
 import inventory.service.VoucherService;
@@ -45,6 +46,12 @@ public class CustomerOrderController {
     private final OrderDocumentService documentService;
     private final InvoiceEmailService invoiceEmailService;
     private final SpringTemplateEngine templateEngine;
+    private MemberLoyaltyService memberLoyaltyService;
+
+    @Autowired(required = false)
+    public void setMemberLoyaltyService(MemberLoyaltyService memberLoyaltyService) {
+        this.memberLoyaltyService = memberLoyaltyService;
+    }
 
     @Autowired
     public CustomerOrderController(OrderService orderService,
@@ -94,12 +101,29 @@ public class CustomerOrderController {
         }
 
         BigDecimal flashSavings = cartController.computeFlashSavings(items);
+        BigDecimal afterVoucher = subtotal.subtract(discount).max(BigDecimal.ZERO);
+        MemberLoyaltyService.MemberLoyaltyProfile loyaltyProfile =
+                (memberLoyaltyService != null) ? memberLoyaltyService.getProfile(currentUser.getId()) : null;
+        BigDecimal memberTierDiscount = (memberLoyaltyService != null && loyaltyProfile != null)
+                ? memberLoyaltyService.calculateTierDiscount(loyaltyProfile, afterVoucher)
+                : BigDecimal.ZERO;
+        BigDecimal afterTier = afterVoucher.subtract(memberTierDiscount).max(BigDecimal.ZERO);
+        MemberLoyaltyService.PointsRedemptionPreview pointsPreview = (memberLoyaltyService != null && loyaltyProfile != null)
+                ? memberLoyaltyService.calculatePointsRedemption(loyaltyProfile, subtotal, afterTier)
+                : new MemberLoyaltyService.PointsRedemptionPreview(0, BigDecimal.ZERO);
+        int estimatedEarnPoints = (memberLoyaltyService != null)
+                ? memberLoyaltyService.estimateEarnedPoints(afterTier) : 0;
+
         model.addAttribute("cartItems", items);
         model.addAttribute("subtotal", subtotal);
         model.addAttribute("discountAmount", discount);
+        model.addAttribute("memberTierDiscount", memberTierDiscount);
+        model.addAttribute("loyaltyProfile", loyaltyProfile);
+        model.addAttribute("pointsPreview", pointsPreview);
+        model.addAttribute("estimatedEarnPoints", estimatedEarnPoints);
         model.addAttribute("flashSavings", flashSavings);
-        model.addAttribute("totalSavings", flashSavings.add(discount));
-        model.addAttribute("finalTotal", subtotal.subtract(discount).max(BigDecimal.ZERO));
+        model.addAttribute("totalSavings", flashSavings.add(discount).add(memberTierDiscount));
+        model.addAttribute("finalTotal", afterTier);
         model.addAttribute("voucherCode", appliedCode);
         model.addAttribute("cartCount", cartController.computeTotalQty(items));
         model.addAttribute("activeNav", "cart");
@@ -116,6 +140,7 @@ public class CustomerOrderController {
                                  @RequestParam(required = false, defaultValue = "") String note,
                                  @RequestParam(defaultValue = "COD") String paymentMethod,
                                  @RequestParam(required = false, defaultValue = "") String voucherCode,
+                                 @RequestParam(required = false, defaultValue = "false") boolean useRewardPoints,
                                  Model model,
                                  HttpSession session) {
         User currentUser = (User) session.getAttribute(constant.userInf);
@@ -136,7 +161,8 @@ public class CustomerOrderController {
                     shippingAddress,
                     note,
                     paymentMethod,
-                    voucherCode
+                    voucherCode,
+                    useRewardPoints
             );
             cartController.clearUserCartAfterOrder(session, currentUser.getId());
             session.setAttribute(constant.MSG_SUCCESS, "Đặt hàng thành công! Mã đơn của bạn là " + created.getOrderCode());
@@ -144,13 +170,26 @@ public class CustomerOrderController {
         } catch (IllegalArgumentException | IllegalStateException ex) {
             BigDecimal subtotal = cartController.computeSubtotal(items);
             BigDecimal flashSavings = cartController.computeFlashSavings(items);
+            MemberLoyaltyService.MemberLoyaltyProfile loyaltyProfile =
+                    (memberLoyaltyService != null) ? memberLoyaltyService.getProfile(currentUser.getId()) : null;
+            BigDecimal memberTierDiscount = (memberLoyaltyService != null && loyaltyProfile != null)
+                    ? memberLoyaltyService.calculateTierDiscount(loyaltyProfile, subtotal)
+                    : BigDecimal.ZERO;
+            BigDecimal afterTier = subtotal.subtract(memberTierDiscount).max(BigDecimal.ZERO);
+            MemberLoyaltyService.PointsRedemptionPreview pointsPreview = (memberLoyaltyService != null && loyaltyProfile != null)
+                    ? memberLoyaltyService.calculatePointsRedemption(loyaltyProfile, subtotal, afterTier)
+                    : new MemberLoyaltyService.PointsRedemptionPreview(0, BigDecimal.ZERO);
             model.addAttribute(constant.MSG_ERROR, ex.getMessage());
             model.addAttribute("cartItems", items);
             model.addAttribute("subtotal", subtotal);
             model.addAttribute("discountAmount", BigDecimal.ZERO);
+            model.addAttribute("memberTierDiscount", memberTierDiscount);
+            model.addAttribute("loyaltyProfile", loyaltyProfile);
+            model.addAttribute("pointsPreview", pointsPreview);
+            model.addAttribute("estimatedEarnPoints", memberLoyaltyService != null ? memberLoyaltyService.estimateEarnedPoints(afterTier) : 0);
             model.addAttribute("flashSavings", flashSavings);
-            model.addAttribute("totalSavings", flashSavings);
-            model.addAttribute("finalTotal", subtotal);
+            model.addAttribute("totalSavings", flashSavings.add(memberTierDiscount));
+            model.addAttribute("finalTotal", afterTier);
             model.addAttribute("cartCount", cartController.computeTotalQty(items));
             model.addAttribute("activeNav", "cart");
             model.addAttribute("vouchers", voucherService.findActivePublicVouchers());
@@ -340,10 +379,115 @@ public class CustomerOrderController {
         model.addAttribute("orderCompletedCount", completedCount);
         model.addAttribute("orderCancelledCount", cancelledCount);
         model.addAttribute("orderTotalSpent", totalSpent);
+        if (memberLoyaltyService != null) {
+            model.addAttribute("loyaltyProfile", memberLoyaltyService.buildProfile(currentUser.getId(), orders));
+        }
         model.addAttribute("activeNav", "orders");
         model.addAttribute("cartCount", cartController.computeTotalQty(cartController.refreshCartItems(session)));
         transferFlash(model, session);
         return "shop/shop-my-orders";
+    }
+
+    @GetMapping("/api/shop/notifications")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getCustomerNotifications(HttpSession session) {
+        User currentUser = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
+        Map<String, Object> payload = new LinkedHashMap<>();
+        if (currentUser == null) {
+            payload.put("authenticated", false);
+            payload.put("items", List.of());
+            return ResponseEntity.ok(ApiResponse.ok(payload));
+        }
+
+        List<SalesOrder> orders = orderService.findByCustomerId(currentUser.getId());
+        List<Map<String, Object>> notifItems = new java.util.ArrayList<>();
+        ZoneId vnZone = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        if (orders != null) {
+            int maxOrders = Math.min(orders.size(), 10);
+            for (int i = 0; i < maxOrders; i++) {
+                SalesOrder o = orders.get(i);
+                if (o == null || o.getOrderCode() == null) continue;
+                java.time.Instant ts = o.getUpdateDate() != null ? o.getUpdateDate() : o.getCreateDate();
+                String timeText = ts != null ? ZonedDateTime.ofInstant(ts, vnZone).format(SENT_FMT) : "";
+
+                // Ưu tiên thông báo Hóa đơn GTGT khi Admin đã xác nhận thanh toán
+                if (constant.PAY_PAID.equals(o.getPaymentStatus()) && !constant.ORDER_CANCELLED.equals(o.getStatus())) {
+                    Map<String, Object> inv = new LinkedHashMap<>();
+                    inv.put("id", "inv-" + o.getOrderCode());
+                    inv.put("type", "invoice");
+                    inv.put("icon", "🧾");
+                    inv.put("badge", "Hóa đơn GTGT");
+                    inv.put("orderCode", o.getOrderCode());
+                    inv.put("title", "Đơn " + o.getOrderCode() + " đã xuất Hóa đơn GTGT");
+                    inv.put("subtitle", "Thanh toán đã xác nhận — Xem, tải Hóa đơn & Phiếu đơn chuẩn doanh nghiệp ngay.");
+                    inv.put("time", timeText);
+                    inv.put("url", "/my-orders/" + o.getOrderCode() + "/invoice");
+                    notifItems.add(inv);
+                }
+
+                Map<String, Object> ord = new LinkedHashMap<>();
+                ord.put("id", "ord-" + o.getOrderCode() + "-" + o.getStatus() + "-" + o.getPaymentStatus());
+                ord.put("orderCode", o.getOrderCode());
+                ord.put("time", timeText);
+                ord.put("url", "/my-orders/" + o.getOrderCode());
+
+                if (constant.ORDER_COMPLETED.equals(o.getStatus())) {
+                    ord.put("type", "invoice");
+                    ord.put("icon", "✅");
+                    ord.put("badge", "Hoàn thành");
+                    ord.put("title", "Đơn " + o.getOrderCode() + " đã giao thành công");
+                    ord.put("subtitle", "Điểm thưởng VIP đã được cộng tự động. Bảo hành điện tử đã kích hoạt.");
+                } else if (constant.ORDER_SHIPPING.equals(o.getStatus())) {
+                    ord.put("type", "shipping");
+                    ord.put("icon", "🚚");
+                    ord.put("badge", "Đang giao");
+                    ord.put("title", "Đơn " + o.getOrderCode() + " đang trên đường giao đến bạn");
+                    ord.put("subtitle", "Vui lòng giữ liên lạc điện thoại để nhận hàng và đồng kiểm nguyên seal.");
+                } else if (constant.ORDER_APPROVED.equals(o.getStatus())) {
+                    ord.put("type", "shipping");
+                    ord.put("icon", "📦");
+                    ord.put("badge", "Đã xuất kho");
+                    ord.put("title", "Đơn " + o.getOrderCode() + " đã duyệt & xuất kho trung tâm");
+                    ord.put("subtitle", "Kiện hàng đã đóng gói chuẩn Apple và đang bàn giao cho đơn vị vận chuyển.");
+                } else if (constant.ORDER_CANCELLED.equals(o.getStatus())) {
+                    ord.put("type", "danger");
+                    ord.put("icon", "✖");
+                    ord.put("badge", "Đã hủy");
+                    ord.put("title", "Đơn " + o.getOrderCode() + " đã được hủy");
+                    ord.put("subtitle", o.getCancelReason() != null && !o.getCancelReason().isBlank()
+                            ? "Lý do: " + o.getCancelReason() : "Đơn hàng đã hủy theo yêu cầu.");
+                } else if (constant.PAY_AWAITING_CONFIRM.equals(o.getPaymentStatus())) {
+                    ord.put("type", "warning");
+                    ord.put("icon", "⏳");
+                    ord.put("badge", "Chờ xác nhận CK");
+                    ord.put("title", "Đã ghi nhận chuyển khoản đơn " + o.getOrderCode());
+                    ord.put("subtitle", "Quản trị viên đang đối soát giao dịch VietQR để mở Hóa đơn GTGT.");
+                } else {
+                    ord.put("type", "warning");
+                    ord.put("icon", "🛍");
+                    ord.put("badge", "Chờ duyệt");
+                    ord.put("title", "Đơn " + o.getOrderCode() + " đã được tiếp nhận");
+                    ord.put("subtitle", "Hệ thống đang kiểm tra đơn và chuẩn bị xuất kho Apple VN/A.");
+                }
+                notifItems.add(ord);
+                if (notifItems.size() >= 15) break;
+            }
+        }
+
+        payload.put("authenticated", true);
+        payload.put("items", notifItems);
+        if (memberLoyaltyService != null) {
+            MemberLoyaltyService.MemberLoyaltyProfile lp = memberLoyaltyService.buildProfile(currentUser.getId(), orders);
+            Map<String, Object> tierInfo = new LinkedHashMap<>();
+            tierInfo.put("tierKey", lp.getTierKey());
+            tierInfo.put("tierName", lp.getTierName());
+            tierInfo.put("tierIcon", lp.getTierIcon());
+            tierInfo.put("availablePoints", lp.getAvailablePoints());
+            tierInfo.put("discountPercent", lp.getDiscountPercent());
+            payload.put("loyalty", tierInfo);
+        }
+        return ResponseEntity.ok(ApiResponse.ok(payload));
     }
 
     @PostMapping("/my-orders/{id}/confirm-transfer")

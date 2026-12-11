@@ -29,6 +29,9 @@ public class ProductReview {
     @Column(name = "verified_purchase", nullable = false)
     private Boolean verifiedPurchase = Boolean.FALSE;
 
+    @Column(name = "helpful_count")
+    private Integer helpfulCount = 0;
+
     @Column(name = "active_flag", nullable = false)
     private Integer activeFlag = 1;
 
@@ -55,6 +58,14 @@ public class ProductReview {
 
     public Boolean getVerifiedPurchase() { return verifiedPurchase; }
     public void setVerifiedPurchase(Boolean verifiedPurchase) { this.verifiedPurchase = verifiedPurchase; }
+
+    public Integer getHelpfulCount() { return helpfulCount; }
+    public void setHelpfulCount(Integer helpfulCount) { this.helpfulCount = helpfulCount; }
+
+    @Transient
+    public int getEffectiveHelpfulCount() {
+        return helpfulCount != null && helpfulCount > 0 ? helpfulCount : 0;
+    }
 
     public Integer getActiveFlag() { return activeFlag; }
     public void setActiveFlag(Integer activeFlag) { this.activeFlag = activeFlag; }

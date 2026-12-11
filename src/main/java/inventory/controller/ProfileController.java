@@ -2,9 +2,11 @@ package inventory.controller;
 
 import inventory.dao.UserDAO;
 import inventory.dao.entity.User;
+import inventory.service.MemberLoyaltyService;
 import inventory.service.UserService;
 import inventory.utils.HashingPassword;
 import inventory.utils.constant;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -20,10 +22,16 @@ import java.time.Instant;
 public class ProfileController {
     private final UserService userService;
     private final UserDAO userDAO;
+    private MemberLoyaltyService memberLoyaltyService;
 
     public ProfileController(UserService userService, UserDAO userDAO) {
         this.userService = userService;
         this.userDAO = userDAO;
+    }
+
+    @Autowired(required = false)
+    public void setMemberLoyaltyService(MemberLoyaltyService memberLoyaltyService) {
+        this.memberLoyaltyService = memberLoyaltyService;
     }
 
     @GetMapping("/profile")
@@ -33,6 +41,9 @@ public class ProfileController {
 
         User freshUser = userService.findById(sessionUser.getId());
         model.addAttribute("profileUser", freshUser != null ? freshUser : sessionUser);
+        if (memberLoyaltyService != null) {
+            model.addAttribute("loyaltyProfile", memberLoyaltyService.getProfile(sessionUser.getId()));
+        }
 
         if (session.getAttribute(constant.MSG_SUCCESS) != null) {
             model.addAttribute(constant.MSG_SUCCESS, session.getAttribute(constant.MSG_SUCCESS));

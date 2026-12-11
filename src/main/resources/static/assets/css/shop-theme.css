@@ -7638,3 +7638,407 @@ html {
   font-weight: 600;
   color: #93c5fd;
 }
+
+/* ==========================================================================
+   V43 Quick Spec Chips & Aligned Flash Sale Price Row on Product Cards
+   ========================================================================== */
+.shop-card-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin: 0.42rem 0 0.48rem;
+}
+
+.shop-card-spec-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.shop-card:hover .shop-card-spec-chip {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.shop-card-flash-price-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.shop-card-flash-price-box .shop-price {
+  line-height: 1.2;
+}
+
+.shop-card-flash-price-box .shop-card-flash-tag {
+  flex-shrink: 0;
+  padding: 0.16rem 0.48rem;
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   V43 VIP Member Tier Card & Checkout Loyalty Strip
+   ========================================================================== */
+.shop-vip-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 1.4rem 1.6rem;
+  color: #ffffff;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.shop-vip-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.22), transparent 52%);
+  pointer-events: none;
+}
+
+.shop-vip-card.is-tier-new {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 55%, #0f172a 100%);
+}
+
+.shop-vip-card.is-tier-silver {
+  background: linear-gradient(135deg, #334155 0%, #64748b 50%, #1e293b 100%);
+}
+
+.shop-vip-card.is-tier-gold {
+  background: linear-gradient(135deg, #78350f 0%, #b45309 48%, #d97706 100%);
+}
+
+.shop-vip-card.is-tier-diamond {
+  background: linear-gradient(135deg, #0b1120 0%, #1e3a8a 48%, #0284c7 100%);
+}
+
+.shop-vip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+}
+
+.shop-vip-points-box {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.shop-vip-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.shop-vip-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fde047 0%, #ffffff 100%);
+  transition: width 0.5s ease;
+}
+
+.shop-vip-perk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.shop-checkout-vip-box {
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1px solid #bfdbfe;
+}
+
+.shop-checkout-vip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.shop-checkout-vip-pill.is-gold {
+  background: linear-gradient(135deg, #b45309, #d97706);
+}
+
+.shop-checkout-vip-pill.is-diamond {
+  background: linear-gradient(135deg, #0f172a, #0284c7);
+}
+
+.shop-checkout-vip-pill.is-silver {
+  background: linear-gradient(135deg, #475569, #64748b);
+}
+
+/* ==========================================================================
+   V43 Customer Order & Invoice Notification Bell Dropdown
+   ========================================================================== */
+.shop-notif-wrap {
+  position: relative;
+}
+
+.shop-notif-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+}
+
+.shop-notif-dot.is-empty {
+  display: none;
+}
+
+.shop-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1px solid var(--shop-border);
+  border-radius: 16px;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.18);
+  z-index: 1080;
+  display: none;
+  overflow: hidden;
+}
+
+.shop-notif-dropdown.is-open {
+  display: block;
+}
+
+.shop-notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--shop-border);
+  background: #f8fafc;
+}
+
+.shop-notif-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.shop-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.72rem;
+  padding: 0.82rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  text-decoration: none;
+  color: var(--shop-ink);
+  transition: background 0.16s ease;
+}
+
+.shop-notif-item:hover {
+  background: #f8fafc;
+  color: var(--shop-ink);
+}
+
+.shop-notif-item.is-unread {
+  background: #f0f7ff;
+}
+
+.shop-notif-item.is-unread:hover {
+  background: #e0f2fe;
+}
+
+.shop-notif-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  background: #eff6ff;
+  color: #0071e3;
+}
+
+.shop-notif-ico.is-invoice {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.shop-notif-ico.is-shipping {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.shop-notif-ico.is-warning {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.shop-notif-ico.is-danger {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.shop-notif-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.shop-notif-sub {
+  font-size: 0.75rem;
+  color: #475569;
+  line-height: 1.4;
+  margin-top: 0.14rem;
+}
+
+.shop-notif-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+.shop-notif-foot {
+  padding: 0.65rem 1rem;
+  text-align: center;
+  border-top: 1px solid var(--shop-border);
+  background: #f8fafc;
+}
+
+/* ==========================================================================
+   V43 Verified-Purchase Reviews Filter Bar, Helpful & Back-in-Stock Alerts
+   ========================================================================== */
+.shop-review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.shop-review-filter-pill {
+  border: 1px solid var(--shop-border);
+  background: #ffffff;
+  color: var(--shop-ink-2);
+  border-radius: 999px;
+  padding: 0.32rem 0.78rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.shop-review-filter-pill:hover {
+  border-color: var(--shop-primary);
+  color: var(--shop-primary);
+  background: var(--shop-primary-soft);
+}
+
+.shop-review-filter-pill.is-active {
+  background: var(--shop-ink);
+  border-color: var(--shop-ink);
+  color: #ffffff;
+}
+
+.shop-verified-buyer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem 0.56rem;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.shop-review-helpful-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--shop-border);
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.shop-review-helpful-btn:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.shop-review-helpful-btn.is-voted {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.shop-notify-btn {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  border: 1px solid #fdba74;
+  color: #c2410c;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+
+.shop-notify-btn:hover {
+  background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+  border-color: #fb923c;
+  color: #9a3412;
+  transform: translateY(-1px);
+}

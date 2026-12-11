@@ -62,6 +62,38 @@ public class ReviewService {
     }
 
     @Transactional(readOnly = true)
+    public Set<Integer> resolveVerifiedReviewIds(int productId, List<ProductReview> reviews) {
+        Set<Integer> verifiedIds = new HashSet<>();
+        if (reviews == null || reviews.isEmpty()) {
+            return verifiedIds;
+        }
+        for (ProductReview r : reviews) {
+            if (r == null || r.getId() == null) continue;
+            if (Boolean.TRUE.equals(r.getVerifiedPurchase())) {
+                verifiedIds.add(r.getId());
+            } else if (r.getUser() != null && r.getUser().getId() != null
+                    && salesOrderDAO != null
+                    && salesOrderDAO.hasCustomerPurchasedProduct(r.getUser().getId(), productId)) {
+                verifiedIds.add(r.getId());
+            }
+        }
+        return verifiedIds;
+    }
+
+    public int voteHelpful(int reviewId, boolean add) {
+        ProductReview review = reviewDAO.findById(ProductReview.class, reviewId);
+        if (review == null || !Integer.valueOf(1).equals(review.getActiveFlag())) {
+            throw new IllegalArgumentException("Không tìm thấy đánh giá.");
+        }
+        int current = review.getEffectiveHelpfulCount();
+        int updated = add ? current + 1 : Math.max(0, current - 1);
+        review.setHelpfulCount(updated);
+        review.setUpdateDate(Instant.now());
+        reviewDAO.update(review);
+        return updated;
+    }
+
+    @Transactional(readOnly = true)
     public RatingSummary getProductRatingSummary(int productId) {
         List<ProductReview> reviews = reviewDAO.findByProductId(productId);
         return buildSummary(reviews);

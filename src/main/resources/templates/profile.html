@@ -50,6 +50,54 @@
       </div>
     </div>
 
+    <!-- VIP Membership & Reward Points Card -->
+    <div th:if="${loyaltyProfile != null}" class="card ui-card mb-4 overflow-hidden border-0"
+         style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0284c7 100%); color: #ffffff;">
+      <div class="card-body p-4">
+        <div class="row align-items-center g-3">
+          <div class="col-12 col-lg-7">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span class="badge rounded-pill px-3 py-2 fw-bold"
+                    style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color:#fff;">
+                <span th:text="${loyaltyProfile.tierIcon}">⭐</span>
+                <span class="ms-1" th:text="${loyaltyProfile.tierName}">Thành viên Mới</span>
+              </span>
+              <span class="font-monospace small opacity-75" th:text="${loyaltyProfile.memberCode}">IP-VIP-0001</span>
+            </div>
+            <div class="small text-white-50 mb-2">
+              Tổng chi tiêu tích lũy:
+              <strong class="text-white" th:text="${#numbers.formatDecimal(loyaltyProfile.qualifyingSpend, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+              &middot;
+              <span th:text="${loyaltyProfile.hasTierDiscount} ? ('Đặc quyền giảm tự động ' + ${loyaltyProfile.discountPercent} + '% mỗi đơn') : 'Tích 1% điểm thưởng cho mỗi đơn hoàn thành'">Tích điểm 1%</span>
+            </div>
+            <div class="progress" style="height: 7px; background: rgba(255,255,255,0.2); border-radius: 999px;">
+              <div class="progress-bar" role="progressbar"
+                   style="background: linear-gradient(90deg, #fde047, #ffffff); border-radius: 999px;"
+                   th:styleappend="'width:' + ${loyaltyProfile.progressPercent} + '%'"></div>
+            </div>
+            <div class="small text-white-50 mt-2" th:if="${!loyaltyProfile.highestTier}">
+              Chi tiêu thêm <strong class="text-white" th:text="${#numbers.formatDecimal(loyaltyProfile.amountToNextTier, 1, 'COMMA', 0, 'POINT')} + ' ₫'">15.000.000 ₫</strong>
+              để lên <strong class="text-warning" th:text="${loyaltyProfile.nextTierName}">Hạng Bạc</strong>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5">
+            <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);">
+              <div class="d-flex justify-content-between small text-white-50 mb-1">
+                <span>Điểm thưởng khả dụng</span>
+                <span class="text-warning fw-semibold">1 điểm = 1.000 ₫</span>
+              </div>
+              <div class="h4 fw-bold text-white mb-1">
+                <span th:text="${loyaltyProfile.availablePoints}">0</span> điểm
+                <span class="small fw-normal text-white-50"
+                      th:text="'(≈ ' + ${#numbers.formatDecimal(loyaltyProfile.availablePointsValue, 1, 'COMMA', 0, 'POINT')} + ' ₫)'">(≈ 0 ₫)</span>
+              </div>
+              <a th:href="@{/shop}" class="btn btn-sm btn-light fw-semibold mt-1">Mua sắm &amp; Dùng điểm ngay &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="row g-4">
       <!-- Update Personal Info -->
       <div class="col-12 col-lg-6">

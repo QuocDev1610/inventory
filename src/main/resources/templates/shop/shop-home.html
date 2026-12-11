@@ -958,6 +958,10 @@
               Tên sản phẩm
             </a>
 
+            <div class="shop-card-specs" th:if="${!#lists.isEmpty(item.quickSpecs)}">
+              <span class="shop-card-spec-chip" th:each="sp : ${item.quickSpecs}" th:text="${sp}">6.9" 120Hz</span>
+            </div>
+
             <p class="shop-card-spec-line" th:text="${item.shortSummary}">
               Chính hãng VN/A nguyên seal, bảo hành điện tử.
             </p>
@@ -973,12 +977,15 @@
                 <span class="text-muted shop-num" th:text="'BH ' + ${item.warrantyMonths} + 'T'">BH 12T</span>
               </div>
 
-              <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1" th:if="${item.hasFlashDiscount}">
-                <span class="shop-price text-danger mb-0"
-                      th:text="${#numbers.formatDecimal(item.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
-                <span class="small text-muted text-decoration-line-through shop-num"
-                      th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
-                <span class="shop-card-flash-tag shop-num" th:text="'⚡ -' + ${item.flashDiscountPercent} + '%'">⚡ -6%</span>
+              <div class="shop-card-flash-price-box mb-1" th:if="${item.hasFlashDiscount}">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <span class="shop-price text-danger mb-0"
+                        th:text="${#numbers.formatDecimal(item.flashSaleDisplayPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                  <span class="shop-card-flash-tag shop-num" th:text="'⚡ -' + ${item.flashDiscountPercent} + '%'">⚡ -6%</span>
+                </div>
+                <div class="small text-muted text-decoration-line-through shop-num"
+                     style="font-size: 0.74rem; line-height: 1.25;"
+                     th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
               </div>
               <div class="shop-price mb-1"
                    th:if="${!item.hasFlashDiscount}"
@@ -996,11 +1003,18 @@
                   Chi tiết
                 </a>
                 <button type="button"
+                        th:if="${item.inStock}"
                         class="btn btn-sm btn-primary flex-grow-1 py-2 js-add-cart text-nowrap"
-                        th:disabled="${!item.inStock}"
-                        th:attr="data-product-id=${item.product.id}"
-                        th:text="${item.inStock} ? '+ Thêm giỏ' : 'Tạm hết'">
+                        th:attr="data-product-id=${item.product.id}">
                   + Thêm giỏ
+                </button>
+                <button type="button"
+                        th:if="${!item.inStock}"
+                        class="btn btn-sm shop-notify-btn flex-grow-1 py-2 js-open-stock-notify text-nowrap"
+                        th:attr="data-product-id=${item.product.id},
+                                 data-product-name=${item.product.name},
+                                 data-product-img=${item.product.imgUrl}">
+                  &#128276; Báo khi có hàng
                 </button>
               </div>
             </div>

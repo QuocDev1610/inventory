@@ -49,6 +49,12 @@ public class SalesOrder {
     @Column(name = "voucher_code", length = 40)
     private String voucherCode;
 
+    @Column(name = "member_discount_amount", precision = 15, scale = 2)
+    private BigDecimal memberDiscountAmount = BigDecimal.ZERO;
+
+    @Column(name = "points_redeemed")
+    private Integer pointsRedeemed = 0;
+
     @Column(name = "payment_method", nullable = false, length = 20)
     private String paymentMethod = constant.PAY_COD;
 
@@ -187,4 +193,20 @@ public class SalesOrder {
 
     public List<SalesOrderItem> getItems() { return items; }
     public void setItems(List<SalesOrderItem> items) { this.items = items; }
+
+    public BigDecimal getMemberDiscountAmount() { return memberDiscountAmount; }
+    public void setMemberDiscountAmount(BigDecimal memberDiscountAmount) { this.memberDiscountAmount = memberDiscountAmount; }
+
+    @Transient
+    public BigDecimal getEffectiveMemberDiscountAmount() {
+        return memberDiscountAmount != null ? memberDiscountAmount : BigDecimal.ZERO;
+    }
+
+    public Integer getPointsRedeemed() { return pointsRedeemed; }
+    public void setPointsRedeemed(Integer pointsRedeemed) { this.pointsRedeemed = pointsRedeemed; }
+
+    @Transient
+    public int getEffectivePointsRedeemed() {
+        return pointsRedeemed != null && pointsRedeemed > 0 ? pointsRedeemed : 0;
+    }
 }

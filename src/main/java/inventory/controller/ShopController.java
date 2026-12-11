@@ -1,5 +1,7 @@
 package inventory.controller;
 
+import inventory.dao.StockNotifyRequestDAO;
+import inventory.dao.entity.StockNotifyRequest;
 import inventory.dao.entity.User;
 import inventory.model.ApiResponse;
 import inventory.model.ShopCartItem;
@@ -28,6 +30,12 @@ public class ShopController {
     private final VoucherService voucherService;
     private final ReviewService reviewService;
     private final FlashSaleService flashSaleService;
+    private StockNotifyRequestDAO stockNotifyRequestDAO;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setStockNotifyRequestDAO(StockNotifyRequestDAO stockNotifyRequestDAO) {
+        this.stockNotifyRequestDAO = stockNotifyRequestDAO;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired
     public ShopController(ShopCatalogService catalogService,
@@ -162,10 +170,22 @@ public class ShopController {
         }
 
         List<inventory.dao.entity.ProductReview> reviews = reviewService.findByProductId(id);
+        java.util.Set<Integer> verifiedReviewIds = reviewService.resolveVerifiedReviewIds(id, reviews);
+        long commentReviewCount = 0;
+        if (reviews != null) {
+            for (inventory.dao.entity.ProductReview r : reviews) {
+                if (r != null && r.getComment() != null && r.getComment().trim().length() >= 12) {
+                    commentReviewCount++;
+                }
+            }
+        }
         List<ShopProductView> allCatalog = catalogService.browseProducts("", null, "default", "", false);
 
         model.addAttribute("item", view);
         model.addAttribute("reviews", reviews);
+        model.addAttribute("verifiedReviewIds", verifiedReviewIds);
+        model.addAttribute("verifiedReviewCount", verifiedReviewIds.size());
+        model.addAttribute("commentReviewCount", commentReviewCount);
         model.addAttribute("ratingSummary", reviewService.summarizeReviews(reviews));
         model.addAttribute("relatedProducts", catalogService.findRelatedFromCatalog(allCatalog, id, view.getCategoryId(), 4));
         model.addAttribute("bundleAccessories", pickBundleAccessoriesFrom(allCatalog, id));
@@ -195,6 +215,79 @@ public class ShopController {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
         }
         return "redirect:/shop/product/" + id + "#reviews";
+    }
+
+    @PostMapping("/api/shop/reviews/{reviewId}/helpful")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<Map<String, Object>>> apiReviewHelpful(
+            @PathVariable int reviewId,
+            @RequestParam(required = false, defaultValue = "true") boolean add) {
+        try {
+            int count = reviewService.voteHelpful(reviewId, add);
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("reviewId", reviewId);
+            data.put("helpfulCount", count);
+            return ResponseEntity.ok(ApiResponse.ok("Cảm ơn phản hồi của bạn!", data));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/api/shop/stock-notify")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<Map<String, Object>>> apiRegisterStockNotify(
+            @RequestParam int productId,
+            @RequestParam(required = false, defaultValue = "") String customerName,
+            @RequestParam String phone,
+            @RequestParam(required = false, defaultValue = "") String email,
+            HttpSession session) {
+        ShopProductView view = catalogService.getProductView(productId);
+        if (view == null || view.getProduct() == null) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Sản phẩm không tồn tại hoặc đã ngừng kinh doanh."));
+        }
+        String cleanPhone = phone != null ? phone.trim() : "";
+        if (!cleanPhone.matches("^[0-9+\\-\\s().]{8,20}$")) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Vui lòng nhập số điện thoại hợp lệ (8-20 số)."));
+        }
+        String cleanEmail = email != null ? email.trim() : "";
+        if (!cleanEmail.isEmpty() && !cleanEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Địa chỉ email không đúng định dạng."));
+        }
+
+        User currentUser = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
+        String finalName = (customerName != null && !customerName.trim().isEmpty())
+                ? customerName.trim()
+                : (currentUser != null && currentUser.getName() != null ? currentUser.getName() : "Khách hàng");
+
+        boolean alreadyRegistered = false;
+        if (stockNotifyRequestDAO != null) {
+            List<StockNotifyRequest> existing = stockNotifyRequestDAO.findWaitingByProductAndPhone(productId, cleanPhone);
+            if (existing != null && !existing.isEmpty()) {
+                alreadyRegistered = true;
+            } else {
+                StockNotifyRequest req = new StockNotifyRequest();
+                req.setProductId(productId);
+                req.setProductCode(view.getProduct().getCode());
+                req.setProductName(view.getProduct().getName());
+                req.setUserId(currentUser != null ? currentUser.getId() : null);
+                req.setCustomerName(finalName);
+                req.setPhone(cleanPhone);
+                req.setEmail(cleanEmail.isEmpty() ? (currentUser != null ? currentUser.getEmail() : "") : cleanEmail);
+                req.setStatus("WAITING");
+                req.setCreateDate(java.time.Instant.now());
+                stockNotifyRequestDAO.save(req);
+            }
+        }
+
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("productId", productId);
+        data.put("productName", view.getProduct().getName());
+        data.put("phone", cleanPhone);
+        data.put("alreadyRegistered", alreadyRegistered);
+        String msg = alreadyRegistered
+                ? "Số " + cleanPhone + " đã đăng ký nhận tin cho \"" + view.getProduct().getName() + "\". Chúng tôi sẽ ưu tiên báo ngay khi hàng về!"
+                : "Đã đăng ký thành công! Chúng tôi sẽ thông báo qua " + cleanPhone + " ngay khi \"" + view.getProduct().getName() + "\" có hàng lại.";
+        return ResponseEntity.ok(ApiResponse.ok(msg, data));
     }
 
     private List<ShopProductView> pickFlashDealProducts(List<ShopProductView> source) {

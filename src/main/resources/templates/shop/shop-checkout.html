@@ -272,6 +272,40 @@
 
           <hr class="my-3" />
 
+          <!-- VIP Member Tier & Reward Points Box -->
+          <div class="shop-checkout-vip-box mb-3" th:if="${loyaltyProfile != null}"
+               id="checkoutLoyaltyBox"
+               th:attr="data-tier-pct=${loyaltyProfile.discountPercent},
+                        data-tier-max=${loyaltyProfile.maxTierDiscount != null ? loyaltyProfile.maxTierDiscount.longValue() : 0},
+                        data-points-discount=${pointsPreview != null and pointsPreview.discountAmount != null ? pointsPreview.discountAmount.longValue() : 0},
+                        data-points-used=${pointsPreview != null ? pointsPreview.pointsUsed : 0}">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <span class="shop-checkout-vip-pill"
+                    th:classappend="' is-' + ${loyaltyProfile.tierKey}"
+                    th:text="${loyaltyProfile.tierIcon} + ' ' + ${loyaltyProfile.tierName}">⭐ Thành viên Mới</span>
+              <span class="small fw-semibold text-primary shop-num"
+                    th:text="${loyaltyProfile.availablePoints} + ' điểm (' + ${#numbers.formatDecimal(loyaltyProfile.availablePointsValue, 1, 'COMMA', 0, 'POINT')} + ' ₫)'">0 điểm</span>
+            </div>
+            <div class="small text-muted mb-2" th:if="${loyaltyProfile.hasTierDiscount}">
+              Tự động giảm thêm <strong class="text-success" th:text="${loyaltyProfile.discountPercent} + '%'">1%</strong> theo hạng thành viên trên đơn này.
+            </div>
+            <div class="small text-muted mb-2" th:if="${!loyaltyProfile.hasTierDiscount and estimatedEarnPoints > 0}">
+              Đơn này sẽ tích lũy thêm <strong class="text-primary shop-num" th:text="'+' + ${estimatedEarnPoints} + ' điểm'">+0 điểm</strong> khi hoàn thành.
+            </div>
+            <label class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top small mb-0"
+                   style="cursor:pointer;"
+                   th:if="${pointsPreview != null and pointsPreview.pointsUsed > 0}">
+              <span class="d-flex align-items-center gap-2">
+                <input type="checkbox" id="chkUseRewardPoints" name="useRewardPoints" value="true" class="form-check-input mt-0" />
+                <span class="fw-semibold text-dark">
+                  Dùng <span class="shop-num" th:text="${pointsPreview.pointsUsed}">0</span> điểm thưởng
+                </span>
+              </span>
+              <strong class="text-success shop-num"
+                      th:text="'-' + ${#numbers.formatDecimal(pointsPreview.discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫'">-0 ₫</strong>
+            </label>
+          </div>
+
           <div class="d-flex justify-content-between small mb-2">
             <span class="text-muted">Tạm tính</span>
             <span class="fw-semibold shop-num" th:text="${#numbers.formatDecimal(subtotal, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
@@ -286,6 +320,17 @@
             <span id="summaryDiscountVal" class="fw-semibold text-success shop-num"
                   th:text="${discountAmount != null and discountAmount.signum() > 0} ? '-' + ${#numbers.formatDecimal(discountAmount, 1, 'COMMA', 0, 'POINT')} + ' ₫' : '0 ₫'">0 ₫</span>
           </div>
+          <div class="d-flex justify-content-between small mb-2"
+               id="summaryMemberTierRow"
+               th:if="${loyaltyProfile != null and loyaltyProfile.hasTierDiscount}">
+            <span class="text-muted" th:text="'👑 Ưu đãi ' + ${loyaltyProfile.tierName} + ' (-' + ${loyaltyProfile.discountPercent} + '%)'">👑 Ưu đãi Thành viên</span>
+            <span id="summaryMemberTierVal" class="fw-semibold text-success shop-num"
+                  th:text="${memberTierDiscount != null and memberTierDiscount.signum() > 0} ? '-' + ${#numbers.formatDecimal(memberTierDiscount, 1, 'COMMA', 0, 'POINT')} + ' ₫' : '0 ₫'">0 ₫</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2 d-none" id="summaryPointsRow">
+            <span class="text-muted">&#127873; Trừ điểm thưởng VIP</span>
+            <span id="summaryPointsVal" class="fw-semibold text-success shop-num">-0 ₫</span>
+          </div>
           <div class="d-flex justify-content-between small mb-3">
             <span class="text-muted">Vận chuyển</span>
             <span class="text-success fw-medium">Miễn phí</span>
@@ -293,7 +338,8 @@
 
           <div id="summaryTotalSavingsWrap"
                class="shop-savings-banner mb-3"
-               th:attr="data-flash-savings=${flashSavings != null ? flashSavings : 0}"
+               th:attr="data-flash-savings=${flashSavings != null ? flashSavings : 0},
+                        data-member-discount=${memberTierDiscount != null ? memberTierDiscount : 0}"
                th:classappend="${totalSavings == null or totalSavings.signum() <= 0} ? 'd-none' : ''">
             <span>&#10003; Tổng tiết kiệm đơn này:</span>
             <strong id="summaryTotalSavingsVal" class="shop-num"

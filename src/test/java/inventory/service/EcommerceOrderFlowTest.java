@@ -960,4 +960,81 @@ class EcommerceOrderFlowTest {
         assertTrue(inMemoryDb.isEmpty());
         assertTrue(cartController.refreshCartItems(session2).isEmpty());
     }
+
+    @Test
+    void memberLoyaltyTierDiscountAndPointsRedemptionWorkEndToEnd() {
+        SalesOrderDAO mockOrderDao = mock(SalesOrderDAO.class);
+        MemberLoyaltyService loyaltyService = new MemberLoyaltyService(mockOrderDao);
+
+        SalesOrder completed1 = new SalesOrder();
+        completed1.setStatus(constant.ORDER_COMPLETED);
+        completed1.setPaymentStatus(constant.PAY_PAID);
+        completed1.setTotalAmount(new BigDecimal("45000000")); // 45Tr -> Gold (2%), 450 points
+        completed1.setPointsRedeemed(50); // 400 available points = 400,000 VND
+
+        SalesOrder cancelled = new SalesOrder();
+        cancelled.setStatus(constant.ORDER_CANCELLED);
+        cancelled.setTotalAmount(new BigDecimal("50000000"));
+        cancelled.setPointsRedeemed(200); // Ignored because cancelled -> refunded!
+
+        when(mockOrderDao.findByProperty("customer.id", 77)).thenReturn(List.of(completed1, cancelled));
+
+        MemberLoyaltyService.MemberLoyaltyProfile profile = loyaltyService.getProfile(77);
+        assertEquals("gold", profile.getTierKey());
+        assertEquals(2, profile.getDiscountPercent());
+        assertEquals(450, profile.getEarnedPoints());
+        assertEquals(400, profile.getAvailablePoints());
+        assertEquals(0, new BigDecimal("400000").compareTo(profile.getAvailablePointsValue()));
+
+        BigDecimal tierDiscount = loyaltyService.calculateTierDiscount(profile, new BigDecimal("30000000"));
+        assertEquals(0, new BigDecimal("600000").compareTo(tierDiscount));
+
+        MemberLoyaltyService.PointsRedemptionPreview preview =
+                loyaltyService.calculatePointsRedemption(profile, new BigDecimal("30000000"), new BigDecimal("29400000"));
+        assertEquals(400, preview.getPointsUsed());
+        assertEquals(0, new BigDecimal("400000").compareTo(preview.getDiscountAmount()));
+    }
+
+    @Test
+    void verifiedReviewsHelpfulVoteAndQuickSpecsWorkAccurately() {
+        ProductInfo p = new ProductInfo();
+        p.setId(501);
+        p.setCode("IP16PM-256-DT");
+        p.setName("iPhone 16 Pro Max 256GB Titan Sa Mạc");
+        p.setSellPrice(new BigDecimal("32990000"));
+        ShopProductView view = new ShopProductView(p, "iPhone", 1, p.getSellPrice(), 5, 12, 5.0, 1);
+        assertEquals(3, view.getQuickSpecs().size());
+        assertTrue(view.getQuickSpecs().get(0).contains("6.9"));
+
+        inventory.dao.ProductReviewDAO reviewDao = mock(inventory.dao.ProductReviewDAO.class);
+        productInfoDA0 productDao = mock(productInfoDA0.class);
+        UserDAO userDao = mock(UserDAO.class);
+        SalesOrderDAO orderDao = mock(SalesOrderDAO.class);
+
+        User buyer = new User();
+        buyer.setId(99);
+        buyer.setName("Nguyễn Văn A");
+
+        inventory.dao.entity.ProductReview r = new inventory.dao.entity.ProductReview();
+        r.setId(12);
+        r.setUser(buyer);
+        r.setProduct(p);
+        r.setRating(5);
+        r.setComment("Máy nguyên seal đẹp xuất sắc!");
+        r.setVerifiedPurchase(Boolean.FALSE);
+        r.setHelpfulCount(2);
+        r.setActiveFlag(1);
+
+        when(orderDao.hasCustomerPurchasedProduct(99, 501)).thenReturn(true);
+        when(reviewDao.findById(inventory.dao.entity.ProductReview.class, 12)).thenReturn(r);
+
+        ReviewService rs = new ReviewService(reviewDao, productDao, userDao, orderDao);
+        java.util.Set<Integer> verifiedIds = rs.resolveVerifiedReviewIds(501, List.of(r));
+        assertTrue(verifiedIds.contains(12));
+
+        int afterAdd = rs.voteHelpful(12, true);
+        assertEquals(3, afterAdd);
+        int afterRemove = rs.voteHelpful(12, false);
+        assertEquals(2, afterRemove);
+    }
 }
