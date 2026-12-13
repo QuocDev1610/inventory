@@ -43,6 +43,7 @@
   --shop-shadow-hover: 0 8px 18px rgba(0, 0, 0, 0.05), 0 20px 40px -12px rgba(15, 23, 42, 0.12);
   --shop-transition: all 0.25s ease;
 
+  --shop-font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --shop-font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Be Vietnam Pro", "Segoe UI", sans-serif;
   --shop-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -9276,4 +9277,291 @@ body.shop-scroll-locked {
   .shop-ocard:hover {
     transform: none !important;
   }
+}
+
+/* ==========================================================================
+   V53 Linear Cursor Spotlight, Bento Glass, ⌘K Search, Emerald Add-Cart & Polish
+   ========================================================================== */
+
+/* Typography & Expanded Main Rhythm */
+.shop-body h1,
+.shop-body h2,
+.shop-body h3,
+.shop-body .h1,
+.shop-body .h2,
+.shop-body .h3,
+.shop-hero-title {
+  font-family: var(--shop-font-display);
+  letter-spacing: -0.028em;
+}
+
+.shop-main {
+  padding-top: 1.85rem;
+  padding-bottom: 4rem;
+}
+
+/* Linear Cursor-Tracking Spotlight on Dark-Glass Surfaces */
+.shop-spotlight-surface {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.shop-spotlight-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(96, 165, 250, 0.2),
+    rgba(99, 102, 241, 0.09) 38%,
+    transparent 68%
+  );
+  transition: opacity 0.32s ease;
+}
+
+.shop-spotlight-surface.is-spotlight-on::after {
+  opacity: 1;
+}
+
+.shop-tradein-panel.shop-spotlight-surface::after {
+  background: radial-gradient(
+    440px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 113, 227, 0.12),
+    rgba(99, 102, 241, 0.05) 40%,
+    transparent 70%
+  );
+}
+
+/* Obsidian-Glass Top Announcement Ribbon & Frosted Account Dropdown */
+.shop-announce-bar.is-holiday {
+  background: linear-gradient(90deg, rgba(9, 14, 28, 0.94) 0%, rgba(15, 23, 42, 0.92) 50%, rgba(17, 24, 46, 0.94) 100%);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.shop-navbar .dropdown-menu {
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 16px;
+  padding: 0.45rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 20px 48px -18px rgba(15, 23, 42, 0.26);
+}
+
+.shop-navbar .dropdown-menu .dropdown-item {
+  border-radius: 10px;
+  font-size: 0.85rem;
+  padding: 0.48rem 0.72rem;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.shop-navbar .dropdown-menu .dropdown-item:hover {
+  background: rgba(0, 113, 227, 0.08);
+  color: #0071e3;
+}
+
+/* Linear ⌘K Keycap inside Header Search */
+.shop-search-kbd {
+  font-family: var(--shop-font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.12rem 0.42rem;
+  border-radius: 7px;
+  background: rgba(248, 250, 252, 0.94);
+  color: #475569;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* PDP Flagship Shell, Luminous Active Variant Rings, Buy Dock & Apple Sticky Bar */
+.shop-pdp-shell {
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 18px 46px -26px rgba(15, 23, 42, 0.16);
+}
+
+.shop-pdp-buy-dock {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.86));
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 10px 28px -18px rgba(15, 23, 42, 0.16);
+}
+
+.js-variant-storage.is-active,
+.js-variant-color.is-active,
+.js-qv-storage.is-active,
+.js-qv-color.is-active {
+  border-color: #0071e3 !important;
+  box-shadow:
+    0 0 0 3px rgba(0, 113, 227, 0.18),
+    0 6px 16px -8px rgba(0, 113, 227, 0.35) !important;
+}
+
+.shop-sticky-buy-bar {
+  background: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  backdrop-filter: saturate(190%) blur(24px);
+  border-top: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 -14px 36px -18px rgba(15, 23, 42, 0.22);
+}
+
+/* Cart, Checkout, Order Table & Form Refinements */
+.shop-step {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-step.is-active {
+  box-shadow: 0 8px 20px -10px rgba(0, 113, 227, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.shop-order-table thead th {
+  background: rgba(248, 250, 252, 0.85);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.shop-order-table tbody tr {
+  border-color: rgba(15, 23, 42, 0.06);
+  transition: background-color 0.16s ease;
+}
+
+.shop-order-table tbody tr:hover {
+  background: rgba(248, 250, 252, 0.72);
+}
+
+.shop-body .form-control,
+.shop-body .form-select {
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.13);
+  background: rgba(255, 255, 255, 0.92);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.shop-body .form-control:focus,
+.shop-body .form-select:focus {
+  background: #ffffff;
+  border-color: #0071e3;
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
+}
+
+.shop-delivery-mode,
+.shop-pay-option {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-delivery-mode.is-active,
+.shop-pay-option:has(input:checked) {
+  border-color: #0071e3;
+  background: rgba(239, 246, 255, 0.72);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Linear Bento Glass: Stat Tiles, 3-Step Warranty Process, Service Commit & FAQ */
+.shop-stat-tile,
+.shop-process-step,
+.shop-commit-card,
+.shop-faq-panel {
+  background: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 4px 16px -10px rgba(15, 23, 42, 0.08);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+}
+
+.shop-stat-tile:hover,
+.shop-process-step:hover,
+.shop-commit-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0, 113, 227, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 16px 34px -18px rgba(15, 23, 42, 0.16);
+}
+
+.shop-faq-accordion .accordion-item {
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  border-radius: 14px !important;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+/* Luminous Hairline Footer Top Glow & Polished AI Assistant FAB/Drawer */
+.shop-footer {
+  position: relative;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.shop-footer::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 12%;
+  right: 12%;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 113, 227, 0.55) 35%, rgba(99, 102, 241, 0.55) 65%, transparent 100%);
+}
+
+.shop-ai-fab {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 14px 32px -10px rgba(0, 113, 227, 0.55);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+}
+
+.shop-ai-fab:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 20px 40px -10px rgba(0, 113, 227, 0.65);
+}
+
+/* Emerald Micro-Feedback for Add-to-Cart & Inline 2-Tap Confirm Clear */
+.js-add-cart.is-added-ok {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px -6px rgba(5, 150, 105, 0.48) !important;
+}
+
+#miniCartClearBtn.is-confirm-armed {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+  padding-inline: 0.65rem !important;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px -6px rgba(220, 38, 38, 0.5);
 }

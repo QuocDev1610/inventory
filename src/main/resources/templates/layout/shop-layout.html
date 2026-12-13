@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/assets/vendor/css/core.css" />
-  <link rel="stylesheet" href="/assets/css/shop-theme.css?v=52" />
+  <link rel="stylesheet" href="/assets/css/shop-theme.css?v=53" />
 </head>
 <body class="shop-body">
   <canvas id="shopSnowCanvas" class="shop-snow-canvas" aria-hidden="true"></canvas>
@@ -99,9 +99,9 @@
         <div class="shop-header-actions">
           <form th:action="@{/shop}" method="get" class="shop-search-wrap d-none d-lg-block">
             <input type="text" id="shopLiveSearchInput" name="keyword" class="shop-search-input"
-                   th:value="${keyword}" placeholder="Tìm iPhone, iPad, MacBook... (nhấn /)" autocomplete="off" />
+                   th:value="${keyword}" placeholder="Tìm iPhone, iPad, MacBook..." autocomplete="off" />
             <button type="button" id="shopSearchClearBtn" class="shop-search-clear d-none" aria-label="Xóa từ khóa">&times;</button>
-            <kbd class="shop-search-kbd" aria-hidden="true">/</kbd>
+            <kbd class="shop-search-kbd" aria-hidden="true">&#8984;K</kbd>
             <button type="submit" class="shop-search-btn" aria-label="Tìm kiếm">
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -541,6 +541,6 @@
   </nav>
 
   <script src="/assets/vendor/js/bootstrap.js" defer></script>
-  <script src="/assets/js/shop-ui.js?v=52" defer></script>
+  <script src="/assets/js/shop-ui.js?v=53" defer></script>
 </body>
 </html>

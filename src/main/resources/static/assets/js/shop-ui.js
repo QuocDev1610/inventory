@@ -523,9 +523,28 @@
 
     var mcClear = document.getElementById('miniCartClearBtn');
     if (mcClear) {
+      var mcClearArmTimer = null;
+      var mcClearOrigText = mcClear.textContent.trim() || 'Xóa hết';
+
+      function disarmClearBtn() {
+        window.clearTimeout(mcClearArmTimer);
+        mcClearArmTimer = null;
+        mcClear.removeAttribute('data-confirm-armed');
+        mcClear.classList.remove('is-confirm-armed');
+        mcClear.textContent = mcClearOrigText;
+      }
+
       mcClear.addEventListener('click', function () {
         if (miniCartBusy) return;
-        if (!window.confirm('Xóa toàn bộ sản phẩm trong giỏ hàng? Các suất Flash Sale đang giữ sẽ được hoàn lại.')) return;
+        if (mcClear.getAttribute('data-confirm-armed') !== '1') {
+          mcClear.setAttribute('data-confirm-armed', '1');
+          mcClear.classList.add('is-confirm-armed');
+          mcClear.textContent = 'Xác nhận xóa?';
+          window.clearTimeout(mcClearArmTimer);
+          mcClearArmTimer = window.setTimeout(disarmClearBtn, 3500);
+          return;
+        }
+        disarmClearBtn();
         var bodyEl3 = document.getElementById('miniCartBody');
         miniCartBusy = true;
         mcClear.disabled = true;
@@ -587,6 +606,7 @@
       }
     }
 
+    var addedSuccess = false;
     safeFetchJson('/api/shop/cart/add', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -599,6 +619,7 @@
     })
       .then(function (res) {
         if (res.ok && res.body && res.body.success) {
+          addedSuccess = true;
           if (res.body.data) {
             updateCartBadge(res.body.data.totalQty, true);
             if (miniCartDrawer && miniCartDrawer.classList.contains('is-open')) {
@@ -614,7 +635,16 @@
         showShopToast('error', 'Không thể kết nối máy chủ.');
       })
       .finally(function () {
-        if (btnEl) {
+        if (!btnEl) return;
+        if (addedSuccess) {
+          btnEl.classList.add('is-added-ok');
+          btnEl.innerHTML = '&#10003; Đã thêm';
+          window.setTimeout(function () {
+            btnEl.classList.remove('is-added-ok');
+            btnEl.disabled = false;
+            btnEl.innerHTML = oldHtml;
+          }, 1050);
+        } else {
           btnEl.disabled = false;
           btnEl.innerHTML = oldHtml;
         }
@@ -758,6 +788,13 @@
     });
 
     document.addEventListener('keydown', function (e) {
+      var isCmdK = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K');
+      if (isCmdK) {
+        e.preventDefault();
+        input.focus();
+        input.select();
+        return;
+      }
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
       var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
@@ -5080,7 +5117,50 @@
     }
   }
 
+  function initCursorSpotlight() {
+    if (window.matchMedia && (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(hover: none)').matches ||
+      window.matchMedia('(pointer: coarse)').matches
+    )) {
+      return;
+    }
+    var targets = document.querySelectorAll('.shop-hero, .shop-order-banner, .shop-warranty-banner, .shop-tradein-panel');
+    if (!targets.length) return;
+
+    targets.forEach(function (el) {
+      var rafId = 0;
+      var nextX = 0;
+      var nextY = 0;
+      el.classList.add('shop-spotlight-surface');
+
+      el.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var rect = el.getBoundingClientRect();
+        nextX = Math.round(e.clientX - rect.left);
+        nextY = Math.round(e.clientY - rect.top);
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(function () {
+            el.style.setProperty('--mx', nextX + 'px');
+            el.style.setProperty('--my', nextY + 'px');
+            el.classList.add('is-spotlight-on');
+            rafId = 0;
+          });
+        }
+      }, { passive: true });
+
+      el.addEventListener('pointerleave', function () {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        el.classList.remove('is-spotlight-on');
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    initCursorSpotlight();
     initSideBanners();
     initCustomerNotifications();
     initReviewFiltersAndHelpful();
