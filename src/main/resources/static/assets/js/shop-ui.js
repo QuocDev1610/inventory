@@ -2648,45 +2648,105 @@
   function initHeroSpotlight() {
     var root = document.getElementById('shopHeroShowcase');
     if (root) {
-      var slides = Array.prototype.slice.call(root.querySelectorAll('.shop-spotlight-slide'));
-      var tabs = Array.prototype.slice.call(root.querySelectorAll('.shop-spotlight-tab'));
-      var counter = document.getElementById('shopSpotlightCounter');
-      var prevBtn = root.querySelector('.js-spotlight-prev');
-      var nextBtn = root.querySelector('.js-spotlight-next');
+      var slides = Array.prototype.slice.call(root.querySelectorAll('.js-ti-slide'));
+      var dots = Array.prototype.slice.call(root.querySelectorAll('.js-ti-dot'));
+      var prevBtn = root.querySelector('.js-ti-prev');
+      var nextBtn = root.querySelector('.js-ti-next');
+      var stage = document.getElementById('tiInteractiveStage');
+      var rotator = document.getElementById('tiProductRotator');
+      var hintEl = document.getElementById('tiRotateHint');
+      var angleTextEl = root.querySelector('.js-ti-angle-text');
+      var specBar = document.getElementById('tiSpecBar');
+      var specLabel = document.getElementById('tiSpecLabel');
+      var specPrice = document.getElementById('tiSpecPrice');
+      var specInst = document.getElementById('tiSpecInst');
+      var specLink = document.getElementById('tiSpecLink');
 
-      if (slides.length > 1) {
-        var idx = 0;
-        var timer = null;
+      var idx = 0;
+      var autoTimer = null;
+      var isHovering = false;
+      var isDragging = false;
+      var dragStartX = 0;
+      var dragStartY = 0;
+      var currentRotY = 0;
+      var currentRotX = 0;
+      var baseRotY = 0;
+      var AUTO_MS = 4000;
 
-        function go(nextIdx) {
-          root.classList.add('is-animated');
-          idx = (nextIdx + slides.length) % slides.length;
-          slides.forEach(function (s, i) {
-            s.classList.toggle('is-active', i === idx);
-          });
-          tabs.forEach(function (t, i) {
-            t.classList.remove('is-active');
-            if (i === idx) {
-              // Force reflow so the progress bar restarts cleanly
-              void t.offsetWidth;
-              t.classList.add('is-active');
-            }
-          });
-          if (counter) counter.textContent = (idx + 1) + ' / ' + slides.length;
+      function apply3DTransform(ry, rx, activeDrag) {
+        currentRotY = Math.max(-44, Math.min(44, ry));
+        currentRotX = Math.max(-12, Math.min(12, rx));
+        var lightX = Math.max(12, Math.min(88, 50 + currentRotY * 0.95));
+        var lightY = Math.max(12, Math.min(72, 32 - currentRotX * 1.6));
+        var shadowX = -(currentRotY * 0.65);
+
+        root.style.setProperty('--ti-light-x', lightX.toFixed(1) + '%');
+        root.style.setProperty('--ti-light-y', lightY.toFixed(1) + '%');
+        if (rotator) {
+          rotator.style.setProperty('--ti-ry', currentRotY.toFixed(2) + 'deg');
+          rotator.style.setProperty('--ti-rx', currentRotX.toFixed(2) + 'deg');
+          rotator.style.setProperty('--ti-shadow-x', shadowX.toFixed(1) + 'px');
         }
-
-        function stopAuto() {
-          if (timer) {
-            clearInterval(timer);
-            timer = null;
+        if (angleTextEl) {
+          if (activeDrag) {
+            var deg = Math.round(currentRotY);
+            angleTextEl.textContent = 'Góc xoay 3D: ' + (deg > 0 ? '+' : '') + deg + '°';
+          } else {
+            angleTextEl.textContent = 'Kéo ngang để xoay 3D';
           }
         }
+      }
 
-        function startAuto() {
-          stopAuto();
-          timer = setInterval(function () { go(idx + 1); }, 5200);
+      function updateSpecBar(slideEl) {
+        if (!slideEl || !specBar) return;
+        specBar.classList.add('is-swapping');
+        window.setTimeout(function () {
+          if (specLabel) specLabel.textContent = slideEl.getAttribute('data-hero-label') || '';
+          if (specPrice) specPrice.textContent = slideEl.getAttribute('data-hero-price') || '';
+          if (specInst) specInst.textContent = slideEl.getAttribute('data-hero-inst') || '';
+          if (specLink) specLink.setAttribute('href', slideEl.getAttribute('data-hero-url') || '#catalogSection');
+          specBar.classList.remove('is-swapping');
+        }, 120);
+      }
+
+      function go(nextIdx) {
+        if (!slides.length) return;
+        idx = (nextIdx + slides.length) % slides.length;
+        slides.forEach(function (s, i) {
+          s.classList.toggle('is-active', i === idx);
+        });
+        dots.forEach(function (d, i) {
+          d.classList.remove('is-active');
+          if (i === idx) {
+            void d.offsetWidth;
+            d.classList.add('is-active');
+          }
+        });
+        apply3DTransform(0, 0, false);
+        updateSpecBar(slides[idx]);
+      }
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
         }
+        root.classList.add('is-paused');
+      }
 
+      function startAuto() {
+        if (slides.length <= 1) return;
+        stopAuto();
+        if (isHovering || isDragging) return;
+        root.classList.remove('is-paused');
+        autoTimer = setInterval(function () {
+          if (!document.hidden && !isHovering && !isDragging) {
+            go(idx + 1);
+          }
+        }, AUTO_MS);
+      }
+
+      if (slides.length > 1) {
         if (prevBtn) {
           prevBtn.addEventListener('click', function () {
             go(idx - 1);
@@ -2699,9 +2759,9 @@
             startAuto();
           });
         }
-        tabs.forEach(function (t) {
-          t.addEventListener('click', function () {
-            var target = parseInt(t.getAttribute('data-slide-to') || '0', 10);
+        dots.forEach(function (d) {
+          d.addEventListener('click', function () {
+            var target = parseInt(d.getAttribute('data-slide-to') || '0', 10);
             if (!isNaN(target)) {
               go(target);
               startAuto();
@@ -2709,9 +2769,75 @@
           });
         });
 
-        root.addEventListener('mouseenter', stopAuto);
-        root.addEventListener('mouseleave', startAuto);
+        root.addEventListener('mouseenter', function () {
+          isHovering = true;
+          stopAuto();
+        });
+        root.addEventListener('mouseleave', function () {
+          isHovering = false;
+          if (!isDragging) {
+            apply3DTransform(0, 0, false);
+            startAuto();
+          }
+        });
         startAuto();
+      }
+
+      // 3D Interactive Drag-Rotate (Mouse & Touch) + Subtle Hover Tilt
+      if (stage) {
+        stage.addEventListener('pointerdown', function (e) {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          isDragging = true;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          baseRotY = currentRotY;
+          stage.classList.add('is-dragging');
+          if (hintEl) hintEl.classList.add('is-active-drag');
+          stopAuto();
+          if (stage.setPointerCapture) {
+            try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        });
+
+        stage.addEventListener('pointermove', function (e) {
+          if (isDragging) {
+            var dx = e.clientX - dragStartX;
+            var dy = e.clientY - dragStartY;
+            apply3DTransform(baseRotY + dx * 0.24, -dy * 0.08, true);
+          } else if (e.pointerType === 'mouse') {
+            var rect = stage.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              var nx = ((e.clientX - rect.left) / rect.width) - 0.5;
+              var ny = ((e.clientY - rect.top) / rect.height) - 0.5;
+              apply3DTransform(nx * 18, -ny * 8, false);
+            }
+          }
+        });
+
+        function endDrag(e) {
+          if (!isDragging) return;
+          isDragging = false;
+          stage.classList.remove('is-dragging');
+          if (hintEl) hintEl.classList.remove('is-active-drag');
+          if (e && stage.releasePointerCapture) {
+            try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+          }
+          // Spring back smoothly to executive resting pose
+          apply3DTransform(0, 0, false);
+          if (!isHovering) startAuto();
+        }
+
+        stage.addEventListener('pointerup', endDrag);
+        stage.addEventListener('pointercancel', endDrag);
+        stage.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            go(idx - 1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            go(idx + 1);
+          }
+        });
       }
     }
 

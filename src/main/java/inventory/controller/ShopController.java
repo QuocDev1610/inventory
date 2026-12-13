@@ -429,23 +429,36 @@ public class ShopController {
                 candidates.add(item);
             }
         }
+
+        java.util.Set<Integer> seenIds = new java.util.HashSet<>();
+        // Executive Dark Titanium Hero priority lineup:
+        // 1. MacBook Pro M4 14 inch, 2. iPhone 16 Pro Max, 3. iPad Pro M4 13 inch, 4. iPhone 17 Pro Max
+        String[][] priorityPatterns = {
+                {"MBP-M4-14", "macbook pro m4"},
+                {"IP16PM-256-DT", "iphone 16 pro max"},
+                {"IPAD-PRO-M4-13", "ipad pro m4 13"},
+                {"IP17PM-256-TS", "iphone 17 pro max"}
+        };
+        for (String[] pat : priorityPatterns) {
+            for (ShopProductView item : candidates) {
+                if (seenIds.contains(item.getProduct().getId())) continue;
+                String code = item.getProduct().getCode() != null ? item.getProduct().getCode().trim().toUpperCase(java.util.Locale.ROOT) : "";
+                String name = item.getProduct().getName() != null ? item.getProduct().getName().toLowerCase(java.util.Locale.ROOT) : "";
+                if (code.equals(pat[0]) || name.contains(pat[1])) {
+                    result.add(item);
+                    seenIds.add(item.getProduct().getId());
+                    break;
+                }
+            }
+            if (result.size() >= 4) return result;
+        }
+
         candidates.sort((a, b) -> {
             java.math.BigDecimal pa = a.getSellPrice() != null ? a.getSellPrice() : java.math.BigDecimal.ZERO;
             java.math.BigDecimal pb = b.getSellPrice() != null ? b.getSellPrice() : java.math.BigDecimal.ZERO;
             return pb.compareTo(pa);
         });
 
-        java.util.Set<String> seenCategories = new java.util.HashSet<>();
-        java.util.Set<Integer> seenIds = new java.util.HashSet<>();
-        for (ShopProductView item : candidates) {
-            String cat = item.getCategoryName() != null ? item.getCategoryName().trim().toLowerCase() : "";
-            if (!seenCategories.contains(cat)) {
-                result.add(item);
-                seenCategories.add(cat);
-                seenIds.add(item.getProduct().getId());
-                if (result.size() >= 4) return result;
-            }
-        }
         for (ShopProductView item : candidates) {
             if (!seenIds.contains(item.getProduct().getId())) {
                 result.add(item);

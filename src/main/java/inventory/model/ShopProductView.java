@@ -581,6 +581,43 @@ public class ShopProductView {
         return m;
     }
 
+    public String getHeroCutoutImgUrl() {
+        String code = product != null && product.getCode() != null
+                ? product.getCode().trim().toUpperCase(Locale.ROOT)
+                : "";
+        String name = product != null && product.getName() != null
+                ? product.getName().toLowerCase(Locale.ROOT)
+                : "";
+        if (code.startsWith("MBP-M4") || name.contains("macbook pro m4")) {
+            return "/assets/img/hero/hero-mbp-m4.png";
+        }
+        if (code.startsWith("IP16PM") || name.contains("iphone 16 pro max")) {
+            return "/assets/img/hero/hero-ip16pm.png";
+        }
+        if (code.startsWith("IPAD-PRO-M4") || name.contains("ipad pro m4")) {
+            return "/assets/img/hero/hero-ipad-pro-m4-13.png";
+        }
+        if (code.startsWith("IP17PM") || name.contains("iphone 17 pro max")) {
+            return "/assets/img/hero/hero-ip17pm.png";
+        }
+        return product != null && product.getImgUrl() != null ? product.getImgUrl() : "";
+    }
+
+    public String getHeroDisplayLabel() {
+        String raw = product != null && product.getName() != null ? product.getName().trim() : "";
+        if (raw.isEmpty()) return "";
+        if (raw.contains("14 inch ")) {
+            return raw.replaceFirst("14 inch\\s+", "14 inch \u00B7 ");
+        }
+        if (raw.contains("13 inch ")) {
+            return raw.replaceFirst("13 inch\\s+", "13 inch \u00B7 ");
+        }
+        if (raw.contains("Pro Max ")) {
+            return raw.replaceFirst("Pro Max\\s+", "Pro Max \u00B7 ");
+        }
+        return raw;
+    }
+
     private Map<String, Object> buildColorOption(String name, String hex, String imgUrl, boolean isDefault) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", name);

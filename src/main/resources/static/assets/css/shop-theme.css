@@ -10441,3 +10441,703 @@ body.shop-scroll-locked {
     padding: 38px 14px 12px !important;
   }
 }
+
+/* ==========================================================================
+   V57 — Executive Dark Titanium Hero Banner
+         (Matte #111317 → #1F2229, Architectural Grid, Champagne #E5C158,
+          3D Brushed Titanium Plinth, Interactive Drag-Rotate & 4s Carousel)
+   ========================================================================== */
+
+.shop-hero-ti {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  background:
+    radial-gradient(680px 440px at 78% 10%, rgba(229, 193, 88, 0.17), transparent 64%),
+    radial-gradient(500px 360px at 90% 82%, rgba(212, 175, 55, 0.09), transparent 62%),
+    linear-gradient(128deg, #111317 0%, #15181f 48%, #1F2229 100%);
+  border: 1px solid rgba(229, 193, 88, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 34px 72px -30px rgba(7, 9, 13, 0.85);
+  color: #ffffff;
+  --ti-light-x: 50%;
+  --ti-light-y: 35%;
+}
+
+/* Architectural 1px Fine Gallery Grid */
+.shop-ti-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 210px 210px;
+  background-position: 48px 54px;
+}
+
+/* Overhead Warm Champagne Spotlight Cone */
+.shop-ti-spotlight-cone {
+  position: absolute;
+  top: -120px;
+  right: 4%;
+  width: 560px;
+  height: 520px;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 62% 58% at var(--ti-light-x, 50%) 24%,
+    rgba(229, 193, 88, 0.2) 0%,
+    rgba(212, 175, 55, 0.08) 42%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  transition: background 0.18s ease;
+}
+
+.shop-ti-layout {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 55%) minmax(0, 45%);
+  gap: 2.25rem;
+  align-items: center;
+  padding: 2.85rem 3.1rem 2.65rem;
+}
+
+/* LEFT COLUMN (55%) */
+.shop-ti-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.shop-ti-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.98rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(229, 193, 88, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #e5ddc8;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  margin-bottom: 1.4rem;
+}
+
+.shop-ti-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #E5C158;
+  box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.22), 0 0 10px rgba(229, 193, 88, 0.85);
+  flex-shrink: 0;
+}
+
+.shop-ti-title {
+  font-family: var(--shop-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif);
+  font-size: clamp(1.95rem, 3.15vw, 2.95rem);
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -0.032em;
+  color: #FFFFFF;
+  margin: 0 0 1.1rem;
+  max-width: 17.5ch;
+}
+
+.shop-ti-desc {
+  color: #A1A1AA;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  margin: 0 0 1.85rem;
+  max-width: 44ch;
+}
+
+.shop-ti-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 2.35rem;
+}
+
+.shop-ti-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.65rem;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #111317 !important;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow: 0 10px 26px -10px rgba(255, 255, 255, 0.45);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.2s ease;
+}
+
+.shop-ti-btn-primary:hover {
+  transform: translateY(-2px);
+  background: #f8fafc;
+  box-shadow: 0 16px 32px -10px rgba(255, 255, 255, 0.58);
+}
+
+.shop-ti-btn-primary svg {
+  transition: transform 0.22s ease;
+}
+
+.shop-ti-btn-primary:hover svg {
+  transform: translateX(3px);
+}
+
+.shop-ti-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.82rem 1.62rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(229, 193, 88, 0.42);
+  box-shadow: inset 0 1px 0 rgba(229, 193, 88, 0.32), 0 8px 22px -12px rgba(212, 175, 55, 0.35);
+  color: #FFFFFF !important;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  text-decoration: none;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.22s ease;
+}
+
+.shop-ti-btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: rgba(229, 193, 88, 0.78);
+  background: linear-gradient(180deg, rgba(229, 193, 88, 0.16) 0%, rgba(212, 175, 55, 0.05) 100%);
+  box-shadow: inset 0 1px 0 rgba(229, 193, 88, 0.55), 0 12px 28px -10px rgba(212, 175, 55, 0.45);
+}
+
+/* 3-Column Executive Trust Bar */
+.shop-ti-trustbar {
+  width: 100%;
+  max-width: 550px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.shop-ti-trust-col {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+  padding: 0.85rem 0.95rem;
+  position: relative;
+}
+
+.shop-ti-trust-col + .shop-ti-trust-col::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.shop-ti-trust-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #d4d4d8;
+}
+
+.shop-ti-trust-val {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.shop-ti-trust-lbl {
+  font-size: 0.72rem;
+  color: #A1A1AA;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* RIGHT COLUMN (45%) — 3D Brushed Titanium Plinth + Rotatable Showcase */
+.shop-ti-right {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.shop-ti-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.shop-ti-stage-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0 0.2rem;
+}
+
+.shop-ti-drag-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #a1a1aa;
+  font-size: 0.71rem;
+  font-weight: 500;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.shop-ti-drag-hint.is-active-drag {
+  color: #E5C158;
+  border-color: rgba(229, 193, 88, 0.48);
+  background: rgba(229, 193, 88, 0.1);
+}
+
+.shop-ti-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.shop-ti-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  margin-right: 0.3rem;
+}
+
+.shop-ti-dot {
+  position: relative;
+  width: 18px;
+  height: 4px;
+  border: none;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  cursor: pointer;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.shop-ti-dot:hover {
+  background: rgba(229, 193, 88, 0.45);
+}
+
+.shop-ti-dot.is-active {
+  width: 34px;
+  background: rgba(229, 193, 88, 0.26);
+}
+
+.shop-ti-dot-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #D4AF37 0%, #E5C158 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.shop-ti-dot.is-active .shop-ti-dot-fill {
+  animation: tiDotProgress 4s linear forwards;
+}
+
+.shop-hero-ti.is-paused .shop-ti-dot.is-active .shop-ti-dot-fill {
+  animation-play-state: paused;
+}
+
+@keyframes tiDotProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.shop-ti-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.045);
+  color: #e4e4e7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shop-ti-arrow:hover {
+  border-color: rgba(229, 193, 88, 0.62);
+  background: rgba(229, 193, 88, 0.14);
+  color: #E5C158;
+}
+
+/* Interactive 3D Stage */
+.shop-ti-stage {
+  position: relative;
+  height: 318px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1200px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.shop-ti-stage.is-dragging {
+  cursor: grabbing;
+}
+
+/* Brushed Dark Titanium Plinth (Pedestal) */
+.shop-ti-plinth {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: 88%;
+  max-width: 410px;
+  height: 112px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.shop-ti-plinth-shadow {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -14px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.42) 52%, transparent 76%);
+  filter: blur(12px);
+}
+
+.shop-ti-plinth-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.shop-ti-plinth-top {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  border-radius: 22px 22px 18px 18px;
+  transform: perspective(680px) rotateX(48deg);
+  transform-origin: center bottom;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(150deg, #32353f 0%, #23262e 45%, #171920 100%);
+  border: 1px solid rgba(229, 193, 88, 0.42);
+  box-shadow:
+    inset 0 2px 0 rgba(229, 193, 88, 0.78),
+    inset 0 14px 28px -10px rgba(229, 193, 88, 0.22),
+    inset 0 -8px 20px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.shop-ti-plinth-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 62% 72% at var(--ti-light-x, 50%) 35%,
+    rgba(229, 193, 88, 0.28) 0%,
+    rgba(255, 255, 255, 0.06) 44%,
+    transparent 74%
+  );
+  transition: background 0.12s linear;
+}
+
+.shop-ti-plinth-front {
+  position: relative;
+  margin: -11px auto 0;
+  width: 97.5%;
+  height: 38px;
+  border-radius: 0 0 18px 18px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(
+      90deg,
+      #14161b 0%,
+      #2a2d36 18%,
+      #1b1e25 46%,
+      #343740 76%,
+      #191b22 92%,
+      #111317 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 1.5px solid rgba(229, 193, 88, 0.68);
+  box-shadow:
+    0 18px 34px -10px rgba(0, 0, 0, 0.85),
+    inset 0 2px 6px rgba(229, 193, 88, 0.16),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.6);
+}
+
+/* 3D Rotatable Product Container */
+.shop-ti-rotator {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 266px;
+  margin-bottom: 34px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--ti-rx, 0deg)) rotateY(var(--ti-ry, 0deg)) translateZ(16px);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.shop-ti-stage.is-dragging .shop-ti-rotator {
+  transition: none;
+}
+
+.shop-ti-contact-shadow {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 66%;
+  max-width: 280px;
+  height: 26px;
+  transform: translateX(calc(-50% + var(--ti-shadow-x, 0px))) translateZ(-8px);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 78%);
+  filter: blur(8px);
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-ti-stage.is-dragging .shop-ti-contact-shadow {
+  transition: none;
+}
+
+/* Dynamic Specular Glare Overlay Reacting to 3D Angle */
+.shop-ti-spec-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 20px;
+  background: radial-gradient(
+    240px circle at var(--ti-light-x, 50%) var(--ti-light-y, 30%),
+    rgba(229, 193, 88, 0.18),
+    rgba(255, 255, 255, 0.06) 38%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.72;
+}
+
+.shop-ti-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.92) translateY(14px);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.54s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.48s;
+  pointer-events: none;
+}
+
+.shop-ti-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+
+.shop-ti-product-img {
+  max-height: 244px;
+  max-width: 86%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 18px rgba(229, 193, 88, 0.08));
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Floating Glass Spec Bar (Anchored Below Plinth) */
+.shop-ti-specbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 16px;
+  background: rgba(20, 22, 28, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(229, 193, 88, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(229, 193, 88, 0.24),
+    0 18px 38px -16px rgba(0, 0, 0, 0.76);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.shop-ti-specbar.is-swapping .shop-ti-spec-meta {
+  opacity: 0.35;
+  transform: translateY(4px);
+}
+
+.shop-ti-spec-meta {
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+.shop-ti-spec-name {
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #E5C158;
+  line-height: 1.35;
+  margin-bottom: 0.18rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-ti-spec-price {
+  font-size: 1.42rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.shop-ti-spec-inst {
+  font-size: 0.75rem;
+  color: #A1A1AA;
+  margin-top: 0.18rem;
+}
+
+.shop-ti-spec-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.56rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF !important;
+  font-size: 0.81rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.shop-ti-spec-cta:hover {
+  border-color: rgba(229, 193, 88, 0.72);
+  background: rgba(229, 193, 88, 0.16);
+  color: #E5C158 !important;
+  transform: translateX(2px);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1199.98px) {
+  .shop-ti-layout {
+    padding: 2.3rem 2.2rem 2.2rem;
+    gap: 1.75rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .shop-ti-layout {
+    grid-template-columns: 1fr;
+    padding: 2rem 1.5rem 1.85rem;
+    gap: 2rem;
+  }
+  .shop-ti-title {
+    max-width: none;
+  }
+  .shop-ti-trustbar {
+    max-width: 100%;
+  }
+  .shop-ti-stage {
+    height: 290px;
+  }
+  .shop-ti-product-img {
+    max-height: 215px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .shop-hero-ti {
+    border-radius: 20px;
+  }
+  .shop-ti-layout {
+    padding: 1.5rem 1.15rem 1.4rem;
+  }
+  .shop-ti-trustbar {
+    grid-template-columns: 1fr;
+  }
+  .shop-ti-trust-col + .shop-ti-trust-col::before {
+    left: 1rem;
+    right: 1rem;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+  .shop-ti-specbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .shop-ti-spec-name {
+    white-space: normal;
+  }
+  .shop-ti-spec-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
