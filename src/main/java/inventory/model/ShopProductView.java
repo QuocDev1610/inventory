@@ -668,19 +668,19 @@ public class ShopProductView {
                 ? product.getName().toLowerCase(Locale.ROOT)
                 : "";
         if (code.startsWith("MBP-M4") || name.contains("macbook pro m4")) {
-            return "/assets/img/hero/hero-3d-mbp-m4.jpg";
+            return "/assets/img/hero/hero-3d-mbp-m4.jpg?v=69";
         }
         if (code.startsWith("IPDUO") || name.contains("duo") || name.contains("fold")) {
-            return "/assets/img/hero/hero-3d-iphone-duo.jpg";
+            return "/assets/img/hero/hero-3d-iphone-duo.jpg?v=69";
         }
         if (code.startsWith("IP16PM") || name.contains("iphone 16 pro max")) {
             return "/assets/img/hero/hero-3d-ip16pm.jpg";
         }
         if (code.startsWith("IPAD-PRO-M4") || name.contains("ipad pro m4")) {
-            return "/assets/img/hero/hero-3d-ipad-pro-m4.jpg";
+            return "/assets/img/hero/hero-3d-ipad-pro-m4.jpg?v=69";
         }
         if (code.startsWith("IP17PM") || name.contains("iphone 17 pro max")) {
-            return "/assets/img/hero/hero-3d-ip17pm.jpg";
+            return "/assets/img/hero/hero-3d-ip17pm.jpg?v=69";
         }
         return product != null && product.getImgUrl() != null ? product.getImgUrl() : "";
     }
