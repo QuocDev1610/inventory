@@ -170,6 +170,10 @@ public class ShopProductView {
             chips.add("6.9\" 120Hz");
             chips.add("A19 Pro");
             chips.add("3 Cam 48MP");
+        } else if (lower.contains("duo") || lower.contains("fold")) {
+            chips.add("7.8\" Gập OLED");
+            chips.add("Chip A19 Pro");
+            chips.add("Bản lề Titan");
         } else if (lower.contains("17 pro")) {
             chips.add("6.3\" 120Hz");
             chips.add("A19 Pro");
@@ -611,19 +615,18 @@ public class ShopProductView {
                 : "";
         String cat = categoryName != null ? categoryName.toLowerCase(Locale.ROOT) : "";
         if (code.startsWith("MB") || name.contains("macbook") || cat.contains("macbook")) {
-            return "/assets/models/macbook-pro.glb";
+            return "/assets/models/macbook-pro.glb?v=2";
         }
         if (code.startsWith("IPAD") || name.contains("ipad") || cat.contains("ipad")) {
             return "/assets/models/ipad-pro.glb";
         }
-        if (code.startsWith("IP18") || code.startsWith("IP17P")
-                || name.contains("iphone 18") || name.contains("iphone 17 pro")) {
-            return "/assets/models/iphone-18-pro-max.glb";
+        if (code.startsWith("IPDUO") || name.contains("duo") || name.contains("fold")) {
+            return "/assets/models/iphone-3d.glb";
         }
         if ((code.startsWith("IP") && !code.startsWith("IPAD"))
                 || (name.contains("iphone") && !cat.contains("phụ kiện"))
                 || cat.contains("iphone")) {
-            return "/assets/models/iphone-3d.glb";
+            return "/assets/models/iphone-18-pro-max.glb";
         }
         return "";
     }
@@ -637,6 +640,9 @@ public class ShopProductView {
                 : "";
         if (code.startsWith("MBP-M4") || name.contains("macbook pro m4")) {
             return "/assets/img/hero/hero-3d-mbp-m4.jpg";
+        }
+        if (code.startsWith("IPDUO") || name.contains("duo") || name.contains("fold")) {
+            return "/assets/img/hero/hero-3d-iphone-duo.jpg";
         }
         if (code.startsWith("IP16PM") || name.contains("iphone 16 pro max")) {
             return "/assets/img/hero/hero-3d-ip16pm.jpg";
@@ -653,6 +659,9 @@ public class ShopProductView {
     public String getHeroDisplayLabel() {
         String raw = product != null && product.getName() != null ? product.getName().trim() : "";
         if (raw.isEmpty()) return "";
+        if (raw.contains("Duo Fold ")) {
+            return raw.replaceFirst("Duo Fold\\s+", "Duo Fold \u00B7 ");
+        }
         if (raw.contains("14 inch ")) {
             return raw.replaceFirst("14 inch\\s+", "14 inch \u00B7 ");
         }

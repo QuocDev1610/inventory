@@ -432,10 +432,10 @@ public class ShopController {
 
         java.util.Set<Integer> seenIds = new java.util.HashSet<>();
         // Executive Dark Titanium Hero priority lineup:
-        // 1. MacBook Pro M4 14 inch, 2. iPhone 16 Pro Max, 3. iPad Pro M4 13 inch, 4. iPhone 17 Pro Max
+        // 1. MacBook Pro M4 14 inch, 2. iPhone Duo Fold Star White, 3. iPad Pro M4 13 inch, 4. iPhone 17 Pro Max
         String[][] priorityPatterns = {
                 {"MBP-M4-14", "macbook pro m4"},
-                {"IP16PM-256-DT", "iphone 16 pro max"},
+                {"IPDUO-512-SW", "iphone duo"},
                 {"IPAD-PRO-M4-13", "ipad pro m4 13"},
                 {"IP17PM-256-TS", "iphone 17 pro max"}
         };
