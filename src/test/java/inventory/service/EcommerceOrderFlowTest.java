@@ -1273,33 +1273,42 @@ class EcommerceOrderFlowTest {
         assertFalse(smallPg.isHasPrevJump());
         assertFalse(smallPg.isHasNextJump());
 
-        // 2. Like New 99% rule: iPhone <= 16 = Like New 99%; iPhone 17/18, accessories, iPad, MacBook = Brand New
+        // 2. Like New 99% rule: iPhone <= 15 = Like New 99%; iPhone 16/17/18, accessories, iPad, MacBook = Brand New 100%
+        ProductInfo ip15pm = new ProductInfo();
+        ip15pm.setId(1);
+        ip15pm.setCode("IP15PM-256-TT");
+        ip15pm.setName("iPhone 15 Pro Max 256GB Titan Tự Nhiên");
+        ip15pm.setDescription("Máy chính hãng VN/A nguyên seal mới 100%. Thông số: Chip: A17 Pro | Tình trạng: Mới 100% nguyên seal");
+        inventory.model.ShopProductView v15 = new inventory.model.ShopProductView(
+                ip15pm, "iPhone", 1, new BigDecimal("26990000"), 5, 12, 5.0, 2);
+        assertTrue(v15.isLikeNewProduct(), "iPhone 15 Pro Max must be Like New 99%");
+        assertFalse(v15.getShortSummary().toLowerCase().contains("nguyên seal"), "Like New summary must strip nguyên seal");
+        assertTrue(v15.getShortSummary().contains("Like New 99%"));
+        assertTrue(v15.getSpecEntries().stream().anyMatch(e -> e[1].contains("kiểm định 32 bước")));
+
         ProductInfo ip16pm = new ProductInfo();
-        ip16pm.setId(1);
+        ip16pm.setId(2);
         ip16pm.setCode("IP16PM-256-DT");
         ip16pm.setName("iPhone 16 Pro Max 256GB Titan Sa Mạc");
-        ip16pm.setDescription("Máy chính hãng VN/A nguyên seal mới 100%. Thông số: Chip: A18 Pro | Tình trạng: Mới 100% nguyên seal");
+        ip16pm.setDescription("Máy chính hãng VN/A nguyên seal mới 100%.");
         inventory.model.ShopProductView v16 = new inventory.model.ShopProductView(
                 ip16pm, "iPhone", 1, new BigDecimal("32990000"), 5, 12, 5.0, 2);
-        assertTrue(v16.isLikeNewProduct(), "iPhone 16 Pro Max must be Like New 99%");
-        assertFalse(v16.getShortSummary().toLowerCase().contains("nguyên seal"), "Like New summary must strip nguyên seal");
-        assertTrue(v16.getShortSummary().contains("Like New 99%"));
-        assertTrue(v16.getSpecEntries().stream().anyMatch(e -> e[1].contains("kiểm định 32 bước")));
+        assertFalse(v16.isLikeNewProduct(), "iPhone 16 Pro Max must be Brand New 100%");
 
         ProductInfo ip17pm = new ProductInfo();
-        ip17pm.setId(2);
+        ip17pm.setId(3);
         ip17pm.setCode("IP17PM-256-TS");
         ip17pm.setName("iPhone 17 Pro Max 256GB Titan Bạc");
         inventory.model.ShopProductView v17 = new inventory.model.ShopProductView(
                 ip17pm, "iPhone", 1, new BigDecimal("35990000"), 8, 12, 5.0, 1);
         assertFalse(v17.isLikeNewProduct(), "iPhone 17 Pro Max must stay Brand New 100%");
 
-        ProductInfo case16 = new ProductInfo();
-        case16.setId(3);
-        case16.setCode("ACC-CASE-16PM");
-        case16.setName("Ốp lưng Silicone MagSafe cho iPhone 16 Pro Max");
+        ProductInfo case15 = new ProductInfo();
+        case15.setId(4);
+        case15.setCode("ACC-CASE-15PM");
+        case15.setName("Ốp lưng Silicone MagSafe cho iPhone 15 Pro Max");
         inventory.model.ShopProductView vCase = new inventory.model.ShopProductView(
-                case16, "Phụ kiện Apple", 4, new BigDecimal("1290000"), 20, 6, 5.0, 1);
-        assertFalse(vCase.isLikeNewProduct(), "Accessories for iPhone 16 must NOT be marked Like New");
+                case15, "Phụ kiện Apple", 4, new BigDecimal("1290000"), 20, 6, 5.0, 1);
+        assertFalse(vCase.isLikeNewProduct(), "Accessories for iPhone 15 must NOT be marked Like New");
     }
 }

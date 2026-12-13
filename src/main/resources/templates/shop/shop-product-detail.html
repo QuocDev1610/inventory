@@ -148,7 +148,7 @@
           <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="shop-badge shop-badge-info" th:text="${item.categoryName}">Danh mục</span>
             <span class="shop-badge shop-badge-likenew" th:if="${item.likeNewProduct}">&#9851; Like New 99% &middot; Pin &gt; 90%</span>
-            <span class="shop-badge shop-badge-success" th:if="${!item.likeNewProduct}">Mới 100% VN/A</span>
+            <span class="shop-badge shop-badge-new" th:if="${!item.likeNewProduct}">&#10003; Mới 100% &middot; VN/A</span>
             <button type="button" class="shop-badge shop-badge-neutral shop-mono border-0 js-copy-text"
                     style="cursor:pointer;"
                     th:attr="data-copy-value=${item.product.code}, data-copy-label='mã SKU'"

@@ -10099,3 +10099,345 @@ body.shop-scroll-locked {
   border-color: #0071e3;
   color: #0071e3;
 }
+
+/* ==========================================================================
+   V56 — Vivid Gold Like New 99% (iP15 ↓) & Emerald Mới 100% (iP16 ↑) Badges
+         + Storefront Product Card Studio Alignment & Zero-Overlap Polish
+   ========================================================================== */
+
+/* 1. Vivid Gold / Yellow — Like New 99% (iPhone 15 & below) */
+.shop-card-likenew-chip,
+.shop-badge-likenew,
+.shop-wish-badge.is-likenew,
+.shop-flash-v55 .shop-flash-vna-chip.is-likenew {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
+  color: #854d0e !important;
+  border: 1px solid #eab308 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px -2px rgba(234, 179, 8, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+.shop-card-likenew-chip {
+  padding: 0.16rem 0.52rem !important;
+  font-size: 0.67rem !important;
+  line-height: 1.25;
+}
+
+/* 2. Vivid Emerald Green — Mới 100% (iPhone 16+, iPad, MacBook, Accessories) */
+.shop-card-new-chip,
+.shop-badge-new,
+.shop-wish-badge.is-new,
+.shop-flash-v55 .shop-flash-vna-chip.is-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+  color: #065f46 !important;
+  border: 1px solid #10b981 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+.shop-card-new-chip {
+  padding: 0.16rem 0.52rem !important;
+  font-size: 0.67rem !important;
+  line-height: 1.25;
+}
+
+.shop-badge-likenew,
+.shop-badge-new {
+  padding: 0.28rem 0.68rem !important;
+  font-size: 0.75rem !important;
+}
+
+.shop-wish-badge.is-likenew,
+.shop-wish-badge.is-new {
+  padding: 0.12rem 0.46rem !important;
+  font-size: 0.65rem !important;
+}
+
+/* 3. Quick Filter Pills in Catalog Toolbar (Mới 100% Green & Like New 99% Gold) */
+.shop-new-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid #6ee7b7;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  color: #065f46;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 2px 8px -4px rgba(16, 185, 129, 0.28);
+}
+
+.shop-new-filter-pill:hover {
+  border-color: #10b981;
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  transform: translateY(-1px);
+}
+
+.shop-new-filter-pill.is-active {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  border-color: #047857;
+  color: #ffffff;
+  box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.55);
+}
+
+.shop-likenew-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid #eab308 !important;
+  background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%) !important;
+  color: #854d0e !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 2px 8px -4px rgba(234, 179, 8, 0.32);
+}
+
+.shop-likenew-filter-pill:hover {
+  border-color: #ca8a04 !important;
+  background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
+  transform: translateY(-1px);
+}
+
+.shop-likenew-filter-pill.is-active {
+  background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%) !important;
+  border-color: #a16207 !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -6px rgba(202, 138, 4, 0.55) !important;
+}
+
+/* 4. Product Card Studio Alignment & Zero-Overlap Upgrade */
+#shopProductGrid .shop-card {
+  border-radius: 22px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: #ffffff;
+  box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.22s ease;
+}
+
+#shopProductGrid .shop-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(0, 113, 227, 0.26) !important;
+  box-shadow: 0 22px 42px -20px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(0, 113, 227, 0.12);
+}
+
+#shopProductGrid .shop-card-media {
+  height: 232px !important;
+  padding: 42px 18px 16px !important;
+  background: radial-gradient(circle at 50% 58%, #ffffff 0%, #f8fafc 100%) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+}
+
+#shopProductGrid .shop-card-media .shop-stock-pill {
+  top: 10px !important;
+  left: 10px !important;
+  padding: 0.2rem 0.56rem !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  z-index: 4;
+}
+
+#shopProductGrid .shop-card-img-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+#shopProductGrid .shop-card-img-primary,
+#shopProductGrid .shop-card-img-secondary {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Eliminate hover secondary-image ghosting on white studio backdrop */
+#shopProductGrid .shop-card-img-secondary {
+  background: #ffffff !important;
+  mix-blend-mode: normal !important;
+}
+
+/* Prevent "4 ảnh" pill from colliding with "Xem nhanh & Trả góp 0%" on hover */
+#shopProductGrid .shop-card-photo-count {
+  left: 10px !important;
+  bottom: 10px !important;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#shopProductGrid .shop-card:hover .shop-card-photo-count,
+#shopProductGrid .shop-card:focus-within .shop-card-photo-count {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+}
+
+#shopProductGrid .shop-quickview-pill {
+  bottom: 10px !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  font-size: 0.73rem !important;
+  font-weight: 700 !important;
+  padding: 0.34rem 0.88rem !important;
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.65);
+}
+
+#shopProductGrid .shop-card-body {
+  padding: 0.9rem 1rem 1rem !important;
+}
+
+/* Category + Vivid Condition Badge Row */
+.shop-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-height: 24px;
+}
+
+.shop-card-cat-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.01em;
+}
+
+/* Consistent 2-line title & 1-line non-wrapping specs across all 4 columns */
+#shopProductGrid .shop-card-title {
+  font-size: 0.94rem !important;
+  font-weight: 700 !important;
+  line-height: 1.36 !important;
+  min-height: 2.58rem !important;
+  color: #0f172a;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.45rem !important;
+}
+
+#shopProductGrid .shop-card-specs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 0.26rem !important;
+  overflow: hidden;
+  min-height: 23px;
+  margin-bottom: 0.45rem !important;
+}
+
+#shopProductGrid .shop-card-spec-chip {
+  flex: 0 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.14rem 0.44rem !important;
+  font-size: 0.66rem !important;
+  font-weight: 600 !important;
+  border-radius: 7px !important;
+  background: #f1f5f9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  color: #334155 !important;
+}
+
+#shopProductGrid .shop-card-spec-line {
+  display: block !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.77rem !important;
+  color: #64748b !important;
+  margin-bottom: 0.6rem !important;
+}
+
+/* Rating + Warranty Trust Row */
+.shop-card-trust-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed rgba(15, 23, 42, 0.08);
+}
+
+.shop-card-trust-note {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.shop-card-bh-pill {
+  flex-shrink: 0;
+  padding: 0.12rem 0.46rem;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* Equal-height Price Slot so Flash Sale & Normal cards align CTA buttons identically */
+.shop-card-price-slot {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#shopProductGrid .shop-price {
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.024em;
+  line-height: 1.25;
+}
+
+#shopProductGrid .shop-card-installment {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  padding: 0.28rem 0.6rem !important;
+  border-radius: 10px !important;
+  text-align: center;
+}
+
+#shopProductGrid .btn-shop-ghost {
+  border-radius: 11px !important;
+  padding: 0.48rem 0.78rem !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+}
+
+#shopProductGrid .js-add-cart {
+  border-radius: 11px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  background: linear-gradient(135deg, #0071e3 0%, #2563eb 100%) !important;
+  border: none !important;
+  box-shadow: 0 6px 14px -6px rgba(0, 113, 227, 0.55);
+}
+
+#shopProductGrid .js-add-cart:hover {
+  background: linear-gradient(135deg, #0066cc 0%, #1d4ed8 100%) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -6px rgba(0, 113, 227, 0.68);
+}
+
+@media (max-width: 575.98px) {
+  #shopProductGrid .shop-card-media {
+    height: 208px !important;
+    padding: 38px 14px 12px !important;
+  }
+}

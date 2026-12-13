@@ -822,8 +822,8 @@
             ' <span class="shop-card-flash-tag shop-num" style="font-size:0.62rem;padding:0.05rem 0.34rem;">⚡ -' + Number(p.flashDiscountPercent || 0) + '%</span>'
           : '<span class="fw-bold text-primary small shop-num">' + formatVnd(p.sellPrice) + '</span>';
         var likeNewPill = p.likeNew
-          ? ' <span class="shop-card-likenew-chip ms-1" style="font-size:0.62rem;padding:0.04rem 0.34rem;">&#9851; Like New 99%</span>'
-          : '';
+          ? ' <span class="shop-card-likenew-chip ms-1" style="font-size:0.62rem;padding:0.06rem 0.36rem;">&#9851; Like New 99%</span>'
+          : ' <span class="shop-card-new-chip ms-1" style="font-size:0.62rem;padding:0.06rem 0.36rem;">&#10003; Mới 100%</span>';
         return (
           '<a href="/shop/product/' + Number(p.id) + '" class="shop-search-item">' +
             imgTag +
@@ -982,7 +982,7 @@
       ? '<span class="shop-stars">&#9733;</span> <strong class="shop-num">' + Number(p.avgRating).toFixed(1) + '</strong> <span class="text-muted">(' + Number(p.reviewCount) + ' đánh giá)</span>'
       : (p.likeNew
         ? '<span class="shop-card-likenew-chip">&#9851; Like New 99% · Pin &gt; 90%</span>'
-        : '<span class="text-muted">Sản phẩm mới lên kệ</span>');
+        : '<span class="shop-card-new-chip">&#10003; Mới 100% · Chính hãng VN/A</span>');
 
     var imgHtml = firstImg
       ? '<img id="qvMainImg" src="' + escapeHtml(firstImg) + '" alt="' + escapeHtml(p.name) + '" />'
@@ -1080,7 +1080,7 @@
             '<span class="shop-badge shop-badge-info">' + escapeHtml(p.categoryName || 'Apple') + '</span>' +
             (p.likeNew
               ? '<span class="shop-badge shop-badge-likenew">&#9851; Like New 99% · Kiểm định 32 bước</span>'
-              : '<span class="shop-badge shop-badge-success">Mới 100% VN/A</span>') +
+              : '<span class="shop-badge shop-badge-new">&#10003; Mới 100% · VN/A</span>') +
             '<span class="small text-muted shop-mono">SKU: ' + escapeHtml(p.code) + '</span>' +
           '</div>' +
           '<h2 class="h4 fw-bold mb-2">' + escapeHtml(p.name) + '</h2>' +
@@ -1562,6 +1562,8 @@
       var badgesHtml = '<div class="d-flex flex-wrap align-items-center gap-1 mb-2">';
       if (p.likeNew) {
         badgesHtml += '<span class="shop-wish-badge is-likenew">&#9851; Like New 99%</span>';
+      } else {
+        badgesHtml += '<span class="shop-wish-badge is-new">&#10003; Mới 100%</span>';
       }
       if (isFlash) {
         badgesHtml += '<span class="shop-wish-badge is-flash shop-num">&#9889; Flash Sale -' + flashPct + '%</span>';
@@ -3996,12 +3998,14 @@
 
   function initFlashOnlyGridFilter() {
     var flashBtn = document.getElementById('btnFilterFlashOnly');
+    var newBtn = document.getElementById('btnFilterNewOnly');
     var likeNewBtn = document.getElementById('btnFilterLikeNewOnly');
     var grid = document.getElementById('shopProductGrid');
     var countEl = document.getElementById('shopVisibleCount');
-    if ((!flashBtn && !likeNewBtn) || !grid) return;
+    if ((!flashBtn && !newBtn && !likeNewBtn) || !grid) return;
 
     var onlyFlash = false;
+    var onlyNew = false;
     var onlyLikeNew = false;
     var emptyEl = null;
 
@@ -4024,8 +4028,10 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
           onlyFlash = false;
+          onlyNew = false;
           onlyLikeNew = false;
           if (flashBtn) flashBtn.classList.remove('is-active');
+          if (newBtn) newBtn.classList.remove('is-active');
           if (likeNewBtn) likeNewBtn.classList.remove('is-active');
           applyGridQuickFilters(false);
         });
@@ -4040,7 +4046,7 @@
         var card = col.querySelector('[data-product-json-id]');
         var fp = card ? Number(card.getAttribute('data-product-flash-price') || 0) : 0;
         var ln = card ? (card.getAttribute('data-product-likenew') === 'true') : false;
-        var show = (!onlyFlash || fp > 0) && (!onlyLikeNew || ln);
+        var show = (!onlyFlash || fp > 0) && (!onlyLikeNew || ln) && (!onlyNew || !ln);
         col.classList.toggle('d-none', !show);
         if (show) visible++;
       });
@@ -4051,7 +4057,11 @@
         if (visible > 0) {
           var label = onlyFlash && onlyLikeNew
             ? 'Flash Sale Like New 99%'
-            : (onlyFlash ? 'Flash Sale Giờ Vàng' : 'iPhone Like New 99% (iP16 ↓)');
+            : (onlyFlash && onlyNew
+              ? 'Flash Sale Mới 100%'
+              : (onlyFlash
+                ? 'Flash Sale Giờ Vàng'
+                : (onlyNew ? 'Mới 100% (iP16 ↑)' : 'Like New 99% (iP15 ↓)')));
           showShopToast('success', 'Đang lọc ' + visible + ' thiết bị ' + label + '!');
         } else {
           showShopToast('info', 'Không có thiết bị nào khớp bộ lọc nhanh hiện tại.');
@@ -4066,9 +4076,24 @@
         applyGridQuickFilters(onlyFlash);
       });
     }
+    if (newBtn) {
+      newBtn.addEventListener('click', function () {
+        onlyNew = !onlyNew;
+        if (onlyNew && onlyLikeNew) {
+          onlyLikeNew = false;
+          if (likeNewBtn) likeNewBtn.classList.remove('is-active');
+        }
+        newBtn.classList.toggle('is-active', onlyNew);
+        applyGridQuickFilters(onlyNew);
+      });
+    }
     if (likeNewBtn) {
       likeNewBtn.addEventListener('click', function () {
         onlyLikeNew = !onlyLikeNew;
+        if (onlyLikeNew && onlyNew) {
+          onlyNew = false;
+          if (newBtn) newBtn.classList.remove('is-active');
+        }
         likeNewBtn.classList.toggle('is-active', onlyLikeNew);
         applyGridQuickFilters(onlyLikeNew);
       });

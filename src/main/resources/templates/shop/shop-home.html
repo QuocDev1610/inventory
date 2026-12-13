@@ -702,7 +702,7 @@
             <span class="shop-flash-discount shop-num" th:if="${fd.flashDiscountPercent > 0}"
                   th:text="'⚡ -' + ${fd.flashDiscountPercent} + '%'">⚡ -6%</span>
             <span class="shop-flash-vna-chip is-likenew ms-auto" th:if="${fd.likeNewProduct}">&#9851; Like New 99%</span>
-            <span class="shop-flash-vna-chip ms-auto" th:if="${!fd.likeNewProduct}">Mới 100% &middot; VN/A</span>
+            <span class="shop-flash-vna-chip is-new ms-auto" th:if="${!fd.likeNewProduct}">&#10003; Mới 100%</span>
           </div>
 
           <div class="shop-flash-img-frame">
@@ -864,8 +864,11 @@
                 th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}">
           <span>&#9889; Chỉ xem Flash Sale</span>
         </button>
+        <button type="button" id="btnFilterNewOnly" class="shop-new-filter-pill">
+          <span>&#10003; Mới 100% (iP16 &uarr;)</span>
+        </button>
         <button type="button" id="btnFilterLikeNewOnly" class="shop-likenew-filter-pill">
-          <span>&#9851; Like New 99% (iP16 &darr;)</span>
+          <span>&#9851; Like New 99% (iP15 &darr;)</span>
         </button>
         <button type="button" id="shopFinderOpenBtn" class="shop-finder-trigger">
           <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -989,9 +992,10 @@
                     th:text="${#lists.size(item.storageOptions)} + ' bản bộ nhớ'">3 bản bộ nhớ</span>
             </div>
 
-            <div class="d-flex align-items-center justify-content-between small text-muted mb-1">
-              <span th:text="${item.categoryName}">iPhone</span>
-              <span class="shop-mono" th:text="${item.product.code}">SKU</span>
+            <div class="shop-card-meta-row mb-1">
+              <span class="shop-card-cat-label" th:text="${item.categoryName}">iPhone</span>
+              <span class="shop-card-likenew-chip" th:if="${item.likeNewProduct}">&#9851; Like New 99%</span>
+              <span class="shop-card-new-chip" th:if="${!item.likeNewProduct}">&#10003; Mới 100%</span>
             </div>
 
             <a th:href="@{/shop/product/{id}(id=${item.product.id})}"
@@ -1008,34 +1012,36 @@
               Chính hãng VN/A nguyên seal, bảo hành điện tử.
             </p>
 
-            <!-- Bottom-anchored rating + condition + price + installment + action buttons -->
+            <!-- Bottom-anchored rating + price + installment + action buttons -->
             <div class="shop-card-footer-stack">
-              <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 small mb-2">
-                <div class="d-inline-flex flex-wrap align-items-center gap-1">
+              <div class="shop-card-trust-row small mb-2">
+                <div class="d-inline-flex align-items-center gap-1 min-w-0">
                   <span class="shop-stars" th:if="${item.reviewCount > 0}">
                     &#9733; <strong class="text-body shop-num" th:text="${item.avgRating}">5.0</strong>
                     <span class="text-muted shop-num" th:text="'(' + ${item.reviewCount} + ')'">(1)</span>
                   </span>
-                  <span class="shop-card-likenew-chip" th:if="${item.likeNewProduct}">&#9851; Like New 99%</span>
-                  <span class="text-muted" th:if="${item.reviewCount == 0 and !item.likeNewProduct}">Mới lên kệ</span>
+                  <span class="shop-card-trust-note text-truncate" th:if="${item.reviewCount == 0 and item.likeNewProduct}">Pin &gt; 90% &middot; Zin 100%</span>
+                  <span class="shop-card-trust-note text-truncate" th:if="${item.reviewCount == 0 and !item.likeNewProduct}">Chính hãng VN/A</span>
                 </div>
-                <span class="text-muted shop-num" th:text="'BH ' + ${item.warrantyMonths} + 'T'">BH 12T</span>
+                <span class="shop-card-bh-pill shop-num" th:text="'BH ' + ${item.warrantyMonths} + 'T'">BH 12T</span>
               </div>
 
-              <div class="shop-card-flash-price-box mb-1" th:if="${item.hasFlashDiscount}">
-                <div class="d-flex align-items-center justify-content-between gap-2">
-                  <span class="shop-price text-danger mb-0"
-                        th:text="${#numbers.formatDecimal(item.flashSaleDisplayPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
-                  <span class="shop-card-flash-tag shop-num" th:text="'⚡ -' + ${item.flashDiscountPercent} + '%'">⚡ -6%</span>
+              <div class="shop-card-price-slot mb-2">
+                <div class="shop-card-flash-price-box" th:if="${item.hasFlashDiscount}">
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <span class="shop-price text-danger mb-0"
+                          th:text="${#numbers.formatDecimal(item.flashSaleDisplayPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
+                    <span class="shop-card-flash-tag shop-num" th:text="'⚡ -' + ${item.flashDiscountPercent} + '%'">⚡ -6%</span>
+                  </div>
+                  <div class="small text-muted text-decoration-line-through shop-num"
+                       style="font-size: 0.74rem; line-height: 1.25;"
+                       th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
                 </div>
-                <div class="small text-muted text-decoration-line-through shop-num"
-                     style="font-size: 0.74rem; line-height: 1.25;"
-                     th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
-              </div>
-              <div class="shop-price mb-1"
-                   th:if="${!item.hasFlashDiscount}"
-                   th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">
-                0 ₫
+                <div class="shop-price mb-0"
+                     th:if="${!item.hasFlashDiscount}"
+                     th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">
+                  0 ₫
+                </div>
               </div>
               <div class="shop-card-installment shop-num mb-3"
                    th:if="${item.installmentEligible}"

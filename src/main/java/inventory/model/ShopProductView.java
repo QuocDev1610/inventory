@@ -216,8 +216,8 @@ public class ShopProductView {
             chips.add("Cam kép 12MP");
         } else if (lower.contains("iphone 8")) {
             chips.add("4.7\" Retina");
+            chips.add("Chip A11");
             chips.add("Touch ID");
-            chips.add("Like New 99%");
         } else {
             chips.add("Chính hãng VN/A");
             chips.add("Nguyên seal");
@@ -263,7 +263,7 @@ public class ShopProductView {
             return true;
         }
 
-        // Business rule: iPhone 16 and earlier generations are Like New 99% only
+        // Business rule: iPhone 15 and earlier generations are Like New 99%; iPhone 16+ are Brand New 100%
         Matcher nameMatcher = IPHONE_NAME_GEN_PATTERN.matcher(lowerName);
         if (nameMatcher.find()) {
             String genGroup = nameMatcher.group(1);
@@ -272,7 +272,7 @@ public class ShopProductView {
             }
             try {
                 int gen = Integer.parseInt(genGroup);
-                return gen <= 16;
+                return gen <= 15;
             } catch (NumberFormatException ignored) {
             }
         }
@@ -284,7 +284,7 @@ public class ShopProductView {
         if (skuMatcher.find()) {
             try {
                 int gen = Integer.parseInt(skuMatcher.group(1));
-                return gen <= 16;
+                return gen <= 15;
             } catch (NumberFormatException ignored) {
             }
         }

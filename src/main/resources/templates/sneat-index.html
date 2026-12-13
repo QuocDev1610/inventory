@@ -266,24 +266,36 @@
         <!-- 4 Bento KPI Strip -->
         <div class="fs-kpi-grid mb-3">
           <div class="fs-kpi-tile is-open">
-            <div class="fs-kpi-label">Đang mở bán</div>
-            <div class="fs-kpi-val app-num" th:text="${flashOpenCount != null ? flashOpenCount : 0}">0</div>
-            <div class="small text-muted">Thiết bị đang chạy live</div>
+            <div>
+              <div class="fs-kpi-label">Đang mở bán</div>
+              <div class="fs-kpi-val app-num" th:text="${flashOpenCount != null ? flashOpenCount : 0}">0</div>
+              <div class="small text-muted">Thiết bị đang chạy live</div>
+            </div>
+            <span class="fs-kpi-ico" aria-hidden="true">&#9889;</span>
           </div>
           <div class="fs-kpi-tile is-hold">
-            <div class="fs-kpi-label">&#9203; Đang giữ suất 15p</div>
-            <div class="fs-kpi-val app-num" th:text="${flashHeldTotal != null ? flashHeldTotal : 0}">0</div>
-            <div class="small text-muted">Suất trong giỏ chờ chốt</div>
+            <div>
+              <div class="fs-kpi-label">Đang giữ suất 15p</div>
+              <div class="fs-kpi-val app-num" th:text="${flashHeldTotal != null ? flashHeldTotal : 0}">0</div>
+              <div class="small text-muted">Suất trong giỏ chờ chốt</div>
+            </div>
+            <span class="fs-kpi-ico" aria-hidden="true">&#9203;</span>
           </div>
           <div class="fs-kpi-tile is-out">
-            <div class="fs-kpi-label">Hết suất / Hết kho</div>
-            <div class="fs-kpi-val app-num" th:text="${flashSoldOutCount != null ? flashSoldOutCount : 0}">0</div>
-            <div class="small text-muted">Cần làm mới SL hoặc nhập thêm</div>
+            <div>
+              <div class="fs-kpi-label">Hết suất / Hết kho</div>
+              <div class="fs-kpi-val app-num" th:text="${flashSoldOutCount != null ? flashSoldOutCount : 0}">0</div>
+              <div class="small text-muted">Cần làm mới SL hoặc nhập kho</div>
+            </div>
+            <span class="fs-kpi-ico" aria-hidden="true">&#128293;</span>
           </div>
           <div class="fs-kpi-tile is-total">
-            <div class="fs-kpi-label">Tổng thiết bị cấu hình</div>
-            <div class="fs-kpi-val app-num" th:text="${flashSales != null ? #lists.size(flashSales) : 0}">0</div>
-            <div class="small text-muted">Bao gồm đang mở &amp; lên lịch</div>
+            <div>
+              <div class="fs-kpi-label">Tổng thiết bị cấu hình</div>
+              <div class="fs-kpi-val app-num" th:text="${flashSales != null ? #lists.size(flashSales) : 0}">0</div>
+              <div class="small text-muted">Bao gồm đang mở &amp; lên lịch</div>
+            </div>
+            <span class="fs-kpi-ico" aria-hidden="true">&#128230;</span>
           </div>
         </div>
 
@@ -297,7 +309,7 @@
             <button type="button" id="fsCancelEditBtn" class="btn btn-xs btn-outline-secondary rounded-pill px-2">&times; Hủy chỉnh sửa</button>
           </div>
 
-          <form id="fsStudioForm" th:action="@{/dashboard/flash-sale/save}" method="post" class="row g-2 align-items-end">
+          <form id="fsStudioForm" th:action="@{/dashboard/flash-sale/save}" method="post" class="row g-3 align-items-start">
             <div class="col-12 col-lg-5">
               <label for="fsProductId" class="form-label small fw-semibold mb-1">Chọn thiết bị áp dụng Flash Sale</label>
               <select id="fsProductId" name="productId" class="form-select form-select-sm" required>
@@ -309,6 +321,7 @@
                   iPhone 16 Pro Max
                 </option>
               </select>
+              <div id="fsPriceHint" class="text-muted mt-1" style="font-size:0.72rem;">Chọn máy để xem tồn kho &amp; gợi ý giá giảm</div>
             </div>
             <div class="col-6 col-lg-3">
               <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
@@ -317,7 +330,7 @@
               </div>
               <input type="text" id="fsPrice" name="flashPrice" class="form-control form-control-sm app-num" placeholder="Để trống = giảm 6%" />
               <div class="fs-preset-row">
-                <span class="small text-muted" style="font-size:0.69rem;">Giảm nhanh:</span>
+                <span class="small text-muted" style="font-size:0.7rem;">Giảm nhanh:</span>
                 <button type="button" class="fs-preset-btn js-fs-discount-preset" data-pct="5">-5%</button>
                 <button type="button" class="fs-preset-btn js-fs-discount-preset" data-pct="8">-8%</button>
                 <button type="button" class="fs-preset-btn js-fs-discount-preset" data-pct="10">-10%</button>
@@ -327,14 +340,14 @@
             <div class="col-6 col-lg-2">
               <label for="fsQty" class="form-label small fw-semibold mb-1">Số suất giới hạn</label>
               <input type="number" id="fsQty" name="quotaQty" class="form-control form-control-sm app-num" value="5" min="1" max="500" required />
-              <div id="fsPriceHint" class="text-muted mt-1" style="font-size:0.69rem;">Chọn máy để xem tồn kho</div>
-            </div>
-            <div class="col-12 col-lg-2 d-flex flex-column gap-1">
-              <label class="form-check small mb-1 d-inline-flex align-items-center gap-1">
+              <label class="form-check small mt-2 mb-0 d-inline-flex align-items-center gap-1">
                 <input type="checkbox" id="fsResetSold" name="resetSold" value="true" class="form-check-input mt-0" checked />
                 <span>Reset đã bán = 0</span>
               </label>
-              <button type="submit" id="fsSubmitBtn" class="btn btn-sm btn-primary w-100 fw-semibold">+ Lưu Flash Sale</button>
+            </div>
+            <div class="col-12 col-lg-2">
+              <label class="form-label small fw-semibold mb-1 d-none d-lg-block">&nbsp;</label>
+              <button type="submit" id="fsSubmitBtn" class="btn btn-sm btn-primary w-100 fw-semibold py-2">+ Lưu Flash Sale</button>
             </div>
             <div class="col-12 col-md-6 col-lg-4">
               <label for="fsStart" class="form-label small fw-semibold mb-1">Bắt đầu khung giờ <span class="text-muted fw-normal">(tùy chọn)</span></label>
@@ -404,7 +417,7 @@
                       <div class="d-flex flex-wrap align-items-center gap-1">
                         <span class="fw-semibold text-truncate" style="max-width:225px;" th:text="${fs.product.name}">Sản phẩm</span>
                         <span class="fs-cond-badge is-likenew" th:if="${fs.likeNewProduct}">&#9851; Like New 99%</span>
-                        <span class="fs-cond-badge is-new" th:if="${!fs.likeNewProduct}">Mới 100%</span>
+                        <span class="fs-cond-badge is-new" th:if="${!fs.likeNewProduct}">&#10003; Mới 100%</span>
                       </div>
                       <div class="text-muted font-monospace" style="font-size:0.72rem;">
                         <span th:text="${fs.product.code}">SKU</span>
