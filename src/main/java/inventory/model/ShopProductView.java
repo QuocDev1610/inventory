@@ -613,6 +613,13 @@ public class ShopProductView {
         if (code.startsWith("MB") || name.contains("macbook") || cat.contains("macbook")) {
             return "/assets/models/macbook-pro.glb";
         }
+        if (code.startsWith("IPAD") || name.contains("ipad") || cat.contains("ipad")) {
+            return "/assets/models/ipad-pro.glb";
+        }
+        if (code.startsWith("IP18") || code.startsWith("IP17P")
+                || name.contains("iphone 18") || name.contains("iphone 17 pro")) {
+            return "/assets/models/iphone-18-pro-max.glb";
+        }
         if ((code.startsWith("IP") && !code.startsWith("IPAD"))
                 || (name.contains("iphone") && !cat.contains("phụ kiện"))
                 || cat.contains("iphone")) {
