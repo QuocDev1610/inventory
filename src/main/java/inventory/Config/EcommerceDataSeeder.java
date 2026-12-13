@@ -254,6 +254,10 @@ public class EcommerceDataSeeder implements ApplicationRunner {
                 "/assets/img/products/iphone-18-pro-max-1.jpg",
                 "/assets/img/products/iphone-18-pro-max-2.jpg\n/assets/img/products/iphone-18-pro-max-3.jpg\n/assets/img/products/iphone-18-pro-max-4.jpg\n/assets/img/products/iphone-18-pro-max-5.jpg",
                 5, "42990000", "38600000", 6, 12));
+        list.add(new SeedSku("CAT-IPHONE", "IPDUO-512-SW", "iPhone Duo Fold 512GB Star White VN/A",
+                "/assets/img/products/iphone-duo-1.jpg",
+                "/assets/img/products/iphone-duo-2.jpg\n/assets/img/products/iphone-duo-3.jpg\n/assets/img/products/iphone-duo-4.jpg",
+                4, "46990000", "42200000", 6, 12));
         list.add(new SeedSku("CAT-IPAD", "IPAD-PRO-M4-13", "iPad Pro M4 13 inch Wi-Fi 512GB Bạc Silver",
                 "/assets/img/products/ipad-pro-m4-13-1.jpg",
                 "/assets/img/products/ipad-pro-m4-13-2.jpg\n/assets/img/products/ipad-pro-m4-13-3.jpg\n/assets/img/products/ipad-pro-m4-13-4.jpg",
@@ -677,6 +681,19 @@ public class EcommerceDataSeeder implements ApplicationRunner {
                 + "- Kháng nước & Bảo hành: Chuẩn IP68 · Chính hãng Apple VN/A nguyên seal, bảo hành VIP điện tử 12 tháng 1 đổi 1\n"
                 + "Đối tượng phù hợp: Doanh nhân, người yêu công nghệ tiên phong và nhà sáng tạo chuyên nghiệp muốn sở hữu cấu hình 512GB mạnh nhất, đẳng cấp nhất của hệ sinh thái iPhone.\n"
                 + "Trong hộp gồm: iPhone 18 Pro Max 512GB Titan Đen Vũ Trụ nguyên seal, cáp USB-C bện dù đen chính hãng và sách hướng dẫn.");
+
+        map.put("IPDUO-512-SW",
+                "Tuyệt tác màn hình gập thế hệ mới iPhone Duo Fold 512GB Star White: thiết kế bản lề Titan siêu mảnh không nếp gấp, màn hình kép Tandem OLED 7.8 inch mượt 120Hz và chip Apple A19 Pro.\n"
+                + "Kết hợp hoàn hảo giữa sự gọn nhẹ của iPhone khi gập gọn và không gian đa nhiệm chia đôi cửa sổ chuẩn iPad mini khi mở ra, phủ lớp kính nhám Star White thanh lịch.\n"
+                + "- Thiết kế & Bản lề: Khung Titan Trắng Ánh Sao (Star White), bản lề giọt nước hợp kim lỏng siêu bền gập mở 500.000 lần\n"
+                + "- Màn hình trong & ngoài: Màn hình chính gập 7.8 inch Tandem OLED ProMotion 1–120Hz + màn hình ngoài 6.2 inch Ceramic Shield\n"
+                + "- Chip xử lý & AI: Apple A19 Pro tối ưu đa nhiệm chia đôi màn hình, xử lý Apple Intelligence tốc độ tức thì\n"
+                + "- RAM & Bộ nhớ: RAM 12GB · Bộ nhớ 512GB NVMe tốc độ cao lưu trữ thoải mái video 4K ProRes\n"
+                + "- Camera sau: Hệ thống camera kép Pro 48MP xếp ngang tinh tế (48MP Fusion + 48MP Ultra Wide Macro)\n"
+                + "- Pin & Sạc: Pin kép mật độ cao 4850mAh, sạc nhanh USB-C 35W và sạc không dây MagSafe 25W\n"
+                + "- Bảo hành: Chính hãng Apple VN/A nguyên seal mới 100%, bảo hành điện tử VIP 12 tháng\n"
+                + "Đối tượng phù hợp: Doanh nhân, nhà sáng tạo và người dùng yêu thích công nghệ màn hình gập đỉnh cao của Apple.\n"
+                + "Trong hộp gồm: iPhone Duo Fold 512GB Star White nguyên seal, cáp USB-C bện dù 1m và sách hướng dẫn.");
 
         map.put("IPAD-PRO-M4",
                 "Tuyệt tác máy tính bảng mỏng nhất lịch sử Apple (chỉ 5.3mm) với màn hình Tandem OLED Ultra Retina XDR đẹp xuất sắc và sức mạnh đột phá từ chip Apple M4.\n"

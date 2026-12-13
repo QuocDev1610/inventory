@@ -370,6 +370,17 @@ public class ShopProductView {
             return list;
         }
 
+        if (lower.contains("duo") || lower.contains("fold")) {
+            String[] tiers = {"256GB", "512GB", "1TB"};
+            long[] offsets = {0L, 4_000_000L, 10_000_000L};
+            int defIdx = lower.contains("1tb") ? 2 : (lower.contains("256gb") ? 0 : 1);
+            long baseOffset = offsets[defIdx];
+            for (int i = 0; i < tiers.length; i++) {
+                list.add(buildStorageOption(tiers[i], offsets[i] - baseOffset, i == defIdx));
+            }
+            return list;
+        }
+
         if (lower.contains("iphone 8") || lower.contains("64gb")) {
             String[] tiers = {"64GB", "128GB", "256GB"};
             long[] offsets = {0L, 1_200_000L, 2_400_000L};
@@ -447,6 +458,24 @@ public class ShopProductView {
         String img1 = imgs.size() > 1 ? imgs.get(1) : img0;
         String img2 = imgs.size() > 2 ? imgs.get(2) : img0;
         String img3 = imgs.size() > 3 ? imgs.get(3) : img1;
+
+        if (lower.contains("duo") || lower.contains("fold")) {
+            String[] names = {"Trắng Ánh Sao", "Titan Đen Vũ Trụ", "Titan Sa Mạc", "Xanh Lưu Ly"};
+            String[] hexes = {"#F1EFEA", "#2B2F38", "#D6BEA2", "#7E9AE4"};
+            String[] thumbs = {
+                "/assets/img/products/iphone-duo-1.jpg",
+                "/assets/img/products/iphone-duo-black.jpg",
+                "/assets/img/products/iphone-duo-desert.jpg",
+                "/assets/img/products/iphone-duo-blue.jpg"
+            };
+            int defIdx = (lower.contains("đen") || lower.contains("black")) ? 1
+                    : ((lower.contains("sa mạc") || lower.contains("desert")) ? 2
+                    : ((lower.contains("xanh") || lower.contains("blue")) ? 3 : 0));
+            for (int i = 0; i < names.length; i++) {
+                list.add(buildColorOption(names[i], hexes[i], i == defIdx ? img0 : thumbs[i], i == defIdx));
+            }
+            return list;
+        }
 
         if (lower.contains("iphone 18") || lower.contains("iphone 17 pro")) {
             String[] names = {"Titan Đen Vũ Trụ", "Titan Bạc", "Titan Sa Mạc", "Titan Tự Nhiên"};

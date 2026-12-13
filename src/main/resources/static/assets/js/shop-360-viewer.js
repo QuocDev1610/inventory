@@ -1276,7 +1276,6 @@
         '<div class="shop-360-loading"><span class="shop-360-spinner"></span><span>Đang khởi tạo mô hình 3D Studio 360°...</span></div>' +
         '<canvas class="shop-360-canvas"></canvas>' +
         '<div class="shop-360-hud-top">' +
-          '<span class="shop-360-badge"><span class="shop-360-pulse"></span><span>3D 360°</span><strong class="js-360-deg shop-num">334°</strong></span>' +
           '<div class="shop-360-tools">' +
             '<button type="button" class="shop-360-tool-btn is-active js-360-autospin" title="Tự động xoay 360°">&#8635; Tự xoay</button>' +
             '<button type="button" class="shop-360-tool-btn js-360-zoom-in" title="Phóng to">+</button>' +
@@ -1537,7 +1536,7 @@
       '<div class="shop-360-viewport is-glb-mode">' +
         '<div class="shop-360-loading js-glb-loading">' +
           '<span class="shop-360-spinner"></span>' +
-          '<span class="js-glb-progress-txt">Đang tải mô hình 3D thật... 0%</span>' +
+          '<span class="js-glb-progress-txt">Đang tải mô hình 3D... 0%</span>' +
           '<div class="shop-360-progress-track"><div class="shop-360-progress-fill js-glb-progress-bar"></div></div>' +
         '</div>' +
         '<model-viewer class="shop-360-mv" ' +
@@ -1558,7 +1557,6 @@
           'max-field-of-view="48deg">' +
         '</model-viewer>' +
         '<div class="shop-360-hud-top">' +
-          '<span class="shop-360-badge"><span class="shop-360-pulse"></span><span>3D Thật</span><strong class="js-360-deg shop-num">25°</strong></span>' +
           '<div class="shop-360-tools">' +
             '<button type="button" class="shop-360-tool-btn d-none js-glb-anim" title="Phát/Dừng hiệu ứng mở gập">&#9654; Mở / Gập</button>' +
             '<button type="button" class="shop-360-tool-btn is-active js-360-autospin" title="Tự động xoay 360°">&#8635; Tự xoay</button>' +
@@ -1595,7 +1593,7 @@
       if (!mv) return;
       if (loadingEl) {
         loadingEl.classList.remove('d-none');
-        if (progressTxt) progressTxt.textContent = 'Đang tải mô hình 3D thật... 0%';
+        if (progressTxt) progressTxt.textContent = 'Đang tải mô hình 3D... 0%';
         if (progressBar) progressBar.style.width = '8%';
       }
       if (animBtn) {
@@ -1611,7 +1609,7 @@
     if (mv) {
       mv.addEventListener('progress', function (e) {
         var p = e && e.detail ? Math.round((e.detail.totalProgress || 0) * 100) : 0;
-        if (progressTxt) progressTxt.textContent = 'Đang tải mô hình 3D thật... ' + p + '%';
+        if (progressTxt) progressTxt.textContent = 'Đang tải mô hình 3D... ' + p + '%';
         if (progressBar) progressBar.style.width = Math.max(8, p) + '%';
         if (p >= 100 && loadingEl) {
           loadingEl.classList.add('d-none');
