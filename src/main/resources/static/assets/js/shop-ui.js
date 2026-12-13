@@ -5171,7 +5171,7 @@
     )) {
       return;
     }
-    var targets = document.querySelectorAll('.shop-hero, .shop-order-banner, .shop-warranty-banner, .shop-tradein-panel');
+    var targets = document.querySelectorAll('.shop-hero, .shop-order-banner, .shop-warranty-banner, .shop-tradein-panel, #flashDealsSection');
     if (!targets.length) return;
 
     targets.forEach(function (el) {

@@ -9693,3 +9693,409 @@ body.shop-scroll-locked {
   color: #ffffff;
   box-shadow: 0 8px 20px -8px rgba(180, 83, 9, 0.55);
 }
+
+/* ==========================================================================
+   V55 Flagship Flash Sale Stage — Apple Keynote x Linear Obsidian Glass
+   ========================================================================== */
+.shop-flash-v55 {
+  padding: 1.75rem 1.8rem 1.9rem !important;
+  border-radius: 28px !important;
+  background:
+    radial-gradient(620px 300px at 6% -8%, rgba(251, 146, 60, 0.22), transparent 62%),
+    radial-gradient(540px 280px at 94% 4%, rgba(56, 189, 248, 0.2), transparent 60%),
+    radial-gradient(500px 260px at 52% 108%, rgba(99, 102, 241, 0.18), transparent 62%),
+    linear-gradient(150deg, #050814 0%, #0a1024 48%, #0d152e 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 32px 72px -28px rgba(5, 8, 20, 0.78) !important;
+}
+
+.shop-flash-stage-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, transparent 72%);
+}
+
+.shop-flash-v55 > .shop-flash-header,
+.shop-flash-v55 > .shop-flash-grid {
+  position: relative;
+  z-index: 2;
+}
+
+.shop-flash-v55 .shop-flash-header {
+  padding-bottom: 1.3rem;
+  margin-bottom: 1.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.shop-flash-v55 .shop-flash-badge {
+  padding: 0.34rem 0.86rem;
+  background: linear-gradient(135deg, #ff5f2e 0%, #ef4444 60%, #e11d48 100%);
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 24px -6px rgba(239, 68, 68, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.shop-flash-v55 .shop-flash-live-pill {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  color: #a7f3d0;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.shop-flash-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: rgba(226, 232, 240, 0.8);
+  font-size: 0.73rem;
+  font-weight: 500;
+}
+
+.shop-flash-v55 .shop-flash-heading {
+  font-size: clamp(1.24rem, 2.1vw, 1.62rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(100deg, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Sleek Segment Countdown Pod */
+.shop-flash-v55 .shop-flash-timer-box {
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 0.58rem 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px -14px rgba(0, 0, 0, 0.65);
+}
+
+.shop-flash-v55 .shop-flash-timer-lbl {
+  color: rgba(203, 213, 225, 0.85);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.shop-flash-v55 .shop-flash-digit {
+  position: relative;
+  min-width: 46px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 800;
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.shop-flash-v55 .shop-flash-digit::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.shop-flash-v55 .shop-flash-unit-lbl {
+  color: rgba(148, 163, 184, 0.9);
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+}
+
+.shop-flash-v55 .shop-flash-sep {
+  color: #fb7185;
+  opacity: 0.9;
+}
+
+/* Porcelain Studio Cards — Zero Badge Collision */
+.shop-flash-v55 .shop-flash-card {
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 18px 38px -20px rgba(0, 0, 0, 0.58);
+}
+
+.shop-flash-v55 .shop-flash-card:hover:not(.is-sold-out) {
+  transform: translateY(-6px);
+  border-color: rgba(251, 146, 60, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 28px 54px -20px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(251, 146, 60, 0.28);
+}
+
+.shop-flash-v55 .shop-flash-thumb {
+  height: 238px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% 56%, #ffffff 0%, #f8fafc 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.shop-flash-thumb-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 12px 12px 0;
+  z-index: 3;
+  flex-shrink: 0;
+}
+
+.shop-flash-v55 .shop-flash-discount {
+  position: static;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+  font-size: 0.7rem;
+  font-weight: 800;
+  box-shadow: 0 6px 14px -4px rgba(239, 68, 68, 0.52);
+}
+
+.shop-flash-v55 .shop-flash-vna-chip {
+  position: static;
+  padding: 0.2rem 0.56rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #334155;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.shop-flash-v55 .shop-flash-vna-chip.is-likenew {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%) !important;
+  color: #92400e !important;
+  border: 1px solid #fcd34d !important;
+}
+
+.shop-flash-img-frame {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  padding: 8px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-flash-v55 .shop-flash-img-main,
+.shop-flash-v55 .shop-flash-img-alt {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
+}
+
+.shop-flash-v55 .shop-flash-img-alt {
+  position: absolute;
+  inset: 0;
+  padding: 8px 20px 14px;
+  background: transparent;
+}
+
+/* Editorial Sold-Out Card State */
+.shop-flash-v55 .shop-flash-card.is-sold-out {
+  background: rgba(248, 250, 252, 0.94);
+  opacity: 0.94;
+}
+
+.shop-flash-v55 .shop-flash-card.is-sold-out .shop-flash-img-main {
+  filter: grayscale(0.45) contrast(0.92);
+  opacity: 0.55;
+}
+
+.shop-flash-v55 .shop-flash-soldout-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.34) 100%);
+  -webkit-backdrop-filter: blur(2.5px);
+  backdrop-filter: blur(2.5px);
+}
+
+.shop-flash-soldout-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* Info, Price & Slim Linear Quota Bar */
+.shop-flash-v55 .shop-flash-info {
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.shop-flash-v55 .shop-flash-name {
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: -0.014em;
+  min-height: 2.6rem;
+  color: #0f172a;
+}
+
+.shop-flash-v55 .shop-flash-price {
+  font-size: 1.28rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #dc2626;
+}
+
+.shop-flash-v55 .shop-flash-price.is-muted-price {
+  color: #334155 !important;
+}
+
+.shop-flash-regular-note {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.28rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.shop-flash-quota-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+
+.shop-flash-quota-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.73rem;
+}
+
+.shop-flash-quota-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-weight: 700;
+  color: #ea580c;
+}
+
+.shop-flash-v55 .shop-flash-card.is-sold-out .shop-flash-quota-status {
+  color: #64748b;
+}
+
+.shop-flash-quota-pct {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.shop-flash-v55 .shop-flash-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  border: none;
+  overflow: hidden;
+}
+
+.shop-flash-v55 .shop-flash-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b 0%, #f97316 55%, #ef4444 100%);
+}
+
+.shop-flash-v55 .shop-flash-card.is-sold-out .shop-flash-bar-fill {
+  background: #94a3b8;
+}
+
+/* High-Contrast Modern CTA Buttons */
+.shop-flash-v55 .shop-flash-buy {
+  width: 100%;
+  height: 42px;
+  border: none;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #0071e3 145%);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px -10px rgba(15, 23, 42, 0.65);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.shop-flash-v55 .shop-flash-buy:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  background: linear-gradient(135deg, #0071e3 0%, #2563eb 60%, #4f46e5 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 28px -10px rgba(0, 113, 227, 0.65);
+}
+
+.shop-flash-v55 .shop-flash-buy-arrow {
+  transition: transform 0.2s ease;
+}
+
+.shop-flash-v55 .shop-flash-buy:hover .shop-flash-buy-arrow {
+  transform: translateX(3px);
+}
+
+.shop-flash-soldout-cta {
+  width: 100%;
+  height: 42px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 0.83rem;
+  font-weight: 600;
+  transition: all 0.18s ease;
+}
+
+.shop-flash-soldout-cta:hover {
+  background: #f8fafc;
+  border-color: #0071e3;
+  color: #0071e3;
+}

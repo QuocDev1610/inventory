@@ -645,15 +645,17 @@
     </a>
   </section>
 
-  <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown (Obsidian Glass v54) -->
-  <section id="flashDealsSection" class="shop-flash-panel shop-flash-v54 mb-4"
+  <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown (Obsidian Glass Stage v55) -->
+  <section id="flashDealsSection" class="shop-flash-panel shop-flash-v54 shop-flash-v55 mb-4"
            th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}"
            th:attr="data-flash-end=${flashSaleEndEpochMs != null ? flashSaleEndEpochMs : 0}">
+    <div class="shop-flash-stage-grid" aria-hidden="true"></div>
+
     <div class="shop-flash-header">
       <div class="shop-flash-title-group">
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
           <span class="shop-flash-badge">
-            <svg class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
             </svg>
             <span>FLASH SALE GIỜ VÀNG</span>
@@ -662,8 +664,9 @@
             <span class="shop-flash-live-dot" aria-hidden="true"></span>
             <span>Đang diễn ra</span>
           </span>
+          <span class="shop-flash-meta-pill d-none d-md-inline-flex">Giữ suất 15 phút &middot; Giá giảm trực tiếp</span>
         </div>
-        <h2 class="shop-flash-heading mb-0">Siêu Deal Apple VN/A — Số Lượng Giới Hạn Theo Khung Giờ</h2>
+        <h2 class="shop-flash-heading mb-0">Siêu Deal Apple &mdash; Số Lượng Giới Hạn Theo Khung Giờ</h2>
       </div>
 
       <div class="shop-flash-timer-box" aria-label="Thời gian còn lại của ưu đãi hôm nay">
@@ -690,20 +693,30 @@
     <div class="shop-flash-grid">
       <article class="shop-flash-card"
                th:each="fd : ${flashDeals}"
-               th:classappend="${(fd.flashSaleSoldOut or !fd.inStock) ? 'is-sold-out' : ''} + ${!#strings.isEmpty(fd.secondaryImgUrl) ? ' has-flash-alt' : ''}"
+               th:with="isSold=${fd.flashSaleSoldOut or !fd.inStock},
+                        soldPct=${isSold ? 100 : (fd.flashSaleSoldPercent < 12 ? 12 : fd.flashSaleSoldPercent)}"
+               th:classappend="${isSold ? 'is-sold-out' : ''} + ${(!isSold and !#strings.isEmpty(fd.secondaryImgUrl)) ? ' has-flash-alt' : ''}"
                th:attr="data-flash-pid=${fd.product.id}">
         <a th:href="@{/shop/product/{id}(id=${fd.product.id})}" class="shop-flash-thumb text-decoration-none">
-          <img th:src="${fd.product.imgUrl}" th:alt="${fd.product.name}" loading="lazy" decoding="async" class="shop-flash-img-main" />
-          <img th:if="${!#strings.isEmpty(fd.secondaryImgUrl)}"
-               th:src="${fd.secondaryImgUrl}"
-               th:alt="${fd.product.name} + ' - Góc 2'"
-               loading="lazy" decoding="async" class="shop-flash-img-alt" />
-          <span class="shop-flash-discount" th:if="${fd.flashDiscountPercent > 0}"
-                th:text="'⚡ GIẢM ' + ${fd.flashDiscountPercent} + '%'">⚡ GIẢM 6%</span>
-          <span class="shop-flash-vna-chip is-likenew" th:if="${fd.likeNewProduct}">&#9851; Like New 99%</span>
-          <span class="shop-flash-vna-chip" th:if="${!fd.likeNewProduct}">Mới 100% &middot; VN/A</span>
-          <span class="shop-flash-soldout-overlay js-flash-overlay"
-                th:classappend="${fd.flashSaleSoldOut or !fd.inStock} ? '' : 'd-none'">ĐÃ BÁN HẾT SUẤT</span>
+          <div class="shop-flash-thumb-top" th:if="${!isSold}">
+            <span class="shop-flash-discount shop-num" th:if="${fd.flashDiscountPercent > 0}"
+                  th:text="'⚡ -' + ${fd.flashDiscountPercent} + '%'">⚡ -6%</span>
+            <span class="shop-flash-vna-chip is-likenew ms-auto" th:if="${fd.likeNewProduct}">&#9851; Like New 99%</span>
+            <span class="shop-flash-vna-chip ms-auto" th:if="${!fd.likeNewProduct}">Mới 100% &middot; VN/A</span>
+          </div>
+
+          <div class="shop-flash-img-frame">
+            <img th:src="${fd.product.imgUrl}" th:alt="${fd.product.name}" loading="lazy" decoding="async" class="shop-flash-img-main" />
+            <img th:if="${!isSold and !#strings.isEmpty(fd.secondaryImgUrl)}"
+                 th:src="${fd.secondaryImgUrl}"
+                 th:alt="${fd.product.name} + ' - Góc 2'"
+                 loading="lazy" decoding="async" class="shop-flash-img-alt" />
+          </div>
+
+          <div class="shop-flash-soldout-overlay js-flash-overlay"
+               th:classappend="${isSold} ? '' : 'd-none'">
+            <span class="shop-flash-soldout-pill">HẾT SUẤT ĐỢT NÀY</span>
+          </div>
         </a>
 
         <div class="shop-flash-info">
@@ -719,36 +732,52 @@
           <div class="shop-flash-price-block">
             <div class="d-flex flex-wrap align-items-baseline gap-2">
               <span class="shop-flash-price shop-num mb-0"
+                    th:classappend="${isSold} ? 'is-muted-price' : ''"
                     th:text="${#numbers.formatDecimal(fd.flashSaleDisplayPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">30.990.000 ₫</span>
-              <span class="shop-flash-orig shop-num" th:if="${fd.hasFlashDiscount}"
+              <span class="shop-flash-orig shop-num" th:if="${!isSold and fd.hasFlashDiscount}"
                     th:text="${#numbers.formatDecimal(fd.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">32.990.000 ₫</span>
             </div>
             <div class="shop-flash-save-line shop-num"
-                 th:if="${fd.hasFlashDiscount}"
+                 th:if="${!isSold and fd.hasFlashDiscount}"
                  th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(fd.sellPrice.subtract(fd.flashSaleDisplayPrice), 1, 'POINT', 0, 'COMMA')} + ' ₫'">
               Tiết kiệm 2.000.000 ₫
+            </div>
+            <div class="shop-flash-regular-note" th:if="${isSold}">
+              Quay về giá niêm yết
             </div>
           </div>
 
           <div class="shop-flash-progress-wrap">
-            <div class="shop-flash-bar">
-              <div class="shop-flash-bar-fill js-flash-bar-fill"
-                   th:style="'width:' + ${(fd.flashSaleSoldOut or !fd.inStock) ? 100 : (fd.flashSaleSoldPercent < 16 ? 16 : fd.flashSaleSoldPercent)} + '%'"></div>
-              <span class="shop-flash-bar-label js-flash-status shop-num">
-                <svg th:if="${!fd.flashSaleSoldOut and fd.inStock}" class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>
-                <span th:if="${fd.flashSaleSoldOut or !fd.inStock}" class="shop-flash-soldout-txt">SL đã bán hết</span>
-                <span th:if="${!fd.flashSaleSoldOut and fd.inStock}"
-                      th:text="'Còn ' + ${fd.flashSaleRemaining} + '/' + ${fd.flashSaleQty} + ' suất'">Còn 3/5 suất</span>
-              </span>
+            <div class="shop-flash-quota-block">
+              <div class="shop-flash-quota-row">
+                <span class="shop-flash-quota-status js-flash-status shop-num">
+                  <svg th:if="${!isSold}" class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>
+                  <span th:if="${isSold}" class="shop-flash-soldout-txt">Đã hết suất ưu đãi</span>
+                  <span th:if="${!isSold}"
+                        th:text="'Còn ' + ${fd.flashSaleRemaining} + '/' + ${fd.flashSaleQty} + ' suất'">Còn 4/6 suất</span>
+                </span>
+                <span class="shop-flash-quota-pct shop-num"
+                      th:text="${isSold} ? '100%' : (${fd.flashSaleSoldPercent} + '% đã săn')">33% đã săn</span>
+              </div>
+              <div class="shop-flash-bar">
+                <div class="shop-flash-bar-fill js-flash-bar-fill"
+                     th:style="'width:' + ${soldPct} + '%'"></div>
+              </div>
             </div>
 
-            <button type="button"
+            <button th:if="${!isSold}"
+                    type="button"
                     class="shop-flash-buy js-flash-buy"
-                    th:disabled="${fd.flashSaleSoldOut or !fd.inStock}"
-                    th:attr="data-product-id=${fd.product.id}"
-                    th:text="${fd.flashSaleSoldOut or !fd.inStock} ? 'Đã bán hết' : '⚡ Mua ngay'">
-              ⚡ Mua ngay
+                    th:attr="data-product-id=${fd.product.id}">
+              <span>&#9889; Mua ngay</span>
+              <span class="shop-flash-buy-arrow" aria-hidden="true">&rarr;</span>
             </button>
+            <a th:if="${isSold}"
+               th:href="@{/shop/product/{id}(id=${fd.product.id})}"
+               class="shop-flash-soldout-cta text-decoration-none">
+              <span>Xem giá niêm yết</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
           </div>
         </div>
       </article>
