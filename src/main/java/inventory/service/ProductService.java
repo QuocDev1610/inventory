@@ -1,13 +1,16 @@
 package inventory.service;
 
 import inventory.dao.CategoryDAO;
+import inventory.dao.ProductinStockDAO;
 import inventory.dao.entity.Category;
+import inventory.dao.entity.ProductInStock;
 import inventory.dao.entity.ProductInfo;
 import inventory.dao.productInfoDA0;
 import inventory.model.paging;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +32,8 @@ public class ProductService {
 
     private final CategoryDAO categoryDAO;
     private final productInfoDA0 productInfoDAO;
+    private ProductinStockDAO productInStockDAO;
+    private ShopCatalogService catalogService;
 
     @Value("${app.upload.dir:D:/upload}")
     private String uploadDir;
@@ -36,6 +41,22 @@ public class ProductService {
     public ProductService(CategoryDAO categoryDAO, productInfoDA0 productInfoDAO) {
         this.categoryDAO = categoryDAO;
         this.productInfoDAO = productInfoDAO;
+    }
+
+    @Autowired(required = false)
+    public void setProductInStockDAO(ProductinStockDAO productInStockDAO) {
+        this.productInStockDAO = productInStockDAO;
+    }
+
+    @Autowired(required = false)
+    public void setCatalogService(ShopCatalogService catalogService) {
+        this.catalogService = catalogService;
+    }
+
+    private void evictCatalogCache() {
+        if (catalogService != null) {
+            catalogService.evictCache();
+        }
     }
 
     // ==================== CATEGORY ====================
@@ -46,6 +67,7 @@ public class ProductService {
         category.setCreateDate(now);
         category.setUpdateDate(now);
         categoryDAO.save(category);
+        evictCatalogCache();
     }
 
     public void Update(Category category) {
@@ -58,14 +80,21 @@ public class ProductService {
         existing.setDescription(category.getDescription());
         existing.setUpdateDate(Instant.now());
         categoryDAO.update(existing);
+        evictCatalogCache();
     }
 
     public void delete(Category category) {
         Category existing = FindById(category.getId());
         if (existing == null) return;
+        List<ProductInfo> activeProducts = productInfoDAO.findByProperty("cate.id", existing.getId());
+        if (activeProducts != null && !activeProducts.isEmpty()) {
+            throw new IllegalStateException("Không thể xóa danh mục '" + existing.getName()
+                    + "' vì đang có " + activeProducts.size() + " sản phẩm hoạt động. Hãy chuyển danh mục hoặc xóa sản phẩm trước.");
+        }
         existing.setActiveFlag(0);
         existing.setUpdateDate(Instant.now());
         categoryDAO.update(existing);
+        evictCatalogCache();
     }
 
     @Transactional(readOnly = true)
@@ -131,6 +160,7 @@ public class ProductService {
         productInfo.setCreateDate(now);
         productInfo.setUpdateDate(now);
         productInfoDAO.save(productInfo);
+        evictCatalogCache();
         log.info("Inserted product code={}", productInfo.getCode());
     }
 
@@ -176,15 +206,28 @@ public class ProductService {
 
         existing.setUpdateDate(Instant.now());
         productInfoDAO.update(existing);
+        evictCatalogCache();
         log.info("Updated product id={}", existing.getId());
     }
 
     public void delete(ProductInfo productInfo) {
         ProductInfo existing = FindByIdProduct(productInfo.getId());
         if (existing == null) return;
+        if (productInStockDAO != null) {
+            List<ProductInStock> stockList = productInStockDAO.findByProperty("product.id", existing.getId());
+            if (stockList != null && !stockList.isEmpty()) {
+                int qty = stockList.get(0).getQty() != null ? stockList.get(0).getQty() : 0;
+                if (qty > 0) {
+                    throw new IllegalStateException("Không thể xóa sản phẩm '" + existing.getName()
+                            + "' khi kho vẫn còn " + qty + " chiếc tồn. Hãy xuất kho hoặc kiểm kê về 0 trước.");
+                }
+            }
+        }
+        existing.setFlashSaleActive(0);
         existing.setActiveFlag(0);
         existing.setUpdateDate(Instant.now());
         productInfoDAO.update(existing);
+        evictCatalogCache();
     }
 
     @Transactional(readOnly = true)

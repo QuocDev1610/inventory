@@ -187,8 +187,9 @@ public class VoucherService {
         BigDecimal safeSubtotal = subtotal != null ? subtotal : BigDecimal.ZERO;
         BigDecimal minOrder = v.getMinOrderAmount() != null ? v.getMinOrderAmount() : BigDecimal.ZERO;
         if (safeSubtotal.compareTo(minOrder) < 0) {
+            String formattedMin = String.format(java.util.Locale.US, "%,.0f", minOrder).replace(',', '.');
             return new VoucherValidationResult(false,
-                    "Đơn hàng cần tối thiểu " + String.format("%,.0f", minOrder) + " ₫ để áp dụng mã này.",
+                    "Đơn hàng cần tối thiểu " + formattedMin + " ₫ để áp dụng mã này.",
                     v, BigDecimal.ZERO);
         }
 
@@ -221,6 +222,12 @@ public class VoucherService {
         if (Voucher.TYPE_PERCENT.equals(type) && value.compareTo(new BigDecimal("100")) > 0) {
             throw new IllegalArgumentException("Phần trăm giảm không được vượt quá 100%.");
         }
+        if (Voucher.TYPE_PERCENT.equals(type) && form.getMaxDiscount() != null && form.getMaxDiscount().signum() < 0) {
+            throw new IllegalArgumentException("Mức giảm tối đa không được âm.");
+        }
+        BigDecimal normalizedMaxDiscount = (Voucher.TYPE_PERCENT.equals(type)
+                && form.getMaxDiscount() != null && form.getMaxDiscount().signum() > 0)
+                ? form.getMaxDiscount() : null;
         if (form.getStartDate() != null && form.getEndDate() != null && form.getEndDate().isBefore(form.getStartDate())) {
             throw new IllegalArgumentException("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.");
         }
@@ -240,7 +247,7 @@ public class VoucherService {
             existing.setName(form.getName().trim());
             existing.setDiscountType(type);
             existing.setDiscountValue(value);
-            existing.setMaxDiscount(Voucher.TYPE_PERCENT.equals(type) ? form.getMaxDiscount() : null);
+            existing.setMaxDiscount(normalizedMaxDiscount);
             existing.setMinOrderAmount(form.getMinOrderAmount() != null && form.getMinOrderAmount().signum() >= 0
                     ? form.getMinOrderAmount() : BigDecimal.ZERO);
             existing.setUsageLimit(form.getUsageLimit() != null && form.getUsageLimit() >= 0
@@ -262,9 +269,7 @@ public class VoucherService {
             form.setName(form.getName().trim());
             form.setDiscountType(type);
             form.setDiscountValue(value);
-            if (!Voucher.TYPE_PERCENT.equals(type)) {
-                form.setMaxDiscount(null);
-            }
+            form.setMaxDiscount(normalizedMaxDiscount);
             if (form.getMinOrderAmount() == null || form.getMinOrderAmount().signum() < 0) {
                 form.setMinOrderAmount(BigDecimal.ZERO);
             }

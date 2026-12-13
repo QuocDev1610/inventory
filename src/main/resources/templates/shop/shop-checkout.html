@@ -166,15 +166,21 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
               <div class="fw-semibold small text-primary">Chọn kỳ hạn Trả góp 0%</div>
               <div class="shop-term-pills" role="group" aria-label="Chọn kỳ hạn trả góp">
-                <label class="shop-term-pill js-co-inst-term" style="cursor:pointer;">
+                <label class="shop-term-pill js-co-inst-term"
+                       th:classappend="${installmentMonths == 3} ? ' is-active' : ''"
+                       style="cursor:pointer;">
                   <input type="radio" name="installmentMonths" value="3" class="d-none" th:checked="${installmentMonths == 3}" />
                   3 tháng
                 </label>
-                <label class="shop-term-pill js-co-inst-term is-active" style="cursor:pointer;">
+                <label class="shop-term-pill js-co-inst-term"
+                       th:classappend="${installmentMonths == null or installmentMonths == 6} ? ' is-active' : ''"
+                       style="cursor:pointer;">
                   <input type="radio" name="installmentMonths" value="6" class="d-none" th:checked="${installmentMonths == null or installmentMonths == 6}" />
                   6 tháng
                 </label>
-                <label class="shop-term-pill js-co-inst-term" style="cursor:pointer;">
+                <label class="shop-term-pill js-co-inst-term"
+                       th:classappend="${installmentMonths == 12} ? ' is-active' : ''"
+                       style="cursor:pointer;">
                   <input type="radio" name="installmentMonths" value="12" class="d-none" th:checked="${installmentMonths == 12}" />
                   12 tháng
                 </label>
@@ -183,7 +189,7 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
               <span class="text-secondary">Góp mỗi tháng (0% lãi suất):</span>
               <strong id="checkoutInstallmentMonthly" class="text-primary fs-6 shop-num"
-                      th:text="${#numbers.formatDecimal((finalTotal != null ? finalTotal : subtotal) / 6, 1, 'POINT', 0, 'COMMA')} + ' ₫ / tháng'">0 ₫ / tháng</strong>
+                      th:text="${#numbers.formatDecimal((finalTotal != null ? finalTotal : subtotal) / (installmentMonths != null ? installmentMonths : 6), 1, 'POINT', 0, 'COMMA')} + ' ₫ / tháng'">0 ₫ / tháng</strong>
             </div>
           </div>
 

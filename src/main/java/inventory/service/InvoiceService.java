@@ -42,6 +42,7 @@ public class InvoiceService {
     }
 
     public void saveInvoice(Invoice invoice) throws Exception {
+        validateQuantityAndPrice(invoice);
         ProductInfo managedProduct = resolveProduct(invoice);
         invoice.setProduct(managedProduct);
         invoice.setSupplier(resolveSupplier(invoice));
@@ -63,6 +64,7 @@ public class InvoiceService {
     }
 
     public void Update(Invoice formInvoice) throws Exception {
+        validateQuantityAndPrice(formInvoice);
         Invoice existing = invoiceDAO.findById(Invoice.class, formInvoice.getId());
         if (existing == null || !Integer.valueOf(1).equals(existing.getActiveFlag())) {
             throw new IllegalArgumentException("Không tìm thấy phiếu cần cập nhật.");
@@ -148,6 +150,18 @@ public class InvoiceService {
     public Invoice FindByIdProduct(int id) {
         Invoice inv = invoiceDAO.findById(Invoice.class, id);
         return (inv != null && Integer.valueOf(1).equals(inv.getActiveFlag())) ? inv : null;
+    }
+
+    private void validateQuantityAndPrice(Invoice invoice) {
+        if (invoice == null) {
+            throw new IllegalArgumentException("Thông tin phiếu không hợp lệ.");
+        }
+        if (invoice.getQty() == null || invoice.getQty() <= 0) {
+            throw new IllegalArgumentException("Số lượng phiếu nhập/xuất phải lớn hơn 0.");
+        }
+        if (invoice.getPrice() == null || invoice.getPrice().signum() < 0) {
+            throw new IllegalArgumentException("Đơn giá phiếu nhập/xuất không được âm.");
+        }
     }
 
     private ProductInfo resolveProduct(Invoice invoice) {

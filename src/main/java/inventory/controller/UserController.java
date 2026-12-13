@@ -150,6 +150,15 @@ public class UserController {
         if (user == null) {
             return "redirect:/user/list";
         }
+        User currentSessionUser = (User) session.getAttribute(constant.userInf);
+        if (currentSessionUser != null && Objects.equals(currentSessionUser.getId(), user.getId())) {
+            session.setAttribute(constant.MSG_ERROR, "Không thể tự xóa tài khoản đang đăng nhập!");
+            return "redirect:/user/list";
+        }
+        if ("admin".equalsIgnoreCase(user.getUserName())) {
+            session.setAttribute(constant.MSG_ERROR, "Không thể xóa tài khoản quản trị gốc (admin).");
+            return "redirect:/user/list";
+        }
         try {
             userService.DeleteUser(user);
             session.setAttribute(constant.MSG_SUCCESS, "Xóa người dùng thành công!");

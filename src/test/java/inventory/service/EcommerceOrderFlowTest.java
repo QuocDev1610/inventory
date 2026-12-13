@@ -1365,4 +1365,151 @@ class EcommerceOrderFlowTest {
         assertEquals(constant.ORDER_COMPLETED, done.getStatus());
         assertEquals(constant.PAY_PAID, done.getPaymentStatus(), "Completing INSTALLMENT order must mark PAID");
     }
+
+    @Test
+    void defenseAuditV73GuardsWorkAccurately() {
+        // 1. UserController blocks self-delete and root admin deletion
+        UserService userService = mock(UserService.class);
+        inventory.controller.UserController userCtrl = new inventory.controller.UserController(
+                userService, mock(RoleService.class), mock(inventory.validate.UserValidator.class));
+
+        User adminUser = new User();
+        adminUser.setId(1);
+        adminUser.setUserName("admin");
+        User managerUser = new User();
+        managerUser.setId(2);
+        managerUser.setUserName("manager");
+        when(userService.findById(1)).thenReturn(adminUser);
+        when(userService.findById(2)).thenReturn(managerUser);
+
+        MockHttpSession adminSession = new MockHttpSession();
+        adminSession.setAttribute(constant.userInf, adminUser);
+        assertEquals("redirect:/user/list", userCtrl.userDelete(adminSession, 1));
+        assertNotNull(adminSession.getAttribute(constant.MSG_ERROR));
+        verify(userService, never()).DeleteUser(any());
+
+        MockHttpSession managerSession = new MockHttpSession();
+        managerSession.setAttribute(constant.userInf, managerUser);
+        assertEquals("redirect:/user/list", userCtrl.userDelete(managerSession, 1));
+        assertTrue(String.valueOf(managerSession.getAttribute(constant.MSG_ERROR)).contains("admin"));
+        verify(userService, never()).DeleteUser(any());
+
+        // 2. ProductService blocks deleting SKU with positive stock & deleting Category with active products, and evicts catalog cache
+        inventory.dao.CategoryDAO catDao = mock(inventory.dao.CategoryDAO.class);
+        productInfoDA0 prodDao = mock(productInfoDA0.class);
+        ProductinStockDAO stockDao = mock(ProductinStockDAO.class);
+        ShopCatalogService catalogSvc = mock(ShopCatalogService.class);
+
+        ProductService prodSvc = new ProductService(catDao, prodDao);
+        prodSvc.setProductInStockDAO(stockDao);
+        prodSvc.setCatalogService(catalogSvc);
+
+        ProductInfo activeSku = new ProductInfo();
+        activeSku.setId(10);
+        activeSku.setCode("IP16PM");
+        activeSku.setName("iPhone 16 Pro Max");
+        activeSku.setActiveFlag(1);
+        activeSku.setFlashSaleActive(1);
+        ProductInStock posStock = new ProductInStock();
+        posStock.setProduct(activeSku);
+        posStock.setQty(5);
+
+        when(prodDao.findById(ProductInfo.class, 10)).thenReturn(activeSku);
+        when(stockDao.findByProperty("product.id", 10)).thenReturn(List.of(posStock));
+        assertThrows(IllegalStateException.class, () -> prodSvc.delete(activeSku),
+                "SKU with positive stock must not be soft-deleted");
+
+        posStock.setQty(0);
+        prodSvc.delete(activeSku);
+        assertEquals(0, activeSku.getActiveFlag());
+        assertEquals(0, activeSku.getFlashSaleActive());
+        verify(catalogSvc, times(1)).evictCache();
+
+        Category activeCat = new Category();
+        activeCat.setId(1);
+        activeCat.setName("iPhone");
+        activeCat.setActiveFlag(1);
+        when(catDao.findById(Category.class, 1)).thenReturn(activeCat);
+        when(prodDao.findByProperty("cate.id", 1)).thenReturn(List.of(activeSku));
+        assertThrows(IllegalStateException.class, () -> prodSvc.delete(activeCat),
+                "Category with active products must not be deleted");
+
+        // 3. ProductinStockService evicts catalog cache on stock adjustment
+        ProductinStockDAO stockDao2 = mock(ProductinStockDAO.class);
+        ShopCatalogService catalogSvc2 = mock(ShopCatalogService.class);
+        ProductinStockService stockSvc = new ProductinStockService(stockDao2);
+        stockSvc.setCatalogService(catalogSvc2);
+        when(stockDao2.findByProperty("product.id", 10)).thenReturn(List.of(posStock));
+        stockSvc.adjustStock(activeSku, 3, new BigDecimal("30000000"), true);
+        assertEquals(3, posStock.getQty());
+        verify(catalogSvc2, times(1)).evictCache();
+
+        // 4. InvoiceService rejects qty <= 0 and negative price at service boundary
+        InvoiceService invSvc = new InvoiceService(
+                mock(inventory.dao.InvoiceDAO.class),
+                mock(HistoryService.class),
+                stockSvc,
+                prodDao,
+                mock(inventory.dao.SupplierDAO.class));
+        Invoice badQtyInv = new Invoice();
+        badQtyInv.setQty(0);
+        badQtyInv.setPrice(new BigDecimal("1000000"));
+        assertThrows(IllegalArgumentException.class, () -> invSvc.saveInvoice(badQtyInv));
+
+        Invoice badPriceInv = new Invoice();
+        badPriceInv.setQty(2);
+        badPriceInv.setPrice(new BigDecimal("-500"));
+        assertThrows(IllegalArgumentException.class, () -> invSvc.saveInvoice(badPriceInv));
+
+        // 5. ProfileController validates email regex and blocks unchanged password
+        UserDAO profUserDao = mock(UserDAO.class);
+        inventory.controller.ProfileController profCtrl = new inventory.controller.ProfileController(mock(UserService.class), profUserDao);
+        User profUser = new User();
+        profUser.setId(4);
+        profUser.setUserName("customer");
+        profUser.setName("Phạm Minh Anh");
+        profUser.setEmail("customer@inventorypro.vn");
+        profUser.setPassword(inventory.utils.HashingPassword.hashPassword("123456"));
+        when(profUserDao.findById(User.class, 4)).thenReturn(profUser);
+
+        MockHttpSession profSession = new MockHttpSession();
+        profSession.setAttribute(constant.userInf, profUser);
+        assertEquals("redirect:/profile", profCtrl.updateProfile("Phạm Minh Anh", "invalid-email", profSession));
+        assertTrue(String.valueOf(profSession.getAttribute(constant.MSG_ERROR)).contains("email"));
+        verify(profUserDao, never()).update(any());
+
+        MockHttpSession pwdSession = new MockHttpSession();
+        pwdSession.setAttribute(constant.userInf, profUser);
+        assertEquals("redirect:/profile", profCtrl.changePassword("123456", "123456", "123456", pwdSession));
+        assertTrue(String.valueOf(pwdSession.getAttribute(constant.MSG_ERROR)).contains("trùng"));
+        verify(profUserDao, never()).update(any());
+
+        // 6. VoucherService formats min-order VND with Vietnamese dots & rejects negative maxDiscount
+        inventory.dao.VoucherDAO vDao = mock(inventory.dao.VoucherDAO.class);
+        Voucher vMin = new Voucher();
+        vMin.setId(50);
+        vMin.setCode("TEST10M");
+        vMin.setName("Test 10M");
+        vMin.setDiscountType(Voucher.TYPE_PERCENT);
+        vMin.setDiscountValue(new BigDecimal("10"));
+        vMin.setMinOrderAmount(new BigDecimal("10000000"));
+        vMin.setUsageLimit(10);
+        vMin.setUsedCount(0);
+        vMin.setActiveFlag(1);
+        when(vDao.findByCodeIgnoreCase("TEST10M")).thenReturn(List.of(vMin));
+
+        VoucherService vSvc = new VoucherService(vDao);
+        VoucherService.VoucherValidationResult minRes = vSvc.validateForOrder("TEST10M", new BigDecimal("2000000"));
+        assertFalse(minRes.isValid());
+        assertTrue(minRes.getMessage().contains("10.000.000 ₫"),
+                "Min order message must use Vietnamese dot separator, got: " + minRes.getMessage());
+
+        Voucher negCap = new Voucher();
+        negCap.setCode("BADCAP");
+        negCap.setName("Bad Cap");
+        negCap.setDiscountType(Voucher.TYPE_PERCENT);
+        negCap.setDiscountValue(new BigDecimal("10"));
+        negCap.setMaxDiscount(new BigDecimal("-100000"));
+        assertThrows(IllegalArgumentException.class, () -> vSvc.saveOrUpdate(negCap));
+    }
 }

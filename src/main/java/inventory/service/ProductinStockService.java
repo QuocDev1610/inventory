@@ -6,6 +6,7 @@ import inventory.dao.entity.ProductInfo;
 import inventory.model.paging;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,9 +21,21 @@ import java.util.Map;
 public class ProductinStockService {
     private static final Logger log = LoggerFactory.getLogger(ProductinStockService.class);
     private final ProductinStockDAO productInStockDAO;
+    private ShopCatalogService catalogService;
 
     public ProductinStockService(ProductinStockDAO productInStockDAO) {
         this.productInStockDAO = productInStockDAO;
+    }
+
+    @Autowired(required = false)
+    public void setCatalogService(ShopCatalogService catalogService) {
+        this.catalogService = catalogService;
+    }
+
+    private void evictCatalogCache() {
+        if (catalogService != null) {
+            catalogService.evictCache();
+        }
     }
 
     @Transactional(readOnly = true)
@@ -76,6 +89,7 @@ public class ProductinStockService {
             }
             stock.setUpdateDate(now);
             productInStockDAO.update(stock);
+            evictCatalogCache();
             log.info("Updated stock productId={} delta={} newQty={}", product.getId(), deltaQty, newQty);
         } else {
             if (deltaQty < 0) {
@@ -89,6 +103,7 @@ public class ProductinStockService {
             stock.setCreateDate(now);
             stock.setUpdateDate(now);
             productInStockDAO.save(stock);
+            evictCatalogCache();
             log.info("Inserted stock productId={} qty={}", product.getId(), deltaQty);
         }
     }

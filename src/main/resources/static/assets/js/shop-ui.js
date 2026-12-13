@@ -2287,6 +2287,12 @@
           wSubmit.textContent = 'Đang gửi phiếu bảo hành...';
         }
       });
+      window.addEventListener('pageshow', function () {
+        if (wSubmit) {
+          wSubmit.disabled = false;
+          wSubmit.textContent = 'Gửi phiếu yêu cầu dịch vụ';
+        }
+      });
     }
   }
 

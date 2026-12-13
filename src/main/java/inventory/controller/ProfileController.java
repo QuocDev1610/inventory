@@ -67,6 +67,16 @@ public class ProfileController {
             session.setAttribute(constant.MSG_ERROR, "Họ tên và email không được để trống.");
             return "redirect:/profile";
         }
+        String cleanName = name.trim();
+        String cleanEmail = email.trim();
+        if (cleanName.length() < 2 || cleanName.length() > 100) {
+            session.setAttribute(constant.MSG_ERROR, "Họ tên phải có độ dài từ 2 đến 100 ký tự.");
+            return "redirect:/profile";
+        }
+        if (!cleanEmail.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            session.setAttribute(constant.MSG_ERROR, "Định dạng email không hợp lệ (VD: tenban@gmail.com).");
+            return "redirect:/profile";
+        }
 
         User existing = userDAO.findById(User.class, sessionUser.getId());
         if (existing == null) {
@@ -74,8 +84,8 @@ public class ProfileController {
             return "redirect:/profile";
         }
 
-        existing.setName(name.trim());
-        existing.setEmail(email.trim());
+        existing.setName(cleanName);
+        existing.setEmail(cleanEmail);
         existing.setUpdateDate(Instant.now());
         userDAO.update(existing);
 
@@ -112,6 +122,10 @@ public class ProfileController {
         }
         if (newPassword == null || newPassword.length() < 6) {
             session.setAttribute(constant.MSG_ERROR, "Mật khẩu mới phải có ít nhất 6 ký tự.");
+            return "redirect:/profile";
+        }
+        if (newPassword.equals(currentPassword)) {
+            session.setAttribute(constant.MSG_ERROR, "Mật khẩu mới không được trùng với mật khẩu hiện tại.");
             return "redirect:/profile";
         }
         if (!newPassword.equals(confirmPassword)) {

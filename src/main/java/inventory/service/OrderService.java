@@ -39,10 +39,22 @@ public class OrderService {
     private final HistoryDAO historyDAO;
     private final FlashSaleService flashSaleService;
     private MemberLoyaltyService memberLoyaltyService;
+    private ShopCatalogService catalogService;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setMemberLoyaltyService(MemberLoyaltyService memberLoyaltyService) {
         this.memberLoyaltyService = memberLoyaltyService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setCatalogService(ShopCatalogService catalogService) {
+        this.catalogService = catalogService;
+    }
+
+    private void evictCatalogCache() {
+        if (catalogService != null) {
+            catalogService.evictCache();
+        }
     }
 
     @Value("${app.payment.bank-id:MB}")
@@ -345,6 +357,7 @@ public class OrderService {
         order.setTotalAmount(total);
 
         salesOrderDAO.save(order);
+        evictCatalogCache();
         initializeOrder(order);
         log.info("Placed sales order code={} customer={} items={} total={}",
                 order.getOrderCode(), customer.getUserName(), order.getItems().size(), total);
@@ -433,6 +446,7 @@ public class OrderService {
         order.setApprovedAt(now);
         order.setUpdateDate(now);
         salesOrderDAO.update(order);
+        evictCatalogCache();
 
         log.info("Approved and dispatched sales order={} by={} lines={}",
                 order.getOrderCode(), adminName, order.getItems().size());
@@ -543,6 +557,7 @@ public class OrderService {
         order.setCancelReason(cleanReason);
         order.setUpdateDate(now);
         salesOrderDAO.update(order);
+        evictCatalogCache();
 
         log.info("Cancelled sales order={} by={} reason={}", order.getOrderCode(), actorName, cleanReason);
         return order;

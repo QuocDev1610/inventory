@@ -62,7 +62,7 @@
           <div class="col-12 col-sm-6">
             <label for="lookupOrderCode" class="form-label small fw-semibold">Mã đơn hàng <span class="text-danger">*</span></label>
             <input type="text" id="lookupOrderCode" name="orderCode" class="form-control shop-mono text-uppercase"
-                   th:value="${lookupOrderCode}" placeholder="VD: DH-20261211-9702" required />
+                   th:value="${lookupOrderCode}" placeholder="VD: DH-20261120-1001" required />
           </div>
           <div class="col-12 col-sm-6">
             <label for="lookupPhone" class="form-label small fw-semibold">
@@ -231,7 +231,7 @@
                 <div class="fw-bold small text-dark mb-1">&#128268; Sẵn sàng nhận tín hiệu từ Máy quét mã vạch cầm tay USB</div>
                 <p class="small text-muted mb-3">Đặt con trỏ vào ô bên dưới và bấm cò quét vào mã vạch trên phiếu đơn giấy hoặc màn hình — hệ thống sẽ tự tra cứu ngay.</p>
                 <input type="text" id="warrantyUsbScanInput" class="form-control shop-mono text-center fw-bold text-uppercase"
-                       placeholder="Bấm quét mã vạch tại đây (VD: DH-20261211-9702)..." autocomplete="off" />
+                       placeholder="Bấm quét mã vạch tại đây (VD: DH-20261120-1001)..." autocomplete="off" />
               </div>
             </div>
 
@@ -454,8 +454,15 @@
         </tbody>
       </table>
     </div>
-    <div class="p-4 text-muted small" th:if="${myTickets == null or #lists.isEmpty(myTickets)}">
-      Bạn chưa gửi phiếu bảo hành hoặc hỗ trợ kỹ thuật nào.
+    <div class="p-5 text-center" th:if="${myTickets == null or #lists.isEmpty(myTickets)}">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
+           style="width:46px;height:46px;background:rgba(15,23,42,0.05);color:#64748b;" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="fw-semibold text-dark small mb-1">Chưa có phiếu yêu cầu bảo hành nào</div>
+      <div class="text-muted small">Khi cần kiểm tra máy, kích hoạt bảo hành hoặc hỗ trợ kỹ thuật 1-1, bạn có thể tạo phiếu ngay ở khung phía trên.</div>
     </div>
   </section>
 

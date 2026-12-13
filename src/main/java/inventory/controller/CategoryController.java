@@ -110,19 +110,19 @@ public String categoryAdd(Model model) {
     if(category.getId() != null && category.getId() != 0) {
         try {
             productService.Update(category);
-            session.setAttribute(constant.MSG_SUCCESS, "Update success!!!");
+            session.setAttribute(constant.MSG_SUCCESS, "Cập nhật danh mục thành công!");
         } catch (Exception e) {
      logger.info("Error updating category: " + e.getMessage());
-     session.setAttribute(constant.MSG_ERROR, "Error updating category !!!");
+     session.setAttribute(constant.MSG_ERROR, "Lỗi cập nhật danh mục: " + e.getMessage());
         }
     } else {
         // Trường hợp INSERT (Thêm mới)
         try {
             productService.save(category);
-            session.setAttribute(constant.MSG_SUCCESS, "Insert success!!!");
+            session.setAttribute(constant.MSG_SUCCESS, "Thêm danh mục thành công!");
         } catch (Exception e) {
-            logger.info("Error updating category: " + e.getMessage());
-            session.setAttribute(constant.MSG_ERROR, "Error Inserting category !!!");
+            logger.info("Error inserting category: " + e.getMessage());
+            session.setAttribute(constant.MSG_ERROR, "Lỗi thêm danh mục: " + e.getMessage());
     }}
     return "redirect:/category/list";
 
@@ -137,10 +137,10 @@ public String categoryAdd(Model model) {
     }
     try {
         productService.delete(category);
-        session.setAttribute(constant.MSG_SUCCESS, "Delete success!!!");
+        session.setAttribute(constant.MSG_SUCCESS, "Xóa danh mục thành công!");
     } catch (Exception e) {
         logger.info("Error deleting category: " + e.getMessage());
-        session.setAttribute(constant.MSG_ERROR, "Error deleting category !!!");
+        session.setAttribute(constant.MSG_ERROR, "Lỗi xóa danh mục: " + e.getMessage());
     }
 
     return "redirect:/category/list";

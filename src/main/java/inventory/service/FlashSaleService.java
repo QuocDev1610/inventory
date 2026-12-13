@@ -17,6 +17,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,6 +34,7 @@ public class FlashSaleService {
     private final ShopCatalogService catalogService;
     private final TransactionTemplate transactionTemplate;
     private final ConcurrentHashMap<String, FlashHoldRecord> activeHolds = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, Object> productLocks = new ConcurrentHashMap<>();
 
     @Autowired
     public FlashSaleService(productInfoDA0 productInfoDAO,
@@ -361,7 +363,8 @@ public class FlashSaleService {
             }
         }
         if (regularPrice.compareTo(BigDecimal.ZERO) > 0 && resolvedFlashPrice.compareTo(regularPrice) >= 0) {
-            throw new IllegalArgumentException("Giá Flash Sale phải nhỏ hơn giá niêm yết (" + regularPrice.longValue() + " ₫) — không được giảm 0%.");
+            String formattedRegular = String.format(Locale.US, "%,.0f", regularPrice).replace(',', '.');
+            throw new IllegalArgumentException("Giá Flash Sale phải nhỏ hơn giá niêm yết (" + formattedRegular + " ₫) — không được giảm 0%.");
         }
 
         product.setFlashSaleActive(1);
@@ -419,49 +422,52 @@ public class FlashSaleService {
      */
     @Transactional
     public FlashClaimResult claimFlashSaleStrict(int productId, int requestedQty) {
-        long nowMs = System.currentTimeMillis();
-        releaseExpiredHoldsAt(nowMs);
+        Object lock = productLocks.computeIfAbsent(productId, k -> new Object());
+        synchronized (lock) {
+            long nowMs = System.currentTimeMillis();
+            releaseExpiredHoldsAt(nowMs);
 
-        int qty = Math.max(1, requestedQty);
-        ProductInfo product = productInfoDAO.findById(ProductInfo.class, productId);
-        if (product == null || !Integer.valueOf(1).equals(product.getActiveFlag())) {
-            throw new IllegalArgumentException("Sản phẩm không tồn tại.");
+            int qty = Math.max(1, requestedQty);
+            ProductInfo product = productInfoDAO.findById(ProductInfo.class, productId);
+            if (product == null || !Integer.valueOf(1).equals(product.getActiveFlag())) {
+                throw new IllegalArgumentException("Sản phẩm không tồn tại.");
+            }
+            if (!product.isFlashSaleEnabled()) {
+                throw new IllegalStateException("Sản phẩm này hiện không còn trong chương trình Flash Sale.");
+            }
+            int remaining = product.getFlashSaleRemaining();
+            if (remaining <= 0) {
+                throw new IllegalStateException("Số lượng Flash Sale của \"" + product.getName() + "\" đã bán hết!");
+            }
+            if (qty > remaining) {
+                throw new IllegalStateException("Flash Sale chỉ còn " + remaining + " suất cho sản phẩm này.");
+            }
+
+            ShopProductView view = catalogService.getProductView(productId);
+            int stockQty = view != null ? view.getAvailableQty() : 0;
+            if (stockQty < qty) {
+                throw new IllegalStateException("Kho hiện chỉ còn " + stockQty + " sản phẩm khả dụng.");
+            }
+
+            BigDecimal basePrice = view != null ? view.getSellPrice() : product.resolveSellPrice(BigDecimal.ZERO);
+            BigDecimal effectivePrice = product.resolveEffectiveFlashPrice(basePrice);
+
+            int newSold = product.getEffectiveFlashSaleSold() + qty;
+            product.setFlashSaleSold(newSold);
+            product.setUpdateDate(Instant.now());
+            productInfoDAO.update(product);
+            evictCatalogCache();
+
+            String token = UUID.randomUUID().toString();
+            long expiresAtMs = nowMs + HOLD_DURATION_MS;
+            activeHolds.put(token, new FlashHoldRecord(token, productId, qty, expiresAtMs));
+
+            int nextRemaining = Math.max(0, product.getEffectiveFlashSaleQty() - newSold);
+            log.info("Claimed flash sale productId={} qty={} token={} expiresIn={}m remaining={}/{}",
+                    productId, qty, token, HOLD_DURATION_MINUTES, nextRemaining, product.getEffectiveFlashSaleQty());
+            return new FlashClaimResult(true, qty, nextRemaining, product.getEffectiveFlashSaleQty(),
+                    newSold, nextRemaining <= 0, effectivePrice, token, expiresAtMs);
         }
-        if (!product.isFlashSaleEnabled()) {
-            throw new IllegalStateException("Sản phẩm này hiện không còn trong chương trình Flash Sale.");
-        }
-        int remaining = product.getFlashSaleRemaining();
-        if (remaining <= 0) {
-            throw new IllegalStateException("Số lượng Flash Sale của \"" + product.getName() + "\" đã bán hết!");
-        }
-        if (qty > remaining) {
-            throw new IllegalStateException("Flash Sale chỉ còn " + remaining + " suất cho sản phẩm này.");
-        }
-
-        ShopProductView view = catalogService.getProductView(productId);
-        int stockQty = view != null ? view.getAvailableQty() : 0;
-        if (stockQty < qty) {
-            throw new IllegalStateException("Kho hiện chỉ còn " + stockQty + " sản phẩm khả dụng.");
-        }
-
-        BigDecimal basePrice = view != null ? view.getSellPrice() : product.resolveSellPrice(BigDecimal.ZERO);
-        BigDecimal effectivePrice = product.resolveEffectiveFlashPrice(basePrice);
-
-        int newSold = product.getEffectiveFlashSaleSold() + qty;
-        product.setFlashSaleSold(newSold);
-        product.setUpdateDate(Instant.now());
-        productInfoDAO.update(product);
-        evictCatalogCache();
-
-        String token = UUID.randomUUID().toString();
-        long expiresAtMs = nowMs + HOLD_DURATION_MS;
-        activeHolds.put(token, new FlashHoldRecord(token, productId, qty, expiresAtMs));
-
-        int nextRemaining = Math.max(0, product.getEffectiveFlashSaleQty() - newSold);
-        log.info("Claimed flash sale productId={} qty={} token={} expiresIn={}m remaining={}/{}",
-                productId, qty, token, HOLD_DURATION_MINUTES, nextRemaining, product.getEffectiveFlashSaleQty());
-        return new FlashClaimResult(true, qty, nextRemaining, product.getEffectiveFlashSaleQty(),
-                newSold, nextRemaining <= 0, effectivePrice, token, expiresAtMs);
     }
 
     @Transactional
