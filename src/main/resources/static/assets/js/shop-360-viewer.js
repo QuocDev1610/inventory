@@ -7,7 +7,50 @@
     'https://unpkg.com/three@0.128.0/build/three.min.js'
   ];
 
+  var MODEL_VIEWER_CDNS = [
+    'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js',
+    'https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js'
+  ];
+
   var threeLoadPromise = null;
+  var modelViewerLoadPromise = null;
+
+  function loadModelViewer() {
+    if (window.customElements && window.customElements.get('model-viewer')) {
+      return Promise.resolve();
+    }
+    if (modelViewerLoadPromise) return modelViewerLoadPromise;
+
+    modelViewerLoadPromise = new Promise(function (resolve, reject) {
+      var idx = 0;
+      function tryNext() {
+        if (window.customElements && window.customElements.get('model-viewer')) {
+          resolve();
+          return;
+        }
+        if (idx >= MODEL_VIEWER_CDNS.length) {
+          modelViewerLoadPromise = null;
+          reject(new Error('Không thể tải Google model-viewer.'));
+          return;
+        }
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = MODEL_VIEWER_CDNS[idx++];
+        s.crossOrigin = 'anonymous';
+        s.onload = function () {
+          if (window.customElements && window.customElements.whenDefined) {
+            window.customElements.whenDefined('model-viewer').then(resolve).catch(resolve);
+          } else {
+            resolve();
+          }
+        };
+        s.onerror = function () { tryNext(); };
+        document.head.appendChild(s);
+      }
+      tryNext();
+    });
+    return modelViewerLoadPromise;
+  }
 
   function loadThreeJs() {
     if (window.THREE) return Promise.resolve(window.THREE);
@@ -1483,8 +1526,240 @@
     };
   }
 
+  function createGlbModelViewerInstance(container, initialMeta) {
+    var destroyed = false;
+    var autoSpin = true;
+    var animPlaying = false;
+    var currentFov = 32;
+    var currentMeta = initialMeta || {};
+
+    container.innerHTML =
+      '<div class="shop-360-viewport is-glb-mode">' +
+        '<div class="shop-360-loading js-glb-loading">' +
+          '<span class="shop-360-spinner"></span>' +
+          '<span class="js-glb-progress-txt">Đang tải mô hình 3D thật... 0%</span>' +
+          '<div class="shop-360-progress-track"><div class="shop-360-progress-fill js-glb-progress-bar"></div></div>' +
+        '</div>' +
+        '<model-viewer class="shop-360-mv" ' +
+          'camera-controls ' +
+          'auto-rotate ' +
+          'auto-rotate-delay="0" ' +
+          'rotation-per-second="20deg" ' +
+          'environment-image="neutral" ' +
+          'tone-mapping="aces" ' +
+          'exposure="1.15" ' +
+          'shadow-intensity="1.2" ' +
+          'shadow-softness="0.85" ' +
+          'interaction-prompt="none" ' +
+          'bounds="tight" ' +
+          'camera-orbit="25deg 76deg auto" ' +
+          'field-of-view="32deg" ' +
+          'min-field-of-view="16deg" ' +
+          'max-field-of-view="48deg">' +
+        '</model-viewer>' +
+        '<div class="shop-360-hud-top">' +
+          '<span class="shop-360-badge"><span class="shop-360-pulse"></span><span>3D Thật</span><strong class="js-360-deg shop-num">25°</strong></span>' +
+          '<div class="shop-360-tools">' +
+            '<button type="button" class="shop-360-tool-btn d-none js-glb-anim" title="Phát/Dừng hiệu ứng mở gập">&#9654; Mở / Gập</button>' +
+            '<button type="button" class="shop-360-tool-btn is-active js-360-autospin" title="Tự động xoay 360°">&#8635; Tự xoay</button>' +
+            '<button type="button" class="shop-360-tool-btn js-360-zoom-in" title="Phóng to">+</button>' +
+            '<button type="button" class="shop-360-tool-btn js-360-zoom-out" title="Thu nhỏ">&minus;</button>' +
+            '<button type="button" class="shop-360-tool-btn js-360-reset" title="Đặt lại góc nhìn">&#8634;</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="shop-360-hud-bottom">' +
+          '<div class="shop-360-snaps">' +
+            '<button type="button" class="shop-360-snap js-360-snap" data-orbit="0deg 78deg auto">Mặt trước</button>' +
+            '<button type="button" class="shop-360-snap js-360-snap" data-orbit="90deg 78deg auto">Cạnh phải</button>' +
+            '<button type="button" class="shop-360-snap js-360-snap" data-orbit="180deg 78deg auto">Mặt sau</button>' +
+            '<button type="button" class="shop-360-snap js-360-snap" data-orbit="270deg 78deg auto">Cạnh trái</button>' +
+          '</div>' +
+          '<span class="shop-360-hint">Kéo để xoay tự do 360°</span>' +
+        '</div>' +
+      '</div>';
+
+    var mv = container.querySelector('.shop-360-mv');
+    var loadingEl = container.querySelector('.js-glb-loading');
+    var progressTxt = container.querySelector('.js-glb-progress-txt');
+    var progressBar = container.querySelector('.js-glb-progress-bar');
+    var degEl = container.querySelector('.js-360-deg');
+    var animBtn = container.querySelector('.js-glb-anim');
+    var autoBtn = container.querySelector('.js-360-autospin');
+    var zoomInBtn = container.querySelector('.js-360-zoom-in');
+    var zoomOutBtn = container.querySelector('.js-360-zoom-out');
+    var resetBtn = container.querySelector('.js-360-reset');
+    var snapBtns = container.querySelectorAll('.js-360-snap');
+
+    function applyMeta(meta) {
+      currentMeta = meta || {};
+      if (!mv) return;
+      if (loadingEl) {
+        loadingEl.classList.remove('d-none');
+        if (progressTxt) progressTxt.textContent = 'Đang tải mô hình 3D thật... 0%';
+        if (progressBar) progressBar.style.width = '8%';
+      }
+      if (animBtn) {
+        animBtn.classList.add('d-none');
+        animBtn.classList.remove('is-active');
+      }
+      animPlaying = false;
+      mv.setAttribute('alt', currentMeta.name || 'Mô hình 3D Apple');
+      if (currentMeta.poster) mv.setAttribute('poster', currentMeta.poster);
+      mv.setAttribute('src', currentMeta.glbUrl || '');
+    }
+
+    if (mv) {
+      mv.addEventListener('progress', function (e) {
+        var p = e && e.detail ? Math.round((e.detail.totalProgress || 0) * 100) : 0;
+        if (progressTxt) progressTxt.textContent = 'Đang tải mô hình 3D thật... ' + p + '%';
+        if (progressBar) progressBar.style.width = Math.max(8, p) + '%';
+        if (p >= 100 && loadingEl) {
+          loadingEl.classList.add('d-none');
+        }
+      });
+
+      mv.addEventListener('load', function () {
+        if (loadingEl) loadingEl.classList.add('d-none');
+        var anims = mv.availableAnimations || [];
+        if (animBtn && anims.length > 0) {
+          animBtn.classList.remove('d-none');
+          mv.animationName = anims[0];
+          if (typeof mv.pause === 'function') mv.pause();
+        }
+      });
+
+      mv.addEventListener('error', function () {
+        if (loadingEl) {
+          loadingEl.classList.remove('d-none');
+          if (progressTxt) progressTxt.textContent = 'Không thể tải file 3D .glb. Vui lòng thử lại.';
+        }
+      });
+
+      mv.addEventListener('camera-change', function () {
+        if (!degEl || typeof mv.getCameraOrbit !== 'function') return;
+        try {
+          var orb = mv.getCameraOrbit();
+          if (orb && typeof orb.theta === 'number') {
+            var deg = Math.round(((orb.theta * 180 / Math.PI) % 360 + 360) % 360);
+            degEl.textContent = deg + '°';
+          }
+        } catch (_) {}
+      });
+    }
+
+    if (animBtn && mv) {
+      animBtn.addEventListener('click', function () {
+        animPlaying = !animPlaying;
+        animBtn.classList.toggle('is-active', animPlaying);
+        animBtn.innerHTML = animPlaying ? '&#10074;&#10074; Dừng gập' : '&#9654; Mở / Gập';
+        if (animPlaying && typeof mv.play === 'function') {
+          mv.play();
+        } else if (!animPlaying && typeof mv.pause === 'function') {
+          mv.pause();
+        }
+      });
+    }
+
+    if (autoBtn && mv) {
+      autoBtn.addEventListener('click', function () {
+        autoSpin = !autoSpin;
+        autoBtn.classList.toggle('is-active', autoSpin);
+        if (autoSpin) mv.setAttribute('auto-rotate', '');
+        else mv.removeAttribute('auto-rotate');
+      });
+    }
+
+    if (zoomInBtn && mv) {
+      zoomInBtn.addEventListener('click', function () {
+        currentFov = Math.max(16, currentFov - 4);
+        mv.setAttribute('field-of-view', currentFov + 'deg');
+      });
+    }
+    if (zoomOutBtn && mv) {
+      zoomOutBtn.addEventListener('click', function () {
+        currentFov = Math.min(48, currentFov + 4);
+        mv.setAttribute('field-of-view', currentFov + 'deg');
+      });
+    }
+    if (resetBtn && mv) {
+      resetBtn.addEventListener('click', function () {
+        currentFov = 32;
+        mv.setAttribute('field-of-view', '32deg');
+        mv.setAttribute('camera-orbit', '25deg 76deg auto');
+        if (typeof mv.jumpCameraToGoal === 'function') {
+          try { mv.jumpCameraToGoal(); } catch (_) {}
+        }
+      });
+    }
+
+    snapBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var orbit = btn.getAttribute('data-orbit') || '0deg 78deg auto';
+        autoSpin = false;
+        if (autoBtn) autoBtn.classList.remove('is-active');
+        if (mv) {
+          mv.removeAttribute('auto-rotate');
+          mv.setAttribute('camera-orbit', orbit);
+        }
+      });
+    });
+
+    loadModelViewer().then(function () {
+      if (!destroyed) applyMeta(currentMeta);
+    }).catch(function () {
+      if (progressTxt) progressTxt.textContent = 'Không thể tải trình xem Google model-viewer.';
+    });
+
+    return {
+      mode: 'glb',
+      setProduct: function (meta) {
+        applyMeta(meta);
+      },
+      resize: function () {},
+      destroy: function () {
+        destroyed = true;
+        container.innerHTML = '';
+      }
+    };
+  }
+
+  function createSmart360Controller(container, initialMeta) {
+    var active = null;
+
+    function mountMode(meta) {
+      var wantGlb = Boolean(meta && meta.glbUrl && String(meta.glbUrl).trim().length > 0);
+      var targetMode = wantGlb ? 'glb' : 'three';
+      if (active && active.mode === targetMode) {
+        active.setProduct(meta);
+        return;
+      }
+      if (active && typeof active.destroy === 'function') {
+        active.destroy();
+      }
+      active = wantGlb
+        ? createGlbModelViewerInstance(container, meta)
+        : create360Instance(container, meta);
+      if (active) active.mode = targetMode;
+    }
+
+    mountMode(initialMeta || {});
+
+    return {
+      setProduct: function (meta) {
+        mountMode(meta || {});
+      },
+      resize: function () {
+        if (active && typeof active.resize === 'function') active.resize();
+      },
+      destroy: function () {
+        if (active && typeof active.destroy === 'function') active.destroy();
+        active = null;
+      }
+    };
+  }
+
   window.Shop360Viewer = {
-    mount: create360Instance,
-    preload: loadThreeJs
+    mount: createSmart360Controller,
+    preload: loadModelViewer
   };
 })();

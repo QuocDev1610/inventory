@@ -2672,7 +2672,9 @@
         return {
           name: slideEl.getAttribute('data-hero-name') || slideEl.getAttribute('data-hero-label') || '',
           code: slideEl.getAttribute('data-hero-code') || '',
-          category: slideEl.getAttribute('data-hero-cat') || ''
+          category: slideEl.getAttribute('data-hero-cat') || '',
+          glbUrl: slideEl.getAttribute('data-hero-glb') || '',
+          poster: slideEl.getAttribute('data-hero-poster') || ''
         };
       }
 
@@ -5260,7 +5262,9 @@
     var baseMeta = {
       name: stage360.getAttribute('data-pdp-name') || '',
       code: stage360.getAttribute('data-pdp-code') || '',
-      category: stage360.getAttribute('data-pdp-cat') || ''
+      category: stage360.getAttribute('data-pdp-cat') || '',
+      glbUrl: stage360.getAttribute('data-pdp-glb') || '',
+      poster: stage360.getAttribute('data-pdp-poster') || ''
     };
 
     function getCurrentMeta() {
@@ -5268,6 +5272,8 @@
         name: baseMeta.name,
         code: baseMeta.code,
         category: baseMeta.category,
+        glbUrl: baseMeta.glbUrl,
+        poster: baseMeta.poster,
         colorHex: activeColorHex
       };
     }

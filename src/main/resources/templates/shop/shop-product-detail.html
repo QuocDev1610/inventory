@@ -61,7 +61,9 @@
         <div id="pdp360Stage" class="shop-pdp-360-stage d-none"
              th:attr="data-pdp-name=${item.product.name},
                       data-pdp-code=${item.product.code},
-                      data-pdp-cat=${item.categoryName}"></div>
+                      data-pdp-cat=${item.categoryName},
+                      data-pdp-glb=${item.model3dUrl},
+                      data-pdp-poster=${item.transparentImgUrl}"></div>
 
         <div id="pdpPhotoStage" class="shop-gallery-stage shop-pdp-stage" title="Kéo ngang để chuyển ảnh hoặc nhấn để phóng to">
           <span class="shop-pdp-zoom-hint" aria-hidden="true">

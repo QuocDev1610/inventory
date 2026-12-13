@@ -487,6 +487,8 @@
                         data-hero-name=${fp.product.name},
                         data-hero-code=${fp.product.code},
                         data-hero-cat=${fp.categoryName},
+                        data-hero-glb=${fp.model3dUrl},
+                        data-hero-poster=${fp.heroCutoutImgUrl},
                         data-hero-label=${fp.heroDisplayLabel},
                         data-hero-price=${#numbers.formatDecimal(effPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫',
                         data-hero-inst=${fp.installmentEligible} ? ('Trả góp 0% từ ' + ${#numbers.formatDecimal(effPrice / 12, 1, 'POINT', 0, 'COMMA')} + ' ₫/tháng') : 'Thanh toán COD / VietQR · Giao hỏa tốc 2H',

@@ -12450,3 +12450,38 @@ body.shop-scroll-locked {
     height: 310px !important;
   }
 }
+
+/* ==========================================================================
+   V65 — Google <model-viewer> Real .glb CAD 3D Studio Styling & Progress Bar
+   ========================================================================== */
+
+.shop-360-mv {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  --poster-color: transparent;
+  --progress-bar-color: transparent;
+  --progress-bar-height: 0px;
+  cursor: grab;
+}
+
+.shop-360-mv:active {
+  cursor: grabbing;
+}
+
+.shop-360-progress-track {
+  width: 170px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.shop-360-progress-fill {
+  width: 10%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #D4AF37 0%, #F5DF96 100%);
+  transition: width 0.2s ease;
+}

@@ -602,6 +602,25 @@ public class ShopProductView {
         return trimmed;
     }
 
+    public String getModel3dUrl() {
+        String code = product != null && product.getCode() != null
+                ? product.getCode().trim().toUpperCase(Locale.ROOT)
+                : "";
+        String name = product != null && product.getName() != null
+                ? product.getName().toLowerCase(Locale.ROOT)
+                : "";
+        String cat = categoryName != null ? categoryName.toLowerCase(Locale.ROOT) : "";
+        if (code.startsWith("MB") || name.contains("macbook") || cat.contains("macbook")) {
+            return "/assets/models/macbook-pro.glb";
+        }
+        if ((code.startsWith("IP") && !code.startsWith("IPAD"))
+                || (name.contains("iphone") && !cat.contains("phụ kiện"))
+                || cat.contains("iphone")) {
+            return "/assets/models/iphone-3d.glb";
+        }
+        return "";
+    }
+
     public String getHeroCutoutImgUrl() {
         String code = product != null && product.getCode() != null
                 ? product.getCode().trim().toUpperCase(Locale.ROOT)
