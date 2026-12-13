@@ -672,7 +672,7 @@
     shMesh.position.y = 0.238;
     group.add(shMesh);
 
-    group.position.y = -1.26;
+    group.position.y = -1.32;
     return group;
   }
 
@@ -976,7 +976,7 @@
       group.add(hole);
     });
 
-    group.position.y = 0.28;
+    group.position.y = 0.08;
     return group;
   }
 
@@ -1104,7 +1104,7 @@
     lidPivot.add(lidLogo);
 
     group.add(lidPivot);
-    group.position.set(0, -0.94, 0.16);
+    group.position.set(0, -1.02, 0.14);
     return group;
   }
 
@@ -1198,7 +1198,7 @@
     tip.position.set(0.85, h / 2 + 0.05, 0);
     group.add(tip);
 
-    group.position.y = 0.05;
+    group.position.y = -0.06;
     return group;
   }
 
@@ -1216,10 +1216,11 @@
 
     var targetYaw = -0.46;
     var currentYaw = -0.46;
-    var targetPitch = 0.14;
-    var currentPitch = 0.14;
-    var targetZoom = 4.55;
-    var currentZoom = 4.55;
+    var targetPitch = 0.16;
+    var currentPitch = 0.16;
+    var targetZoom = 5.95;
+    var currentZoom = 5.95;
+    var defaultZoom = 5.95;
     var autoSpin = true;
     var isDragging = false;
     var lastX = 0;
@@ -1271,14 +1272,16 @@
       var cfg = detectDeviceConfig(currentMeta);
       if (cfg.type === 'macbook') {
         productGroup = buildMacBookModel(THREE, cfg, brushedMap);
-        targetZoom = 4.9;
+        defaultZoom = 6.25;
       } else if (cfg.type === 'ipad') {
         productGroup = buildIPadModel(THREE, cfg, brushedMap);
-        targetZoom = 4.65;
+        defaultZoom = 5.9;
       } else {
         productGroup = buildIPhoneModel(THREE, cfg, brushedMap, frostedBump);
-        targetZoom = 4.4;
+        defaultZoom = 6.05;
       }
+      targetZoom = defaultZoom;
+      currentZoom = defaultZoom;
       turntableRoot.add(productGroup);
     }
 
@@ -1366,19 +1369,19 @@
     }
     if (zoomInBtn) {
       zoomInBtn.addEventListener('click', function () {
-        targetZoom = Math.max(3.0, targetZoom - 0.45);
+        targetZoom = Math.max(3.9, targetZoom - 0.5);
       });
     }
     if (zoomOutBtn) {
       zoomOutBtn.addEventListener('click', function () {
-        targetZoom = Math.min(6.4, targetZoom + 0.45);
+        targetZoom = Math.min(8.2, targetZoom + 0.5);
       });
     }
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         targetYaw = -0.46;
-        targetPitch = 0.14;
-        targetZoom = 4.55;
+        targetPitch = 0.16;
+        targetZoom = defaultZoom;
         velocityYaw = 0;
       });
     }
@@ -1413,8 +1416,8 @@
         renderer.physicallyCorrectLights = true;
 
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(33, 1.35, 0.1, 50);
-        camera.position.set(0, 0.46, currentZoom);
+        camera = new THREE.PerspectiveCamera(34, 1.35, 0.1, 60);
+        camera.position.set(0, 0.36, currentZoom);
 
         var envTex = createStudioEquirectEnv(THREE, renderer);
         if (envTex) scene.environment = envTex;
