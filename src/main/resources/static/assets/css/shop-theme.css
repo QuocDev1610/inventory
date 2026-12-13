@@ -11449,3 +11449,324 @@ body.shop-scroll-locked {
   border-color: rgba(229, 193, 88, 0.45) !important;
   color: #E5C158 !important;
 }
+
+/* ==========================================================================
+   V59 — Hero H1 High-Contrast Fix, Executive Noel Garland & Santa Sky,
+         and Deep Multi-Layer 3D Brushed Titanium Plinth + Floor Reflection
+   ========================================================================== */
+
+/* 1. Critical Fix: Override .shop-body h1 dark color so Hero H1 is pure blazing white */
+.shop-hero-ti h1.shop-ti-title {
+  color: #FFFFFF !important;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.52);
+}
+
+.shop-hero-ti .shop-ti-desc {
+  color: #b4b6c0 !important;
+}
+
+.shop-hero-ti .shop-ti-trust-val,
+.shop-hero-ti .shop-ti-spec-price {
+  color: #FFFFFF !important;
+}
+
+/* 2. Executive Noel Garland, Twinkling Fairy Bulbs & Animated Santa Sky */
+.shop-ti-xmas-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.92;
+}
+
+.shop-ti-garland-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.shop-ti-ornament {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: tiOrnamentSway 4.8s ease-in-out infinite alternate;
+}
+
+.shop-ti-ornament.is-o2 { animation-delay: 0.9s; animation-duration: 5.4s; }
+.shop-ti-ornament.is-o3 { animation-delay: 0.4s; animation-duration: 5.1s; }
+.shop-ti-ornament.is-o4 { animation-delay: 1.3s; animation-duration: 4.6s; }
+
+@keyframes tiOrnamentSway {
+  0% { transform: rotate(-2.4deg); }
+  100% { transform: rotate(2.4deg); }
+}
+
+.shop-ti-bulb {
+  filter: drop-shadow(0 0 6px currentColor);
+  animation: tiFairyTwinkle 2.4s ease-in-out infinite alternate;
+}
+
+.shop-ti-bulb.is-b1 { color: #FDE68A; animation-delay: 0s; }
+.shop-ti-bulb.is-b2 { color: #FB7185; animation-delay: 0.6s; }
+.shop-ti-bulb.is-b3 { color: #FDE68A; animation-delay: 1.2s; }
+.shop-ti-bulb.is-b4 { color: #6EE7B7; animation-delay: 1.8s; }
+
+@keyframes tiFairyTwinkle {
+  0% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+
+.shop-hero-ti .shop-hero-santa-sky {
+  top: 8px;
+  height: 122px;
+  z-index: 2;
+}
+
+.shop-hero-ti .shop-ti-layout {
+  z-index: 3;
+  padding-top: 3.65rem;
+}
+
+/* 3. Deep Sculptural 3D Stage, Backlit Rim Halo, Isometric Plinth & Floor Reflection */
+.shop-hero-ti .shop-ti-stage {
+  height: 348px;
+  perspective: 1350px;
+  transform-style: preserve-3d;
+}
+
+.shop-ti-stage-halo {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 310px;
+  height: 250px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(229, 193, 88, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 38%,
+    transparent 70%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.shop-hero-ti .shop-ti-plinth {
+  bottom: 4px;
+  width: 92%;
+  max-width: 430px;
+  height: 146px;
+  transform: translateX(-50%) perspective(1100px) rotateY(var(--ti-plinth-ry, 0deg));
+  transition: transform 0.12s linear;
+}
+
+.shop-hero-ti .shop-ti-plinth-shadow {
+  left: -10%;
+  right: -10%;
+  bottom: -16px;
+  height: 64px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.56) 46%,
+    transparent 76%
+  );
+  filter: blur(16px);
+}
+
+.shop-hero-ti .shop-ti-plinth-top {
+  height: 112px;
+  border-radius: 26px 26px 20px 20px;
+  transform: perspective(740px) rotateX(56deg);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(ellipse 75% 65% at var(--ti-light-x, 50%) 38%, rgba(229, 193, 88, 0.22), transparent 68%),
+    linear-gradient(155deg, #3b3f4c 0%, #262933 46%, #171a22 100%);
+  border: 1.2px solid rgba(229, 193, 88, 0.55);
+  box-shadow:
+    inset 0 2px 0 rgba(254, 240, 138, 0.78),
+    inset 0 18px 34px -10px rgba(229, 193, 88, 0.24),
+    inset 0 -14px 26px rgba(0, 0, 0, 0.72);
+}
+
+.shop-ti-plinth-ring {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: 68%;
+  height: 54%;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 193, 88, 0.28);
+  box-shadow: 0 0 28px rgba(229, 193, 88, 0.16), inset 0 0 18px rgba(229, 193, 88, 0.12);
+  pointer-events: none;
+}
+
+/* Live Mirrored Reflection of Active Product on Brushed Titanium Deck */
+.shop-ti-floor-reflection {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(calc(-50% + var(--ti-shadow-x, 0px))) scaleY(-0.56);
+  max-height: 118px;
+  max-width: 62%;
+  object-fit: contain;
+  opacity: 0.22;
+  filter: blur(4.5px) brightness(0.85);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 82%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 82%);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.shop-hero-ti .shop-ti-plinth-front {
+  position: relative;
+  margin: -18px auto 0;
+  width: 97.5%;
+  height: 48px;
+  border-radius: 0 0 20px 20px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(
+      90deg,
+      #12141a 0%,
+      #2f333e 14%,
+      #1a1d24 38%,
+      #3c404b 66%,
+      #23262f 82%,
+      #353944 91%,
+      #111318 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top: 1.5px solid rgba(245, 213, 118, 0.78);
+  box-shadow:
+    0 22px 40px -10px rgba(0, 0, 0, 0.92),
+    inset 0 3px 10px rgba(229, 193, 88, 0.2),
+    inset 0 -14px 22px rgba(0, 0, 0, 0.68);
+  overflow: hidden;
+}
+
+.shop-ti-plinth-edge-glow {
+  position: absolute;
+  top: 0;
+  left: var(--ti-light-x, 50%);
+  transform: translateX(-50%);
+  width: 48%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.95), transparent);
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+/* Multi-Layer Z-Parallax Rotator + Gentle Idle Float */
+.shop-hero-ti .shop-ti-rotator {
+  height: 284px;
+  margin-bottom: 44px;
+  transform: rotateX(var(--ti-rx, 0deg)) rotateY(var(--ti-ry, 0deg));
+  transition: none;
+}
+
+.shop-hero-ti .shop-ti-contact-shadow {
+  bottom: -10px;
+  width: 72%;
+  max-width: 300px;
+  height: 30px;
+  transform: translateX(calc(-50% + var(--ti-shadow-x, 0px))) translateZ(6px);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.42) 52%, transparent 78%);
+  filter: blur(9px);
+  transition: none;
+}
+
+.shop-hero-ti .shop-ti-slide {
+  transform-style: preserve-3d;
+  transform: translateZ(40px) scale(0.92) translateY(12px);
+}
+
+.shop-hero-ti .shop-ti-slide.is-active {
+  transform: translateZ(40px) scale(1) translateY(0);
+}
+
+.shop-hero-ti .shop-ti-slide.is-active .shop-ti-product-img {
+  animation: tiFloat3D 4.6s ease-in-out infinite alternate;
+  filter:
+    drop-shadow(var(--ti-ds-x, 0px) 26px 26px rgba(0, 0, 0, 0.78))
+    drop-shadow(0 0 22px rgba(229, 193, 88, 0.14));
+}
+
+.shop-ti-stage.is-dragging .shop-ti-slide.is-active .shop-ti-product-img {
+  animation-play-state: paused;
+}
+
+@keyframes tiFloat3D {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-7px); }
+}
+
+.shop-hero-ti .shop-ti-product-img {
+  max-height: 256px;
+  max-width: 86%;
+}
+
+.shop-hero-ti .shop-ti-spec-glare {
+  transform: translateZ(56px);
+  background: radial-gradient(
+    260px circle at var(--ti-light-x, 50%) var(--ti-light-y, 28%),
+    rgba(254, 240, 138, 0.22),
+    rgba(255, 255, 255, 0.08) 38%,
+    transparent 70%
+  );
+  opacity: 0.78;
+}
+
+/* Foreground 3D Parallax Champagne Light Motes (translateZ 74px) */
+.shop-ti-depth-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(74px);
+}
+
+.shop-ti-depth-motes span {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FEF08A 0%, rgba(229, 193, 88, 0.2) 65%, transparent 100%);
+  animation: tiMoteDrift 3.6s ease-in-out infinite alternate;
+}
+
+.shop-ti-depth-motes .is-m1 { width: 7px; height: 7px; top: 18%; left: 16%; animation-delay: 0s; }
+.shop-ti-depth-motes .is-m2 { width: 5px; height: 5px; top: 34%; right: 14%; animation-delay: 0.9s; }
+.shop-ti-depth-motes .is-m3 { width: 6px; height: 6px; bottom: 28%; left: 22%; animation-delay: 1.5s; }
+.shop-ti-depth-motes .is-m4 { width: 4px; height: 4px; top: 14%; right: 26%; animation-delay: 2.1s; }
+
+@keyframes tiMoteDrift {
+  0% { opacity: 0.3; transform: translateY(0px) scale(0.9); }
+  100% { opacity: 0.92; transform: translateY(-9px) scale(1.25); }
+}
+
+@media (max-width: 991.98px) {
+  .shop-hero-ti .shop-ti-layout {
+    padding-top: 3.1rem;
+  }
+  .shop-hero-ti .shop-ti-stage {
+    height: 310px;
+  }
+  .shop-hero-ti .shop-ti-product-img {
+    max-height: 222px;
+  }
+}

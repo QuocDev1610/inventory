@@ -2654,6 +2654,8 @@
       var nextBtn = root.querySelector('.js-ti-next');
       var stage = document.getElementById('tiInteractiveStage');
       var rotator = document.getElementById('tiProductRotator');
+      var plinth = document.getElementById('tiPlinthBlock');
+      var reflectionImg = document.getElementById('tiFloorReflection');
       var hintEl = document.getElementById('tiRotateHint');
       var angleTextEl = root.querySelector('.js-ti-angle-text');
       var specBar = document.getElementById('tiSpecBar');
@@ -2670,26 +2672,33 @@
       var dragStartY = 0;
       var currentRotY = 0;
       var currentRotX = 0;
+      var targetRotY = 0;
+      var targetRotX = 0;
       var baseRotY = 0;
+      var rafPhysics = 0;
       var AUTO_MS = 4000;
 
-      function apply3DTransform(ry, rx, activeDrag) {
-        currentRotY = Math.max(-44, Math.min(44, ry));
-        currentRotX = Math.max(-12, Math.min(12, rx));
-        var lightX = Math.max(12, Math.min(88, 50 + currentRotY * 0.95));
-        var lightY = Math.max(12, Math.min(72, 32 - currentRotX * 1.6));
-        var shadowX = -(currentRotY * 0.65);
+      function render3DPose(ry, rx, activeDrag) {
+        var lightX = Math.max(10, Math.min(90, 50 + ry * 0.95));
+        var lightY = Math.max(10, Math.min(72, 30 - rx * 1.6));
+        var shadowX = -(ry * 0.75);
+        var dsX = -(ry * 0.55);
 
         root.style.setProperty('--ti-light-x', lightX.toFixed(1) + '%');
         root.style.setProperty('--ti-light-y', lightY.toFixed(1) + '%');
         if (rotator) {
-          rotator.style.setProperty('--ti-ry', currentRotY.toFixed(2) + 'deg');
-          rotator.style.setProperty('--ti-rx', currentRotX.toFixed(2) + 'deg');
+          rotator.style.setProperty('--ti-ry', ry.toFixed(2) + 'deg');
+          rotator.style.setProperty('--ti-rx', rx.toFixed(2) + 'deg');
           rotator.style.setProperty('--ti-shadow-x', shadowX.toFixed(1) + 'px');
+          rotator.style.setProperty('--ti-ds-x', dsX.toFixed(1) + 'px');
+        }
+        if (plinth) {
+          plinth.style.setProperty('--ti-plinth-ry', (ry * 0.26).toFixed(2) + 'deg');
+          plinth.style.setProperty('--ti-shadow-x', shadowX.toFixed(1) + 'px');
         }
         if (angleTextEl) {
           if (activeDrag) {
-            var deg = Math.round(currentRotY);
+            var deg = Math.round(ry);
             angleTextEl.textContent = 'Góc xoay 3D: ' + (deg > 0 ? '+' : '') + deg + '°';
           } else {
             angleTextEl.textContent = 'Kéo ngang để xoay 3D';
@@ -2697,8 +2706,47 @@
         }
       }
 
+      function step3DPhysics() {
+        var factor = isDragging ? 0.32 : 0.13;
+        currentRotY += (targetRotY - currentRotY) * factor;
+        currentRotX += (targetRotX - currentRotX) * factor;
+        render3DPose(currentRotY, currentRotX, isDragging);
+
+        if (isDragging || Math.abs(targetRotY - currentRotY) > 0.04 || Math.abs(targetRotX - currentRotX) > 0.04) {
+          rafPhysics = window.requestAnimationFrame(step3DPhysics);
+        } else {
+          currentRotY = targetRotY;
+          currentRotX = targetRotX;
+          render3DPose(currentRotY, currentRotX, false);
+          rafPhysics = 0;
+        }
+      }
+
+      function apply3DTransform(ry, rx, activeDrag) {
+        targetRotY = Math.max(-46, Math.min(46, ry));
+        targetRotX = Math.max(-14, Math.min(14, rx));
+        if (!rafPhysics) {
+          rafPhysics = window.requestAnimationFrame(step3DPhysics);
+        }
+        if (activeDrag && angleTextEl) {
+          var deg = Math.round(targetRotY);
+          angleTextEl.textContent = 'Góc xoay 3D: ' + (deg > 0 ? '+' : '') + deg + '°';
+        }
+      }
+
       function updateSpecBar(slideEl) {
-        if (!slideEl || !specBar) return;
+        if (!slideEl) return;
+        if (reflectionImg) {
+          var refSrc = slideEl.getAttribute('data-hero-img') || '';
+          if (refSrc) {
+            reflectionImg.style.opacity = '0';
+            window.setTimeout(function () {
+              reflectionImg.setAttribute('src', refSrc);
+              reflectionImg.style.opacity = '';
+            }, 140);
+          }
+        }
+        if (!specBar) return;
         specBar.classList.add('is-swapping');
         window.setTimeout(function () {
           if (specLabel) specLabel.textContent = slideEl.getAttribute('data-hero-label') || '';
