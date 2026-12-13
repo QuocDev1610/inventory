@@ -11972,57 +11972,6 @@ body.shop-scroll-locked {
   border: 1px solid rgba(229, 193, 88, 0.32);
 }
 
-/* PDP Gallery View Mode Switcher (Ảnh Studio vs. Xoay 3D 360°) */
-.shop-pdp-view-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.28rem;
-  border-radius: 999px;
-  background: #f1f5f9;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-}
-
-.shop-pdp-view-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.34rem 0.85rem;
-  border-radius: 999px;
-  border: none;
-  background: transparent;
-  color: #475569;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.shop-pdp-view-pill.is-active {
-  background: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
-}
-
-.shop-pdp-view-pill.is-360.is-active {
-  background: linear-gradient(135deg, #111317 0%, #242834 100%);
-  color: #f5df96;
-  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.55);
-}
-
-.shop-pdp-360-stage {
-  position: relative;
-  width: 100%;
-  height: 440px;
-  border-radius: 22px;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 68% 60% at 50% 42%, rgba(229, 193, 88, 0.15) 0%, rgba(18, 21, 28, 0.98) 74%),
-    linear-gradient(160deg, #111317 0%, #1c202a 100%);
-  border: 1px solid rgba(229, 193, 88, 0.34);
-  box-shadow: 0 22px 48px -24px rgba(15, 23, 42, 0.65);
-}
-
 /* Shared 360° WebGL Viewport & Controls HUD */
 .shop-360-viewport {
   position: relative;
@@ -12174,9 +12123,6 @@ body.shop-scroll-locked {
 }
 
 @media (max-width: 575.98px) {
-  .shop-pdp-360-stage {
-    height: 340px;
-  }
   .shop-360-hint {
     display: none;
   }
@@ -12339,4 +12285,494 @@ body.shop-scroll-locked {
   border-radius: 999px;
   background: linear-gradient(90deg, #D4AF37 0%, #F5DF96 100%);
   transition: width 0.2s ease;
+}
+
+/* ==========================================================================
+   V74 — Enterprise Flagship Product Detail Page (Apple × Linear Retail Polish)
+         Seamless Studio Gallery · Balanced 3-Col Variants · Unified Assurance
+   ========================================================================== */
+.shop-pdp-shell {
+  background: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 24px !important;
+  padding: 2rem 2.15rem !important;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 20px 48px -28px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* 1. Seamless Studio Image Stage (Eliminates Harsh Box-in-Box Frame) */
+.shop-pdp-stage {
+  aspect-ratio: 4 / 3;
+  max-height: 468px;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: radial-gradient(circle at 50% 44%, #f7f8fa 0%, #f1f3f7 100%);
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.shop-pdp-stage .shop-gallery-slide {
+  background: transparent;
+  padding: 1.5rem 2.25rem 2.4rem;
+}
+
+.shop-pdp-stage img {
+  border-radius: 14px;
+  mix-blend-mode: multiply;
+  filter: contrast(1.01);
+}
+
+.shop-pdp-stage .shop-gallery-nav {
+  width: 38px;
+  height: 38px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  color: #0f172a;
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.16);
+  opacity: 0.85;
+}
+
+.shop-pdp-stage .shop-gallery-nav:hover {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.shop-pdp-zoom-hint {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  color: #334155;
+  padding: 0.3rem 0.72rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.1);
+}
+
+.shop-pdp-stage .shop-gallery-counter {
+  background: rgba(15, 23, 42, 0.76);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+}
+
+/* 2. Refined Thumbnail Strip */
+.shop-pdp-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.95rem;
+}
+
+.shop-pdp-thumbs .shop-thumb-btn {
+  width: 76px;
+  height: 66px;
+  padding: 6px;
+  border-radius: 13px;
+  background: #f5f6f8;
+  border: 1.5px solid rgba(15, 23, 42, 0.08);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.shop-pdp-thumbs .shop-thumb-btn:hover {
+  border-color: rgba(0, 113, 227, 0.45);
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.shop-pdp-thumbs .shop-thumb-btn.is-active {
+  background: #ffffff;
+  border-color: #0071e3;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
+}
+
+.shop-pdp-thumbs .shop-thumb-btn img {
+  mix-blend-mode: multiply;
+  border-radius: 7px;
+}
+
+/* 3. Left Column Hardware Spec Strip + Unified 2x2 Assurance Matrix */
+.shop-pdp-spec-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.85rem;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.shop-pdp-spec-strip-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.shop-pdp-spec-strip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.shop-pdp-spec-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.62rem;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.25;
+}
+
+.shop-pdp-assurance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.shop-pdp-assurance-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 0.95rem;
+  background: #ffffff;
+  transition: background 0.18s ease;
+}
+
+.shop-pdp-assurance-cell:hover {
+  background: #f8fafc;
+}
+
+.shop-pdp-hi-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.shop-pdp-assurance-cell .shop-pdp-hi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #0071e3;
+}
+
+/* 4. Right Column Header & Real-Time Stock Indicator */
+.shop-pdp-stock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.24rem 0.64rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.shop-pdp-stock-pill.is-ready {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.shop-pdp-stock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.shop-pdp-title {
+  font-size: clamp(1.48rem, 2.25vw, 1.88rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: #0f172a;
+}
+
+.shop-pdp-lead {
+  font-size: 0.87rem;
+  line-height: 1.56;
+  color: #475569;
+}
+
+/* 5. Executive Enterprise Price & Segmented Installment Card */
+.shop-pdp-price-card {
+  position: relative;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  border-radius: 16px !important;
+  padding: 1.05rem 1.25rem !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+.shop-pdp-price {
+  font-size: clamp(1.72rem, 2.5vw, 2.12rem);
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  color: #0f172a;
+}
+
+.shop-pdp-inst-row {
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  padding-top: 0.7rem !important;
+}
+
+.shop-pdp-price-card .shop-term-pills {
+  display: inline-flex;
+  gap: 0.2rem;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.shop-pdp-price-card .shop-term-pill {
+  border: none;
+  background: transparent;
+  color: #475569;
+  padding: 0.24rem 0.68rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.shop-pdp-price-card .shop-term-pill:hover {
+  color: #0f172a;
+}
+
+.shop-pdp-price-card .shop-term-pill.is-active {
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.24);
+}
+
+/* 6. Balanced Variant Cards (Fixes 3-Color Orphan Row) */
+.shop-pdp-config .shop-storage-card {
+  padding: 0.72rem 0.55rem;
+  border-radius: 13px;
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+}
+
+.shop-pdp-config .shop-storage-card.is-active::after,
+.shop-pdp-config .shop-color-card.is-active::after {
+  content: "✓";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 19px;
+  height: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 11px 0 9px;
+  background: #0071e3;
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.shop-pdp-config .shop-color-card {
+  position: relative;
+  border-radius: 13px;
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+  padding: 0.52rem 0.65rem;
+}
+
+.shop-pdp-config .shop-color-grid.is-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shop-pdp-config .shop-color-grid.is-cols-3 .shop-color-card {
+  padding: 0.48rem 0.55rem;
+  gap: 0.45rem;
+}
+
+.shop-pdp-config .shop-color-grid.is-cols-3 .shop-color-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.shop-pdp-config .shop-color-grid.is-cols-3 .shop-color-name {
+  font-size: 0.77rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 7. Flagship Purchase Action Dock */
+.shop-pdp-buy-dock {
+  background: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 16px !important;
+  padding: 1.05rem 1.2rem !important;
+  box-shadow: 0 10px 26px -20px rgba(15, 23, 42, 0.25) !important;
+}
+
+.shop-pdp-stepper {
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
+}
+
+.shop-pdp-btn-buy {
+  height: 48px;
+  border-radius: 12px !important;
+  font-size: 0.95rem !important;
+  letter-spacing: -0.01em;
+}
+
+.shop-pdp-btn-cart {
+  height: 48px;
+  border-radius: 12px !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.18) !important;
+  color: #0f172a !important;
+  background: #ffffff !important;
+}
+
+.shop-pdp-btn-cart:hover {
+  border-color: #0071e3 !important;
+  color: #0071e3 !important;
+  background: #f0f7ff !important;
+}
+
+.shop-pdp-dock-foot {
+  border-top: 1px dashed rgba(15, 23, 42, 0.09);
+  font-size: 0.74rem;
+  color: #64748b;
+  text-align: center;
+}
+
+/* 8. Unified Enterprise Perks Card (Voucher Coupons + Delivery) */
+.shop-pdp-perks-card {
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  background: #ffffff;
+}
+
+.shop-pdp-perk-zone {
+  padding: 0.9rem 1.1rem;
+}
+
+.shop-pdp-voucher-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.shop-pdp-vcoupon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.65rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(0, 113, 227, 0.42);
+  background: #f5f9ff;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+}
+
+.shop-pdp-vcoupon:hover {
+  border-style: solid;
+  border-color: #0071e3;
+  background: #e8f2ff;
+  transform: translateY(-1px);
+}
+
+.shop-pdp-vcoupon-code {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #0062cc;
+  letter-spacing: 0.02em;
+}
+
+.shop-pdp-vcoupon-val {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.42rem;
+  border-radius: 6px;
+  background: #0071e3;
+  color: #ffffff;
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.shop-pdp-delivery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.75rem;
+}
+
+.shop-pdp-delivery-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shop-pdp-delivery-tag.is-verify {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.shop-pdp-showroom-line {
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.48;
+}
+
+@media (max-width: 991.98px) {
+  .shop-pdp-shell {
+    padding: 1.35rem !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .shop-pdp-shell {
+    padding: 1.05rem !important;
+    border-radius: 18px !important;
+  }
+  .shop-pdp-assurance-grid {
+    grid-template-columns: 1fr;
+  }
+  .shop-pdp-config .shop-color-grid.is-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

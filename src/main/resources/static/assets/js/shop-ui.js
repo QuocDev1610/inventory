@@ -5369,85 +5369,8 @@
     });
   }
 
-  function initPdp360Viewer() {
-    var stage360 = document.getElementById('pdp360Stage');
-    var photoStage = document.getElementById('pdpPhotoStage');
-    var btn360 = document.getElementById('pdpToggle360Btn');
-    var btnPhoto = document.getElementById('pdpViewPhotoBtn');
-    if (!stage360 || !photoStage || !btn360 || !btnPhoto) return;
-
-    var pdpInstance = null;
-    var activeColorHex = '';
-    var baseMeta = {
-      name: stage360.getAttribute('data-pdp-name') || '',
-      code: stage360.getAttribute('data-pdp-code') || '',
-      category: stage360.getAttribute('data-pdp-cat') || '',
-      glbUrl: stage360.getAttribute('data-pdp-glb') || '',
-      poster: stage360.getAttribute('data-pdp-poster') || ''
-    };
-
-    function getCurrentMeta() {
-      return {
-        name: baseMeta.name,
-        code: baseMeta.code,
-        category: baseMeta.category,
-        glbUrl: baseMeta.glbUrl,
-        poster: baseMeta.poster,
-        colorHex: activeColorHex
-      };
-    }
-
-    function open360() {
-      photoStage.classList.add('d-none');
-      stage360.classList.remove('d-none');
-      btnPhoto.classList.remove('is-active');
-      btn360.classList.add('is-active');
-      if (!pdpInstance && window.Shop360Viewer) {
-        pdpInstance = window.Shop360Viewer.mount(stage360, getCurrentMeta());
-      } else if (pdpInstance) {
-        pdpInstance.setProduct(getCurrentMeta());
-        pdpInstance.resize();
-      }
-    }
-
-    function openPhoto() {
-      stage360.classList.add('d-none');
-      photoStage.classList.remove('d-none');
-      btn360.classList.remove('is-active');
-      btnPhoto.classList.add('is-active');
-    }
-
-    btn360.addEventListener('click', open360);
-    btnPhoto.addEventListener('click', openPhoto);
-
-    // Sync live 3D metallic finish whenever customer picks a color swatch on PDP
-    document.querySelectorAll('.js-color-option').forEach(function (colBtn) {
-      colBtn.addEventListener('click', function () {
-        var dot = colBtn.querySelector('.shop-color-dot');
-        if (dot && dot.style && dot.style.background) {
-          var bg = dot.style.background;
-          var m = bg.match(/#([0-9a-fA-F]{6})/);
-          if (m) {
-            activeColorHex = '#' + m[1];
-          } else {
-            var rgb = window.getComputedStyle(dot).backgroundColor;
-            var rm = rgb && rgb.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
-            if (rm) {
-              var hex = function (n) { return ('0' + Number(n).toString(16)).slice(-2); };
-              activeColorHex = '#' + hex(rm[1]) + hex(rm[2]) + hex(rm[3]);
-            }
-          }
-          if (pdpInstance) {
-            pdpInstance.setProduct(getCurrentMeta());
-          }
-        }
-      });
-    });
-  }
-
   document.addEventListener('DOMContentLoaded', function () {
     initCursorSpotlight();
-    initPdp360Viewer();
     initSideBanners();
     initCustomerNotifications();
     initReviewFiltersAndHelpful();

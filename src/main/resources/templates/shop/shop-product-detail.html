@@ -39,32 +39,8 @@
                     data-product-likenew=${item.likeNewProduct},
                     data-product-desc=${item.shortSummary}">
     <div class="row g-4 g-xl-5 align-items-start">
-      <!-- LEFT COLUMN: Sticky Apple Studio Gallery + 2x2 VN/A Highlights -->
+      <!-- LEFT COLUMN: Sticky Apple Studio Gallery + Quick Specs + Unified Enterprise Assurance -->
       <div class="col-12 col-lg-6 shop-pdp-sticky-col" id="shopDetailGallery">
-        <div class="shop-pdp-view-bar mb-2"
-             th:if="${#strings.containsIgnoreCase(item.categoryName, 'iphone') or #strings.containsIgnoreCase(item.categoryName, 'ipad') or #strings.containsIgnoreCase(item.categoryName, 'macbook')}">
-          <button type="button" id="pdpViewPhotoBtn" class="shop-pdp-view-pill is-active">
-            <span>Ảnh Studio</span>
-          </button>
-          <button type="button" id="pdpToggle360Btn" class="shop-pdp-view-pill is-360">
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-              <path d="M3 3v5h5"/>
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-              <path d="M16 16h5v5"/>
-            </svg>
-            <span>Xoay 3D 360°</span>
-          </button>
-        </div>
-
-        <div id="pdp360Stage" class="shop-pdp-360-stage d-none"
-             th:attr="data-pdp-name=${item.product.name},
-                      data-pdp-code=${item.product.code},
-                      data-pdp-cat=${item.categoryName},
-                      data-pdp-glb=${item.model3dUrl},
-                      data-pdp-poster=${item.transparentImgUrl}"></div>
-
         <div id="pdpPhotoStage" class="shop-gallery-stage shop-pdp-stage" title="Kéo ngang để chuyển ảnh hoặc nhấn để phóng to">
           <span class="shop-pdp-zoom-hint" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
@@ -124,60 +100,67 @@
           </button>
         </div>
 
-        <!-- Below-Gallery 2x2 Apple VN/A Trust & In-The-Box Highlights (Balances Left Column) -->
-        <div class="shop-pdp-highlights mt-3">
-          <div class="shop-pdp-hi-item">
+        <!-- Compact Key Hardware Highlights Strip -->
+        <div class="shop-pdp-spec-strip mt-3" th:if="${!#lists.isEmpty(item.quickSpecs)}">
+          <div class="shop-pdp-spec-strip-label">Cấu hình nổi bật</div>
+          <div class="shop-pdp-spec-strip-chips">
+            <span class="shop-pdp-spec-chip" th:each="sp : ${item.quickSpecs}" th:text="${sp}">Apple M2</span>
+          </div>
+        </div>
+
+        <!-- Unified 2x2 Enterprise Assurance Matrix (Single Clean Surface, Balances Left Column) -->
+        <div class="shop-pdp-assurance-grid mt-3">
+          <div class="shop-pdp-assurance-cell">
             <span class="shop-pdp-hi-icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
             <div class="min-w-0">
-              <div class="fw-semibold small text-dark">Chính hãng Apple VN/A</div>
-              <div class="shop-pdp-hi-sub">Nguyên seal hộp &middot; Đủ hóa đơn VAT</div>
+              <div class="shop-pdp-hi-title" th:text="${item.likeNewProduct} ? 'Zin nguyên bản 99%' : 'Chính hãng Apple VN/A'">Chính hãng Apple VN/A</div>
+              <div class="shop-pdp-hi-sub" th:text="${item.likeNewProduct} ? 'Kiểm định 32 bước · Pin > 90%' : 'Nguyên seal hộp · Xuất VAT đầy đủ'">Nguyên seal hộp · Xuất VAT đầy đủ</div>
             </div>
           </div>
-          <div class="shop-pdp-hi-item">
+          <div class="shop-pdp-assurance-cell">
             <span class="shop-pdp-hi-icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
             </span>
             <div class="min-w-0">
-              <div class="fw-semibold small text-dark shop-num" th:text="'Bảo hành điện tử ' + ${item.warrantyMonths} + ' tháng'">Bảo hành điện tử 12 tháng</div>
-              <div class="shop-pdp-hi-sub">Tự động kích hoạt theo mã đơn</div>
+              <div class="shop-pdp-hi-title shop-num" th:text="'Bảo hành điện tử ' + ${item.warrantyMonths} + ' tháng'">Bảo hành điện tử 12 tháng</div>
+              <div class="shop-pdp-hi-sub">Kích hoạt tự động theo mã đơn</div>
             </div>
           </div>
-          <div class="shop-pdp-hi-item">
+          <div class="shop-pdp-assurance-cell">
             <span class="shop-pdp-hi-icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
             </span>
             <div class="min-w-0">
-              <div class="fw-semibold small text-dark">1 đổi 1 trong 30 ngày</div>
+              <div class="shop-pdp-hi-title">1 đổi 1 trong 30 ngày</div>
               <div class="shop-pdp-hi-sub">Lỗi phần cứng từ nhà sản xuất</div>
             </div>
           </div>
-          <div class="shop-pdp-hi-item">
+          <div class="shop-pdp-assurance-cell">
             <span class="shop-pdp-hi-icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </span>
             <div class="min-w-0">
-              <div class="fw-semibold small text-dark">Hỗ trợ kỹ thuật 1&ndash;1</div>
-              <div class="shop-pdp-hi-sub">Chuyển iCloud &amp; cài máy miễn phí</div>
+              <div class="shop-pdp-hi-title">Kỹ thuật hỗ trợ 1&ndash;1</div>
+              <div class="shop-pdp-hi-sub">Chuyển iCloud &amp; cài đặt miễn phí</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: Flagship Buy Box -->
+      <!-- RIGHT COLUMN: Flagship Enterprise Buy Box -->
       <div class="col-12 col-lg-6 shop-pdp-buybox">
-        <!-- Top Row: Meta Badges + Compact Utility Icons (Wishlist / Compare / Share) -->
+        <!-- Top Row: Meta Badges + Real-Time Stock Status + Utility Icons -->
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
           <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="shop-badge shop-badge-info" th:text="${item.categoryName}">Danh mục</span>
             <span class="shop-badge shop-badge-likenew" th:if="${item.likeNewProduct}">&#9851; Like New 99% &middot; Pin &gt; 90%</span>
             <span class="shop-badge shop-badge-new" th:if="${!item.likeNewProduct}">&#10003; Mới 100% &middot; VN/A</span>
-            <button type="button" class="shop-badge shop-badge-neutral shop-mono border-0 js-copy-text"
-                    style="cursor:pointer;"
-                    th:attr="data-copy-value=${item.product.code}, data-copy-label='mã SKU'"
-                    th:text="'SKU: ' + ${item.product.code}"
-                    title="Nhấn sao chép mã SKU">SKU</button>
+            <span class="shop-pdp-stock-pill is-ready" th:if="${item.inStock and !item.lowStock}">
+              <span class="shop-pdp-stock-dot"></span>
+              <span>Sẵn hàng &middot; Giao 2H</span>
+            </span>
             <span class="shop-badge shop-num"
                   th:if="${item.showCardStockBadge}"
                   th:classappend="${item.stockStatusCode == 'OUT_OF_STOCK'} ? 'shop-badge-danger' : 'shop-badge-hot'">
@@ -187,6 +170,11 @@
               <span th:if="${!item.lowStock}" class="shop-status-dot bg-danger"></span>
               <span th:text="${item.stockStatusLabel}">Sắp hết hàng</span>
             </span>
+            <button type="button" class="shop-badge shop-badge-neutral shop-mono border-0 js-copy-text"
+                    style="cursor:pointer;"
+                    th:attr="data-copy-value=${item.product.code}, data-copy-label='mã SKU'"
+                    th:text="'SKU: ' + ${item.product.code}"
+                    title="Nhấn sao chép mã SKU">SKU</button>
           </div>
 
           <div class="shop-pdp-utils">
@@ -341,7 +329,8 @@
               <span id="selectedColorPreview" class="small fw-semibold text-primary"
                     th:text="${item.defaultColorName}">Titan Sa Mạc</span>
             </div>
-            <div class="shop-color-grid">
+            <div class="shop-color-grid"
+                 th:classappend="${#lists.size(item.colorOptions) == 3} ? ' is-cols-3' : ''">
               <button type="button"
                       class="shop-color-card js-variant-color"
                       th:each="col : ${item.colorOptions}"
@@ -393,10 +382,14 @@
                       id="detailAddCartBtn"
                       class="btn btn-outline-primary shop-pdp-btn-cart js-add-cart text-nowrap"
                       th:attr="data-product-id=${item.product.id}, data-qty-input='#detailQty', data-selected-storage=${item.defaultStorageLabel}, data-selected-color=${item.defaultColorName}">
-                + Thêm vào giỏ hàng
+                + Thêm vào giỏ
               </button>
             </div>
           </form>
+
+          <div class="shop-pdp-dock-foot mt-2 pt-2">
+            <span>&#128274; Thanh toán an toàn COD &middot; VietQR 24/7 &middot; Trả góp 0% &middot; Xuất hóa đơn GTGT doanh nghiệp</span>
+          </div>
         </div>
 
         <div class="p-3 rounded-4 border mb-3" th:if="${!item.inStock}"
@@ -429,11 +422,15 @@
               </span>
               <span class="small text-muted">Nhấn để sao chép</span>
             </div>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="shop-pdp-voucher-row">
               <button type="button" th:each="v : ${vouchers}"
-                      class="shop-copy-btn js-copy-voucher shop-mono"
+                      class="shop-pdp-vcoupon js-copy-voucher"
                       th:attr="data-voucher-code=${v.code}"
-                      th:text="${v.code}">APPLE10</button>
+                      th:title="'Nhấn để sao chép mã ' + ${v.code}">
+                <span class="shop-pdp-vcoupon-code shop-mono" th:text="${v.code}">APPLE10</span>
+                <span class="shop-pdp-vcoupon-val shop-num"
+                      th:text="${v.discountType == 'PERCENT'} ? ('-' + ${#numbers.formatDecimal(v.discountValue, 1, 'POINT', 0, 'COMMA')} + '%') : (${v.discountValue != null and v.discountValue.longValue() >= 1000} ? ('-' + ${#numbers.formatInteger(v.discountValue.longValue() / 1000, 1, 'POINT')} + 'K') : ('-' + ${v.discountValue} + '₫'))">-10%</span>
+              </button>
             </div>
           </div>
 
@@ -444,7 +441,7 @@
                 <span class="shop-delivery-icon" aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
                 </span>
-                <span class="small fw-bold text-dark">Dự kiến giao hàng &amp; Showroom</span>
+                <span class="small fw-bold text-dark">Giao hàng &amp; Nhận tại Showroom</span>
               </div>
               <select id="deliveryCitySelect" class="form-select form-select-sm shop-delivery-select" aria-label="Chọn khu vực giao hàng">
                 <option value="hcm">TP. Hồ Chí Minh</option>
@@ -453,16 +450,18 @@
                 <option value="other">Tỉnh / Thành khác</option>
               </select>
             </div>
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
-              <div id="deliveryEtaText" class="text-dark fw-medium">
+            <div class="shop-pdp-delivery-row small">
+              <div id="deliveryEtaText" class="text-dark fw-semibold">
                 Giao nhanh 2H miễn phí &middot; Nhận ngay trong hôm nay
               </div>
-              <span class="text-success fw-semibold text-nowrap">Miễn phí vận chuyển</span>
+              <div class="d-inline-flex align-items-center gap-2 flex-shrink-0">
+                <span class="shop-pdp-delivery-tag">Miễn phí ship</span>
+                <span class="shop-pdp-delivery-tag is-verify">&#10003; Đồng kiểm 100%</span>
+              </div>
             </div>
-            <div id="deliveryShowroomText" class="small text-muted mt-2 pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div id="deliveryShowroomText" class="shop-pdp-showroom-line mt-2 pt-2">
               <span th:if="${item.likeNewProduct}">&#10003; Sẵn máy Like New 99% tại Showroom Inventory Pro &middot; Kiểm định 32 bước &amp; chuyển iCloud miễn phí</span>
               <span th:if="${!item.likeNewProduct}">&#10003; Sẵn máy tại Showroom Inventory Pro &middot; Hỗ trợ mở seal &amp; chuyển iCloud miễn phí</span>
-              <span class="shop-badge shop-badge-success">Đồng kiểm 100%</span>
             </div>
           </div>
         </div>
@@ -547,7 +546,9 @@
         <h2 class="h5 fw-bold mb-1">Mô tả chi tiết &amp; Thông số kỹ thuật</h2>
         <p class="small text-muted mb-0" th:text="'Thông tin cấu hình chuẩn Apple cho ' + ${item.product.name}">Thông tin sản phẩm</p>
       </div>
-      <span class="shop-badge shop-badge-info">Chính hãng VN/A &middot; Nguyên seal</span>
+      <span class="shop-badge"
+            th:classappend="${item.likeNewProduct} ? 'shop-badge-likenew' : 'shop-badge-info'"
+            th:text="${item.likeNewProduct} ? 'Like New 99% · Kiểm định 32 bước' : 'Chính hãng VN/A · Nguyên seal'">Chính hãng VN/A &middot; Nguyên seal</span>
     </div>
 
     <div class="row g-4">
