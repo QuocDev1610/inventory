@@ -1039,10 +1039,13 @@
     </div>
 
     <!-- Empty State -->
-    <div class="shop-panel p-5 text-center" th:if="${products == null or #lists.isEmpty(products)}">
+    <div class="shop-empty-state" th:if="${products == null or #lists.isEmpty(products)}">
+      <div class="shop-empty-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg>
+      </div>
       <h3 class="h6 fw-bold mb-1">Không tìm thấy sản phẩm phù hợp</h3>
-      <p class="small text-muted mb-3">Thử tìm với từ khóa khác hoặc xem toàn bộ danh mục cửa hàng.</p>
-      <a th:href="@{/shop}" class="btn btn-primary btn-sm px-4">Xem tất cả sản phẩm</a>
+      <p class="small text-muted mb-3">Thử tìm với từ khóa khác hoặc xem toàn bộ danh mục thiết bị Apple VN/A.</p>
+      <a th:href="@{/shop}" class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold">Xem tất cả sản phẩm</a>
     </div>
 
     <!-- Interactive Apple Trade-In / Thu Cũ Đổi Mới Estimator -->

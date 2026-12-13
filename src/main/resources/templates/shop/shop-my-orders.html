@@ -456,19 +456,25 @@
   </div>
 
   <!-- Filtered Empty State -->
-  <div id="orderFilterEmpty" class="shop-panel p-4 text-center mb-4 d-none">
-    <div class="fw-semibold mb-1">Không có đơn hàng nào khớp bộ lọc hiện tại</div>
+  <div id="orderFilterEmpty" class="shop-empty-state mb-4 d-none">
+    <div class="shop-empty-icon" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </div>
+    <div class="fw-bold mb-1">Không có đơn hàng nào khớp bộ lọc hiện tại</div>
     <div class="small text-muted mb-3">Thử chọn tab "Tất cả" hoặc xóa từ khóa tìm kiếm để xem đầy đủ lịch sử mua hàng.</div>
-    <button type="button" id="btnResetOrderFilter" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+    <button type="button" id="btnResetOrderFilter" class="btn btn-sm btn-outline-primary rounded-pill px-4 fw-semibold">
       Đặt lại bộ lọc
     </button>
   </div>
 
   <!-- No Orders At All -->
-  <div class="shop-panel p-5 text-center mb-4" th:if="${orders == null or #lists.isEmpty(orders)}">
+  <div class="shop-empty-state mb-4" th:if="${orders == null or #lists.isEmpty(orders)}">
+    <div class="shop-empty-icon" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    </div>
     <h2 class="h5 fw-bold mb-2">Bạn chưa có đơn hàng nào</h2>
     <p class="small text-muted mb-4">Hãy khám phá các sản phẩm Apple chính hãng và áp mã Voucher ưu đãi ngay hôm nay.</p>
-    <a th:href="@{/shop}" class="btn btn-primary px-4">Đi tới Gian hàng</a>
+    <a th:href="@{/shop}" class="btn btn-primary rounded-pill px-4 fw-semibold">Đi tới Gian hàng</a>
   </div>
 
   <!-- Service Guarantees Strip (Keeps Page Balanced & Informative) -->

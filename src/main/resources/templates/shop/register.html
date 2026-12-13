@@ -404,6 +404,27 @@
       box-shadow: 0 12px 24px -6px rgba(0, 113, 227, 0.58);
     }
 
+    .auth-submit-btn:disabled {
+      opacity: 0.78;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .auth-btn-spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      animation: authSpin 0.7s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes authSpin {
+      to { transform: rotate(360deg); }
+    }
+
     .auth-sub-actions {
       margin-top: 16px;
       padding-top: 14px;
@@ -574,8 +595,9 @@
       <div th:if="${error != null}" class="auth-alert" role="alert">
         <span th:text="${error}">Đã có lỗi xảy ra.</span>
       </div>
+      <div id="regClientAlert" class="auth-alert" role="alert" style="display:none;"></div>
 
-      <form id="registerForm" th:action="@{/register}" method="post">
+      <form id="registerForm" th:action="@{/register}" method="post" novalidate>
         <input type="hidden" name="redirect" th:value="${redirect}" />
 
         <div class="auth-grid-2">
@@ -646,7 +668,7 @@
           <div id="pwMatchHint" class="auth-match-hint"></div>
         </div>
 
-        <button type="submit" class="auth-submit-btn">
+        <button type="submit" id="regSubmitBtn" class="auth-submit-btn">
           <span>Đăng ký tài khoản</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
@@ -726,6 +748,96 @@
 
       if (pw) pw.addEventListener('input', function () { checkStrength(); checkMatch(); });
       if (cf) cf.addEventListener('input', checkMatch);
+
+      var form = document.getElementById('registerForm');
+      var uInp = document.getElementById('regUserName');
+      var nInp = document.getElementById('regName');
+      var eInp = document.getElementById('regEmail');
+      var submitBtn = document.getElementById('regSubmitBtn');
+      var alertBox = document.getElementById('regClientAlert');
+      var origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      var submitting = false;
+
+      function showErr(msg, focusEl) {
+        if (alertBox) {
+          alertBox.textContent = msg;
+          alertBox.style.display = 'flex';
+        }
+        if (focusEl && focusEl.focus) focusEl.focus();
+      }
+
+      function clearErr() {
+        if (alertBox) {
+          alertBox.textContent = '';
+          alertBox.style.display = 'none';
+        }
+      }
+
+      function restoreBtn() {
+        submitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origBtnHtml;
+        }
+      }
+
+      window.addEventListener('pageshow', restoreBtn);
+
+      [uInp, nInp, eInp, pw, cf].forEach(function (el) {
+        if (el) el.addEventListener('input', clearErr);
+      });
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          clearErr();
+          if (submitting) {
+            e.preventDefault();
+            return;
+          }
+          var uVal = uInp ? uInp.value.trim() : '';
+          var nVal = nInp ? nInp.value.trim() : '';
+          var eVal = eInp ? eInp.value.trim() : '';
+          var pVal = pw ? pw.value : '';
+          var cVal = cf ? cf.value : '';
+
+          if (uVal.length < 3 || /\s/.test(uVal)) {
+            e.preventDefault();
+            showErr('Tên đăng nhập phải có ít nhất 3 ký tự và không chứa khoảng trắng.', uInp);
+            return;
+          }
+          if (nVal.length < 2) {
+            e.preventDefault();
+            showErr('Vui lòng nhập họ và tên đầy đủ (tối thiểu 2 ký tự).', nInp);
+            return;
+          }
+          if (eVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eVal)) {
+            e.preventDefault();
+            showErr('Địa chỉ email không đúng định dạng (VD: tenban@gmail.com).', eInp);
+            return;
+          }
+          if (pVal.length < 6) {
+            e.preventDefault();
+            showErr('Mật khẩu phải có tối thiểu 6 ký tự.', pw);
+            return;
+          }
+          if (pVal !== cVal) {
+            e.preventDefault();
+            checkMatch();
+            showErr('Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại.', cf);
+            return;
+          }
+
+          if (uInp) uInp.value = uVal;
+          if (nInp) nInp.value = nVal;
+          if (eInp) eInp.value = eVal;
+
+          submitting = true;
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="auth-btn-spinner" aria-hidden="true"></span><span>Đang tạo tài khoản...</span>';
+          }
+        });
+      }
     })();
   </script>
 </body>

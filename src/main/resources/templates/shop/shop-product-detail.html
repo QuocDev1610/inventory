@@ -790,9 +790,9 @@
                   th:attr="data-product-id=${item.product.id}, data-qty-input='#detailQty', data-selected-storage=${item.defaultStorageLabel}, data-selected-color=${item.defaultColorName}">
             + Thêm giỏ
           </button>
-          <form th:if="${item.inStock}" th:action="@{/cart/add}" method="post" class="m-0">
+          <form id="stickyBuyNowForm" th:if="${item.inStock}" th:action="@{/cart/add}" method="post" class="m-0">
             <input type="hidden" name="productId" th:value="${item.product.id}" />
-            <input type="hidden" name="qty" value="1" />
+            <input type="hidden" id="stickySelectedQty" name="qty" value="1" />
             <input type="hidden" id="stickySelectedStorage" name="selectedStorage" th:value="${item.defaultStorageLabel}" />
             <input type="hidden" id="stickySelectedColor" name="selectedColor" th:value="${item.defaultColorName}" />
             <button type="submit" name="buyNow" value="true" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-semibold text-nowrap">

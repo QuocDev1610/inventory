@@ -372,7 +372,7 @@ class EcommerceOrderFlowTest {
         assertEquals("nosniff", res.getHeader("X-Content-Type-Options"));
         assertEquals("SAMEORIGIN", res.getHeader("X-Frame-Options"));
         assertEquals("strict-origin-when-cross-origin", res.getHeader("Referrer-Policy"));
-        assertNotNull(res.getHeader("Permissions-Policy"));
+        assertEquals("camera=(self), microphone=(), geolocation=()", res.getHeader("Permissions-Policy"));
 
         ShopCatalogService mockCatalog = Mockito.mock(ShopCatalogService.class);
         ProductInfo p = new ProductInfo();

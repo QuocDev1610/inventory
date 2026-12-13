@@ -8961,3 +8961,319 @@ html {
 .shop-card-photo-count {
   transition: opacity 0.16s ease;
 }
+
+/* ==========================================================================
+   V52 Modern Design System — Apple Minimalist x Linear/SaaS x Glassmorphism
+   ========================================================================== */
+body.shop-body {
+  background-color: #f6f7fa;
+  background-image:
+    radial-gradient(920px 440px at 8% -6%, rgba(0, 113, 227, 0.065), transparent 62%),
+    radial-gradient(760px 420px at 94% 4%, rgba(99, 102, 241, 0.055), transparent 60%),
+    radial-gradient(640px 380px at 50% 100%, rgba(14, 165, 233, 0.04), transparent 62%);
+  background-attachment: fixed;
+}
+
+body.shop-scroll-locked {
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Frosted Glassmorphism Surfaces + 1px Hairline + Top Sheen */
+.shop-navbar {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 8px 28px -18px rgba(15, 23, 42, 0.16);
+}
+
+.shop-filter-bar,
+.shop-panel {
+  background: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 12px 32px -20px rgba(15, 23, 42, 0.12);
+}
+
+.shop-drawer,
+.shop-modal-card,
+.shop-notif-dropdown,
+.shop-search-dropdown,
+.shop-ai-drawer {
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 24px 64px -20px rgba(15, 23, 42, 0.28);
+}
+
+/* Obsidian-Indigo Hero Contrast Refinement */
+.shop-hero {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 60px -24px rgba(10, 18, 42, 0.55);
+}
+
+/* Smooth Apple/Linear Card Elevation */
+.shop-card,
+.shop-ocard {
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 6px rgba(15, 23, 42, 0.03);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease;
+}
+
+.shop-card:hover,
+.shop-ocard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 113, 227, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 18px 40px -18px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(0, 113, 227, 0.08);
+}
+
+/* Loading Skeleton Shimmer & Button Spinner */
+@keyframes shopSkeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.shop-skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%);
+  background-size: 200% 100%;
+  animation: shopSkeletonShimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes shopBtnSpin {
+  to { transform: rotate(360deg); }
+}
+
+.shop-btn-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: currentColor;
+  animation: shopBtnSpin 0.68s linear infinite;
+  vertical-align: -2px;
+  margin-right: 0.35rem;
+  flex-shrink: 0;
+}
+
+#miniCartBody.is-updating {
+  opacity: 0.56;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+/* Unified Frosted Actionable Empty States */
+.shop-empty-state {
+  text-align: center;
+  padding: 2.75rem 1.75rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px dashed rgba(15, 23, 42, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 12px 30px -22px rgba(15, 23, 42, 0.14);
+}
+
+.shop-empty-state.is-compact {
+  padding: 2rem 1.25rem;
+  border-radius: 16px;
+}
+
+.shop-empty-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 0.9rem;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(0, 113, 227, 0.1), rgba(99, 102, 241, 0.08));
+  border: 1px solid rgba(0, 113, 227, 0.18);
+  color: #0071e3;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* VietQR Hold Timer Box & Expired State */
+.shop-vietqr-hold-box {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.shop-vietqr-hold-box.is-expired {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+/* Next-Gen Dark Glassmorphism Toast Notifications */
+@keyframes shopToastEnter {
+  from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes shopToastProgress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.shop-toast {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  min-width: 260px;
+  max-width: 390px;
+  padding: 0.72rem 0.85rem 0.82rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 42px -12px rgba(15, 23, 42, 0.48);
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.38;
+  animation: shopToastEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.shop-toast.is-leaving {
+  opacity: 0;
+  transform: translate3d(16px, 0, 0) scale(0.96);
+}
+
+.shop-toast-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.shop-toast.is-success .shop-toast-icon {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.shop-toast.is-error .shop-toast-icon {
+  background: rgba(239, 68, 68, 0.22);
+  color: #f87171;
+}
+
+.shop-toast.is-warning .shop-toast-icon {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+}
+
+.shop-toast.is-info .shop-toast-icon {
+  background: rgba(56, 189, 248, 0.22);
+  color: #38bdf8;
+}
+
+.shop-toast-msg {
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-toast-close {
+  border: none;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.65);
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.shop-toast-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.shop-toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #34d399, #10b981);
+  animation: shopToastProgress var(--toast-duration, 3400ms) linear forwards;
+}
+
+.shop-toast.is-error .shop-toast-progress {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+.shop-toast.is-warning .shop-toast-progress {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+.shop-toast.is-info .shop-toast-progress {
+  background: linear-gradient(90deg, #38bdf8, #0071e3);
+}
+
+.shop-toast.is-paused .shop-toast-progress {
+  animation-play-state: paused;
+}
+
+/* Micro-interactions & Accessibility Focus Rings */
+.shop-body a:focus-visible,
+.shop-body button:focus-visible,
+.shop-body input:focus-visible,
+.shop-body select:focus-visible,
+.shop-body textarea:focus-visible,
+.shop-body [role="button"]:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.18);
+}
+
+.shop-body .btn:active:not(:disabled),
+.shop-body .shop-order-tab:active,
+.shop-body .shop-icon-btn:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .shop-card:hover,
+  .shop-ocard:hover {
+    transform: none !important;
+  }
+}

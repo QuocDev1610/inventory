@@ -294,14 +294,14 @@
   </div>
 
   <!-- Empty Cart -->
-  <div class="shop-panel p-5 text-center" th:if="${cartItems == null or #lists.isEmpty(cartItems)}">
-    <div class="shop-empty-bag-icon mx-auto mb-3" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+  <div class="shop-empty-state" th:if="${cartItems == null or #lists.isEmpty(cartItems)}">
+    <div class="shop-empty-icon" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
     </div>
     <h2 class="h5 fw-bold mb-2">Giỏ hàng của bạn đang trống</h2>
     <p class="small text-muted mb-4">Khám phá ngay hệ sinh thái Apple chính hãng VN/A với ưu đãi trả góp 0% và bảo hành điện tử.</p>
     <div class="d-flex flex-wrap justify-content-center gap-2">
-      <a th:href="@{/shop}" class="btn btn-primary rounded-pill px-4">Khám phá toàn bộ Gian hàng</a>
+      <a th:href="@{/shop}" class="btn btn-primary rounded-pill px-4 fw-semibold">Khám phá toàn bộ Gian hàng</a>
       <a th:href="@{/shop(keyword='iPhone')}" class="btn btn-shop-ghost">Xem iPhone</a>
       <a th:href="@{/shop(keyword='MacBook')}" class="btn btn-shop-ghost">Xem MacBook</a>
       <a th:href="@{/shop(keyword='iPad')}" class="btn btn-shop-ghost">Xem iPad</a>
