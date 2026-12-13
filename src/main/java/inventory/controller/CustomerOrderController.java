@@ -185,25 +185,41 @@ public class CustomerOrderController {
         } catch (IllegalArgumentException | IllegalStateException ex) {
             BigDecimal subtotal = cartController.computeSubtotal(items);
             BigDecimal flashSavings = cartController.computeFlashSavings(items);
+            BigDecimal discount = BigDecimal.ZERO;
+            String validVoucherCode = voucherCode != null ? voucherCode.trim() : "";
+            if (!validVoucherCode.isEmpty()) {
+                VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(
+                        validVoucherCode, subtotal, currentUser.getId(), receiverPhone);
+                if (vr == null) {
+                    vr = voucherService.validateForOrder(validVoucherCode, subtotal);
+                }
+                if (vr != null && vr.isValid()) {
+                    discount = vr.getDiscountAmount();
+                    validVoucherCode = vr.getVoucher().getCode();
+                } else {
+                    validVoucherCode = "";
+                }
+            }
+            BigDecimal afterVoucher = subtotal.subtract(discount).max(BigDecimal.ZERO);
             MemberLoyaltyService.MemberLoyaltyProfile loyaltyProfile =
                     (memberLoyaltyService != null) ? memberLoyaltyService.getProfile(currentUser.getId()) : null;
             BigDecimal memberTierDiscount = (memberLoyaltyService != null && loyaltyProfile != null)
-                    ? memberLoyaltyService.calculateTierDiscount(loyaltyProfile, subtotal)
+                    ? memberLoyaltyService.calculateTierDiscount(loyaltyProfile, afterVoucher)
                     : BigDecimal.ZERO;
-            BigDecimal afterTier = subtotal.subtract(memberTierDiscount).max(BigDecimal.ZERO);
+            BigDecimal afterTier = afterVoucher.subtract(memberTierDiscount).max(BigDecimal.ZERO);
             MemberLoyaltyService.PointsRedemptionPreview pointsPreview = (memberLoyaltyService != null && loyaltyProfile != null)
                     ? memberLoyaltyService.calculatePointsRedemption(loyaltyProfile, subtotal, afterTier)
                     : new MemberLoyaltyService.PointsRedemptionPreview(0, BigDecimal.ZERO);
             model.addAttribute(constant.MSG_ERROR, ex.getMessage());
             model.addAttribute("cartItems", items);
             model.addAttribute("subtotal", subtotal);
-            model.addAttribute("discountAmount", BigDecimal.ZERO);
+            model.addAttribute("discountAmount", discount);
             model.addAttribute("memberTierDiscount", memberTierDiscount);
             model.addAttribute("loyaltyProfile", loyaltyProfile);
             model.addAttribute("pointsPreview", pointsPreview);
             model.addAttribute("estimatedEarnPoints", memberLoyaltyService != null ? memberLoyaltyService.estimateEarnedPoints(afterTier) : 0);
             model.addAttribute("flashSavings", flashSavings);
-            model.addAttribute("totalSavings", flashSavings.add(memberTierDiscount));
+            model.addAttribute("totalSavings", flashSavings.add(discount).add(memberTierDiscount));
             model.addAttribute("finalTotal", afterTier);
             model.addAttribute("installmentEligible", afterTier.compareTo(OrderService.INSTALLMENT_MIN_AMOUNT) >= 0);
             model.addAttribute("demoMode", demoMode);
@@ -216,7 +232,7 @@ public class CustomerOrderController {
             model.addAttribute("note", note);
             model.addAttribute("paymentMethod", paymentMethod);
             model.addAttribute("installmentMonths", installmentMonths);
-            model.addAttribute("voucherCode", voucherCode);
+            model.addAttribute("voucherCode", validVoucherCode);
             return "shop/shop-checkout";
         }
     }

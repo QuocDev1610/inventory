@@ -57,8 +57,13 @@ public class CartController {
         String appliedCode = getSessionVoucherCode(session);
 
         if (!appliedCode.isEmpty() && subtotal.signum() > 0) {
-            VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(appliedCode, subtotal);
-            if (vr.isValid()) {
+            User loggedIn = getLoggedInUser(session);
+            Integer userId = loggedIn != null ? loggedIn.getId() : null;
+            VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(appliedCode, subtotal, userId, null);
+            if (vr == null) {
+                vr = voucherService.validateForOrder(appliedCode, subtotal);
+            }
+            if (vr != null && vr.isValid()) {
                 discount = vr.getDiscountAmount();
                 appliedCode = vr.getVoucher().getCode();
             } else {

@@ -10803,211 +10803,6 @@ body.shop-scroll-locked {
   color: #E5C158;
 }
 
-/* Interactive 3D Stage */
-.shop-ti-stage {
-  position: relative;
-  height: 318px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1200px;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: pan-y;
-  outline: none;
-}
-
-.shop-ti-stage.is-dragging {
-  cursor: grabbing;
-}
-
-/* Brushed Dark Titanium Plinth (Pedestal) */
-.shop-ti-plinth {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
-  width: 88%;
-  max-width: 410px;
-  height: 112px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.shop-ti-plinth-shadow {
-  position: absolute;
-  left: -8%;
-  right: -8%;
-  bottom: -14px;
-  height: 54px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.42) 52%, transparent 76%);
-  filter: blur(12px);
-}
-
-.shop-ti-plinth-body {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-}
-
-.shop-ti-plinth-top {
-  position: relative;
-  width: 100%;
-  height: 76px;
-  border-radius: 22px 22px 18px 18px;
-  transform: perspective(680px) rotateX(48deg);
-  transform-origin: center bottom;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.018) 0px,
-      rgba(255, 255, 255, 0.018) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    linear-gradient(150deg, #32353f 0%, #23262e 45%, #171920 100%);
-  border: 1px solid rgba(229, 193, 88, 0.42);
-  box-shadow:
-    inset 0 2px 0 rgba(229, 193, 88, 0.78),
-    inset 0 14px 28px -10px rgba(229, 193, 88, 0.22),
-    inset 0 -8px 20px rgba(0, 0, 0, 0.65);
-  overflow: hidden;
-}
-
-.shop-ti-plinth-sheen {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 62% 72% at var(--ti-light-x, 50%) 35%,
-    rgba(229, 193, 88, 0.28) 0%,
-    rgba(255, 255, 255, 0.06) 44%,
-    transparent 74%
-  );
-  transition: background 0.12s linear;
-}
-
-.shop-ti-plinth-front {
-  position: relative;
-  margin: -11px auto 0;
-  width: 97.5%;
-  height: 38px;
-  border-radius: 0 0 18px 18px;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    linear-gradient(
-      90deg,
-      #14161b 0%,
-      #2a2d36 18%,
-      #1b1e25 46%,
-      #343740 76%,
-      #191b22 92%,
-      #111317 100%
-    );
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-top: 1.5px solid rgba(229, 193, 88, 0.68);
-  box-shadow:
-    0 18px 34px -10px rgba(0, 0, 0, 0.85),
-    inset 0 2px 6px rgba(229, 193, 88, 0.16),
-    inset 0 -10px 18px rgba(0, 0, 0, 0.6);
-}
-
-/* 3D Rotatable Product Container */
-.shop-ti-rotator {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  height: 266px;
-  margin-bottom: 34px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--ti-rx, 0deg)) rotateY(var(--ti-ry, 0deg)) translateZ(16px);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.shop-ti-stage.is-dragging .shop-ti-rotator {
-  transition: none;
-}
-
-.shop-ti-contact-shadow {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  width: 66%;
-  max-width: 280px;
-  height: 26px;
-  transform: translateX(calc(-50% + var(--ti-shadow-x, 0px))) translateZ(-8px);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 78%);
-  filter: blur(8px);
-  pointer-events: none;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.shop-ti-stage.is-dragging .shop-ti-contact-shadow {
-  transition: none;
-}
-
-/* Dynamic Specular Glare Overlay Reacting to 3D Angle */
-.shop-ti-spec-glare {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
-  border-radius: 20px;
-  background: radial-gradient(
-    240px circle at var(--ti-light-x, 50%) var(--ti-light-y, 30%),
-    rgba(229, 193, 88, 0.18),
-    rgba(255, 255, 255, 0.06) 38%,
-    transparent 72%
-  );
-  mix-blend-mode: screen;
-  opacity: 0.72;
-}
-
-.shop-ti-slide {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 6px;
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(0.92) translateY(14px);
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.54s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.48s;
-  pointer-events: none;
-}
-
-.shop-ti-slide.is-active {
-  opacity: 1;
-  visibility: visible;
-  transform: scale(1) translateY(0);
-  pointer-events: auto;
-}
-
-.shop-ti-product-img {
-  max-height: 244px;
-  max-width: 86%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 18px rgba(229, 193, 88, 0.08));
-  pointer-events: none;
-  -webkit-user-drag: none;
-}
-
 /* Floating Glass Spec Bar (Anchored Below Plinth) */
 .shop-ti-specbar {
   display: flex;
@@ -11461,6 +11256,14 @@ body.shop-scroll-locked {
   text-shadow: 0 4px 26px rgba(0, 0, 0, 0.52);
 }
 
+.shop-hero-ti .shop-ti-title-accent {
+  background: linear-gradient(120deg, #fef08a 0%, #e5c158 55%, #f3dc93 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
 .shop-hero-ti .shop-ti-desc {
   color: #b4b6c0 !important;
 }
@@ -11519,255 +11322,22 @@ body.shop-scroll-locked {
 }
 
 .shop-hero-ti .shop-hero-santa-sky {
-  top: 8px;
-  height: 122px;
+  top: 2px;
+  height: 98px;
   z-index: 2;
 }
 
 .shop-hero-ti .shop-ti-layout {
   z-index: 3;
-  padding-top: 3.65rem;
-}
-
-/* 3. Deep Sculptural 3D Stage, Backlit Rim Halo, Isometric Plinth & Floor Reflection */
-.shop-hero-ti .shop-ti-stage {
-  height: 348px;
-  perspective: 1350px;
-  transform-style: preserve-3d;
-}
-
-.shop-ti-stage-halo {
-  position: absolute;
-  top: 6%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 310px;
-  height: 250px;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    rgba(229, 193, 88, 0.22) 0%,
-    rgba(255, 255, 255, 0.06) 38%,
-    transparent 70%
-  );
-  filter: blur(22px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.shop-hero-ti .shop-ti-plinth {
-  bottom: 4px;
-  width: 92%;
-  max-width: 430px;
-  height: 146px;
-  transform: translateX(-50%) perspective(1100px) rotateY(var(--ti-plinth-ry, 0deg));
-  transition: transform 0.12s linear;
-}
-
-.shop-hero-ti .shop-ti-plinth-shadow {
-  left: -10%;
-  right: -10%;
-  bottom: -16px;
-  height: 64px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(0, 0, 0, 0.94) 0%,
-    rgba(0, 0, 0, 0.56) 46%,
-    transparent 76%
-  );
-  filter: blur(16px);
-}
-
-.shop-hero-ti .shop-ti-plinth-top {
-  height: 112px;
-  border-radius: 26px 26px 20px 20px;
-  transform: perspective(740px) rotateX(56deg);
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.022) 0px,
-      rgba(255, 255, 255, 0.022) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    radial-gradient(ellipse 75% 65% at var(--ti-light-x, 50%) 38%, rgba(229, 193, 88, 0.22), transparent 68%),
-    linear-gradient(155deg, #3b3f4c 0%, #262933 46%, #171a22 100%);
-  border: 1.2px solid rgba(229, 193, 88, 0.55);
-  box-shadow:
-    inset 0 2px 0 rgba(254, 240, 138, 0.78),
-    inset 0 18px 34px -10px rgba(229, 193, 88, 0.24),
-    inset 0 -14px 26px rgba(0, 0, 0, 0.72);
-}
-
-.shop-ti-plinth-ring {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  transform: translate(-50%, -50%);
-  width: 68%;
-  height: 54%;
-  border-radius: 50%;
-  border: 1px solid rgba(229, 193, 88, 0.28);
-  box-shadow: 0 0 28px rgba(229, 193, 88, 0.16), inset 0 0 18px rgba(229, 193, 88, 0.12);
-  pointer-events: none;
-}
-
-/* Live Mirrored Reflection of Active Product on Brushed Titanium Deck */
-.shop-ti-floor-reflection {
-  position: absolute;
-  left: 50%;
-  bottom: -24px;
-  transform: translateX(calc(-50% + var(--ti-shadow-x, 0px))) scaleY(-0.56);
-  max-height: 118px;
-  max-width: 62%;
-  object-fit: contain;
-  opacity: 0.22;
-  filter: blur(4.5px) brightness(0.85);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 82%);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 82%);
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-
-.shop-hero-ti .shop-ti-plinth-front {
-  position: relative;
-  margin: -18px auto 0;
-  width: 97.5%;
-  height: 48px;
-  border-radius: 0 0 20px 20px;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.018) 0px,
-      rgba(255, 255, 255, 0.018) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    linear-gradient(
-      90deg,
-      #12141a 0%,
-      #2f333e 14%,
-      #1a1d24 38%,
-      #3c404b 66%,
-      #23262f 82%,
-      #353944 91%,
-      #111318 100%
-    );
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-top: 1.5px solid rgba(245, 213, 118, 0.78);
-  box-shadow:
-    0 22px 40px -10px rgba(0, 0, 0, 0.92),
-    inset 0 3px 10px rgba(229, 193, 88, 0.2),
-    inset 0 -14px 22px rgba(0, 0, 0, 0.68);
-  overflow: hidden;
-}
-
-.shop-ti-plinth-edge-glow {
-  position: absolute;
-  top: 0;
-  left: var(--ti-light-x, 50%);
-  transform: translateX(-50%);
-  width: 48%;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.95), transparent);
-  filter: blur(1px);
-  pointer-events: none;
-}
-
-/* Multi-Layer Z-Parallax Rotator + Gentle Idle Float */
-.shop-hero-ti .shop-ti-rotator {
-  height: 284px;
-  margin-bottom: 44px;
-  transform: rotateX(var(--ti-rx, 0deg)) rotateY(var(--ti-ry, 0deg));
-  transition: none;
-}
-
-.shop-hero-ti .shop-ti-contact-shadow {
-  bottom: -10px;
-  width: 72%;
-  max-width: 300px;
-  height: 30px;
-  transform: translateX(calc(-50% + var(--ti-shadow-x, 0px))) translateZ(6px);
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.42) 52%, transparent 78%);
-  filter: blur(9px);
-  transition: none;
-}
-
-.shop-hero-ti .shop-ti-slide {
-  transform-style: preserve-3d;
-  transform: translateZ(40px) scale(0.92) translateY(12px);
-}
-
-.shop-hero-ti .shop-ti-slide.is-active {
-  transform: translateZ(40px) scale(1) translateY(0);
-}
-
-.shop-hero-ti .shop-ti-slide.is-active .shop-ti-product-img {
-  animation: tiFloat3D 4.6s ease-in-out infinite alternate;
-  filter:
-    drop-shadow(var(--ti-ds-x, 0px) 26px 26px rgba(0, 0, 0, 0.78))
-    drop-shadow(0 0 22px rgba(229, 193, 88, 0.14));
-}
-
-.shop-ti-stage.is-dragging .shop-ti-slide.is-active .shop-ti-product-img {
-  animation-play-state: paused;
-}
-
-@keyframes tiFloat3D {
-  0% { transform: translateY(0px); }
-  100% { transform: translateY(-7px); }
-}
-
-.shop-hero-ti .shop-ti-product-img {
-  max-height: 256px;
-  max-width: 86%;
-}
-
-.shop-hero-ti .shop-ti-spec-glare {
-  transform: translateZ(56px);
-  background: radial-gradient(
-    260px circle at var(--ti-light-x, 50%) var(--ti-light-y, 28%),
-    rgba(254, 240, 138, 0.22),
-    rgba(255, 255, 255, 0.08) 38%,
-    transparent 70%
-  );
-  opacity: 0.78;
-}
-
-/* Foreground 3D Parallax Champagne Light Motes (translateZ 74px) */
-.shop-ti-depth-motes {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transform: translateZ(74px);
-}
-
-.shop-ti-depth-motes span {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, #FEF08A 0%, rgba(229, 193, 88, 0.2) 65%, transparent 100%);
-  animation: tiMoteDrift 3.6s ease-in-out infinite alternate;
-}
-
-.shop-ti-depth-motes .is-m1 { width: 7px; height: 7px; top: 18%; left: 16%; animation-delay: 0s; }
-.shop-ti-depth-motes .is-m2 { width: 5px; height: 5px; top: 34%; right: 14%; animation-delay: 0.9s; }
-.shop-ti-depth-motes .is-m3 { width: 6px; height: 6px; bottom: 28%; left: 22%; animation-delay: 1.5s; }
-.shop-ti-depth-motes .is-m4 { width: 4px; height: 4px; top: 14%; right: 26%; animation-delay: 2.1s; }
-
-@keyframes tiMoteDrift {
-  0% { opacity: 0.3; transform: translateY(0px) scale(0.9); }
-  100% { opacity: 0.92; transform: translateY(-9px) scale(1.25); }
+  grid-template-columns: minmax(0, 52%) minmax(0, 48%);
+  gap: 2.1rem;
+  padding: 3.55rem 3rem 2.55rem;
 }
 
 @media (max-width: 991.98px) {
   .shop-hero-ti .shop-ti-layout {
-    padding-top: 3.1rem;
-  }
-  .shop-hero-ti .shop-ti-stage {
-    height: 310px;
-  }
-  .shop-hero-ti .shop-ti-product-img {
-    max-height: 222px;
+    grid-template-columns: 1fr;
+    padding: 3.1rem 1.5rem 1.85rem;
   }
 }
 
@@ -11978,58 +11548,93 @@ body.shop-scroll-locked {
 }
 
 /* ==========================================================================
-   V61 — Photorealistic 3D Studio Render Stage (Seamless Radial Edge Blending)
-         + Zero Mouse-Hover / Drag Distortion on Hero & Flash Sale Banners
+   V70 — Seamless Transparent Studio Stage (Zero Box Seam on Executive Hero)
    ========================================================================== */
-
-.shop-ti-stage-hud.is-end-only {
-  justify-content: flex-end;
-  margin-bottom: -0.25rem;
-}
 
 .shop-ti-render-stage {
   position: relative;
   width: 100%;
-  height: 336px;
-  border-radius: 20px;
-  overflow: hidden;
+  height: 348px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: default !important;
+  isolation: isolate;
+}
+
+/* Soft unclipped ambient champagne halo floating naturally over Hero architectural grid */
+.shop-ti-render-stage::before {
+  content: "";
+  position: absolute;
+  inset: -24px -18px -10px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 64% 56% at 50% 45%,
+    rgba(229, 193, 88, 0.15) 0%,
+    rgba(255, 255, 255, 0.03) 44%,
+    transparent 74%
+  );
+  filter: blur(10px);
 }
 
 .shop-ti-render-slide {
   position: absolute;
-  inset: -6px -14px;
+  inset: -6px -12px -4px;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  transform: scale(0.975);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
+  transform: translateY(8px) scale(0.97);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
   pointer-events: none;
 }
 
 .shop-ti-render-slide.is-active {
   opacity: 1;
   visibility: visible;
-  transform: scale(1);
+  transform: translateY(0) scale(1);
   pointer-events: auto;
 }
 
-/* Seamless radial feather blends dark #161920 3D studio render straight into Hero canvas */
+/* True transparent RGBA PNG — zero opaque rectangle, zero muddy radial mask */
 .shop-ti-render-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 50%;
+  max-width: 560px;
+  object-fit: contain;
+  object-position: center 54%;
   display: block;
-  -webkit-mask-image: radial-gradient(ellipse 84% 84% at 50% 49%, #000 54%, rgba(0, 0, 0, 0.62) 76%, transparent 98%);
-  mask-image: radial-gradient(ellipse 84% 84% at 50% 49%, #000 54%, rgba(0, 0, 0, 0.62) 76%, transparent 98%);
+  -webkit-mask-image: none;
+  mask-image: none;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.shop-hero-ti .shop-ti-stage-wrap {
+  gap: 0.45rem;
+}
+
+.shop-hero-ti .shop-ti-stage-hud {
+  padding: 0 0.15rem;
+  z-index: 4;
+}
+
+.shop-hero-ti .shop-ti-specbar {
+  position: relative;
+  z-index: 4;
+  padding: 0.92rem 1.2rem;
+  background: linear-gradient(180deg, rgba(24, 27, 35, 0.84) 0%, rgba(16, 19, 25, 0.92) 100%);
+  border: 1px solid rgba(229, 193, 88, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.22),
+    0 20px 42px -18px rgba(0, 0, 0, 0.82);
 }
 
 /* Sync dot animation duration to 4.2s auto-carousel */
@@ -12039,13 +11644,13 @@ body.shop-scroll-locked {
 
 @media (max-width: 991.98px) {
   .shop-ti-render-stage {
-    height: 300px;
+    height: 308px;
   }
 }
 
 @media (max-width: 575.98px) {
   .shop-ti-render-stage {
-    height: 248px;
+    height: 256px;
   }
 }
 
@@ -12202,33 +11807,6 @@ body.shop-scroll-locked {
   justify-content: flex-end;
   gap: 0.5rem;
   pointer-events: none;
-}
-
-.shop-360-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.24rem 0.66rem;
-  border-radius: 999px;
-  background: rgba(17, 19, 23, 0.76);
-  border: 1px solid rgba(229, 193, 88, 0.36);
-  color: #e5ddc8;
-  font-size: 0.7rem;
-  font-weight: 600;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-.shop-360-badge strong {
-  color: #E5C158;
-}
-
-.shop-360-pulse {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 8px #22c55e;
 }
 
 .shop-360-tools {

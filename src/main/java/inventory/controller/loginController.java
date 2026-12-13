@@ -30,6 +30,9 @@ public class loginController {
     private final loginValidator loginValidator;
     private final CartController cartController;
 
+    @org.springframework.beans.factory.annotation.Value("${app.demo.enabled:true}")
+    private boolean demoMode = true;
+
     @org.springframework.beans.factory.annotation.Autowired
     public loginController(UserService userService,
                            loginValidator loginValidator,
@@ -54,9 +57,18 @@ public class loginController {
     public String showLoginForm(Model model,
                                 HttpSession session,
                                 @RequestParam(value = "redirect", required = false) String redirect) {
+        if (session != null && session.getAttribute(constant.userInf) != null) {
+            Role role = (Role) session.getAttribute(constant.roleName);
+            boolean isCustomer = role != null && constant.ROLE_CUSTOMER.equalsIgnoreCase(role.getRoleName());
+            if (isCustomer) {
+                return "redirect:" + (isSafeCustomerRedirect(redirect) ? redirect.trim() : "/shop");
+            }
+            return "redirect:" + (isSafeLocalRedirect(redirect) ? redirect.trim() : "/dashboard");
+        }
         model.addAttribute("user", new User());
+        model.addAttribute("demoMode", demoMode);
         if (isSafeLocalRedirect(redirect)) {
-            model.addAttribute("redirect", redirect);
+            model.addAttribute("redirect", redirect.trim());
         }
         if (session != null) {
             Object success = session.getAttribute(constant.MSG_SUCCESS);
@@ -75,8 +87,9 @@ public class loginController {
                                @RequestParam(value = "redirect", required = false) String redirect,
                                Model model,
                                HttpServletRequest request) {
+        model.addAttribute("demoMode", demoMode);
         if (isSafeLocalRedirect(redirect)) {
-            model.addAttribute("redirect", redirect);
+            model.addAttribute("redirect", redirect.trim());
         }
         if (bindingResult.hasErrors()) {
             return "login";

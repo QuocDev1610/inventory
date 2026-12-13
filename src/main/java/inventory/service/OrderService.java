@@ -360,7 +360,7 @@ public class OrderService {
             throw new IllegalArgumentException("Bạn không có quyền thao tác trên đơn hàng này.");
         }
         if (!constant.PAY_VIETQR.equals(order.getPaymentMethod())) {
-            throw new IllegalArgumentException("Đơn hàng này sử dụng hình thức thanh toán COD.");
+            throw new IllegalArgumentException("Đơn hàng này không sử dụng hình thức chuyển khoản VietQR.");
         }
         if (constant.ORDER_CANCELLED.equals(order.getStatus())) {
             throw new IllegalStateException("Đơn hàng đã bị hủy.");
@@ -463,7 +463,9 @@ public class OrderService {
             throw new IllegalStateException("Chỉ có thể hoàn thành đơn đã duyệt xuất kho hoặc đang giao.");
         }
         order.setStatus(constant.ORDER_COMPLETED);
-        if (constant.PAY_COD.equals(order.getPaymentMethod()) || constant.PAY_AWAITING_CONFIRM.equals(order.getPaymentStatus())) {
+        if (constant.PAY_COD.equals(order.getPaymentMethod())
+                || constant.PAY_INSTALLMENT.equals(order.getPaymentMethod())
+                || constant.PAY_AWAITING_CONFIRM.equals(order.getPaymentStatus())) {
             order.setPaymentStatus(constant.PAY_PAID);
         }
         order.setUpdateDate(Instant.now());

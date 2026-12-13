@@ -1311,4 +1311,58 @@ class EcommerceOrderFlowTest {
                 case15, "Phụ kiện Apple", 4, new BigDecimal("1290000"), 20, 6, 5.0, 1);
         assertFalse(vCase.isLikeNewProduct(), "Accessories for iPhone 15 must NOT be marked Like New");
     }
+
+    @Test
+    void authRedirectGuardsAndInstallmentCompletionWorkAccurately() {
+        // 1. Logged-in customer visiting /login or /register redirects to /shop (or safe customer redirect)
+        UserService userService = mock(UserService.class);
+        inventory.validate.loginValidator lv = mock(inventory.validate.loginValidator.class);
+        inventory.controller.loginController loginCtrl = new inventory.controller.loginController(userService, lv);
+        inventory.controller.RegisterController regCtrl = new inventory.controller.RegisterController(userService);
+
+        MockHttpSession custSession = new MockHttpSession();
+        User cust = new User();
+        cust.setId(7);
+        cust.setUserName("customer");
+        Role custRole = new Role();
+        custRole.setRoleName(constant.ROLE_CUSTOMER);
+        custSession.setAttribute(constant.userInf, cust);
+        custSession.setAttribute(constant.roleName, custRole);
+
+        org.springframework.ui.ConcurrentModel m1 = new org.springframework.ui.ConcurrentModel();
+        assertEquals("redirect:/shop", loginCtrl.showLoginForm(m1, custSession, "/dashboard"));
+        assertEquals("redirect:/checkout", loginCtrl.showLoginForm(m1, custSession, "/checkout"));
+        assertEquals("redirect:/shop", regCtrl.showRegisterForm(m1, custSession, "/dashboard"));
+
+        // 2. RegisterController blocks open-redirect URLs like //evil.com or https://evil.com
+        MockHttpSession anonSession = new MockHttpSession();
+        org.springframework.ui.ConcurrentModel m2 = new org.springframework.ui.ConcurrentModel();
+        assertEquals("redirect:/login",
+                regCtrl.processRegister("newuser01", "Nguyễn Văn A", "a@test.com", "123456", "123456", "//evil.com", m2, anonSession));
+        assertEquals("redirect:/login?redirect=%2Fcheckout",
+                regCtrl.processRegister("newuser02", "Nguyễn Văn B", "b@test.com", "123456", "123456", "/checkout", m2, anonSession));
+
+        // 3. OrderService INSTALLMENT completion marks PAID & non-VietQR transfer gives accurate message
+        SalesOrderDAO orderDAO = mock(SalesOrderDAO.class);
+        OrderService os = new OrderService(orderDAO, mock(productInfoDA0.class), mock(ProductinStockDAO.class),
+                mock(UserDAO.class), mock(VoucherService.class), mock(InvoiceService.class),
+                mock(ProductinStockService.class), mock(HistoryDAO.class));
+        SalesOrder instOrder = new SalesOrder();
+        instOrder.setId(8801);
+        instOrder.setOrderCode("DH-20261213-8801");
+        instOrder.setActiveFlag(1);
+        instOrder.setCustomer(cust);
+        instOrder.setPaymentMethod(constant.PAY_INSTALLMENT);
+        instOrder.setPaymentStatus(constant.PAY_UNPAID);
+        instOrder.setStatus(constant.ORDER_SHIPPING);
+        when(orderDAO.findById(SalesOrder.class, 8801)).thenReturn(instOrder);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> os.confirmCustomerTransfer(8801, 7));
+        assertTrue(ex.getMessage().contains("VietQR"), "Non-VietQR transfer message must mention VietQR, not COD");
+
+        SalesOrder done = os.markCompleted(8801);
+        assertEquals(constant.ORDER_COMPLETED, done.getStatus());
+        assertEquals(constant.PAY_PAID, done.getPaymentStatus(), "Completing INSTALLMENT order must mark PAID");
+    }
 }
