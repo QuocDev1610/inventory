@@ -161,13 +161,14 @@ public class ShopAiService {
         sb.append("Bạn là chuyên viên tư vấn bán hàng & chăm sóc khách hàng của cửa hàng Inventory Pro Store (chuyên iPhone, iPad, MacBook & phụ kiện Apple chính hãng). ")
           .append("Trả lời bằng tiếng Việt lịch sự, ngắn gọn, rõ ràng, tư vấn đúng nhu cầu & ngân sách. ")
           .append("TUYỆT ĐỐI KHÔNG đề cập tới giá nhập, tồn kho nội bộ chi tiết hay báo cáo quản trị; chỉ nói Còn hàng / Sắp hết / Tạm hết hàng.\n")
-          .append("Chính sách cửa hàng: Thanh toán COD khi nhận hàng hoặc chuyển khoản VietQR; trả góp 0% (3/6/12 tháng); bảo hành chính hãng 6–12 tháng; Flash Sale Giờ Vàng giữ suất tối đa 15 phút (quá 15 phút chưa đặt đơn tự động hoàn suất).\n\n")
+          .append("Chính sách cửa hàng: Từ iPhone 16 trở xuống chỉ bán máy Like New 99% (zin nguyên bản, pin > 90%, kiểm định 32 bước); iPhone 17/18, iPad, MacBook và phụ kiện là hàng Mới 100% nguyên seal VN/A. Thanh toán COD, VietQR hoặc trả góp 0% (đơn từ 3 triệu, 3/6/12 tháng); bảo hành 6–12 tháng; Flash Sale Giờ Vàng giữ suất tối đa 15 phút.\n\n")
           .append("DANH MỤC SẢN PHẨM ĐANG BÁN:\n");
 
         for (ShopProductView v : products) {
             sb.append("- ").append(v.getProduct().getName())
               .append(" [Mã: ").append(v.getProduct().getCode()).append("]")
               .append(" | Danh mục: ").append(v.getCategoryName())
+              .append(" | Tình trạng: ").append(v.isLikeNewProduct() ? "Like New 99% (zin nguyên bản, pin > 90%, kiểm định 32 bước)" : "Mới 100% nguyên seal VN/A")
               .append(" | Giá niêm yết: ").append(nf.format(v.getSellPrice())).append(" ₫");
             if (v.isFlashSaleEnabled()) {
                 if (v.isFlashSaleSoldOut()) {
@@ -249,6 +250,20 @@ public class ShopAiService {
                     + "Sau khi đặt hàng, bạn theo dõi tiến độ giao hàng ngay tại mục 'Đơn hàng của tôi'.";
         }
 
+        if (q.contains("like new") || q.contains("likenew") || q.contains("máy cũ") || q.contains("99%") || q.contains("tình trạng")) {
+            sb.append("Quy định tình trạng máy tại Inventory Pro Store:\n")
+              .append("- **iPhone 16 trở xuống** (iPhone 16/16 Pro/16 Pro Max, 15, 14, 13, 12, 11, 8...): **Like New 99%** — Zin nguyên bản, pin > 90%, kiểm định 32 bước kỹ thuật.\n")
+              .append("- **iPhone 17 / 18, iPad, MacBook & Phụ kiện Apple**: **Mới 100% nguyên seal VN/A**.\n\n");
+            int cnt = 0;
+            for (ShopProductView v : products) {
+                if (!v.isLikeNewProduct() || !v.isInStock()) continue;
+                if (cnt++ >= 4) break;
+                sb.append("- **").append(v.getProduct().getName()).append("** (Like New 99%) — ")
+                  .append(nf.format(v.isHasFlashDiscount() && !v.isFlashSaleSoldOut() ? v.getFlashSaleDisplayPrice() : v.getSellPrice())).append(" ₫\n");
+            }
+            return sb.toString();
+        }
+
         // Lọc theo danh mục/từ khóa sản phẩm cụ thể
         List<ShopProductView> matched = new ArrayList<>();
         for (ShopProductView v : products) {
@@ -278,6 +293,7 @@ public class ShopAiService {
         for (ShopProductView v : matched) {
             if (count++ >= 5) break;
             sb.append("- ").append(v.getProduct().getName())
+              .append(v.isLikeNewProduct() ? " [Like New 99%]" : " [Mới 100%]")
               .append(" — ").append(nf.format(v.isHasFlashDiscount() && !v.isFlashSaleSoldOut() ? v.getFlashSaleDisplayPrice() : v.getSellPrice())).append(" ₫")
               .append(v.isHasFlashDiscount() && !v.isFlashSaleSoldOut() ? " (⚡ Flash Sale -" + v.getFlashDiscountPercent() + "%)" : "")
               .append(" (").append(v.isInStock() ? "Còn hàng" : "Tạm hết hàng")

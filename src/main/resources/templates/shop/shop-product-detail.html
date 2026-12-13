@@ -36,6 +36,7 @@
                     data-product-warranty=${item.warrantyMonths},
                     data-product-rating=${ratingSummary.average},
                     data-product-reviews=${ratingSummary.count},
+                    data-product-likenew=${item.likeNewProduct},
                     data-product-desc=${item.shortSummary}">
     <div class="row g-4 g-xl-5 align-items-start">
       <!-- LEFT COLUMN: Sticky Apple Studio Gallery + 2x2 VN/A Highlights -->
@@ -146,6 +147,8 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
           <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="shop-badge shop-badge-info" th:text="${item.categoryName}">Danh mục</span>
+            <span class="shop-badge shop-badge-likenew" th:if="${item.likeNewProduct}">&#9851; Like New 99% &middot; Pin &gt; 90%</span>
+            <span class="shop-badge shop-badge-success" th:if="${!item.likeNewProduct}">Mới 100% VN/A</span>
             <button type="button" class="shop-badge shop-badge-neutral shop-mono border-0 js-copy-text"
                     style="cursor:pointer;"
                     th:attr="data-copy-value=${item.product.code}, data-copy-label='mã SKU'"
@@ -188,7 +191,8 @@
           <a href="#reviews" class="text-muted text-decoration-none shop-num"
              th:text="'(' + ${ratingSummary.count} + ' đánh giá)'">(0 đánh giá)</a>
           <span class="text-muted">&middot;</span>
-          <span class="text-success fw-semibold shop-num" th:text="'BH ' + ${item.warrantyMonths} + ' tháng VN/A'">BH 12 tháng VN/A</span>
+          <span class="text-success fw-semibold shop-num"
+                th:text="${item.likeNewProduct} ? ('BH ' + ${item.warrantyMonths} + ' tháng · Kiểm định 32 bước') : ('BH ' + ${item.warrantyMonths} + ' tháng VN/A')">BH 12 tháng VN/A</span>
         </div>
 
         <p class="shop-pdp-lead mb-3" th:text="${item.shortSummary}">Mô tả sản phẩm</p>
@@ -432,7 +436,8 @@
               <span class="text-success fw-semibold text-nowrap">Miễn phí vận chuyển</span>
             </div>
             <div id="deliveryShowroomText" class="small text-muted mt-2 pt-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
-              <span>&#10003; Sẵn máy tại Showroom Inventory Pro &middot; Hỗ trợ mở seal &amp; chuyển iCloud miễn phí</span>
+              <span th:if="${item.likeNewProduct}">&#10003; Sẵn máy Like New 99% tại Showroom Inventory Pro &middot; Kiểm định 32 bước &amp; chuyển iCloud miễn phí</span>
+              <span th:if="${!item.likeNewProduct}">&#10003; Sẵn máy tại Showroom Inventory Pro &middot; Hỗ trợ mở seal &amp; chuyển iCloud miễn phí</span>
               <span class="shop-badge shop-badge-success">Đồng kiểm 100%</span>
             </div>
           </div>

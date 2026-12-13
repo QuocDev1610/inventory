@@ -87,4 +87,46 @@ public class paging {
     public void setLimit(int limit) {
         this.limit = limit;
     }
+
+    public static final int MAX_VISIBLE_PAGES = 5;
+
+    public int getWindowStart() {
+        int total = getTotalPages();
+        if (total <= 0) return 1;
+        if (total <= MAX_VISIBLE_PAGES) return 1;
+        int half = MAX_VISIBLE_PAGES / 2;
+        int cur = Math.max(1, Math.min(total, currentPage));
+        int start = cur - half;
+        if (start < 1) start = 1;
+        if (start + MAX_VISIBLE_PAGES - 1 > total) {
+            start = Math.max(1, total - MAX_VISIBLE_PAGES + 1);
+        }
+        return start;
+    }
+
+    public int getWindowEnd() {
+        int total = getTotalPages();
+        if (total <= 0) return 0;
+        if (total <= MAX_VISIBLE_PAGES) return total;
+        return Math.min(total, getWindowStart() + MAX_VISIBLE_PAGES - 1);
+    }
+
+    public java.util.List<Integer> getVisiblePages() {
+        java.util.List<Integer> pages = new java.util.ArrayList<>();
+        int start = getWindowStart();
+        int end = getWindowEnd();
+        for (int i = start; i <= end; i++) {
+            pages.add(i);
+        }
+        return pages;
+    }
+
+    public boolean isHasPrevJump() {
+        return getWindowStart() > 1;
+    }
+
+    public boolean isHasNextJump() {
+        int total = getTotalPages();
+        return total > 0 && getWindowEnd() < total;
+    }
 }

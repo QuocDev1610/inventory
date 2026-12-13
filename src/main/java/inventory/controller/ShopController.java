@@ -168,6 +168,7 @@ public class ShopController {
         m.put("sellPrice", v.getSellPrice());
         m.put("installmentEligible", v.isInstallmentEligible());
         m.put("likeNew", v.isLikeNewProduct());
+        m.put("conditionLabel", v.getConditionBadgeLabel());
         m.put("flashSaleEnabled", v.isFlashSaleEnabled());
         m.put("hasFlashDiscount", v.isHasFlashDiscount());
         m.put("flashSaleDisplayPrice", v.getFlashSaleDisplayPrice());

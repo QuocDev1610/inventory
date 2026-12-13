@@ -97,13 +97,16 @@
 
         <nav aria-label="Phân trang menu" th:if="${paging.totalPages > 1}">
           <ul class="ui-pagination">
+            <li class="page-item" th:if="${paging.hasPrevJump}">
+              <a class="page-link ui-page-jump" th:href="@{/menu/list/{page}(page=1, url=${searchForm?.url})}" aria-label="Trang đầu" title="Trang đầu">&laquo;</a>
+            </li>
             <li class="page-item" th:classappend="${paging.currentPage <= 1} ? 'disabled'">
               <a class="page-link"
                  th:href="@{/menu/list/{page}(page=${paging.previousPage}, url=${searchForm?.url})}"
                  aria-label="Trang trước">&lsaquo;</a>
             </li>
             <li class="page-item"
-                th:each="p : ${#numbers.sequence(1, paging.totalPages)}"
+                th:each="p : ${paging.visiblePages}"
                 th:classappend="${p == paging.currentPage} ? 'active'">
               <a class="page-link"
                  th:text="${p}"
@@ -113,6 +116,9 @@
               <a class="page-link"
                  th:href="@{/menu/list/{page}(page=${paging.nextPage}, url=${searchForm?.url})}"
                  aria-label="Trang sau">&rsaquo;</a>
+            </li>
+            <li class="page-item" th:if="${paging.hasNextJump}">
+              <a class="page-link ui-page-jump" th:href="@{/menu/list/{page}(page=${paging.totalPages}, url=${searchForm?.url})}" aria-label="Trang cuối" title="Trang cuối">&raquo;</a>
             </li>
           </ul>
         </nav>

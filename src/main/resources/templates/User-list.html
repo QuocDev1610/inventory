@@ -152,13 +152,16 @@
 
         <nav aria-label="Phân trang tài khoản" th:if="${paging.totalPages > 1}">
           <ul class="ui-pagination">
+            <li class="page-item" th:if="${paging.hasPrevJump}">
+              <a class="page-link ui-page-jump" th:href="@{/user/list/{page}(page=1, userName=${searchForm?.userName}, name=${searchForm?.name}, email=${searchForm?.email})}" aria-label="Trang đầu" title="Trang đầu">&laquo;</a>
+            </li>
             <li class="page-item" th:classappend="${paging.currentPage <= 1} ? 'disabled'">
               <a class="page-link"
                  th:href="@{/user/list/{page}(page=${paging.previousPage}, userName=${searchForm?.userName}, name=${searchForm?.name}, email=${searchForm?.email})}"
                  aria-label="Trang trước">&lsaquo;</a>
             </li>
             <li class="page-item"
-                th:each="p : ${#numbers.sequence(1, paging.totalPages)}"
+                th:each="p : ${paging.visiblePages}"
                 th:classappend="${p == paging.currentPage} ? 'active'">
               <a class="page-link"
                  th:text="${p}"
@@ -168,6 +171,9 @@
               <a class="page-link"
                  th:href="@{/user/list/{page}(page=${paging.nextPage}, userName=${searchForm?.userName}, name=${searchForm?.name}, email=${searchForm?.email})}"
                  aria-label="Trang sau">&rsaquo;</a>
+            </li>
+            <li class="page-item" th:if="${paging.hasNextJump}">
+              <a class="page-link ui-page-jump" th:href="@{/user/list/{page}(page=${paging.totalPages}, userName=${searchForm?.userName}, name=${searchForm?.name}, email=${searchForm?.email})}" aria-label="Trang cuối" title="Trang cuối">&raquo;</a>
             </li>
           </ul>
         </nav>

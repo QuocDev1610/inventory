@@ -167,14 +167,41 @@
     </div>
 
     <!-- Pagination -->
-    <div class="card-footer d-flex align-items-center justify-content-between"
-         th:if="${paging != null and paging.totalPages > 1}">
-      <span class="small text-muted">Trang <strong th:text="${paging.currentPage}">1</strong> / <strong th:text="${paging.totalPages}">1</strong></span>
-      <nav aria-label="Phân trang đơn hàng">
-        <ul class="pagination pagination-sm mb-0">
-          <li class="page-item" th:each="p : ${#numbers.sequence(1, paging.totalPages)}"
-              th:classappend="${p == paging.currentPage} ? 'active' : ''">
-            <a class="page-link" th:href="@{/order/list/{p}(p=${p}, keyword=${keyword}, status=${status})}" th:text="${p}">1</a>
+    <div class="ui-table-footer"
+         th:if="${paging != null and paging.totalRows > 0}">
+      <div class="small text-muted ui-num">
+        Trang <span class="fw-semibold text-body" th:text="${paging.currentPage}">1</span> /
+        <span th:text="${paging.totalPages}">1</span> &middot;
+        Tổng <span class="fw-semibold text-body" th:text="${paging.totalRows}">0</span> đơn hàng
+      </div>
+      <nav aria-label="Phân trang đơn hàng" th:if="${paging.totalPages > 1}">
+        <ul class="ui-pagination">
+          <li class="page-item" th:if="${paging.hasPrevJump}">
+            <a class="page-link ui-page-jump"
+               th:href="@{/order/list/{p}(p=1, keyword=${keyword}, status=${status})}"
+               aria-label="Trang đầu" title="Trang đầu">&laquo;</a>
+          </li>
+          <li class="page-item" th:classappend="${paging.currentPage <= 1} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/order/list/{p}(p=${paging.previousPage}, keyword=${keyword}, status=${status})}"
+               aria-label="Trang trước">&lsaquo;</a>
+          </li>
+          <li class="page-item"
+              th:each="p : ${paging.visiblePages}"
+              th:classappend="${p == paging.currentPage} ? 'active'">
+            <a class="page-link"
+               th:href="@{/order/list/{p}(p=${p}, keyword=${keyword}, status=${status})}"
+               th:text="${p}">1</a>
+          </li>
+          <li class="page-item" th:classappend="${paging.currentPage >= paging.totalPages} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{/order/list/{p}(p=${paging.nextPage}, keyword=${keyword}, status=${status})}"
+               aria-label="Trang sau">&rsaquo;</a>
+          </li>
+          <li class="page-item" th:if="${paging.hasNextJump}">
+            <a class="page-link ui-page-jump"
+               th:href="@{/order/list/{p}(p=${paging.totalPages}, keyword=${keyword}, status=${status})}"
+               aria-label="Trang cuối" title="Trang cuối">&raquo;</a>
           </li>
         </ul>
       </nav>

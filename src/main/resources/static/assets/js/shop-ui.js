@@ -169,6 +169,7 @@
       inStock: host.getAttribute('data-product-instock') === 'true',
       stockStatusCode: host.getAttribute('data-product-status-code') || 'IN_STOCK',
       stockStatusLabel: host.getAttribute('data-product-status-label') || 'Còn hàng',
+      likeNew: host.getAttribute('data-product-likenew') === 'true',
       warrantyMonths: Number(host.getAttribute('data-product-warranty') || 12),
       avgRating: Number(host.getAttribute('data-product-rating') || 0),
       reviewCount: Number(host.getAttribute('data-product-reviews') || 0),
@@ -820,11 +821,14 @@
           ? '<span class="fw-bold text-danger small shop-num">' + formatVnd(p.flashSaleDisplayPrice) + '</span>' +
             ' <span class="shop-card-flash-tag shop-num" style="font-size:0.62rem;padding:0.05rem 0.34rem;">⚡ -' + Number(p.flashDiscountPercent || 0) + '%</span>'
           : '<span class="fw-bold text-primary small shop-num">' + formatVnd(p.sellPrice) + '</span>';
+        var likeNewPill = p.likeNew
+          ? ' <span class="shop-card-likenew-chip ms-1" style="font-size:0.62rem;padding:0.04rem 0.34rem;">&#9851; Like New 99%</span>'
+          : '';
         return (
           '<a href="/shop/product/' + Number(p.id) + '" class="shop-search-item">' +
             imgTag +
             '<div class="flex-grow-1 min-w-0">' +
-              '<div class="fw-semibold small text-truncate">' + escapeHtml(p.name) + '</div>' +
+              '<div class="fw-semibold small text-truncate">' + escapeHtml(p.name) + likeNewPill + '</div>' +
               '<div class="d-flex align-items-center justify-content-between gap-2 mt-1">' +
                 '<div class="d-flex align-items-center gap-1">' + priceBlock + '</div>' +
                 '<span class="small ' + stockCls + '" style="font-size:0.72rem">' + escapeHtml(p.stockStatusLabel) + '</span>' +
@@ -976,7 +980,9 @@
 
     var ratingText = Number(p.reviewCount || 0) > 0
       ? '<span class="shop-stars">&#9733;</span> <strong class="shop-num">' + Number(p.avgRating).toFixed(1) + '</strong> <span class="text-muted">(' + Number(p.reviewCount) + ' đánh giá)</span>'
-      : '<span class="text-muted">Sản phẩm mới lên kệ</span>';
+      : (p.likeNew
+        ? '<span class="shop-card-likenew-chip">&#9851; Like New 99% · Pin &gt; 90%</span>'
+        : '<span class="text-muted">Sản phẩm mới lên kệ</span>');
 
     var imgHtml = firstImg
       ? '<img id="qvMainImg" src="' + escapeHtml(firstImg) + '" alt="' + escapeHtml(p.name) + '" />'
@@ -1072,6 +1078,9 @@
         '<div class="col-12 col-md-7">' +
           '<div class="d-flex flex-wrap align-items-center gap-2 mb-2">' +
             '<span class="shop-badge shop-badge-info">' + escapeHtml(p.categoryName || 'Apple') + '</span>' +
+            (p.likeNew
+              ? '<span class="shop-badge shop-badge-likenew">&#9851; Like New 99% · Kiểm định 32 bước</span>'
+              : '<span class="shop-badge shop-badge-success">Mới 100% VN/A</span>') +
             '<span class="small text-muted shop-mono">SKU: ' + escapeHtml(p.code) + '</span>' +
           '</div>' +
           '<h2 class="h4 fw-bold mb-2">' + escapeHtml(p.name) + '</h2>' +
@@ -1490,6 +1499,7 @@
             isLowStock: Boolean(live.isLowStock),
             availableQty: Number(live.availableQty || 0),
             stockStatusLabel: live.stockStatusLabel || (live.inStock ? 'Còn hàng' : 'Tạm hết hàng'),
+            likeNew: Boolean(live.likeNew),
             warrantyMonths: Number(live.warrantyMonths || old.warrantyMonths || 12),
             avgRating: Number(live.avgRating || 0),
             syncedAt: Date.now()
@@ -1550,6 +1560,9 @@
         : '<div class="small text-dark fw-bold shop-num mt-1 mb-1">' + formatVnd(effectivePrice) + '</div>';
 
       var badgesHtml = '<div class="d-flex flex-wrap align-items-center gap-1 mb-2">';
+      if (p.likeNew) {
+        badgesHtml += '<span class="shop-wish-badge is-likenew">&#9851; Like New 99%</span>';
+      }
       if (isFlash) {
         badgesHtml += '<span class="shop-wish-badge is-flash shop-num">&#9889; Flash Sale -' + flashPct + '%</span>';
       }
@@ -3065,6 +3078,8 @@
     }
 
     var showroomEl = document.getElementById('deliveryShowroomText');
+    var pdpMeta = document.getElementById('shopProductDetailMeta');
+    var isLikeNew = Boolean(pdpMeta && pdpMeta.getAttribute('data-product-likenew') === 'true');
     try {
       var savedCity = localStorage.getItem('shop_delivery_city');
       if (savedCity && sel.querySelector('option[value="' + savedCity + '"]')) {
@@ -3077,16 +3092,24 @@
       try { localStorage.setItem('shop_delivery_city', city); } catch (e) {}
       if (city === 'hcm') {
         etaEl.textContent = 'Giao hỏa tốc 2H nội thành TP.HCM · Nhận ngay hôm nay';
-        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Sẵn máy tại Showroom TP.HCM (68 Nguyễn Huệ, Quận 1) · Mở seal & chuyển iCloud miễn phí';
+        if (showroomEl) showroomEl.firstElementChild.textContent = isLikeNew
+          ? '✓ Sẵn máy Like New 99% tại Showroom TP.HCM (68 Nguyễn Huệ, Quận 1) · Kiểm định 32 bước & chuyển iCloud miễn phí'
+          : '✓ Sẵn máy tại Showroom TP.HCM (68 Nguyễn Huệ, Quận 1) · Mở seal & chuyển iCloud miễn phí';
       } else if (city === 'hn') {
         etaEl.textContent = 'Giao hỏa tốc 2H nội thành Hà Nội · Nhận ngay hôm nay';
-        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Sẵn máy tại Showroom Hà Nội (141 Chiến Thắng, Thanh Trì) · Mở seal & chuyển iCloud miễn phí';
+        if (showroomEl) showroomEl.firstElementChild.textContent = isLikeNew
+          ? '✓ Sẵn máy Like New 99% tại Showroom Hà Nội (141 Chiến Thắng, Thanh Trì) · Kiểm định 32 bước & chuyển iCloud miễn phí'
+          : '✓ Sẵn máy tại Showroom Hà Nội (141 Chiến Thắng, Thanh Trì) · Mở seal & chuyển iCloud miễn phí';
       } else if (city === 'dn') {
         etaEl.textContent = 'Giao nhanh tiêu chuẩn Đà Nẵng · Dự kiến nhận vào ' + formatDatePlus(1);
-        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Sẵn máy tại Showroom Đà Nẵng (125 Nguyễn Văn Linh, Hải Châu) · Đồng kiểm nguyên seal';
+        if (showroomEl) showroomEl.firstElementChild.textContent = isLikeNew
+          ? '✓ Sẵn máy Like New 99% tại Showroom Đà Nẵng (125 Nguyễn Văn Linh, Hải Châu) · Đồng kiểm zin nguyên bản'
+          : '✓ Sẵn máy tại Showroom Đà Nẵng (125 Nguyễn Văn Linh, Hải Châu) · Đồng kiểm nguyên seal';
       } else {
         etaEl.textContent = 'Giao toàn quốc đảm bảo · Dự kiến nhận vào ' + formatDatePlus(2);
-        if (showroomEl) showroomEl.firstElementChild.textContent = '✓ Bảo hiểm hàng hóa 100% giá trị · Hỗ trợ đồng kiểm nguyên seal khi nhận';
+        if (showroomEl) showroomEl.firstElementChild.textContent = isLikeNew
+          ? '✓ Bảo hiểm hàng hóa 100% giá trị · Hỗ trợ đồng kiểm máy Like New 99% khi nhận'
+          : '✓ Bảo hiểm hàng hóa 100% giá trị · Hỗ trợ đồng kiểm nguyên seal khi nhận';
       }
     }
     sel.addEventListener('change', updateEta);
@@ -3972,12 +3995,14 @@
   }
 
   function initFlashOnlyGridFilter() {
-    var btn = document.getElementById('btnFilterFlashOnly');
+    var flashBtn = document.getElementById('btnFilterFlashOnly');
+    var likeNewBtn = document.getElementById('btnFilterLikeNewOnly');
     var grid = document.getElementById('shopProductGrid');
     var countEl = document.getElementById('shopVisibleCount');
-    if (!btn || !grid) return;
+    if ((!flashBtn && !likeNewBtn) || !grid) return;
 
     var onlyFlash = false;
+    var onlyLikeNew = false;
     var emptyEl = null;
 
     function ensureEmptyEl() {
@@ -3989,8 +4014,8 @@
         '<div class="shop-empty-icon" aria-hidden="true">' +
           '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>' +
         '</div>' +
-        '<div class="fw-bold text-dark mb-1">Chưa có thiết bị Flash Sale trong bộ lọc hiện tại</div>' +
-        '<p class="small text-muted mb-3">Danh mục hoặc khoảng giá này hiện không có máy giảm giá giờ vàng.</p>' +
+        '<div id="gridQuickFilterEmptyTitle" class="fw-bold text-dark mb-1">Không có sản phẩm khớp bộ lọc nhanh</div>' +
+        '<p class="small text-muted mb-3">Thử bỏ bộ lọc nhanh để xem đầy đủ các thiết bị trong danh mục hiện tại.</p>' +
         '<button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold js-reset-flash-filter">Hiện lại tất cả sản phẩm</button>';
       if (grid.parentNode) {
         grid.parentNode.insertBefore(emptyEl, grid.nextSibling);
@@ -3998,35 +4023,56 @@
       var resetBtn = emptyEl.querySelector('.js-reset-flash-filter');
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
-          if (onlyFlash) btn.click();
+          onlyFlash = false;
+          onlyLikeNew = false;
+          if (flashBtn) flashBtn.classList.remove('is-active');
+          if (likeNewBtn) likeNewBtn.classList.remove('is-active');
+          applyGridQuickFilters(false);
         });
       }
       return emptyEl;
     }
 
-    btn.addEventListener('click', function () {
-      onlyFlash = !onlyFlash;
-      btn.classList.toggle('is-active', onlyFlash);
+    function applyGridQuickFilters(notify) {
       var cols = grid.querySelectorAll('.js-grid-col');
       var visible = 0;
       cols.forEach(function (col) {
-        var card = col.querySelector('[data-product-flash-price]');
+        var card = col.querySelector('[data-product-json-id]');
         var fp = card ? Number(card.getAttribute('data-product-flash-price') || 0) : 0;
-        var show = !onlyFlash || fp > 0;
+        var ln = card ? (card.getAttribute('data-product-likenew') === 'true') : false;
+        var show = (!onlyFlash || fp > 0) && (!onlyLikeNew || ln);
         col.classList.toggle('d-none', !show);
         if (show) visible++;
       });
       if (countEl) countEl.textContent = String(visible);
       var emptyBox = ensureEmptyEl();
       emptyBox.classList.toggle('d-none', visible > 0);
-      if (onlyFlash) {
+      if (notify) {
         if (visible > 0) {
-          showShopToast('success', 'Đang lọc ' + visible + ' thiết bị Flash Sale Giờ Vàng!');
+          var label = onlyFlash && onlyLikeNew
+            ? 'Flash Sale Like New 99%'
+            : (onlyFlash ? 'Flash Sale Giờ Vàng' : 'iPhone Like New 99% (iP16 ↓)');
+          showShopToast('success', 'Đang lọc ' + visible + ' thiết bị ' + label + '!');
         } else {
-          showShopToast('info', 'Không có sản phẩm Flash Sale nào trong danh mục hiện tại.');
+          showShopToast('info', 'Không có thiết bị nào khớp bộ lọc nhanh hiện tại.');
         }
       }
-    });
+    }
+
+    if (flashBtn) {
+      flashBtn.addEventListener('click', function () {
+        onlyFlash = !onlyFlash;
+        flashBtn.classList.toggle('is-active', onlyFlash);
+        applyGridQuickFilters(onlyFlash);
+      });
+    }
+    if (likeNewBtn) {
+      likeNewBtn.addEventListener('click', function () {
+        onlyLikeNew = !onlyLikeNew;
+        likeNewBtn.classList.toggle('is-active', onlyLikeNew);
+        applyGridQuickFilters(onlyLikeNew);
+      });
+    }
   }
 
   function initFlashSaleLivePolling() {

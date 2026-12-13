@@ -645,8 +645,8 @@
     </a>
   </section>
 
-  <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown -->
-  <section id="flashDealsSection" class="shop-flash-panel mb-4"
+  <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown (Obsidian Glass v54) -->
+  <section id="flashDealsSection" class="shop-flash-panel shop-flash-v54 mb-4"
            th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}"
            th:attr="data-flash-end=${flashSaleEndEpochMs != null ? flashSaleEndEpochMs : 0}">
     <div class="shop-flash-header">
@@ -700,7 +700,8 @@
                loading="lazy" decoding="async" class="shop-flash-img-alt" />
           <span class="shop-flash-discount" th:if="${fd.flashDiscountPercent > 0}"
                 th:text="'⚡ GIẢM ' + ${fd.flashDiscountPercent} + '%'">⚡ GIẢM 6%</span>
-          <span class="shop-flash-vna-chip">VN/A &middot; 0%</span>
+          <span class="shop-flash-vna-chip is-likenew" th:if="${fd.likeNewProduct}">&#9851; Like New 99%</span>
+          <span class="shop-flash-vna-chip" th:if="${!fd.likeNewProduct}">Mới 100% &middot; VN/A</span>
           <span class="shop-flash-soldout-overlay js-flash-overlay"
                 th:classappend="${fd.flashSaleSoldOut or !fd.inStock} ? '' : 'd-none'">ĐÃ BÁN HẾT SUẤT</span>
         </a>
@@ -834,6 +835,9 @@
                 th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}">
           <span>&#9889; Chỉ xem Flash Sale</span>
         </button>
+        <button type="button" id="btnFilterLikeNewOnly" class="shop-likenew-filter-pill">
+          <span>&#9851; Like New 99% (iP16 &darr;)</span>
+        </button>
         <button type="button" id="shopFinderOpenBtn" class="shop-finder-trigger">
           <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
@@ -877,6 +881,7 @@
                           data-product-warranty=${item.warrantyMonths},
                           data-product-rating=${item.avgRating},
                           data-product-reviews=${item.reviewCount},
+                          data-product-likenew=${item.likeNewProduct},
                           data-product-desc=${item.shortSummary}">
           <div class="shop-card-media">
             <span class="shop-stock-pill"
@@ -974,15 +979,17 @@
               Chính hãng VN/A nguyên seal, bảo hành điện tử.
             </p>
 
-            <!-- Bottom-anchored rating + price + installment + action buttons -->
+            <!-- Bottom-anchored rating + condition + price + installment + action buttons -->
             <div class="shop-card-footer-stack">
-              <div class="d-flex align-items-center justify-content-between small mb-2">
-                <span class="shop-stars" th:if="${item.reviewCount > 0}">
-                  &#9733; <strong class="text-body shop-num" th:text="${item.avgRating}">5.0</strong>
-                  <span class="text-muted shop-num" th:text="'(' + ${item.reviewCount} + ')'">(1)</span>
-                </span>
-                <span class="fw-semibold" style="color:#b45309;font-size:0.76rem;" th:if="${item.reviewCount == 0 and item.likeNewProduct}">&#9851; Like New 99%</span>
-                <span class="text-muted" th:if="${item.reviewCount == 0 and !item.likeNewProduct}">Mới lên kệ</span>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 small mb-2">
+                <div class="d-inline-flex flex-wrap align-items-center gap-1">
+                  <span class="shop-stars" th:if="${item.reviewCount > 0}">
+                    &#9733; <strong class="text-body shop-num" th:text="${item.avgRating}">5.0</strong>
+                    <span class="text-muted shop-num" th:text="'(' + ${item.reviewCount} + ')'">(1)</span>
+                  </span>
+                  <span class="shop-card-likenew-chip" th:if="${item.likeNewProduct}">&#9851; Like New 99%</span>
+                  <span class="text-muted" th:if="${item.reviewCount == 0 and !item.likeNewProduct}">Mới lên kệ</span>
+                </div>
                 <span class="text-muted shop-num" th:text="'BH ' + ${item.warrantyMonths} + 'T'">BH 12T</span>
               </div>
 

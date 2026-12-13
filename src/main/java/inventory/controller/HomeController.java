@@ -79,7 +79,8 @@ public class HomeController {
         int flashSoldOutCount = 0;
         for (inventory.model.ShopProductView fs : flashSales) {
             String sched = (fs != null && fs.getProduct() != null) ? fs.getProduct().getFlashSaleScheduleStatus() : "OFF";
-            if ("SOLD_OUT".equals(sched)) flashSoldOutCount++;
+            boolean outOfStock = (fs != null && fs.getAvailableQty() <= 0);
+            if (outOfStock || "SOLD_OUT".equals(sched)) flashSoldOutCount++;
             else if ("ACTIVE".equals(sched)) flashOpenCount++;
         }
         int flashHeldTotal = 0;

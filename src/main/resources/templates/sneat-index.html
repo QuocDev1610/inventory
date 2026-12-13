@@ -241,15 +241,18 @@
       </div>
     </div>
 
-    <!-- Khu vực Quản lý & Thiết lập Flash Sale Giờ Vàng (Storefront) -->
-    <div id="flashSaleControl" class="card border shadow-none mb-4">
-      <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <!-- Khu vực Quản lý & Thiết lập Flash Sale Studio (Admin v54 — Apple x Linear SaaS) -->
+    <div id="flashSaleControl" class="card fs-studio-card mb-4">
+      <div class="fs-studio-header d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-          <h2 class="h6 fw-semibold mb-0">
-            <span class="badge bg-label-danger me-1">&#128293; FLASH SALE</span>
-            Thiết lập Thiết bị Flash Sale Giờ Vàng (Storefront)
-          </h2>
-          <span class="small text-muted">Chọn thiết bị, giá ưu đãi và giới hạn số suất. Khi khách nhấn mua, suất được giữ tối đa 15 phút (quá 15 phút chưa đặt đơn tự động hoàn suất); về 0 tự báo Đã bán hết.</span>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="fs-live-pill">
+              <span class="fs-live-dot" aria-hidden="true"></span>
+              <span>FLASH SALE STUDIO</span>
+            </span>
+            <h2 class="h6 fw-bold mb-0">Điều phối Flash Sale Giờ Vàng (Storefront)</h2>
+          </div>
+          <span class="small text-muted">Cấu hình giá giảm, giới hạn suất và khung giờ tự động. Suất giữ tối đa 15 phút, tự hoàn khi quá hạn.</span>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
           <form th:action="@{/dashboard/flash-sale/release-expired}" method="post" class="d-inline">
@@ -260,65 +263,115 @@
       </div>
 
       <div class="card-body">
-        <!-- Live Flash Sale 3-Metric Mini KPI Strip -->
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-          <span class="badge bg-label-success px-3 py-2 app-num"
-                th:text="'Đang mở bán: ' + ${flashOpenCount != null ? flashOpenCount : 0} + ' thiết bị'">Đang mở bán: 0 thiết bị</span>
-          <span class="badge bg-label-warning px-3 py-2 app-num"
-                th:text="'⏳ Đang giữ suất 15p: ' + ${flashHeldTotal != null ? flashHeldTotal : 0} + ' suất'">⏳ Đang giữ suất 15p: 0 suất</span>
-          <span class="badge bg-label-danger px-3 py-2 app-num"
-                th:text="'Đã bán hết: ' + ${flashSoldOutCount != null ? flashSoldOutCount : 0} + ' thiết bị'">Đã bán hết: 0 thiết bị</span>
-        </div>
-        <div th:if="${success != null}" class="alert alert-success alert-dismissible fade show py-2 small mb-3" role="alert">
-          <span th:text="${success}">Đã cập nhật!</span>
-          <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Đóng"></button>
-        </div>
-        <div th:if="${error != null}" class="alert alert-danger alert-dismissible fade show py-2 small mb-3" role="alert">
-          <span th:text="${error}">Có lỗi xảy ra!</span>
-          <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        <!-- 4 Bento KPI Strip -->
+        <div class="fs-kpi-grid mb-3">
+          <div class="fs-kpi-tile is-open">
+            <div class="fs-kpi-label">Đang mở bán</div>
+            <div class="fs-kpi-val app-num" th:text="${flashOpenCount != null ? flashOpenCount : 0}">0</div>
+            <div class="small text-muted">Thiết bị đang chạy live</div>
+          </div>
+          <div class="fs-kpi-tile is-hold">
+            <div class="fs-kpi-label">&#9203; Đang giữ suất 15p</div>
+            <div class="fs-kpi-val app-num" th:text="${flashHeldTotal != null ? flashHeldTotal : 0}">0</div>
+            <div class="small text-muted">Suất trong giỏ chờ chốt</div>
+          </div>
+          <div class="fs-kpi-tile is-out">
+            <div class="fs-kpi-label">Hết suất / Hết kho</div>
+            <div class="fs-kpi-val app-num" th:text="${flashSoldOutCount != null ? flashSoldOutCount : 0}">0</div>
+            <div class="small text-muted">Cần làm mới SL hoặc nhập thêm</div>
+          </div>
+          <div class="fs-kpi-tile is-total">
+            <div class="fs-kpi-label">Tổng thiết bị cấu hình</div>
+            <div class="fs-kpi-val app-num" th:text="${flashSales != null ? #lists.size(flashSales) : 0}">0</div>
+            <div class="small text-muted">Bao gồm đang mở &amp; lên lịch</div>
+          </div>
         </div>
 
-        <!-- Form thêm / cập nhật thiết bị Flash Sale -->
-        <form th:action="@{/dashboard/flash-sale/save}" method="post" class="row g-2 align-items-end p-3 rounded-3 border bg-body-tertiary mb-3">
-          <div class="col-12 col-lg-5">
-            <label for="fsProductId" class="form-label small fw-semibold mb-1">Chọn thiết bị áp dụng Flash Sale</label>
-            <select id="fsProductId" name="productId" class="form-select form-select-sm" required>
-              <option value="">-- Chọn sản phẩm --</option>
-              <option th:each="p : ${allCatalogProducts}"
-                      th:value="${p.product.id}"
-                      th:attr="data-sell-price=${p.sellPrice}"
-                      th:text="${p.product.name} + ' — ' + ${#numbers.formatDecimal(p.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫ (Kho: ' + ${p.availableQty} + ')'">
-                iPhone 16 Pro Max
-              </option>
-            </select>
+        <!-- Smart Flash Sale Config Form -->
+        <div class="fs-form-panel mb-3">
+          <div id="fsEditBanner" class="fs-edit-banner d-none">
+            <div>
+              <strong>&#9998; Đang chỉnh sửa:</strong>
+              <span id="fsEditProductName" class="ms-1 fw-semibold"></span>
+            </div>
+            <button type="button" id="fsCancelEditBtn" class="btn btn-xs btn-outline-secondary rounded-pill px-2">&times; Hủy chỉnh sửa</button>
           </div>
-          <div class="col-6 col-lg-3">
-            <label for="fsPrice" class="form-label small fw-semibold mb-1">Giá Flash Sale (₫) <span id="fsPriceHint" class="text-muted fw-normal">(để trống = giảm 6%)</span></label>
-            <input type="text" id="fsPrice" name="flashPrice" class="form-control form-control-sm app-num" placeholder="VD: 34990000" />
+
+          <form id="fsStudioForm" th:action="@{/dashboard/flash-sale/save}" method="post" class="row g-2 align-items-end">
+            <div class="col-12 col-lg-5">
+              <label for="fsProductId" class="form-label small fw-semibold mb-1">Chọn thiết bị áp dụng Flash Sale</label>
+              <select id="fsProductId" name="productId" class="form-select form-select-sm" required>
+                <option value="">-- Chọn sản phẩm --</option>
+                <option th:each="p : ${allCatalogProducts}"
+                        th:value="${p.product.id}"
+                        th:attr="data-sell-price=${p.sellPrice}, data-stock=${p.availableQty}, data-name=${p.product.name}"
+                        th:text="${p.product.name} + ' — ' + ${#numbers.formatDecimal(p.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫ (Kho: ' + ${p.availableQty} + ')'">
+                  iPhone 16 Pro Max
+                </option>
+              </select>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                <label for="fsPrice" class="form-label small fw-semibold mb-0">Giá Flash Sale (₫)</label>
+                <span id="fsLiveSavings" class="fs-live-calc d-none app-num"></span>
+              </div>
+              <input type="text" id="fsPrice" name="flashPrice" class="form-control form-control-sm app-num" placeholder="Để trống = giảm 6%" />
+              <div class="fs-preset-row">
+                <span class="small text-muted" style="font-size:0.69rem;">Giảm nhanh:</span>
+                <button type="button" class="fs-preset-btn js-fs-discount-preset" data-pct="5">-5%</button>
+                <button type="button" class="fs-preset-btn js-fs-discount-preset" data-pct="8">-8%</button>
+                <button type="button" class="fs-preset-btn js-fs-discount-preset" data-pct="10">-10%</button>
+                <button type="button" class="fs-preset-btn js-fs-discount-preset" data-pct="15">-15%</button>
+              </div>
+            </div>
+            <div class="col-6 col-lg-2">
+              <label for="fsQty" class="form-label small fw-semibold mb-1">Số suất giới hạn</label>
+              <input type="number" id="fsQty" name="quotaQty" class="form-control form-control-sm app-num" value="5" min="1" max="500" required />
+              <div id="fsPriceHint" class="text-muted mt-1" style="font-size:0.69rem;">Chọn máy để xem tồn kho</div>
+            </div>
+            <div class="col-12 col-lg-2 d-flex flex-column gap-1">
+              <label class="form-check small mb-1 d-inline-flex align-items-center gap-1">
+                <input type="checkbox" id="fsResetSold" name="resetSold" value="true" class="form-check-input mt-0" checked />
+                <span>Reset đã bán = 0</span>
+              </label>
+              <button type="submit" id="fsSubmitBtn" class="btn btn-sm btn-primary w-100 fw-semibold">+ Lưu Flash Sale</button>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <label for="fsStart" class="form-label small fw-semibold mb-1">Bắt đầu khung giờ <span class="text-muted fw-normal">(tùy chọn)</span></label>
+              <input type="datetime-local" id="fsStart" name="flashStart" class="form-control form-control-sm app-num" />
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <label for="fsEnd" class="form-label small fw-semibold mb-1">Kết thúc khung giờ <span class="text-muted fw-normal">(đồng bộ đồng hồ trang chủ)</span></label>
+              <input type="datetime-local" id="fsEnd" name="flashEnd" class="form-control form-control-sm app-num" />
+            </div>
+            <div class="col-12 col-lg-4">
+              <div class="small fw-semibold mb-1 text-muted">Khung giờ nhanh</div>
+              <div class="fs-preset-row mt-0">
+                <button type="button" class="fs-preset-btn js-fs-time-preset" data-preset="2h">+2 giờ</button>
+                <button type="button" class="fs-preset-btn js-fs-time-preset" data-preset="6h">+6 giờ</button>
+                <button type="button" class="fs-preset-btn js-fs-time-preset" data-preset="today">Hết hôm nay</button>
+                <button type="button" class="fs-preset-btn js-fs-time-preset" data-preset="24h">24 giờ</button>
+                <button type="button" class="fs-preset-btn js-fs-time-preset" data-preset="clear">Xóa</button>
+              </div>
+            </div>
+            <div class="col-12">
+              <div id="fsStockWarn" class="fs-stock-alert d-none"></div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Toolbar lọc trạng thái & tìm nhanh Flash Sale -->
+        <div class="fs-toolbar" th:if="${flashSales != null and !#lists.isEmpty(flashSales)}">
+          <div class="fs-filter-tabs" role="tablist" aria-label="Lọc trạng thái Flash Sale">
+            <button type="button" class="fs-filter-tab js-fs-tab is-active" data-filter="ALL">Tất cả</button>
+            <button type="button" class="fs-filter-tab js-fs-tab" data-filter="OPEN">Đang mở bán</button>
+            <button type="button" class="fs-filter-tab js-fs-tab" data-filter="OUT">Hết suất / Hết kho</button>
+            <button type="button" class="fs-filter-tab js-fs-tab" data-filter="OTHER">Lịch khác</button>
           </div>
-          <div class="col-6 col-lg-2">
-            <label for="fsQty" class="form-label small fw-semibold mb-1">Số suất giới hạn</label>
-            <input type="number" id="fsQty" name="quotaQty" class="form-control form-control-sm app-num" value="5" min="1" max="500" required />
+          <div style="min-width:220px;max-width:290px;flex:1;">
+            <input type="search" id="fsTableSearch" class="form-control form-control-sm" placeholder="Tìm nhanh theo tên máy hoặc mã SKU..." />
           </div>
-          <div class="col-12 col-lg-2 d-flex flex-column gap-1">
-            <label class="form-check small mb-1 d-inline-flex align-items-center gap-1">
-              <input type="checkbox" id="fsResetSold" name="resetSold" value="true" class="form-check-input mt-0" checked />
-              <span>Reset đã bán = 0</span>
-            </label>
-            <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold">+ Lưu Flash Sale</button>
-          </div>
-          <div class="col-12 col-md-6 col-lg-4">
-            <label for="fsStart" class="form-label small fw-semibold mb-1">Bắt đầu khung giờ <span class="text-muted fw-normal">(tùy chọn)</span></label>
-            <input type="datetime-local" id="fsStart" name="flashStart" class="form-control form-control-sm app-num" />
-          </div>
-          <div class="col-12 col-md-6 col-lg-4">
-            <label for="fsEnd" class="form-label small fw-semibold mb-1">Kết thúc khung giờ <span class="text-muted fw-normal">(đồng bộ đồng hồ trang chủ)</span></label>
-            <input type="datetime-local" id="fsEnd" name="flashEnd" class="form-control form-control-sm app-num" />
-          </div>
-          <div class="col-12 col-lg-4 small text-muted pb-1">
-            Để trống thời gian = mở bán ngay &amp; tự đếm ngược tới cuối ngày. Giá Flash Sale bắt buộc nhỏ hơn giá niêm yết.
-          </div>
-        </form>
+        </div>
 
         <!-- Bảng danh sách thiết bị đang chạy Flash Sale -->
         <div class="table-responsive" th:if="${flashSales != null and !#lists.isEmpty(flashSales)}">
@@ -328,24 +381,37 @@
                 <th>Thiết bị</th>
                 <th class="text-end">Giá niêm yết</th>
                 <th class="text-end">Giá Flash Sale</th>
-                <th style="min-width: 190px;">Tiến độ suất bán</th>
+                <th style="min-width: 195px;">Tiến độ suất bán</th>
                 <th>Khung giờ &amp; Trạng thái</th>
                 <th class="text-end">Thao tác</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="fsTableBody">
               <tr th:each="fs : ${flashSales}"
+                  class="js-fs-row"
                   th:with="cfgPrice=${(fs.product.flashSalePrice != null and fs.product.flashSalePrice.signum() > 0) ? fs.product.flashSalePrice : fs.flashSaleDisplayPrice},
                            cfgPct=${(fs.sellPrice != null and fs.sellPrice.signum() > 0 and cfgPrice.compareTo(fs.sellPrice) < 0) ? T(java.lang.Math).round((fs.sellPrice.doubleValue() - cfgPrice.doubleValue()) * 100.0 / fs.sellPrice.doubleValue()) : 0},
-                           schedStatus=${fs.product.flashSaleScheduleStatus}">
+                           schedStatus=${fs.product.flashSaleScheduleStatus},
+                           isStockOut=${fs.availableQty <= 0},
+                           rowBucket=${(isStockOut or schedStatus == 'SOLD_OUT') ? 'OUT' : (schedStatus == 'ACTIVE' ? 'OPEN' : 'OTHER')}"
+                  th:attr="data-fs-bucket=${rowBucket}, data-fs-search=${(fs.product.name + ' ' + fs.product.code).toLowerCase()}">
                 <td>
                   <div class="d-flex align-items-center gap-2">
                     <img th:if="${fs.product.imgUrl != null and !#strings.isEmpty(fs.product.imgUrl)}"
                          th:src="${fs.product.imgUrl}" th:alt="${fs.product.name}"
-                         style="width:36px;height:36px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;" />
+                         style="width:38px;height:38px;object-fit:cover;border-radius:9px;border:1px solid #e2e8f0;" />
                     <div class="min-w-0">
-                      <div class="fw-semibold text-truncate" style="max-width:250px;" th:text="${fs.product.name}">Sản phẩm</div>
-                      <div class="text-muted font-monospace" style="font-size:0.72rem;" th:text="${fs.product.code} + ' · Kho: ' + ${fs.availableQty}">SKU</div>
+                      <div class="d-flex flex-wrap align-items-center gap-1">
+                        <span class="fw-semibold text-truncate" style="max-width:225px;" th:text="${fs.product.name}">Sản phẩm</span>
+                        <span class="fs-cond-badge is-likenew" th:if="${fs.likeNewProduct}">&#9851; Like New 99%</span>
+                        <span class="fs-cond-badge is-new" th:if="${!fs.likeNewProduct}">Mới 100%</span>
+                      </div>
+                      <div class="text-muted font-monospace" style="font-size:0.72rem;">
+                        <span th:text="${fs.product.code}">SKU</span>
+                        &middot;
+                        <span th:classappend="${isStockOut} ? 'text-danger fw-bold' : ''"
+                              th:text="'Kho: ' + ${fs.availableQty}">Kho: 5</span>
+                      </div>
                     </div>
                   </div>
                 </td>
@@ -359,14 +425,14 @@
                 <td>
                   <div class="d-flex justify-content-between app-num mb-1" style="font-size:0.75rem;">
                     <span>Đã bán: <strong th:text="${fs.flashSaleSold}">0</strong>/<span th:text="${fs.flashSaleQty}">5</span></span>
-                    <span th:classappend="${fs.flashSaleSoldOut} ? 'text-danger fw-bold' : 'text-primary fw-semibold'"
-                          th:text="${fs.flashSaleSoldOut} ? 'Còn 0 suất' : ('Còn ' + ${fs.flashSaleRemaining} + ' suất')">Còn 5 suất</span>
+                    <span th:classappend="${fs.flashSaleSoldOut or isStockOut} ? 'text-danger fw-bold' : 'text-primary fw-semibold'"
+                          th:text="${isStockOut} ? 'Kho hết hàng' : (${fs.flashSaleSoldOut} ? 'Còn 0 suất' : ('Còn ' + ${fs.flashSaleRemaining} + ' suất'))">Còn 5 suất</span>
                   </div>
-                  <div class="progress" style="height:6px;">
-                    <div class="progress-bar"
-                         th:classappend="${fs.flashSaleSoldOut} ? 'bg-danger' : 'bg-warning'"
+                  <div class="fs-progress">
+                    <div class="fs-progress-bar"
+                         th:classappend="${fs.flashSaleSoldOut or isStockOut} ? 'is-out' : ''"
                          role="progressbar"
-                         th:style="'width:' + ${fs.flashSaleSoldPercent} + '%'"></div>
+                         th:style="'width:' + ${isStockOut ? 100 : fs.flashSaleSoldPercent} + '%'"></div>
                   </div>
                   <div class="mt-1" th:if="${flashHeldCounts != null and flashHeldCounts[fs.product.id] != null and flashHeldCounts[fs.product.id] > 0}">
                     <span class="badge bg-label-warning app-num" style="font-size:0.68rem;"
@@ -374,16 +440,17 @@
                   </div>
                 </td>
                 <td class="text-nowrap">
-                  <span class="badge bg-label-success" th:if="${schedStatus == 'ACTIVE'}">Đang mở bán</span>
-                  <span class="badge bg-label-info" th:if="${schedStatus == 'UPCOMING'}">Sắp diễn ra</span>
-                  <span class="badge bg-label-secondary" th:if="${schedStatus == 'ENDED'}">Đã kết thúc</span>
-                  <span class="badge bg-label-danger fw-bold" th:if="${schedStatus == 'SOLD_OUT'}">Đã bán hết suất</span>
+                  <span class="badge bg-label-danger fw-bold" th:if="${isStockOut}">Hết hàng kho</span>
+                  <span class="badge bg-label-danger fw-bold" th:if="${!isStockOut and schedStatus == 'SOLD_OUT'}">Đã bán hết suất</span>
+                  <span class="badge bg-label-success" th:if="${!isStockOut and schedStatus == 'ACTIVE'}">Đang mở bán</span>
+                  <span class="badge bg-label-info" th:if="${!isStockOut and schedStatus == 'UPCOMING'}">Sắp diễn ra</span>
+                  <span class="badge bg-label-secondary" th:if="${!isStockOut and schedStatus == 'ENDED'}">Đã kết thúc</span>
                   <div class="text-muted mt-1 app-num" style="font-size:0.72rem;" th:text="${fs.product.flashSaleWindowLabel}">Chạy liên tục</div>
                 </td>
                 <td class="text-end text-nowrap">
                   <button type="button"
                           class="btn btn-xs btn-outline-secondary me-1 js-edit-flashsale"
-                          th:attr="data-pid=${fs.product.id}, data-price=${cfgPrice.longValue()}, data-qty=${fs.flashSaleQty}, data-start=${fs.product.flashSaleStartInput}, data-end=${fs.product.flashSaleEndInput}"
+                          th:attr="data-pid=${fs.product.id}, data-name=${fs.product.name}, data-price=${cfgPrice.longValue()}, data-qty=${fs.flashSaleQty}, data-start=${fs.product.flashSaleStartInput}, data-end=${fs.product.flashSaleEndInput}"
                           title="Đổ thông tin lên biểu mẫu để chỉnh sửa nhanh">Sửa</button>
                   <form th:action="@{/dashboard/flash-sale/reset}" method="post" class="d-inline">
                     <input type="hidden" name="productId" th:value="${fs.product.id}" />
@@ -398,6 +465,9 @@
               </tr>
             </tbody>
           </table>
+          <div id="fsFilterEmpty" class="text-center text-muted small py-3 d-none">
+            Không có thiết bị Flash Sale nào khớp bộ lọc hoặc từ khóa tìm kiếm.
+          </div>
         </div>
         <div class="text-center text-muted small py-3 border rounded-3" th:if="${flashSales == null or #lists.isEmpty(flashSales)}">
           Chưa có thiết bị nào được thiết lập Flash Sale. Hãy chọn sản phẩm ở biểu mẫu phía trên để kích hoạt.
@@ -721,7 +791,7 @@
         chart.render();
       });
 
-      // Flash Sale Quick-Edit & Auto-Suggest -6% Price Helper
+      // Flash Sale Studio Interactive Controller (v54)
       (function () {
         var sel = document.getElementById('fsProductId');
         var priceIn = document.getElementById('fsPrice');
@@ -730,23 +800,132 @@
         var startIn = document.getElementById('fsStart');
         var endIn = document.getElementById('fsEnd');
         var hint = document.getElementById('fsPriceHint');
+        var liveSavings = document.getElementById('fsLiveSavings');
+        var stockWarn = document.getElementById('fsStockWarn');
+        var editBanner = document.getElementById('fsEditBanner');
+        var editName = document.getElementById('fsEditProductName');
+        var cancelEditBtn = document.getElementById('fsCancelEditBtn');
+        var submitBtn = document.getElementById('fsSubmitBtn');
 
-        if (sel && hint) {
-          sel.addEventListener('change', function () {
-            var opt = sel.options[sel.selectedIndex];
-            var base = opt ? Number(opt.getAttribute('data-sell-price') || 0) : 0;
-            if (base > 0) {
-              var suggested = Math.round((base * 0.94) / 10000) * 10000;
-              hint.textContent = '(gợi ý -6%: ' + suggested.toLocaleString('vi-VN') + ' ₫)';
-              if (priceIn && !priceIn.value.trim()) {
-                priceIn.placeholder = String(suggested);
-              }
-            } else {
-              hint.textContent = '(để trống = giảm 6%)';
-            }
-          });
+        function toLocalDateTimeStr(d) {
+          function pad(n) { return n < 10 ? '0' + n : String(n); }
+          return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+            'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
         }
 
+        function getSelectedMeta() {
+          if (!sel || sel.selectedIndex < 0) return { base: 0, stock: -1, name: '' };
+          var opt = sel.options[sel.selectedIndex];
+          if (!opt || !opt.value) return { base: 0, stock: -1, name: '' };
+          return {
+            base: Number(opt.getAttribute('data-sell-price') || 0),
+            stock: Number(opt.getAttribute('data-stock') || 0),
+            name: opt.getAttribute('data-name') || opt.textContent || ''
+          };
+        }
+
+        function refreshStudioHints() {
+          var meta = getSelectedMeta();
+          if (meta.base > 0) {
+            var suggested = Math.round((meta.base * 0.94) / 10000) * 10000;
+            if (hint) hint.textContent = 'Kho: ' + meta.stock + ' · Gợi ý -6%: ' + suggested.toLocaleString('vi-VN') + ' ₫';
+            if (priceIn && !priceIn.value.trim()) priceIn.placeholder = String(suggested);
+          } else {
+            if (hint) hint.textContent = 'Chọn máy để xem tồn kho';
+          }
+
+          // Live % discount & savings preview
+          if (liveSavings) {
+            var rawDigits = priceIn ? priceIn.value.replace(/[^0-9]/g, '') : '';
+            var entered = rawDigits ? Number(rawDigits) : 0;
+            if (meta.base > 0 && entered > 0) {
+              liveSavings.classList.remove('d-none', 'is-ok', 'is-err');
+              if (entered >= meta.base) {
+                liveSavings.classList.add('is-err');
+                liveSavings.textContent = '⚠ Phải nhỏ hơn giá niêm yết';
+              } else {
+                var diff = meta.base - entered;
+                var pct = Math.round((diff * 100) / meta.base);
+                liveSavings.classList.add('is-ok');
+                liveSavings.textContent = '-' + pct + '% · Tiết kiệm ' + diff.toLocaleString('vi-VN') + ' ₫';
+              }
+            } else {
+              liveSavings.classList.add('d-none');
+            }
+          }
+
+          // Realtime stock warning
+          if (stockWarn) {
+            var qVal = qtyIn ? Number(qtyIn.value || 0) : 0;
+            stockWarn.classList.remove('is-danger', 'is-warn');
+            if (meta.stock === 0) {
+              stockWarn.classList.remove('d-none');
+              stockWarn.classList.add('is-danger');
+              stockWarn.textContent = '⚠ Cảnh báo tồn kho: Sản phẩm đang có Kho: 0 (Hết hàng kho). Khách sẽ không thể mua cho đến khi nhập kho!';
+            } else if (meta.stock > 0 && qVal > meta.stock) {
+              stockWarn.classList.remove('d-none');
+              stockWarn.classList.add('is-warn');
+              stockWarn.textContent = '⚠ Lưu ý: Số suất Flash Sale (' + qVal + ') đang lớn hơn tồn kho khả dụng hiện tại (' + meta.stock + ').';
+            } else {
+              stockWarn.classList.add('d-none');
+            }
+          }
+        }
+
+        function exitEditMode() {
+          if (editBanner) editBanner.classList.add('d-none');
+          if (submitBtn) submitBtn.textContent = '+ Lưu Flash Sale';
+          if (sel) sel.value = '';
+          if (priceIn) priceIn.value = '';
+          if (qtyIn) qtyIn.value = '5';
+          if (startIn) startIn.value = '';
+          if (endIn) endIn.value = '';
+          if (resetCb) resetCb.checked = true;
+          refreshStudioHints();
+        }
+
+        if (sel) sel.addEventListener('change', refreshStudioHints);
+        if (priceIn) priceIn.addEventListener('input', refreshStudioHints);
+        if (qtyIn) qtyIn.addEventListener('input', refreshStudioHints);
+        if (cancelEditBtn) cancelEditBtn.addEventListener('click', exitEditMode);
+
+        // Quick discount presets (-5%, -8%, -10%, -15%)
+        document.querySelectorAll('.js-fs-discount-preset').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var meta = getSelectedMeta();
+            if (meta.base <= 0) {
+              if (sel) sel.focus();
+              return;
+            }
+            var pct = Number(btn.getAttribute('data-pct') || 6);
+            var target = Math.round((meta.base * (100 - pct) / 100) / 10000) * 10000;
+            if (target >= meta.base) target = Math.max(1000, meta.base - 10000);
+            if (priceIn) priceIn.value = String(target);
+            refreshStudioHints();
+          });
+        });
+
+        // Quick schedule presets (+2h, +6h, today, 24h, clear)
+        document.querySelectorAll('.js-fs-time-preset').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var mode = btn.getAttribute('data-preset') || '';
+            if (mode === 'clear') {
+              if (startIn) startIn.value = '';
+              if (endIn) endIn.value = '';
+              return;
+            }
+            var now = new Date();
+            var end = new Date(now.getTime());
+            if (mode === '2h') end = new Date(now.getTime() + 2 * 3600 * 1000);
+            else if (mode === '6h') end = new Date(now.getTime() + 6 * 3600 * 1000);
+            else if (mode === '24h') end = new Date(now.getTime() + 24 * 3600 * 1000);
+            else if (mode === 'today') end.setHours(23, 59, 0, 0);
+            if (startIn) startIn.value = toLocalDateTimeStr(now);
+            if (endIn) endIn.value = toLocalDateTimeStr(end);
+          });
+        });
+
+        // Edit row -> Edit mode banner + update button
         document.querySelectorAll('.js-edit-flashsale').forEach(function (btn) {
           btn.addEventListener('click', function () {
             if (sel) sel.value = btn.getAttribute('data-pid') || '';
@@ -755,11 +934,47 @@
             if (startIn) startIn.value = btn.getAttribute('data-start') || '';
             if (endIn) endIn.value = btn.getAttribute('data-end') || '';
             if (resetCb) resetCb.checked = false;
+            if (editName) editName.textContent = btn.getAttribute('data-name') || '';
+            if (editBanner) editBanner.classList.remove('d-none');
+            if (submitBtn) submitBtn.textContent = '✓ Cập nhật Flash Sale';
+            refreshStudioHints();
             var sec = document.getElementById('flashSaleControl');
             if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (priceIn) priceIn.focus();
           });
         });
+
+        // Table filter tabs + live search
+        var fsTabs = document.querySelectorAll('.js-fs-tab');
+        var fsRows = document.querySelectorAll('.js-fs-row');
+        var fsSearch = document.getElementById('fsTableSearch');
+        var fsEmpty = document.getElementById('fsFilterEmpty');
+        var activeFsFilter = 'ALL';
+
+        function applyFsTableFilter() {
+          if (!fsRows.length) return;
+          var q = fsSearch ? fsSearch.value.trim().toLowerCase() : '';
+          var shown = 0;
+          fsRows.forEach(function (row) {
+            var bucket = row.getAttribute('data-fs-bucket') || 'OTHER';
+            var hay = row.getAttribute('data-fs-search') || '';
+            var okTab = (activeFsFilter === 'ALL') || (bucket === activeFsFilter);
+            var okSearch = !q || hay.indexOf(q) !== -1;
+            var vis = okTab && okSearch;
+            row.classList.toggle('d-none', !vis);
+            if (vis) shown++;
+          });
+          if (fsEmpty) fsEmpty.classList.toggle('d-none', shown > 0);
+        }
+
+        fsTabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            activeFsFilter = t.getAttribute('data-filter') || 'ALL';
+            fsTabs.forEach(function (x) { x.classList.toggle('is-active', x === t); });
+            applyFsTableFilter();
+          });
+        });
+        if (fsSearch) fsSearch.addEventListener('input', applyFsTableFilter);
 
         document.querySelectorAll('.js-dash-copy-code').forEach(function (btn) {
           btn.addEventListener('click', function () {

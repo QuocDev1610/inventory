@@ -166,13 +166,16 @@
 
         <nav aria-label="Phân trang lịch sử" th:if="${paging.totalPages > 1}">
           <ul class="ui-pagination">
+            <li class="page-item" th:if="${paging.hasPrevJump}">
+              <a class="page-link ui-page-jump" th:href="@{/history/list/{page}(page=1, 'product.code'=${searchForm?.product?.code}, 'product.name'=${searchForm?.product?.name}, 'product.cate.name'=${searchForm?.product?.cate?.name}, actionName=${searchForm?.actionName}, type=${searchForm?.type})}" aria-label="Trang đầu" title="Trang đầu">&laquo;</a>
+            </li>
             <li class="page-item" th:classappend="${paging.currentPage <= 1} ? 'disabled'">
               <a class="page-link"
                  th:href="@{/history/list/{page}(page=${paging.previousPage}, 'product.code'=${searchForm?.product?.code}, 'product.name'=${searchForm?.product?.name}, 'product.cate.name'=${searchForm?.product?.cate?.name}, actionName=${searchForm?.actionName}, type=${searchForm?.type})}"
                  aria-label="Trang trước">&lsaquo;</a>
             </li>
             <li class="page-item"
-                th:each="p : ${#numbers.sequence(1, paging.totalPages)}"
+                th:each="p : ${paging.visiblePages}"
                 th:classappend="${p == paging.currentPage} ? 'active'">
               <a class="page-link"
                  th:text="${p}"
@@ -182,6 +185,9 @@
               <a class="page-link"
                  th:href="@{/history/list/{page}(page=${paging.nextPage}, 'product.code'=${searchForm?.product?.code}, 'product.name'=${searchForm?.product?.name}, 'product.cate.name'=${searchForm?.product?.cate?.name}, actionName=${searchForm?.actionName}, type=${searchForm?.type})}"
                  aria-label="Trang sau">&rsaquo;</a>
+            </li>
+            <li class="page-item" th:if="${paging.hasNextJump}">
+              <a class="page-link ui-page-jump" th:href="@{/history/list/{page}(page=${paging.totalPages}, 'product.code'=${searchForm?.product?.code}, 'product.name'=${searchForm?.product?.name}, 'product.cate.name'=${searchForm?.product?.cate?.name}, actionName=${searchForm?.actionName}, type=${searchForm?.type})}" aria-label="Trang cuối" title="Trang cuối">&raquo;</a>
             </li>
           </ul>
         </nav>

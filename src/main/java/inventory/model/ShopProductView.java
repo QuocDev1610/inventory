@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ShopProductView {
     private final ProductInfo product;
@@ -75,15 +77,48 @@ public class ShopProductView {
     }
 
     public String getShortSummary() {
-        return product != null ? product.getShortSummary() : "";
+        String raw = product != null ? product.getShortSummary() : "";
+        return isLikeNewProduct() ? normalizeLikeNewCopy(raw) : raw;
     }
 
     public List<String[]> getSpecEntries() {
-        return product != null ? product.getSpecEntries() : List.of();
+        List<String[]> raw = product != null ? product.getSpecEntries() : List.of();
+        if (!isLikeNewProduct()) {
+            return raw;
+        }
+        List<String[]> normalized = new ArrayList<>();
+        boolean hasConditionRow = false;
+        for (String[] pair : raw) {
+            if (pair == null || pair.length < 2) continue;
+            String key = pair[0] != null ? pair[0] : "";
+            String val = normalizeLikeNewCopy(pair[1]);
+            if (key.toLowerCase(Locale.ROOT).contains("tình trạng")) {
+                hasConditionRow = true;
+                val = LIKE_NEW_STANDARD_COPY;
+            }
+            normalized.add(new String[]{key, val});
+        }
+        if (!hasConditionRow) {
+            normalized.add(0, new String[]{"Tình trạng máy", LIKE_NEW_STANDARD_COPY});
+        }
+        return normalized;
     }
 
     public List<String> getDescriptionParagraphs() {
-        return product != null ? product.getDescriptionParagraphs() : List.of();
+        List<String> raw = product != null ? product.getDescriptionParagraphs() : List.of();
+        if (!isLikeNewProduct()) {
+            return raw;
+        }
+        List<String> normalized = new ArrayList<>(raw.size() + 1);
+        for (String para : raw) {
+            normalized.add(normalizeLikeNewCopy(para));
+        }
+        boolean mentionsLikeNew = normalized.stream()
+                .anyMatch(s -> s != null && s.toLowerCase(Locale.ROOT).contains("like new"));
+        if (!mentionsLikeNew) {
+            normalized.add(0, LIKE_NEW_STANDARD_COPY + ".");
+        }
+        return normalized;
     }
 
     /**
@@ -198,12 +233,74 @@ public class ShopProductView {
         return display != null && display.compareTo(INSTALLMENT_MIN_AMOUNT) >= 0;
     }
 
+    public static final String LIKE_NEW_STANDARD_COPY = "Like New 99% · Zin nguyên bản, pin > 90%, kiểm định 32 bước";
+    private static final Pattern IPHONE_NAME_GEN_PATTERN =
+            Pattern.compile("\\biphone\\s*(?:(\\d{1,2})|x[rs]?|se)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern IPHONE_SKU_GEN_PATTERN =
+            Pattern.compile("^ip0?(\\d{1,2})(?:$|[^0-9])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SEAL_NEW_PHRASE_PATTERN =
+            Pattern.compile("(?:hàng\\s+)?(?:mới\\s*100%\\s*(?:nguyên\\s*seal)?|fullbox\\s*nguyên\\s*seal|nguyên\\s*seal\\s*chính\\s*hãng(?:\\s*vn/a)?|nguyên\\s*seal|mới\\s*100%|mới\\s*nguyên\\s*hộp)",
+                    Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
     public boolean isLikeNewProduct() {
         if (product == null) return false;
         String lowerName = product.getName() != null ? product.getName().toLowerCase(Locale.ROOT) : "";
         String lowerCode = product.getCode() != null ? product.getCode().toLowerCase(Locale.ROOT) : "";
-        return lowerName.contains("like new") || lowerName.contains("máy cũ")
-                || lowerName.contains("iphone 8") || lowerCode.startsWith("ip08");
+        String lowerCat = categoryName != null ? categoryName.toLowerCase(Locale.ROOT) : "";
+
+        // Exclude accessories & non-iPhone Apple families even if name mentions "cho iPhone 16"
+        if (lowerCat.contains("phụ kiện") || lowerCat.contains("ipad") || lowerCat.contains("macbook")
+                || lowerCat.contains("watch") || lowerCat.contains("airpods")
+                || lowerName.contains("ốp") || lowerName.contains("case") || lowerName.contains("sạc")
+                || lowerName.contains("cáp") || lowerName.contains("cable") || lowerName.contains("cường lực")
+                || lowerName.contains("combo") || lowerName.contains("adapter") || lowerName.contains("charger")
+                || lowerName.contains("ipad") || lowerName.contains("macbook") || lowerName.contains("airpods")
+                || lowerName.contains("watch") || lowerName.contains("pencil")) {
+            return false;
+        }
+
+        if (lowerName.contains("like new") || lowerName.contains("máy cũ") || lowerName.contains("cũ đẹp")) {
+            return true;
+        }
+
+        // Business rule: iPhone 16 and earlier generations are Like New 99% only
+        Matcher nameMatcher = IPHONE_NAME_GEN_PATTERN.matcher(lowerName);
+        if (nameMatcher.find()) {
+            String genGroup = nameMatcher.group(1);
+            if (genGroup == null) {
+                return true; // iPhone X / XR / XS / SE
+            }
+            try {
+                int gen = Integer.parseInt(genGroup);
+                return gen <= 16;
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        if (lowerCode.startsWith("ipx") || lowerCode.startsWith("ipse")) {
+            return true;
+        }
+        Matcher skuMatcher = IPHONE_SKU_GEN_PATTERN.matcher(lowerCode);
+        if (skuMatcher.find()) {
+            try {
+                int gen = Integer.parseInt(skuMatcher.group(1));
+                return gen <= 16;
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return false;
+    }
+
+    public String getConditionBadgeLabel() {
+        return isLikeNewProduct() ? "Like New 99%" : "Mới 100%";
+    }
+
+    private String normalizeLikeNewCopy(String text) {
+        if (text == null || text.isBlank()) {
+            return LIKE_NEW_STANDARD_COPY;
+        }
+        String replaced = SEAL_NEW_PHRASE_PATTERN.matcher(text).replaceAll(LIKE_NEW_STANDARD_COPY);
+        return replaced.replaceAll("\\s{2,}", " ").trim();
     }
 
     public boolean isFlashSaleEnabled() {
