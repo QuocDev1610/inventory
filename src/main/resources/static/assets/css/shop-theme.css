@@ -8065,7 +8065,8 @@ html {
 }
 
 /* ==========================================================================
-   V43 Customer Order & Invoice Notification Bell Dropdown
+   V72 — Modern Apple × Linear Customer Notification Center Popover
+         (100% Opaque Zero Bleed-Through, Vector SVGs, Semantic Pills, Filter Tabs)
    ========================================================================== */
 .shop-notif-wrap {
   position: relative;
@@ -8096,79 +8097,419 @@ html {
 
 .shop-notif-dropdown {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 12px);
   right: 0;
-  width: 360px;
+  width: 412px;
   max-width: calc(100vw - 24px);
   background: #ffffff;
-  border: 1px solid var(--shop-border);
-  border-radius: 16px;
-  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.18);
-  z-index: 1080;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 20px;
+  box-shadow:
+    0 24px 60px -14px rgba(15, 23, 42, 0.24),
+    0 6px 20px -6px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+  z-index: 1090;
   display: none;
   overflow: hidden;
+  transform-origin: top right;
 }
 
 .shop-notif-dropdown.is-open {
   display: block;
+  animation: shopNotifPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shopNotifPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .shop-notif-head {
+  padding: 0.95rem 1.05rem 0.72rem;
+  border-bottom: 1px solid #eef2f6;
+  background: #ffffff;
+}
+
+.shop-notif-head-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--shop-border);
-  background: #f8fafc;
+  gap: 0.75rem;
+  margin-bottom: 0.68rem;
+}
+
+.shop-notif-head-title {
+  font-family: var(--shop-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.shop-notif-unread-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #0071e3;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.shop-notif-markall {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.28rem 0.62rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #0071e3;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.shop-notif-markall:hover:not(:disabled) {
+  background: #eff6ff;
+  color: #005bb8;
+}
+
+.shop-notif-markall.is-disabled,
+.shop-notif-markall:disabled {
+  color: #94a3b8;
+  cursor: default;
+}
+
+.shop-notif-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.shop-notif-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.shop-notif-tab:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.shop-notif-tab.is-active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.shop-notif-tab-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(0, 113, 227, 0.14);
+  color: #0071e3;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.shop-notif-tab.is-active .shop-notif-tab-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 .shop-notif-list {
-  max-height: 360px;
+  max-height: 392px;
   overflow-y: auto;
+  background: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.shop-notif-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.shop-notif-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.shop-notif-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.shop-notif-list::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .shop-notif-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.72rem;
-  padding: 0.82rem 1rem;
+  gap: 0.78rem;
+  padding: 0.88rem 1.05rem;
   border-bottom: 1px solid #f1f5f9;
   text-decoration: none;
-  color: var(--shop-ink);
-  transition: background 0.16s ease;
+  color: #0f172a;
+  background: #ffffff;
+  transition: background-color 0.16s ease;
+}
+
+.shop-notif-item:last-child {
+  border-bottom: none;
 }
 
 .shop-notif-item:hover {
   background: #f8fafc;
-  color: var(--shop-ink);
+  color: #0f172a;
 }
 
 .shop-notif-item.is-unread {
-  background: #f0f7ff;
-  box-shadow: inset 3px 0 0 #0071e3;
+  background: #f4f8ff;
 }
 
 .shop-notif-item.is-unread:hover {
-  background: #e0f2fe;
+  background: #ebf3ff;
 }
 
 .shop-notif-item.is-read {
   background: #ffffff;
-  opacity: 0.82;
 }
 
-.shop-notif-item.is-read:hover {
-  opacity: 1;
+.shop-notif-item.is-read .shop-notif-title {
+  color: #334155;
+  font-weight: 600;
+}
+
+.shop-notif-item.is-read .shop-notif-sub {
+  color: #64748b;
+}
+
+.shop-notif-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #eff6ff;
+  color: #0071e3;
+  border: 1px solid rgba(0, 113, 227, 0.12);
+}
+
+.shop-notif-ico.is-invoice {
+  background: #ecfdf5;
+  color: #059669;
+  border-color: #a7f3d0;
+}
+
+.shop-notif-ico.is-shipping {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+.shop-notif-ico.is-info {
+  background: #f0f9ff;
+  color: #0284c7;
+  border-color: #bae6fd;
+}
+
+.shop-notif-ico.is-warning {
+  background: #fffbeb;
+  color: #d97706;
+  border-color: #fde68a;
+}
+
+.shop-notif-ico.is-danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.shop-notif-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.shop-notif-title {
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #0f172a;
+}
+
+.shop-notif-code {
+  font-family: var(--shop-font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .shop-notif-unread-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   background: #0071e3;
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
   flex-shrink: 0;
-  margin-top: 4px;
+  margin-top: 5px;
+}
+
+.shop-notif-sub {
+  font-size: 0.76rem;
+  color: #475569;
+  line-height: 1.45;
+  margin-top: 0.2rem;
+}
+
+.shop-notif-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+}
+
+.shop-notif-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid transparent;
+}
+
+.shop-notif-pill.is-invoice {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.shop-notif-pill.is-shipping {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.shop-notif-pill.is-info {
+  background: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.shop-notif-pill.is-warning {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.shop-notif-pill.is-danger {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.shop-notif-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+.shop-notif-chevron {
+  align-self: center;
+  color: #cbd5e1;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.shop-notif-item:hover .shop-notif-chevron {
+  color: #0071e3;
+  transform: translateX(2px);
+}
+
+.shop-notif-empty {
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  background: #ffffff;
+}
+
+.shop-notif-empty-ico {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 0.65rem;
+  border-radius: 14px;
+  background: #f1f5f9;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-notif-empty-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.shop-notif-empty-sub {
+  font-size: 0.76rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+  line-height: 1.48;
+}
+
+.shop-notif-foot {
+  border-top: 1px solid #eef2f6;
+  background: #fafbfd;
+}
+
+.shop-notif-foot-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.76rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0071e3 !important;
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.shop-notif-foot-link:hover {
+  background: #eff6ff;
+  color: #005bb8 !important;
 }
 
 .shop-wish-badge {
@@ -8205,69 +8546,6 @@ html {
   background: #f1f5f9;
   color: #64748b;
   border: 1px solid #cbd5e1;
-}
-
-.shop-notif-ico {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 0.95rem;
-  background: #eff6ff;
-  color: #0071e3;
-}
-
-.shop-notif-ico.is-invoice {
-  background: #ecfdf5;
-  color: #059669;
-}
-
-.shop-notif-ico.is-shipping {
-  background: #eff6ff;
-  color: #2563eb;
-}
-
-.shop-notif-ico.is-warning {
-  background: #fffbeb;
-  color: #d97706;
-}
-
-.shop-notif-ico.is-danger {
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-.shop-notif-title {
-  font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1.35;
-  color: #0f172a;
-}
-
-.shop-notif-sub {
-  font-size: 0.75rem;
-  color: #475569;
-  line-height: 1.4;
-  margin-top: 0.14rem;
-}
-
-.shop-notif-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.3rem;
-  font-size: 0.7rem;
-  color: #64748b;
-}
-
-.shop-notif-foot {
-  padding: 0.65rem 1rem;
-  text-align: center;
-  border-top: 1px solid var(--shop-border);
-  background: #f8fafc;
 }
 
 /* ==========================================================================
@@ -9003,7 +9281,6 @@ body.shop-scroll-locked {
 
 .shop-drawer,
 .shop-modal-card,
-.shop-notif-dropdown,
 .shop-search-dropdown,
 .shop-ai-drawer {
   background: rgba(255, 255, 255, 0.9);

@@ -4223,11 +4223,15 @@
     var badge = document.getElementById('shopNotifBadge');
     var listEl = document.getElementById('shopNotifList');
     var markAllBtn = document.getElementById('shopNotifMarkAll');
+    var unreadPill = document.getElementById('shopNotifUnreadPill');
+    var tabUnreadCount = document.getElementById('shopNotifTabUnreadCount');
+    var filterTabs = dropdown ? dropdown.querySelectorAll('.js-notif-tab') : [];
     var tierChip = document.getElementById('shopHeaderTierChip');
     if (!wrap || !trigger || !dropdown || !listEl) return;
 
     var LS_READ_NOTIFS = 'shop_notif_read_ids_v1';
     var loadedItems = [];
+    var activeFilter = 'all';
 
     function getReadSet() {
       var arr = readStore(LS_READ_NOTIFS);
@@ -4249,47 +4253,155 @@
       writeStore(LS_READ_NOTIFS, uniq.slice(-100));
     }
 
+    function resolveNotifVisual(it) {
+      var type = String(it.type || 'warning');
+      var badgeTxt = String(it.badge || '').toLowerCase();
+      if (type === 'invoice' && badgeTxt.indexOf('hóa đơn') !== -1) {
+        return {
+          cls: 'is-invoice',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="m9 12 2 2 4-4"/></svg>'
+        };
+      }
+      if (type === 'invoice') {
+        return {
+          cls: 'is-invoice',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>'
+        };
+      }
+      if (type === 'shipping' && badgeTxt.indexOf('giao') !== -1) {
+        return {
+          cls: 'is-shipping',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>'
+        };
+      }
+      if (type === 'shipping') {
+        return {
+          cls: 'is-shipping',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>'
+        };
+      }
+      if (type === 'danger') {
+        return {
+          cls: 'is-danger',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>'
+        };
+      }
+      if (badgeTxt.indexOf('ck') !== -1 || badgeTxt.indexOf('xác nhận') !== -1) {
+        return {
+          cls: 'is-info',
+          svg: '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+        };
+      }
+      return {
+        cls: 'is-warning',
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+      };
+    }
+
+    function formatNotifTitle(rawTitle) {
+      var safe = escapeHtml(rawTitle || '');
+      return safe.replace(/(DH-[A-Z0-9-]+)/g, '<span class="shop-notif-code">$1</span>');
+    }
+
+    function renderEmptyNotif(title, sub) {
+      return (
+        '<div class="shop-notif-empty">' +
+          '<span class="shop-notif-empty-ico" aria-hidden="true">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>' +
+          '</span>' +
+          '<div class="shop-notif-empty-title">' + escapeHtml(title) + '</div>' +
+          '<div class="shop-notif-empty-sub">' + escapeHtml(sub) + '</div>' +
+        '</div>'
+      );
+    }
+
     function renderNotifications() {
       var readSet = getReadSet();
-      if (!loadedItems.length) {
-        listEl.innerHTML = '<div class="p-4 text-center small text-muted">Chưa có thông báo đơn hàng nào. Đặt đơn đầu tiên để theo dõi realtime tại đây!</div>';
-        if (badge) {
-          badge.textContent = '0';
-          badge.classList.add('is-empty');
-        }
-        return;
-      }
-
       var unread = 0;
-      listEl.innerHTML = loadedItems.map(function (it) {
-        var isUnread = !readSet[String(it.id)];
-        if (isUnread) unread++;
-        var icoCls = it.type === 'invoice' ? 'is-invoice'
-          : (it.type === 'shipping' ? 'is-shipping'
-          : (it.type === 'danger' ? 'is-danger' : 'is-warning'));
-        return (
-          '<a href="' + escapeHtml(it.url || '/my-orders') + '" class="shop-notif-item ' + (isUnread ? 'is-unread' : 'is-read') + ' js-notif-link" data-notif-id="' + escapeHtml(it.id) + '">' +
-            '<span class="shop-notif-ico ' + icoCls + '" aria-hidden="true">' + escapeHtml(it.icon || '🔔') + '</span>' +
-            '<div class="flex-grow-1 min-w-0">' +
-              '<div class="d-flex align-items-start justify-content-between gap-2">' +
-                '<div class="shop-notif-title">' + escapeHtml(it.title || '') + '</div>' +
-                (isUnread ? '<span class="shop-notif-unread-dot" title="Thông báo mới chưa đọc" aria-label="Chưa đọc"></span>' : '') +
-              '</div>' +
-              '<div class="shop-notif-sub">' + escapeHtml(it.subtitle || '') + '</div>' +
-              '<div class="shop-notif-meta">' +
-                '<span class="badge bg-light text-dark border">' + escapeHtml(it.badge || 'Đơn hàng') + '</span>' +
-                '<span class="shop-num">' + escapeHtml(it.time || '') + '</span>' +
-              '</div>' +
-            '</div>' +
-          '</a>'
-        );
-      }).join('');
+      loadedItems.forEach(function (it) {
+        if (!readSet[String(it.id)]) unread++;
+      });
 
       if (badge) {
         badge.textContent = unread > 9 ? '9+' : String(unread);
         badge.classList.toggle('is-empty', unread <= 0);
       }
+      if (unreadPill) {
+        unreadPill.textContent = unread + ' mới';
+        unreadPill.classList.toggle('d-none', unread <= 0);
+      }
+      if (tabUnreadCount) {
+        tabUnreadCount.textContent = String(unread);
+        tabUnreadCount.classList.toggle('d-none', unread <= 0);
+      }
+      if (markAllBtn) {
+        markAllBtn.disabled = unread <= 0;
+        markAllBtn.classList.toggle('is-disabled', unread <= 0);
+      }
+
+      if (!loadedItems.length) {
+        listEl.innerHTML = renderEmptyNotif(
+          'Chưa có thông báo đơn hàng',
+          'Đặt đơn đầu tiên để theo dõi duyệt kho, vận chuyển và Hóa đơn GTGT realtime tại đây.'
+        );
+        return;
+      }
+
+      var filtered = loadedItems.filter(function (it) {
+        if (activeFilter === 'unread') return !readSet[String(it.id)];
+        if (activeFilter === 'invoice') return it.type === 'invoice' && String(it.id || '').indexOf('inv-') === 0;
+        return true;
+      });
+
+      if (!filtered.length) {
+        if (activeFilter === 'unread') {
+          listEl.innerHTML = renderEmptyNotif('Bạn đã đọc hết thông báo', 'Mọi cập nhật đơn hàng và hóa đơn mới nhất đều đã được xem.');
+        } else {
+          listEl.innerHTML = renderEmptyNotif('Chưa có Hóa đơn GTGT', 'Hóa đơn GTGT sẽ tự động mở ngay sau khi đơn hàng được xác nhận thanh toán.');
+        }
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function (it) {
+        var isUnread = !readSet[String(it.id)];
+        var vis = resolveNotifVisual(it);
+        return (
+          '<a href="' + escapeHtml(it.url || '/my-orders') + '" class="shop-notif-item ' + (isUnread ? 'is-unread' : 'is-read') + ' js-notif-link" data-notif-id="' + escapeHtml(it.id) + '">' +
+            '<span class="shop-notif-ico ' + vis.cls + '" aria-hidden="true">' + vis.svg + '</span>' +
+            '<div class="flex-grow-1 min-w-0">' +
+              '<div class="shop-notif-title-row">' +
+                '<div class="shop-notif-title">' + formatNotifTitle(it.title || '') + '</div>' +
+                (isUnread ? '<span class="shop-notif-unread-dot" title="Thông báo mới chưa đọc" aria-label="Chưa đọc"></span>' : '') +
+              '</div>' +
+              '<div class="shop-notif-sub">' + escapeHtml(it.subtitle || '') + '</div>' +
+              '<div class="shop-notif-meta">' +
+                '<span class="shop-notif-pill ' + vis.cls + '">' + escapeHtml(it.badge || 'Đơn hàng') + '</span>' +
+                '<span class="shop-notif-time shop-num">' +
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
+                  '<span>' + escapeHtml(it.time || '') + '</span>' +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="shop-notif-chevron" aria-hidden="true">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
+            '</span>' +
+          '</a>'
+        );
+      }).join('');
     }
+
+    filterTabs.forEach(function (tab) {
+      tab.addEventListener('click', function (e) {
+        e.stopPropagation();
+        activeFilter = tab.getAttribute('data-notif-filter') || 'all';
+        filterTabs.forEach(function (t) {
+          var isAct = t === tab;
+          t.classList.toggle('is-active', isAct);
+          t.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        renderNotifications();
+      });
+    });
 
     function fetchNotifications() {
       fetch('/api/shop/notifications', { headers: { 'Accept': 'application/json' } })
@@ -4328,6 +4440,7 @@
     if (markAllBtn) {
       markAllBtn.addEventListener('click', function (e) {
         e.stopPropagation();
+        if (markAllBtn.disabled) return;
         var cur = readStore(LS_READ_NOTIFS);
         loadedItems.forEach(function (it) { cur.push(it.id); });
         saveReadIds(cur);
