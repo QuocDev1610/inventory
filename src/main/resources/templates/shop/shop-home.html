@@ -438,9 +438,20 @@
       <!-- RIGHT COLUMN (45%): Photorealistic 3D Studio Render Carousel + Floating Glass Spec Bar -->
       <div class="shop-ti-right" th:if="${featuredProducts != null and !#lists.isEmpty(featuredProducts)}">
         <div class="shop-ti-stage-wrap">
-          <!-- Minimal Carousel Controls -->
-          <div class="shop-ti-stage-hud is-end-only" th:if="${#lists.size(featuredProducts) > 1}">
-            <div class="shop-ti-nav-group">
+          <!-- Minimal 360° Toggle & Carousel Controls -->
+          <div class="shop-ti-stage-hud">
+            <button type="button" id="tiToggle360Btn" class="shop-ti-360-toggle" aria-pressed="false">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span class="js-ti-360-lbl">Xoay 3D 360°</span>
+            </button>
+
+            <div class="shop-ti-nav-group" th:if="${#lists.size(featuredProducts) > 1}">
               <div class="shop-ti-dots" role="tablist" aria-label="Chọn thiết bị trưng bày">
                 <button type="button"
                         class="shop-ti-dot js-ti-dot"
@@ -465,7 +476,7 @@
             </div>
           </div>
 
-          <!-- Seamless Photorealistic 3D Render Showcase -->
+          <!-- Seamless Photorealistic 3D Render Showcase + Interactive 360° WebGL Canvas -->
           <div id="tiRenderStage" class="shop-ti-render-stage">
             <a class="shop-ti-render-slide js-ti-slide text-decoration-none"
                th:each="fp, fStat : ${featuredProducts}"
@@ -473,6 +484,9 @@
                th:with="effPrice=${(fp.hasFlashDiscount and !fp.flashSaleSoldOut) ? fp.flashSaleDisplayPrice : fp.sellPrice}"
                th:classappend="${fStat.index == 0} ? 'is-active' : ''"
                th:attr="data-slide-idx=${fStat.index},
+                        data-hero-name=${fp.product.name},
+                        data-hero-code=${fp.product.code},
+                        data-hero-cat=${fp.categoryName},
                         data-hero-label=${fp.heroDisplayLabel},
                         data-hero-price=${#numbers.formatDecimal(effPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫',
                         data-hero-inst=${fp.installmentEligible} ? ('Trả góp 0% từ ' + ${#numbers.formatDecimal(effPrice / 12, 1, 'POINT', 0, 'COMMA')} + ' ₫/tháng') : 'Thanh toán COD / VietQR · Giao hỏa tốc 2H',
@@ -484,6 +498,7 @@
                    draggable="false"
                    class="shop-ti-render-img" />
             </a>
+            <div id="ti360Container" class="shop-ti-360-box d-none" aria-label="Trình xem xoay 3D 360 độ"></div>
           </div>
 
           <!-- Floating Glass Spec Bar (Synced Live with Active Product) -->

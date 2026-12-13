@@ -12048,3 +12048,281 @@ body.shop-scroll-locked {
     height: 248px;
   }
 }
+
+/* ==========================================================================
+   V62 — Interactive 3D 360° WebGL Product Studio (Hero Banner & PDP)
+   ========================================================================== */
+
+/* Hero 360° Toggle Pill */
+.shop-ti-360-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.84rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(229, 193, 88, 0.16) 0%, rgba(212, 175, 55, 0.06) 100%);
+  border: 1px solid rgba(229, 193, 88, 0.48);
+  color: #f5df96;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shop-ti-360-toggle:hover,
+.shop-ti-360-toggle.is-active {
+  background: linear-gradient(135deg, #f6e095 0%, #d4af37 100%);
+  border-color: #fef08a;
+  color: #161106;
+  box-shadow: 0 8px 20px -6px rgba(212, 175, 55, 0.65);
+}
+
+.shop-ti-360-box {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 42%, rgba(229, 193, 88, 0.14) 0%, rgba(22, 25, 32, 0.96) 72%),
+    linear-gradient(160deg, #12151c 0%, #1a1e28 100%);
+  border: 1px solid rgba(229, 193, 88, 0.32);
+}
+
+/* PDP Gallery View Mode Switcher (Ảnh Studio vs. Xoay 3D 360°) */
+.shop-pdp-view-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.shop-pdp-view-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shop-pdp-view-pill.is-active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+.shop-pdp-view-pill.is-360.is-active {
+  background: linear-gradient(135deg, #111317 0%, #242834 100%);
+  color: #f5df96;
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.55);
+}
+
+.shop-pdp-360-stage {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 42%, rgba(229, 193, 88, 0.15) 0%, rgba(18, 21, 28, 0.98) 74%),
+    linear-gradient(160deg, #111317 0%, #1c202a 100%);
+  border: 1px solid rgba(229, 193, 88, 0.34);
+  box-shadow: 0 22px 48px -24px rgba(15, 23, 42, 0.65);
+}
+
+/* Shared 360° WebGL Viewport & Controls HUD */
+.shop-360-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shop-360-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.shop-360-canvas.is-grabbing {
+  cursor: grabbing;
+}
+
+.shop-360-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: #e5ddc8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(17, 19, 23, 0.72);
+  pointer-events: none;
+}
+
+.shop-360-spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(229, 193, 88, 0.25);
+  border-top-color: #E5C158;
+  animation: shop360Spin 0.85s linear infinite;
+}
+
+@keyframes shop360Spin {
+  to { transform: rotate(360deg); }
+}
+
+.shop-360-hud-top {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.shop-360-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.66rem;
+  border-radius: 999px;
+  background: rgba(17, 19, 23, 0.76);
+  border: 1px solid rgba(229, 193, 88, 0.36);
+  color: #e5ddc8;
+  font-size: 0.7rem;
+  font-weight: 600;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.shop-360-badge strong {
+  color: #E5C158;
+}
+
+.shop-360-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.shop-360-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  pointer-events: auto;
+}
+
+.shop-360-tool-btn {
+  padding: 0.24rem 0.56rem;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(17, 19, 23, 0.76);
+  color: #e4e4e7;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: all 0.18s ease;
+}
+
+.shop-360-tool-btn:hover {
+  border-color: rgba(229, 193, 88, 0.65);
+  color: #E5C158;
+}
+
+.shop-360-tool-btn.is-active {
+  background: rgba(229, 193, 88, 0.2);
+  border-color: rgba(229, 193, 88, 0.68);
+  color: #f5df96;
+}
+
+.shop-360-hud-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.shop-360-snaps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+  pointer-events: auto;
+}
+
+.shop-360-snap {
+  padding: 0.2rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(17, 19, 23, 0.76);
+  color: #d4d4d8;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: all 0.18s ease;
+}
+
+.shop-360-snap:hover {
+  border-color: rgba(229, 193, 88, 0.65);
+  background: rgba(229, 193, 88, 0.16);
+  color: #f5df96;
+}
+
+.shop-360-hint {
+  font-size: 0.68rem;
+  color: #a1a1aa;
+  background: rgba(17, 19, 23, 0.68);
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 575.98px) {
+  .shop-pdp-360-stage {
+    height: 340px;
+  }
+  .shop-360-hint {
+    display: none;
+  }
+}

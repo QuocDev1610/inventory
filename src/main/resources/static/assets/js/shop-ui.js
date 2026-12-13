@@ -2657,10 +2657,24 @@
       var specPrice = document.getElementById('tiSpecPrice');
       var specInst = document.getElementById('tiSpecInst');
       var specLink = document.getElementById('tiSpecLink');
+      var toggle360Btn = document.getElementById('tiToggle360Btn');
+      var toggle360Lbl = toggle360Btn ? toggle360Btn.querySelector('.js-ti-360-lbl') : null;
+      var box360 = document.getElementById('ti360Container');
 
       var idx = 0;
       var autoTimer = null;
+      var is360Open = false;
+      var hero360Instance = null;
       var AUTO_MS = 4200;
+
+      function slideMeta(slideEl) {
+        if (!slideEl) return {};
+        return {
+          name: slideEl.getAttribute('data-hero-name') || slideEl.getAttribute('data-hero-label') || '',
+          code: slideEl.getAttribute('data-hero-code') || '',
+          category: slideEl.getAttribute('data-hero-cat') || ''
+        };
+      }
 
       function updateSpecBar(slideEl) {
         if (!slideEl || !specBar) return;
@@ -2688,19 +2702,49 @@
           }
         });
         updateSpecBar(slides[idx]);
+        if (is360Open && hero360Instance) {
+          hero360Instance.setProduct(slideMeta(slides[idx]));
+        }
       }
 
-      function restartAuto() {
+      function stopAuto() {
         if (autoTimer) {
           clearInterval(autoTimer);
           autoTimer = null;
         }
-        if (slides.length <= 1) return;
+        root.classList.add('is-paused');
+      }
+
+      function restartAuto() {
+        stopAuto();
+        if (slides.length <= 1 || is360Open) return;
+        root.classList.remove('is-paused');
         autoTimer = setInterval(function () {
-          if (!document.hidden) {
+          if (!document.hidden && !is360Open) {
             go(idx + 1);
           }
         }, AUTO_MS);
+      }
+
+      if (toggle360Btn && box360) {
+        toggle360Btn.addEventListener('click', function () {
+          is360Open = !is360Open;
+          toggle360Btn.classList.toggle('is-active', is360Open);
+          toggle360Btn.setAttribute('aria-pressed', is360Open ? 'true' : 'false');
+          if (toggle360Lbl) toggle360Lbl.textContent = is360Open ? 'Xem ảnh studio' : 'Xoay 3D 360°';
+          box360.classList.toggle('d-none', !is360Open);
+          if (is360Open) {
+            stopAuto();
+            if (!hero360Instance && window.Shop360Viewer) {
+              hero360Instance = window.Shop360Viewer.mount(box360, slideMeta(slides[idx]));
+            } else if (hero360Instance) {
+              hero360Instance.setProduct(slideMeta(slides[idx]));
+              hero360Instance.resize();
+            }
+          } else {
+            restartAuto();
+          }
+        });
       }
 
       if (slides.length > 1) {
@@ -5204,8 +5248,81 @@
     });
   }
 
+  function initPdp360Viewer() {
+    var stage360 = document.getElementById('pdp360Stage');
+    var photoStage = document.getElementById('pdpPhotoStage');
+    var btn360 = document.getElementById('pdpToggle360Btn');
+    var btnPhoto = document.getElementById('pdpViewPhotoBtn');
+    if (!stage360 || !photoStage || !btn360 || !btnPhoto) return;
+
+    var pdpInstance = null;
+    var activeColorHex = '';
+    var baseMeta = {
+      name: stage360.getAttribute('data-pdp-name') || '',
+      code: stage360.getAttribute('data-pdp-code') || '',
+      category: stage360.getAttribute('data-pdp-cat') || ''
+    };
+
+    function getCurrentMeta() {
+      return {
+        name: baseMeta.name,
+        code: baseMeta.code,
+        category: baseMeta.category,
+        colorHex: activeColorHex
+      };
+    }
+
+    function open360() {
+      photoStage.classList.add('d-none');
+      stage360.classList.remove('d-none');
+      btnPhoto.classList.remove('is-active');
+      btn360.classList.add('is-active');
+      if (!pdpInstance && window.Shop360Viewer) {
+        pdpInstance = window.Shop360Viewer.mount(stage360, getCurrentMeta());
+      } else if (pdpInstance) {
+        pdpInstance.setProduct(getCurrentMeta());
+        pdpInstance.resize();
+      }
+    }
+
+    function openPhoto() {
+      stage360.classList.add('d-none');
+      photoStage.classList.remove('d-none');
+      btn360.classList.remove('is-active');
+      btnPhoto.classList.add('is-active');
+    }
+
+    btn360.addEventListener('click', open360);
+    btnPhoto.addEventListener('click', openPhoto);
+
+    // Sync live 3D metallic finish whenever customer picks a color swatch on PDP
+    document.querySelectorAll('.js-color-option').forEach(function (colBtn) {
+      colBtn.addEventListener('click', function () {
+        var dot = colBtn.querySelector('.shop-color-dot');
+        if (dot && dot.style && dot.style.background) {
+          var bg = dot.style.background;
+          var m = bg.match(/#([0-9a-fA-F]{6})/);
+          if (m) {
+            activeColorHex = '#' + m[1];
+          } else {
+            var rgb = window.getComputedStyle(dot).backgroundColor;
+            var rm = rgb && rgb.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+            if (rm) {
+              var hex = function (n) { return ('0' + Number(n).toString(16)).slice(-2); };
+              activeColorHex = '#' + hex(rm[1]) + hex(rm[2]) + hex(rm[3]);
+            }
+          }
+          if (pdpInstance) {
+            pdpInstance.setProduct(getCurrentMeta());
+          }
+        }
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCursorSpotlight();
+    initPdp360Viewer();
     initSideBanners();
     initCustomerNotifications();
     initReviewFiltersAndHelpful();
