@@ -3998,15 +3998,11 @@
 
   function initFlashOnlyGridFilter() {
     var flashBtn = document.getElementById('btnFilterFlashOnly');
-    var newBtn = document.getElementById('btnFilterNewOnly');
-    var likeNewBtn = document.getElementById('btnFilterLikeNewOnly');
     var grid = document.getElementById('shopProductGrid');
     var countEl = document.getElementById('shopVisibleCount');
-    if ((!flashBtn && !newBtn && !likeNewBtn) || !grid) return;
+    if (!flashBtn || !grid) return;
 
     var onlyFlash = false;
-    var onlyNew = false;
-    var onlyLikeNew = false;
     var emptyEl = null;
 
     function ensureEmptyEl() {
@@ -4018,7 +4014,7 @@
         '<div class="shop-empty-icon" aria-hidden="true">' +
           '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>' +
         '</div>' +
-        '<div id="gridQuickFilterEmptyTitle" class="fw-bold text-dark mb-1">Không có sản phẩm khớp bộ lọc nhanh</div>' +
+        '<div class="fw-bold text-dark mb-1">Không có sản phẩm Flash Sale trong danh mục này</div>' +
         '<p class="small text-muted mb-3">Thử bỏ bộ lọc nhanh để xem đầy đủ các thiết bị trong danh mục hiện tại.</p>' +
         '<button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold js-reset-flash-filter">Hiện lại tất cả sản phẩm</button>';
       if (grid.parentNode) {
@@ -4028,11 +4024,7 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
           onlyFlash = false;
-          onlyNew = false;
-          onlyLikeNew = false;
-          if (flashBtn) flashBtn.classList.remove('is-active');
-          if (newBtn) newBtn.classList.remove('is-active');
-          if (likeNewBtn) likeNewBtn.classList.remove('is-active');
+          flashBtn.classList.remove('is-active');
           applyGridQuickFilters(false);
         });
       }
@@ -4045,8 +4037,7 @@
       cols.forEach(function (col) {
         var card = col.querySelector('[data-product-json-id]');
         var fp = card ? Number(card.getAttribute('data-product-flash-price') || 0) : 0;
-        var ln = card ? (card.getAttribute('data-product-likenew') === 'true') : false;
-        var show = (!onlyFlash || fp > 0) && (!onlyLikeNew || ln) && (!onlyNew || !ln);
+        var show = !onlyFlash || fp > 0;
         col.classList.toggle('d-none', !show);
         if (show) visible++;
       });
@@ -4055,49 +4046,18 @@
       emptyBox.classList.toggle('d-none', visible > 0);
       if (notify) {
         if (visible > 0) {
-          var label = onlyFlash && onlyLikeNew
-            ? 'Flash Sale Like New 99%'
-            : (onlyFlash && onlyNew
-              ? 'Flash Sale Mới 100%'
-              : (onlyFlash
-                ? 'Flash Sale Giờ Vàng'
-                : (onlyNew ? 'Mới 100% (iP16 ↑)' : 'Like New 99% (iP15 ↓)')));
-          showShopToast('success', 'Đang lọc ' + visible + ' thiết bị ' + label + '!');
+          showShopToast('success', 'Đang lọc ' + visible + ' thiết bị Flash Sale Giờ Vàng!');
         } else {
-          showShopToast('info', 'Không có thiết bị nào khớp bộ lọc nhanh hiện tại.');
+          showShopToast('info', 'Không có thiết bị Flash Sale nào trong danh mục hiện tại.');
         }
       }
     }
 
-    if (flashBtn) {
-      flashBtn.addEventListener('click', function () {
-        onlyFlash = !onlyFlash;
-        flashBtn.classList.toggle('is-active', onlyFlash);
-        applyGridQuickFilters(onlyFlash);
-      });
-    }
-    if (newBtn) {
-      newBtn.addEventListener('click', function () {
-        onlyNew = !onlyNew;
-        if (onlyNew && onlyLikeNew) {
-          onlyLikeNew = false;
-          if (likeNewBtn) likeNewBtn.classList.remove('is-active');
-        }
-        newBtn.classList.toggle('is-active', onlyNew);
-        applyGridQuickFilters(onlyNew);
-      });
-    }
-    if (likeNewBtn) {
-      likeNewBtn.addEventListener('click', function () {
-        onlyLikeNew = !onlyLikeNew;
-        if (onlyLikeNew && onlyNew) {
-          onlyNew = false;
-          if (newBtn) newBtn.classList.remove('is-active');
-        }
-        likeNewBtn.classList.toggle('is-active', onlyLikeNew);
-        applyGridQuickFilters(onlyLikeNew);
-      });
-    }
+    flashBtn.addEventListener('click', function () {
+      onlyFlash = !onlyFlash;
+      flashBtn.classList.toggle('is-active', onlyFlash);
+      applyGridQuickFilters(onlyFlash);
+    });
   }
 
   function initFlashSaleLivePolling() {
