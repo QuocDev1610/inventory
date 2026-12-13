@@ -4023,7 +4023,7 @@
               if (isSoldOut) {
                 fc.classList.add('is-sold-out');
                 if (overlay) overlay.classList.remove('d-none');
-                if (statusEl) statusEl.innerHTML = '<span class="shop-flash-soldout-txt">SL đã bán hết</span>';
+                if (statusEl) statusEl.innerHTML = '<span class="shop-flash-soldout-txt">Suất đã bán hết</span>';
               } else if (statusEl) {
                 statusEl.innerHTML =
                   '<svg class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>' +
@@ -4052,7 +4052,7 @@
               var bf = card.querySelector('.js-flash-bar-fill');
               if (ov) ov.classList.remove('d-none');
               if (bf) bf.style.width = '100%';
-              if (st) st.innerHTML = '<span class="shop-flash-soldout-txt">SL đã bán hết</span>';
+              if (st) st.innerHTML = '<span class="shop-flash-soldout-txt">Suất đã bán hết</span>';
               btn.disabled = true;
               btn.textContent = 'Đã bán hết';
             } else {
@@ -4260,7 +4260,7 @@
               if (overlay) overlay.classList.toggle('d-none', !isSoldOut);
               if (statusEl) {
                 if (isSoldOut) {
-                  statusEl.innerHTML = '<span class="shop-flash-soldout-txt">SL đã bán hết</span>';
+                  statusEl.innerHTML = '<span class="shop-flash-soldout-txt">Suất đã bán hết</span>';
                 } else {
                   statusEl.innerHTML =
                     '<svg class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>' +

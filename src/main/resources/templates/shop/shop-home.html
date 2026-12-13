@@ -738,14 +738,16 @@
                th:classappend="${isSold ? 'is-sold-out' : ''} + ${(!isSold and !#strings.isEmpty(fd.secondaryImgUrl)) ? ' has-flash-alt' : ''}"
                th:attr="data-flash-pid=${fd.product.id}">
         <a th:href="@{/shop/product/{id}(id=${fd.product.id})}" class="shop-flash-thumb text-decoration-none">
-          <div class="shop-flash-thumb-top" th:if="${!isSold}">
-            <span class="shop-flash-discount shop-num" th:if="${fd.flashDiscountPercent > 0}"
+          <div class="shop-flash-thumb-top">
+            <span class="shop-flash-discount shop-num" th:if="${!isSold and fd.flashDiscountPercent > 0}"
                   th:text="'⚡ -' + ${fd.flashDiscountPercent} + '%'">⚡ -6%</span>
+            <span class="shop-flash-ended-chip" th:if="${isSold}">Đợt đã hết</span>
             <span class="shop-flash-vna-chip is-likenew ms-auto" th:if="${fd.likeNewProduct}">&#9851; Like New 99%</span>
             <span class="shop-flash-vna-chip is-new ms-auto" th:if="${!fd.likeNewProduct}">&#10003; Mới 100%</span>
           </div>
 
           <div class="shop-flash-img-frame">
+            <span class="shop-flash-floor-shadow" aria-hidden="true"></span>
             <img th:src="${fd.transparentImgUrl}" th:alt="${fd.product.name}" loading="lazy" decoding="async" class="shop-flash-img-main" />
             <img th:if="${!isSold and !#strings.isEmpty(fd.transparentSecondaryImgUrl)}"
                  th:src="${fd.transparentSecondaryImgUrl}"
