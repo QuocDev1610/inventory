@@ -581,6 +581,27 @@ public class ShopProductView {
         return m;
     }
 
+    public String getTransparentImgUrl() {
+        return toCutoutUrl(product != null ? product.getImgUrl() : null);
+    }
+
+    public String getTransparentSecondaryImgUrl() {
+        String sec = getSecondaryImgUrl();
+        if (sec == null || sec.isEmpty()) return "";
+        return toCutoutUrl(sec);
+    }
+
+    private String toCutoutUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) return "";
+        String trimmed = rawUrl.trim();
+        if (trimmed.startsWith("/assets/img/products/") && (trimmed.endsWith("-1.jpg") || trimmed.endsWith("-2.jpg"))) {
+            String file = trimmed.substring("/assets/img/products/".length());
+            String png = file.substring(0, file.length() - 4) + ".png";
+            return "/assets/img/cutouts/" + png;
+        }
+        return trimmed;
+    }
+
     public String getHeroCutoutImgUrl() {
         String code = product != null && product.getCode() != null
                 ? product.getCode().trim().toUpperCase(Locale.ROOT)

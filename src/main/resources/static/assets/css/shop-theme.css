@@ -11141,3 +11141,311 @@ body.shop-scroll-locked {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   V58 — Executive Dark Titanium & Champagne Gold Flash Sale Banner
+         (Matches Executive Hero Banner: Dark Obsidian Cards, Gold Rim,
+          Transparent Cutout Devices, Gold CTA & Sleek Sold-Out State)
+   ========================================================================== */
+
+.shop-flash-v58 {
+  position: relative;
+  padding: 1.75rem 1.8rem 1.9rem !important;
+  border-radius: 26px !important;
+  background:
+    radial-gradient(620px 280px at 14% -6%, rgba(229, 193, 88, 0.2), transparent 62%),
+    radial-gradient(560px 280px at 88% 0%, rgba(212, 175, 55, 0.16), transparent 62%),
+    linear-gradient(155deg, #0e1015 0%, #14171f 52%, #191d26 100%) !important;
+  border: 1px solid rgba(229, 193, 88, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(229, 193, 88, 0.25),
+    0 34px 72px -30px rgba(7, 9, 13, 0.88) !important;
+  overflow: hidden;
+}
+
+.shop-flash-v58 .shop-flash-stage-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 78%);
+}
+
+/* Subtle Warm Champagne Gold Bokeh Stardust */
+.shop-flash-gold-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    radial-gradient(circle 2px at 16% 14%, rgba(245, 213, 118, 0.65), transparent 100%),
+    radial-gradient(circle 3px at 42% 8%, rgba(229, 193, 88, 0.5), transparent 100%),
+    radial-gradient(circle 2.5px at 59% 6%, rgba(254, 240, 138, 0.72), transparent 100%),
+    radial-gradient(circle 1.8px at 72% 18%, rgba(229, 193, 88, 0.55), transparent 100%),
+    radial-gradient(circle 2.2px at 88% 12%, rgba(245, 213, 118, 0.5), transparent 100%),
+    radial-gradient(circle 1.6px at 8% 42%, rgba(229, 193, 88, 0.45), transparent 100%),
+    radial-gradient(circle 2px at 94% 48%, rgba(229, 193, 88, 0.35), transparent 100%);
+}
+
+/* Header with Gleaming Champagne Divider */
+.shop-flash-v58 .shop-flash-header {
+  position: relative;
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.5rem;
+  border-bottom: none !important;
+}
+
+.shop-flash-v58 .shop-flash-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(229, 193, 88, 0.08) 0%,
+    rgba(229, 193, 88, 0.52) 48%,
+    rgba(229, 193, 88, 0.1) 100%
+  );
+}
+
+/* Champagne Gold Main Badge */
+.shop-flash-v58 .shop-flash-badge {
+  background: linear-gradient(135deg, #f6e095 0%, #dfb84c 55%, #be8e2a 100%) !important;
+  color: #191306 !important;
+  border: 1px solid rgba(254, 240, 138, 0.55);
+  font-weight: 800 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 8px 22px -6px rgba(212, 175, 55, 0.65) !important;
+}
+
+.shop-flash-v58 .shop-flash-live-pill {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+  color: #a7f3d0 !important;
+}
+
+.shop-flash-v58 .shop-flash-meta-pill {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #d4d4d8 !important;
+}
+
+.shop-flash-v58 .shop-flash-heading {
+  background: linear-gradient(96deg, #ffffff 0%, #f8f5eb 58%, #e8d396 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Champagne-Trimmed Countdown Pod */
+.shop-flash-v58 .shop-flash-timer-box {
+  background: rgba(18, 20, 26, 0.78) !important;
+  border: 1px solid rgba(229, 193, 88, 0.36) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(229, 193, 88, 0.22),
+    0 14px 30px -16px rgba(0, 0, 0, 0.8) !important;
+}
+
+.shop-flash-v58 .shop-flash-timer-lbl {
+  color: #d4d4d8 !important;
+}
+
+.shop-flash-v58 .shop-flash-digit {
+  background: linear-gradient(180deg, #272b36 0%, #171a22 100%) !important;
+  border: 1px solid rgba(229, 193, 88, 0.3) !important;
+  color: #ffffff !important;
+}
+
+.shop-flash-v58 .shop-flash-sep {
+  color: #E5C158 !important;
+}
+
+.shop-flash-v58 .shop-flash-unit-lbl {
+  color: #a1a1aa !important;
+}
+
+/* Dark Obsidian Flash Sale Cards with Champagne Gold Rim */
+.shop-flash-v58 .shop-flash-card {
+  border-radius: 20px !important;
+  background: linear-gradient(180deg, #1b1f29 0%, #13161e 100%) !important;
+  border: 1px solid rgba(229, 193, 88, 0.52) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(229, 193, 88, 0.3),
+    0 20px 44px -22px rgba(0, 0, 0, 0.85) !important;
+}
+
+.shop-flash-v58 .shop-flash-card:hover:not(.is-sold-out) {
+  transform: translateY(-6px);
+  border-color: rgba(229, 193, 88, 0.88) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(245, 213, 118, 0.5),
+    0 26px 54px -20px rgba(0, 0, 0, 0.92),
+    0 0 26px -8px rgba(229, 193, 88, 0.32) !important;
+}
+
+.shop-flash-v58 .shop-flash-thumb {
+  height: 236px !important;
+  background: radial-gradient(circle at 50% 56%, rgba(255, 255, 255, 0.055) 0%, rgba(229, 193, 88, 0.025) 45%, transparent 74%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075) !important;
+}
+
+.shop-flash-v58 .shop-flash-img-main,
+.shop-flash-v58 .shop-flash-img-alt {
+  mix-blend-mode: normal !important;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.68));
+}
+
+.shop-flash-v58 .shop-flash-card.has-flash-alt:hover .shop-flash-img-main {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.shop-flash-v58 .shop-flash-img-alt {
+  background: transparent !important;
+}
+
+/* Info Body — Dark Executive Typography & Champagne Pricing */
+.shop-flash-v58 .shop-flash-info {
+  background: transparent !important;
+  padding: 1rem 1.1rem 1.15rem !important;
+}
+
+.shop-flash-v58 .shop-flash-cat-tag,
+.shop-flash-v58 .shop-flash-bh-tag {
+  color: #9ca3af !important;
+}
+
+.shop-flash-v58 .shop-flash-name {
+  color: #ffffff !important;
+}
+
+.shop-flash-v58 .shop-flash-card:not(.is-sold-out):hover .shop-flash-name {
+  color: #f5d576 !important;
+}
+
+.shop-flash-v58 .shop-flash-price {
+  color: #f5d576 !important;
+  font-size: 1.28rem !important;
+}
+
+.shop-flash-v58 .shop-flash-orig {
+  color: #71717a !important;
+}
+
+.shop-flash-v58 .shop-flash-save-line {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.32rem;
+  padding: 0.16rem 0.62rem !important;
+  border-radius: 999px !important;
+  background: rgba(229, 193, 88, 0.1) !important;
+  border: 1px solid rgba(229, 193, 88, 0.36) !important;
+  color: #E5C158 !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+}
+
+.shop-flash-v58 .shop-flash-quota-status {
+  color: #fb923c !important;
+}
+
+.shop-flash-v58 .shop-flash-quota-pct {
+  color: #a1a1aa !important;
+}
+
+.shop-flash-v58 .shop-flash-bar {
+  height: 6px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.shop-flash-v58 .shop-flash-bar-fill {
+  background: linear-gradient(90deg, #f97316 0%, #f59e0b 55%, #facc15 100%) !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+}
+
+/* Metallic Champagne Gold Primary CTA */
+.shop-flash-v58 .shop-flash-buy {
+  background: linear-gradient(135deg, #f7e29a 0%, #deb84b 52%, #b98a26 100%) !important;
+  color: #161106 !important;
+  font-weight: 800 !important;
+  border: 1px solid rgba(254, 240, 138, 0.45) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 12px 24px -10px rgba(212, 175, 55, 0.6) !important;
+}
+
+.shop-flash-v58 .shop-flash-buy:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  background: linear-gradient(135deg, #fae9ac 0%, #e7c55c 52%, #c99a32 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 16px 30px -10px rgba(229, 193, 88, 0.75) !important;
+}
+
+/* Sleek Charcoal Sold-Out Card State */
+.shop-flash-v58 .shop-flash-card.is-sold-out {
+  background: linear-gradient(180deg, #1b1e26 0%, #151820 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 16px 36px -22px rgba(0, 0, 0, 0.8) !important;
+  opacity: 1 !important;
+}
+
+.shop-flash-v58 .shop-flash-card.is-sold-out .shop-flash-img-main {
+  opacity: 0.45 !important;
+  filter: saturate(0.65) drop-shadow(0 16px 20px rgba(0, 0, 0, 0.6)) !important;
+}
+
+.shop-flash-v58 .shop-flash-soldout-overlay {
+  background: rgba(14, 16, 21, 0.22) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.shop-flash-v58 .shop-flash-soldout-pill {
+  background: rgba(24, 27, 35, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #f1f5f9 !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.75) !important;
+}
+
+.shop-flash-v58 .shop-flash-card.is-sold-out .shop-flash-name {
+  color: #cbd5e1 !important;
+}
+
+.shop-flash-v58 .shop-flash-price.is-muted-price {
+  color: #d4d4d8 !important;
+}
+
+.shop-flash-v58 .shop-flash-regular-note {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #9ca3af !important;
+}
+
+.shop-flash-v58 .shop-flash-card.is-sold-out .shop-flash-quota-status,
+.shop-flash-v58 .shop-flash-card.is-sold-out .shop-flash-quota-pct {
+  color: #71717a !important;
+}
+
+.shop-flash-v58 .shop-flash-card.is-sold-out .shop-flash-bar-fill {
+  background: #52525b !important;
+  box-shadow: none !important;
+}
+
+.shop-flash-v58 .shop-flash-soldout-cta {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #d4d4d8 !important;
+}
+
+.shop-flash-v58 .shop-flash-soldout-cta:hover {
+  background: rgba(229, 193, 88, 0.1) !important;
+  border-color: rgba(229, 193, 88, 0.45) !important;
+  color: #E5C158 !important;
+}

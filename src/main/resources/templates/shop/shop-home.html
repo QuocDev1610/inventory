@@ -382,11 +382,12 @@
     </a>
   </section>
 
-  <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown (Obsidian Glass Stage v55) -->
-  <section id="flashDealsSection" class="shop-flash-panel shop-flash-v54 shop-flash-v55 mb-4"
+  <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown (Executive Dark Titanium & Gold v58) -->
+  <section id="flashDealsSection" class="shop-flash-panel shop-flash-v54 shop-flash-v55 shop-flash-v58 mb-4"
            th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}"
            th:attr="data-flash-end=${flashSaleEndEpochMs != null ? flashSaleEndEpochMs : 0}">
     <div class="shop-flash-stage-grid" aria-hidden="true"></div>
+    <div class="shop-flash-gold-dust" aria-hidden="true"></div>
 
     <div class="shop-flash-header">
       <div class="shop-flash-title-group">
@@ -443,9 +444,9 @@
           </div>
 
           <div class="shop-flash-img-frame">
-            <img th:src="${fd.product.imgUrl}" th:alt="${fd.product.name}" loading="lazy" decoding="async" class="shop-flash-img-main" />
-            <img th:if="${!isSold and !#strings.isEmpty(fd.secondaryImgUrl)}"
-                 th:src="${fd.secondaryImgUrl}"
+            <img th:src="${fd.transparentImgUrl}" th:alt="${fd.product.name}" loading="lazy" decoding="async" class="shop-flash-img-main" />
+            <img th:if="${!isSold and !#strings.isEmpty(fd.transparentSecondaryImgUrl)}"
+                 th:src="${fd.transparentSecondaryImgUrl}"
                  th:alt="${fd.product.name} + ' - Góc 2'"
                  loading="lazy" decoding="async" class="shop-flash-img-alt" />
           </div>
@@ -489,7 +490,7 @@
               <div class="shop-flash-quota-row">
                 <span class="shop-flash-quota-status js-flash-status shop-num">
                   <svg th:if="${!isSold}" class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>
-                  <span th:if="${isSold}" class="shop-flash-soldout-txt">Đã hết suất ưu đãi</span>
+                  <span th:if="${isSold}" class="shop-flash-soldout-txt">Suất đã bán hết</span>
                   <span th:if="${!isSold}"
                         th:text="'Còn ' + ${fd.flashSaleRemaining} + '/' + ${fd.flashSaleQty} + ' suất'">Còn 4/6 suất</span>
                 </span>
