@@ -11976,3 +11976,75 @@ body.shop-scroll-locked {
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   color: #e2e8f0 !important;
 }
+
+/* ==========================================================================
+   V61 — Photorealistic 3D Studio Render Stage (Seamless Radial Edge Blending)
+         + Zero Mouse-Hover / Drag Distortion on Hero & Flash Sale Banners
+   ========================================================================== */
+
+.shop-ti-stage-hud.is-end-only {
+  justify-content: flex-end;
+  margin-bottom: -0.25rem;
+}
+
+.shop-ti-render-stage {
+  position: relative;
+  width: 100%;
+  height: 336px;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default !important;
+}
+
+.shop-ti-render-slide {
+  position: absolute;
+  inset: -6px -14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.975);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
+  pointer-events: none;
+}
+
+.shop-ti-render-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+/* Seamless radial feather blends dark #161920 3D studio render straight into Hero canvas */
+.shop-ti-render-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+  display: block;
+  -webkit-mask-image: radial-gradient(ellipse 84% 84% at 50% 49%, #000 54%, rgba(0, 0, 0, 0.62) 76%, transparent 98%);
+  mask-image: radial-gradient(ellipse 84% 84% at 50% 49%, #000 54%, rgba(0, 0, 0, 0.62) 76%, transparent 98%);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Sync dot animation duration to 4.2s auto-carousel */
+.shop-hero-ti .shop-ti-dot.is-active .shop-ti-dot-fill {
+  animation: tiDotProgress 4.2s linear forwards;
+}
+
+@media (max-width: 991.98px) {
+  .shop-ti-render-stage {
+    height: 300px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .shop-ti-render-stage {
+    height: 248px;
+  }
+}

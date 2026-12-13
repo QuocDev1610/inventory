@@ -435,23 +435,12 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN (45%): 3D Interactive Brushed Titanium Plinth + Auto-Carousel + Floating Glass Spec Bar -->
+      <!-- RIGHT COLUMN (45%): Photorealistic 3D Studio Render Carousel + Floating Glass Spec Bar -->
       <div class="shop-ti-right" th:if="${featuredProducts != null and !#lists.isEmpty(featuredProducts)}">
         <div class="shop-ti-stage-wrap">
-          <!-- Top Subtle 3D Hint & Minimal Carousel Controls -->
-          <div class="shop-ti-stage-hud">
-            <span id="tiRotateHint" class="shop-ti-drag-hint">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                <path d="M3 3v5h5"/>
-                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-                <path d="M16 16h5v5"/>
-              </svg>
-              <span class="js-ti-angle-text">Kéo ngang để xoay 3D</span>
-            </span>
-
-            <div class="shop-ti-nav-group" th:if="${#lists.size(featuredProducts) > 1}">
+          <!-- Minimal Carousel Controls -->
+          <div class="shop-ti-stage-hud is-end-only" th:if="${#lists.size(featuredProducts) > 1}">
+            <div class="shop-ti-nav-group">
               <div class="shop-ti-dots" role="tablist" aria-label="Chọn thiết bị trưng bày">
                 <button type="button"
                         class="shop-ti-dot js-ti-dot"
@@ -476,60 +465,25 @@
             </div>
           </div>
 
-          <!-- Interactive 3D Drag/Tilt Stage + Sculpted Brushed Titanium Plinth -->
-          <div id="tiInteractiveStage" class="shop-ti-stage js-ti-stage" tabindex="0"
-               aria-label="Kéo ngang để xoay sản phẩm 3D">
-            <!-- Sculpted Overhead Champagne Rim Halo -->
-            <div class="shop-ti-stage-halo" aria-hidden="true"></div>
-
-            <!-- True 3D Isometric Brushed Titanium Pedestal with Mirrored Surface Reflection -->
-            <div class="shop-ti-plinth" id="tiPlinthBlock" aria-hidden="true">
-              <div class="shop-ti-plinth-shadow"></div>
-              <div class="shop-ti-plinth-body">
-                <div class="shop-ti-plinth-top">
-                  <div class="shop-ti-plinth-sheen"></div>
-                  <div class="shop-ti-plinth-ring"></div>
-                  <img id="tiFloorReflection"
-                       th:src="${featuredProducts[0].heroCutoutImgUrl}"
-                       alt=""
-                       class="shop-ti-floor-reflection" />
-                </div>
-                <div class="shop-ti-plinth-front">
-                  <span class="shop-ti-plinth-edge-glow"></span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Multi-Layer Z-Parallax 3D Rotatable Product Diorama -->
-            <div class="shop-ti-rotator" id="tiProductRotator">
-              <div class="shop-ti-contact-shadow" aria-hidden="true"></div>
-              <div class="shop-ti-spec-glare" aria-hidden="true"></div>
-              <div class="shop-ti-depth-motes" aria-hidden="true">
-                <span class="is-m1"></span>
-                <span class="is-m2"></span>
-                <span class="is-m3"></span>
-                <span class="is-m4"></span>
-              </div>
-
-              <div class="shop-ti-slide js-ti-slide"
-                   th:each="fp, fStat : ${featuredProducts}"
-                   th:with="effPrice=${(fp.hasFlashDiscount and !fp.flashSaleSoldOut) ? fp.flashSaleDisplayPrice : fp.sellPrice}"
-                   th:classappend="${fStat.index == 0} ? 'is-active' : ''"
-                   th:attr="data-slide-idx=${fStat.index},
-                            data-hero-label=${fp.heroDisplayLabel},
-                            data-hero-price=${#numbers.formatDecimal(effPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫',
-                            data-hero-inst=${fp.installmentEligible} ? ('Trả góp 0% từ ' + ${#numbers.formatDecimal(effPrice / 12, 1, 'POINT', 0, 'COMMA')} + ' ₫/tháng') : 'Thanh toán COD / VietQR · Giao hỏa tốc 2H',
-                            data-hero-url=@{/shop/product/{id}(id=${fp.product.id})},
-                            data-hero-flash=${fp.hasFlashDiscount and !fp.flashSaleSoldOut},
-                            data-hero-img=${fp.heroCutoutImgUrl}">
-                <img th:src="${fp.heroCutoutImgUrl}"
-                     th:alt="${fp.product.name}"
-                     th:attr="loading=${fStat.index == 0} ? 'eager' : 'lazy'"
-                     decoding="async"
-                     draggable="false"
-                     class="shop-ti-product-img" />
-              </div>
-            </div>
+          <!-- Seamless Photorealistic 3D Render Showcase -->
+          <div id="tiRenderStage" class="shop-ti-render-stage">
+            <a class="shop-ti-render-slide js-ti-slide text-decoration-none"
+               th:each="fp, fStat : ${featuredProducts}"
+               th:href="@{/shop/product/{id}(id=${fp.product.id})}"
+               th:with="effPrice=${(fp.hasFlashDiscount and !fp.flashSaleSoldOut) ? fp.flashSaleDisplayPrice : fp.sellPrice}"
+               th:classappend="${fStat.index == 0} ? 'is-active' : ''"
+               th:attr="data-slide-idx=${fStat.index},
+                        data-hero-label=${fp.heroDisplayLabel},
+                        data-hero-price=${#numbers.formatDecimal(effPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫',
+                        data-hero-inst=${fp.installmentEligible} ? ('Trả góp 0% từ ' + ${#numbers.formatDecimal(effPrice / 12, 1, 'POINT', 0, 'COMMA')} + ' ₫/tháng') : 'Thanh toán COD / VietQR · Giao hỏa tốc 2H',
+                        data-hero-url=@{/shop/product/{id}(id=${fp.product.id})}">
+              <img th:src="${fp.heroCutoutImgUrl}"
+                   th:alt="${fp.product.name}"
+                   th:attr="loading=${fStat.index == 0} ? 'eager' : 'lazy'"
+                   decoding="async"
+                   draggable="false"
+                   class="shop-ti-render-img" />
+            </a>
           </div>
 
           <!-- Floating Glass Spec Bar (Synced Live with Active Product) -->
