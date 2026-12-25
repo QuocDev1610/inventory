@@ -3,373 +3,176 @@
       xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/shop-layout :: layout(~{::title}, ~{::#shopPageContent})}">
 <head>
-  <title>Gian hàng Apple Chính Hãng | Inventory Pro Store</title>
+  <title>Gian hàng Apple Chính Hãng | NovaApple Store — Xuân Bính Ngọ 2026</title>
 </head>
 <body>
 <div id="shopPageContent">
-  <!-- B0. Sticky Floating Vertical Side Promo Banners (Wide Desktop >= 1520px, Auto-reopens on each login) -->
-  <aside id="shopSideBannerLeft" class="shop-side-banner is-left"
-         th:attr="data-banner-scope=${session.SHOP_LOGIN_EPOCH != null ? session.SHOP_LOGIN_EPOCH : 'guest'}"
-         aria-label="Ưu đãi Giáng Sinh iPhone Flagship">
-    <button type="button" class="shop-side-close js-side-banner-close" data-side="left" aria-label="Đóng banner trái">&times;</button>
-    <a href="#flashDealsSection" class="shop-side-card is-holiday text-decoration-none">
-      <div class="shop-side-holly" aria-hidden="true">❄ ✦ ❄</div>
-      <div class="shop-side-eyebrow">Mùa lễ hội 2026</div>
-      <div class="shop-side-title">
-        <span class="shop-side-santa-pill">🎅 Gấp đôi</span>
-        <span class="d-block mt-1">cảm hứng.</span>
-      </div>
-      <div class="shop-side-brand"> iPhone 18 Pro Max</div>
-      <div class="shop-side-stage">
-        <img src="/assets/img/cutouts/iphone-18-pro-max-1.png" alt="iPhone 18 Pro Max Titan Đen" loading="lazy" decoding="async" />
-      </div>
-      <div class="shop-side-perk is-emerald">
-        <span>Lên đời chỉ từ</span>
-        <strong>35.9 Triệu</strong>
-      </div>
-      <div class="shop-side-perk is-amber">
-        <span>Trợ giá thu cũ đến</span>
-        <strong>2 Triệu</strong>
-      </div>
-      <span class="shop-side-cta is-gold">Săn Deal Ngay &rarr;</span>
-    </a>
-  </aside>
+  <section id="shopHeroShowcase" class="shop-hero-ti is-tet-hero mb-4" aria-label="Tiêu điểm Apple VN/A">
+    <div class="tet-scenery" aria-hidden="true">
+      <i class="tet-lantern"></i><i class="tet-lantern"></i>
+      <i class="tet-firework"></i><i class="tet-firework"></i>
 
-  <aside id="shopSideBannerRight" class="shop-side-banner is-right"
-         th:attr="data-banner-scope=${session.SHOP_LOGIN_EPOCH != null ? session.SHOP_LOGIN_EPOCH : 'guest'}"
-         aria-label="Ưu đãi Độc Quyền Apple VN/A">
-    <button type="button" class="shop-side-close js-side-banner-close" data-side="right" aria-label="Đóng banner phải">&times;</button>
-    <a href="#catalogSection" class="shop-side-card is-violet text-decoration-none">
-      <div class="shop-side-top-pill">ƯU ĐÃI CHÍNH HÃNG</div>
-      <div class="shop-side-vtitle">iPhone <span>17</span></div>
-      <div class="shop-side-vprice shop-num">Từ <strong>25.990.000₫</strong></div>
-      <div class="shop-side-vgrid">
-        <div class="shop-side-vcell">
-          <span>Trợ giá</span>
-          <strong>2 Triệu</strong>
-        </div>
-        <div class="shop-side-vcell">
-          <span>Trả góp</span>
-          <strong>0%</strong>
-        </div>
-        <div class="shop-side-vcell is-wide">
-          <span>Mã <b>NOEL2026</b> giảm thêm</span>
-          <strong>800.000₫</strong>
+      <!-- Animated Tết Bính Ngọ 2026 Sky: Kim Mã Phi Vân (Santa-Sleigh Smooth Glide Style, Upgraded) -->
+      <div class="shop-hero-santa-sky shop-hero-tet-sky">
+        <div class="shop-santa-track shop-tet-horse-track">
+          <div class="shop-santa-bob shop-tet-horse-bob">
+            <svg class="shop-santa-svg shop-tet-horse-svg" xmlns="http://www.w3.org/2000/svg" width="420" height="118" viewBox="0 0 420 118" fill="none">
+              <defs>
+                <linearGradient id="tetKimMaGold" x1="20" y1="8" x2="175" y2="96" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFDF0"/>
+                  <stop offset="32%" stop-color="#FEF08A"/>
+                  <stop offset="68%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#C2410C"/>
+                </linearGradient>
+                <linearGradient id="tetKimMaDeep" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#9A3412"/>
+                </linearGradient>
+                <linearGradient id="tetKimMaMane" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#DC2626"/>
+                  <stop offset="48%" stop-color="#F97316"/>
+                  <stop offset="100%" stop-color="#FEF9C3"/>
+                </linearGradient>
+                <linearGradient id="tetKimMaRibbon" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#F59E0B" stop-opacity="0"/>
+                  <stop offset="38%" stop-color="#EF4444" stop-opacity="0.72"/>
+                  <stop offset="78%" stop-color="#FACC15" stop-opacity="0.92"/>
+                  <stop offset="100%" stop-color="#FFFBEB" stop-opacity="0.98"/>
+                </linearGradient>
+                <linearGradient id="tetKimMaSaddle" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#EF4444"/>
+                  <stop offset="100%" stop-color="#991B1B"/>
+                </linearGradient>
+                <radialGradient id="tetKimMaGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.45"/>
+                  <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.14"/>
+                  <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Warm Golden Sky Aura Behind Horse -->
+              <ellipse cx="294" cy="58" rx="92" ry="42" fill="url(#tetKimMaGlow)"/>
+
+              <!-- Flowing Silk Cloud Ribbons, Trailing Red Lì Xì Envelopes, Coins & Star Sparkles -->
+              <g class="shop-santa-dust">
+                <path d="M8 74 Q58 50 112 68 T206 58" stroke="url(#tetKimMaRibbon)" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+                <path d="M26 86 Q82 68 136 82 T214 70" stroke="url(#tetKimMaRibbon)" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.82"/>
+                <path d="M52 58 Q96 42 144 52 T204 46" stroke="#FEF08A" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.55"/>
+
+                <!-- Floating Red Lì Xì Envelope #1 -->
+                <g class="shop-tet-lixi" transform="translate(56, 36) rotate(-14)">
+                  <rect width="16" height="22" rx="3" fill="#DC2626" stroke="#FDE047" stroke-width="1.2"/>
+                  <path d="M1 4 L8 10 L15 4" stroke="#FDE047" stroke-width="1" fill="none"/>
+                  <circle cx="8" cy="11" r="3.2" fill="#FDE047"/>
+                  <rect x="6.8" y="9.8" width="2.4" height="2.4" fill="#991B1B"/>
+                </g>
+
+                <!-- Floating Red Lì Xì Envelope #2 -->
+                <g class="shop-tet-lixi is-d2" transform="translate(124, 24) rotate(11)">
+                  <rect width="14" height="19" rx="2.5" fill="#B91C1C" stroke="#FEF08A" stroke-width="1.1"/>
+                  <path d="M1 3.5 L7 8.5 L13 3.5" stroke="#FEF08A" stroke-width="0.9" fill="none"/>
+                  <circle cx="7" cy="9.5" r="2.7" fill="#FEF08A"/>
+                </g>
+
+                <!-- Golden Lucky Coin -->
+                <g class="shop-santa-sparkle is-d2" transform="translate(95, 58)">
+                  <circle cx="0" cy="0" r="5.5" fill="#FACC15" stroke="#FFFBEB" stroke-width="1"/>
+                  <rect x="-2" y="-2" width="4" height="4" fill="#7F1D1D"/>
+                </g>
+
+                <!-- Twinkling 4-Point Stars & Apricot Petals -->
+                <path class="shop-santa-sparkle" d="M36 46 L38.2 51.5 L43.5 53.5 L38.2 55.5 L36 61 L33.8 55.5 L28.5 53.5 L33.8 51.5 Z" fill="#FEF08A"/>
+                <path class="shop-santa-sparkle is-d2" d="M98 30 L99.8 34.5 L104 36 L99.8 37.5 L98 42 L96.2 37.5 L92 36 L96.2 34.5 Z" fill="#FCA5A5"/>
+                <path class="shop-santa-sparkle is-d3" d="M168 42 L170 47 L175 49 L170 51 L168 56 L166 51 L161 49 L166 47 Z" fill="#FFFBEB"/>
+                <circle cx="78" cy="79" r="2.6" fill="#FDE047"/>
+                <circle cx="152" cy="74" r="2.2" fill="#FB7185"/>
+                <circle cx="186" cy="30" r="2" fill="#FEF08A"/>
+              </g>
+
+              <!-- Auspicious Golden Cloud Wave Under Hooves -->
+              <path d="M206 96 Q224 83 246 90 Q268 79 294 88 Q322 81 348 91 Q372 84 392 94" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.72"/>
+              <path d="M224 102 Q256 93 290 99 Q326 92 368 100" stroke="#FEF08A" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.45"/>
+
+              <!-- Majestic Illustrated Golden Stallion (Kim Mã Bính Ngọ 2026) -->
+              <g transform="translate(208, 12)">
+                <!-- Multi-layer Flowing Flame Tail -->
+                <g class="shop-tet-tail">
+                  <path d="M25 47 C6 36 -5 50 8 66 C2 56 14 51 28 55 Z" fill="url(#tetKimMaMane)"/>
+                  <path d="M27 43 C9 30 -8 40 3 52 C11 44 19 44 29 49 Z" fill="#FEF9C3" opacity="0.9"/>
+                  <path d="M25 51 C12 49 2 58 10 69 C14 61 21 57 30 57 Z" fill="#F59E0B" opacity="0.82"/>
+                </g>
+
+                <!-- Far Back Leg (Deeper Gold) -->
+                <g class="shop-deer-legs-back">
+                  <path d="M36 53 C28 62 19 69 9 76 C7 78 9 81 12 80 C22 74 33 66 43 57 Z" fill="url(#tetKimMaDeep)"/>
+                  <path d="M8 76 C6 77 7 80 10 81 L13 79 Z" fill="#FEF08A"/>
+                </g>
+
+                <!-- Near Back Leg (Bright Gold) -->
+                <g class="shop-deer-legs-back is-lead">
+                  <path d="M46 54 C39 65 31 74 22 83 C20 85 23 88 26 86 C36 78 46 69 54 57 Z" fill="url(#tetKimMaGold)"/>
+                  <path d="M21 83 C19 85 21 88 24 88 L27 86 Z" fill="#FFFBEB"/>
+                </g>
+
+                <!-- Far Front Leg (Deeper Gold) -->
+                <g class="shop-deer-legs-front">
+                  <path d="M98 51 C111 58 122 64 134 62 C137 61 138 57 135 56 C125 57 115 52 103 45 Z" fill="url(#tetKimMaDeep)"/>
+                  <path d="M134 56 L139 58 C139 61 137 63 134 62 Z" fill="#FEF08A"/>
+                </g>
+
+                <!-- Near Front Leg (Elevated Gallop) -->
+                <g class="shop-deer-legs-front is-lead">
+                  <path d="M104 47 C118 51 133 50 147 43 C150 42 152 46 149 48 C136 56 121 58 102 54 Z" fill="url(#tetKimMaGold)"/>
+                  <path d="M146 43 C149 41 153 44 152 47 L148 49 Z" fill="#FFFBEB"/>
+                </g>
+
+                <!-- Sculpted Muscular Golden Torso -->
+                <path d="M26 48 C31 33 58 29 88 33 C106 35 117 42 113 54 C109 63 89 63 68 62 C46 61 22 59 26 48 Z" fill="url(#tetKimMaGold)"/>
+                <path d="M35 42 C56 35 84 36 105 42" stroke="#FFFDF0" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+
+                <!-- Festive Royal Red & Gold Saddle Cloth (2026) -->
+                <path d="M49 33 Q69 31 85 35 L81 55 Q66 60 51 54 Z" fill="url(#tetKimMaSaddle)" stroke="#FEF08A" stroke-width="1.7"/>
+                <path d="M52 50 Q66 55 79 51" stroke="#FDE047" stroke-width="1" stroke-dasharray="2 2" fill="none"/>
+                <text x="67" y="46.5" text-anchor="middle" fill="#FEF9C3" font-size="9" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">2026</text>
+
+                <!-- Arched Stallion Neck & Layered Flame Mane -->
+                <path d="M93 39 C103 21 118 11 131 13 L137 24 C124 30 118 41 112 52 Z" fill="url(#tetKimMaGold)"/>
+                <g class="shop-tet-mane">
+                  <path d="M95 33 C99 18 110 7 125 5 C117 13 111 22 106 33 Z" fill="url(#tetKimMaMane)"/>
+                  <path d="M103 25 C108 13 117 7 129 8 C122 14 117 21 112 29 Z" fill="#FEF9C3" opacity="0.9"/>
+                </g>
+
+                <!-- Refined Horse Head, Pointed Ears & Red Silk Bridle -->
+                <path d="M127 12 L152 20 C156 22 155 29 149 31 L133 28 L125 23 Z" fill="url(#tetKimMaGold)"/>
+                <path d="M128 12 L126 2 L133 10 Z" fill="#FEF08A"/>
+                <path d="M133 13 L135 4 L139 13 Z" fill="#F59E0B"/>
+                <path d="M145 20 L141 29 M130 19 L150 24" stroke="#DC2626" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="141" cy="29.5" r="2.2" fill="#FDE047"/>
+                <circle cx="138.5" cy="19" r="2" fill="#1E293B"/>
+                <circle cx="139.2" cy="18.4" r="0.7" fill="#FFFFFF"/>
+              </g>
+
+              <!-- Subtle Golden Callout Pill Above Stallion -->
+              <g transform="translate(248, 2)">
+                <rect x="0" y="0" width="144" height="20" rx="10" fill="rgba(153, 27, 27, 0.9)" stroke="#FDE047" stroke-width="1.1"/>
+                <text x="72" y="13.5" text-anchor="middle" fill="#FEF9C3" font-size="9.5" font-weight="800" letter-spacing="0.65" font-family="Plus Jakarta Sans, sans-serif">XUÂN BÍNH NGỌ 2026</text>
+              </g>
+            </svg>
+          </div>
         </div>
       </div>
-      <div class="shop-side-stage is-violet-stage">
-        <img src="/assets/img/cutouts/iphone-17-pro-max-1.png" alt="iPhone 17 Pro Max Bạc" loading="lazy" decoding="async" />
-      </div>
-      <span class="shop-side-cta is-violet-cta">Mua Ngay &rarr;</span>
-    </a>
-  </aside>
 
-  <!-- B1. Executive Dark Titanium Hero Banner — 3D Interactive Plinth & 4s Auto-Rotate Showcase -->
-  <section id="shopHeroShowcase" class="shop-hero-ti mb-4" aria-label="Tiêu điểm Apple VN/A">
-    <!-- Architectural 1px Grid & Overhead Warm Champagne Spotlight -->
-    <div class="shop-ti-grid-bg" aria-hidden="true"></div>
-    <div class="shop-ti-spotlight-cone" aria-hidden="true"></div>
-
-    <!-- Executive Holiday Champagne String Lights & Minimalist Ornaments -->
-    <div class="shop-ti-xmas-garland" aria-hidden="true">
-      <svg class="shop-ti-garland-svg" viewBox="0 0 1200 72" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 8 Q150 42 300 12 T600 14 T900 12 T1200 8" stroke="rgba(229,193,88,0.34)" stroke-width="1.2" fill="none"/>
-        <path d="M0 4 Q200 28 400 8 T800 10 T1200 4" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" fill="none"/>
-        <!-- Hanging Champagne & Ruby Ornaments -->
-        <g class="shop-ti-ornament is-o1">
-          <line x1="74" y1="18" x2="74" y2="44" stroke="rgba(229,193,88,0.55)" stroke-width="1"/>
-          <rect x="70.5" y="42" width="7" height="3.5" rx="1" fill="#E5C158"/>
-          <circle cx="74" cy="53" r="8.5" fill="url(#tiGoldOrb)" stroke="rgba(254,240,138,0.65)" stroke-width="0.8"/>
-          <circle cx="71.2" cy="50" r="2.2" fill="rgba(255,255,255,0.55)"/>
-        </g>
-        <g class="shop-ti-ornament is-o2">
-          <line x1="118" y1="25" x2="118" y2="40" stroke="rgba(229,193,88,0.45)" stroke-width="0.9"/>
-          <circle cx="118" cy="46" r="5.5" fill="url(#tiRubyOrb)" stroke="rgba(252,165,165,0.55)" stroke-width="0.7"/>
-        </g>
-        <g class="shop-ti-ornament is-o3">
-          <line x1="1094" y1="24" x2="1094" y2="42" stroke="rgba(229,193,88,0.45)" stroke-width="0.9"/>
-          <circle cx="1094" cy="48" r="6" fill="url(#tiRubyOrb)" stroke="rgba(252,165,165,0.55)" stroke-width="0.7"/>
-        </g>
-        <g class="shop-ti-ornament is-o4">
-          <line x1="1136" y1="16" x2="1136" y2="44" stroke="rgba(229,193,88,0.55)" stroke-width="1"/>
-          <rect x="1132.5" y="42" width="7" height="3.5" rx="1" fill="#E5C158"/>
-          <circle cx="1136" cy="53" r="8.5" fill="url(#tiGoldOrb)" stroke="rgba(254,240,138,0.65)" stroke-width="0.8"/>
-          <circle cx="1133.2" cy="50" r="2.2" fill="rgba(255,255,255,0.55)"/>
-        </g>
-        <!-- Warm Twinkling Fairy Bulbs -->
-        <circle class="shop-ti-bulb is-b1" cx="160" cy="26" r="3.2" fill="#FDE68A"/>
-        <circle class="shop-ti-bulb is-b2" cx="265" cy="17" r="2.8" fill="#FB7185"/>
-        <circle class="shop-ti-bulb is-b3" cx="390" cy="24" r="3.2" fill="#FDE68A"/>
-        <circle class="shop-ti-bulb is-b4" cx="515" cy="22" r="2.8" fill="#6EE7B7"/>
-        <circle class="shop-ti-bulb is-b1" cx="645" cy="18" r="3.2" fill="#FDE68A"/>
-        <circle class="shop-ti-bulb is-b2" cx="770" cy="24" r="2.8" fill="#FB7185"/>
-        <circle class="shop-ti-bulb is-b3" cx="895" cy="13" r="3.2" fill="#FDE68A"/>
-        <circle class="shop-ti-bulb is-b4" cx="1015" cy="25" r="2.8" fill="#6EE7B7"/>
-        <defs>
-          <radialGradient id="tiGoldOrb" cx="35%" cy="30%" r="68%">
-            <stop offset="0%" stop-color="#FEF08A"/>
-            <stop offset="55%" stop-color="#D4AF37"/>
-            <stop offset="100%" stop-color="#785310"/>
-          </radialGradient>
-          <radialGradient id="tiRubyOrb" cx="35%" cy="30%" r="68%">
-            <stop offset="0%" stop-color="#FCA5A5"/>
-            <stop offset="55%" stop-color="#DC2626"/>
-            <stop offset="100%" stop-color="#7F1D1D"/>
-          </radialGradient>
-        </defs>
-      </svg>
+      <canvas id="shopSnowCanvas" class="shop-snow-canvas"></canvas>
     </div>
-
-﻿    <!-- Animated Santa & Reindeer Sleigh Gliding Across Hero Sky (Illustrated v28) -->
-    <div class="shop-hero-santa-sky" aria-hidden="true">
-      <div class="shop-hero-stars">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
-      <div class="shop-santa-track">
-        <div class="shop-santa-bob">
-          <svg class="shop-santa-svg" xmlns="http://www.w3.org/2000/svg" width="380" height="112" viewBox="0 0 380 112" fill="none">
-            <defs>
-              <linearGradient id="santaCoatGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#F87171"/>
-                <stop offset="45%" stop-color="#DC2626"/>
-                <stop offset="100%" stop-color="#991B1B"/>
-              </linearGradient>
-              <linearGradient id="sleighBodyGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#EF4444"/>
-                <stop offset="55%" stop-color="#B91C1C"/>
-                <stop offset="100%" stop-color="#7F1D1D"/>
-              </linearGradient>
-              <linearGradient id="goldMetalGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#FEF08A"/>
-                <stop offset="50%" stop-color="#F59E0B"/>
-                <stop offset="100%" stop-color="#B45309"/>
-              </linearGradient>
-              <linearGradient id="sackGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#D97706"/>
-                <stop offset="60%" stop-color="#92400E"/>
-                <stop offset="100%" stop-color="#6B2B08"/>
-              </linearGradient>
-              <linearGradient id="deerBackGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#D99B66"/>
-                <stop offset="65%" stop-color="#A66738"/>
-                <stop offset="100%" stop-color="#7C4722"/>
-              </linearGradient>
-              <linearGradient id="deerLeadGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#E5A972"/>
-                <stop offset="65%" stop-color="#B5723F"/>
-                <stop offset="100%" stop-color="#854E26"/>
-              </linearGradient>
-              <linearGradient id="magicTrailGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#FDE68A" stop-opacity="0"/>
-                <stop offset="55%" stop-color="#FDE68A" stop-opacity="0.55"/>
-                <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.9"/>
-              </linearGradient>
-              <radialGradient id="rudolphHalo" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FF3B30" stop-opacity="0.95"/>
-                <stop offset="45%" stop-color="#EF4444" stop-opacity="0.45"/>
-                <stop offset="100%" stop-color="#EF4444" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
-                <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.4"/>
-                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-
-            <!-- Sweeping Magic Stardust Ribbon & Twinkling Stars -->
-            <g class="shop-santa-dust">
-              <path d="M6 74 Q36 58 64 72 T112 64" stroke="url(#magicTrailGrad)" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-              <path d="M18 84 Q50 72 78 82 T118 76" stroke="url(#magicTrailGrad)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.75"/>
-              <!-- 4-Point Sparkling Stars -->
-              <path class="shop-santa-sparkle" d="M26 54 L28 59 L33 61 L28 63 L26 68 L24 63 L19 61 L24 59 Z" fill="#FEF08A"/>
-              <path class="shop-santa-sparkle is-d2" d="M58 44 L59.5 48 L63.5 49.5 L59.5 51 L58 55 L56.5 51 L52.5 49.5 L56.5 48 Z" fill="#7DD3FC"/>
-              <path class="shop-santa-sparkle is-d3" d="M84 62 L85.5 66 L89.5 67.5 L85.5 69 L84 73 L82.5 69 L78.5 67.5 L82.5 66 Z" fill="#FDE68A"/>
-              <circle cx="42" cy="76" r="2.2" fill="#FDE68A" opacity="0.9"/>
-              <circle cx="70" cy="74" r="1.8" fill="#FFFFFF" opacity="0.85"/>
-              <circle cx="96" cy="52" r="2.0" fill="#7DD3FC" opacity="0.85"/>
-              <circle cx="16" cy="68" r="1.6" fill="#FBBF24" opacity="0.75"/>
-            </g>
-
-            <!-- Overflowing Holiday Gift Sack & Wrapped Gift Boxes -->
-            <g>
-              <!-- Plump Velvet Sack -->
-              <path d="M104 62 C98 44 106 30 120 30 C134 30 142 42 138 62 Z" fill="url(#sackGrad)" stroke="#78350F" stroke-width="1"/>
-              <path d="M111 36 Q120 39 129 35" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none"/>
-              <!-- Candy Cane peeking out -->
-              <path d="M108 38 L103 22 C101 17 107 15 110 19" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
-              <path d="M108 38 L103 22 C101 17 107 15 110 19" stroke="#EF4444" stroke-width="4" stroke-dasharray="3.5 3.5" stroke-linecap="round" fill="none"/>
-              <!-- Sky Blue Apple Gift Box -->
-              <rect x="112" y="25" width="18" height="16" rx="2.5" fill="#0EA5E9" stroke="#38BDF8" stroke-width="0.8"/>
-              <path d="M121 25 V41 M112 33 H130" stroke="#FEF08A" stroke-width="2.2"/>
-              <path d="M121 25 C117 20 114 23 119 25 C124 23 125 20 121 25 Z" fill="#FDE68A"/>
-              <!-- Emerald Gift Box -->
-              <rect x="126" y="34" width="15" height="14" rx="2" fill="#10B981" stroke="#6EE7B7" stroke-width="0.8"/>
-              <path d="M133.5 34 V48 M126 41 H141" stroke="#FFFFFF" stroke-width="1.8"/>
-              <!-- Small Gold Gift -->
-              <rect x="103" y="42" width="13" height="12" rx="2" fill="#F59E0B"/>
-              <path d="M109.5 42 V54 M103 48 H116" stroke="#DC2626" stroke-width="1.8"/>
-            </g>
-
-            <!-- Lively Expressive Santa Claus -->
-            <g>
-              <!-- Santa Velvet Torso -->
-              <path d="M142 66 C140 48 148 40 160 40 C172 40 179 49 177 66 Z" fill="url(#santaCoatGrad)"/>
-              <!-- White Fur Coat Center Trim -->
-              <rect x="157" y="42" width="5" height="22" rx="2.5" fill="#FFFFFF" opacity="0.95"/>
-              <!-- Black Leather Belt & Gleaming Gold Buckle -->
-              <path d="M143 56 Q160 60 176 56" stroke="#1E293B" stroke-width="4.2" fill="none"/>
-              <rect x="156" y="53.5" width="8" height="6.5" rx="1.4" fill="none" stroke="url(#goldMetalGrad)" stroke-width="2"/>
-              <!-- Fluffy White Fur Collar -->
-              <ellipse cx="159" cy="41.5" rx="12" ry="4" fill="#FFFFFF"/>
-
-              <!-- Animated Waving Right Arm -->
-              <g class="shop-santa-arm">
-                <path d="M169 47 L184 30" stroke="url(#santaCoatGrad)" stroke-width="7.5" stroke-linecap="round"/>
-                <circle cx="182" cy="32" r="4.5" fill="#FFFFFF"/>
-                <circle cx="186" cy="27.5" r="4.2" fill="#1E293B"/>
-                <circle cx="189.5" cy="28.5" r="1.8" fill="#1E293B"/>
-              </g>
-
-              <!-- Santa Head & Joyful Face -->
-              <circle cx="160" cy="29" r="10.5" fill="#FDE2C8"/>
-              <!-- Rosy Cheeks -->
-              <ellipse cx="155.5" cy="31" rx="2.3" ry="1.5" fill="#FCA5A5" opacity="0.85"/>
-              <ellipse cx="166.5" cy="31" rx="2.3" ry="1.5" fill="#FCA5A5" opacity="0.85"/>
-              <!-- Twinkling Joyful Eyes -->
-              <path d="M156 27 Q157.8 25 159.5 27" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-              <path d="M163 27 Q164.8 25 166.5 27" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-              <!-- Cute Round Nose -->
-              <circle cx="161.5" cy="29.5" r="2.2" fill="#F87171"/>
-              <!-- Lush Layered White Beard & Mustache -->
-              <path d="M149.5 31 C149 42 155 48 161 48 C167 48 172 42 171 31 C167 35 154 35 149.5 31 Z" fill="#FFFFFF"/>
-              <path d="M153 33 C156 31 160 32 161.5 34 C163 32 167 31 169.5 33 C167 36.5 163 36 161.5 35 C160 36 156 36.5 153 33 Z" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.6"/>
-              <!-- Cheerful Smile -->
-              <path d="M158.5 36.5 Q161.5 39 164.5 36.5" stroke="#B91C1C" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-
-              <!-- Plush Floppy Santa Hat + Fur Trim + Pom-Pom -->
-              <path d="M149 23 C150 11 163 9 169 18 L171 23 Z" fill="url(#santaCoatGrad)"/>
-              <path d="M152 16 C144 12 138 16 138 22 C143 19 148 19 152 21 Z" fill="#DC2626"/>
-              <rect x="148" y="20.5" width="23.5" height="5" rx="2.5" fill="#FFFFFF"/>
-              <circle cx="137.5" cy="22.5" r="4" fill="#FFFFFF"/>
-
-              <!-- Left Arm holding Reins -->
-              <path d="M167 52 L183 55" stroke="#B91C1C" stroke-width="6" stroke-linecap="round"/>
-              <circle cx="185" cy="55.5" r="3.6" fill="#1E293B"/>
-            </g>
-
-            <!-- Ornate Royal Red & Gold Sleigh -->
-            <g>
-              <!-- Glowing Front Lantern Halo -->
-              <circle cx="204" cy="51" r="11" fill="url(#lanternGlow)"/>
-              <!-- Sleigh Body -->
-              <path d="M92 53 C95 45 103 45 107 53 L140 57 L184 57 C192 57 198 51 201 44 C205 52 203 73 185 76 L108 76 C97 76 90 66 92 53 Z"
-                    fill="url(#sleighBodyGrad)" stroke="url(#goldMetalGrad)" stroke-width="2"/>
-              <!-- Ornate Gold Scrollwork Filigree -->
-              <path d="M105 63 Q125 71 146 63 T188 64" stroke="url(#goldMetalGrad)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-              <circle cx="118" cy="65" r="2" fill="#FEF08A"/>
-              <circle cx="148" cy="64" r="2" fill="#FEF08A"/>
-              <circle cx="176" cy="65" r="2" fill="#FEF08A"/>
-              <!-- Front Brass Lantern -->
-              <rect x="200" y="47" width="7.5" height="9" rx="2" fill="#FEF08A" stroke="#D97706" stroke-width="1.3"/>
-              <path d="M201 47 L203.7 43.5 L206.5 47 Z" fill="#D97706"/>
-              <!-- Gleaming Metallic Gold Runners -->
-              <path d="M88 88 H196 C208 88 214 81 212 72 C211 68 207 67 205 70" stroke="url(#goldMetalGrad)" stroke-width="4" stroke-linecap="round" fill="none"/>
-              <!-- Runner Struts -->
-              <path d="M116 76 V88 M150 76 V88 M182 76 V88" stroke="url(#goldMetalGrad)" stroke-width="3" stroke-linecap="round"/>
-            </g>
-
-            <!-- Gleaming Golden Reins Connecting Santa to Both Reindeer -->
-            <path d="M186 55 Q214 63 242 52 Q278 62 316 48 Q336 46 346 36" stroke="#FDE68A" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.92"/>
-            <path d="M186 57 Q226 69 270 43" stroke="#FBBF24" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.8"/>
-
-            <!-- Reindeer 1 (Back — Dasher, Galloping) -->
-            <g transform="translate(216, 26)">
-              <!-- Animated Back Legs -->
-              <g class="shop-deer-legs-back">
-                <path d="M16 37 L6 52 L3 56" stroke="#7C4722" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <path d="M23 39 L15 54 L13 58" stroke="#9A5D2E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              </g>
-              <!-- Animated Front Legs -->
-              <g class="shop-deer-legs-front">
-                <path d="M40 37 L52 50 L57 47" stroke="#7C4722" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <path d="M46 35 L58 45 L63 41" stroke="#A66738" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              </g>
-              <!-- Fluffy Tail -->
-              <path d="M11 31 Q5 27 8 24 Q13 25 14 31 Z" fill="#FDE68A"/>
-              <!-- Graceful Body & Cream Belly -->
-              <ellipse cx="31" cy="33" rx="20" ry="10.5" fill="url(#deerBackGrad)"/>
-              <ellipse cx="32" cy="38" rx="13" ry="4.5" fill="#F3D5B5" opacity="0.75"/>
-              <!-- Neck & Head -->
-              <path d="M43 29 L51 14 L59 17 L50 34 Z" fill="url(#deerBackGrad)"/>
-              <ellipse cx="57" cy="17.5" rx="8.5" ry="5.5" transform="rotate(-10 57 17.5)" fill="url(#deerBackGrad)"/>
-              <!-- Ear -->
-              <ellipse cx="51" cy="12" rx="3.5" ry="2" transform="rotate(-35 51 12)" fill="#A66738"/>
-              <!-- Branching Golden Antlers -->
-              <path d="M53 12 L49 2 M51 7 L45 5 M56 12 L59 2 M58 6 L63 4" stroke="#FEF08A" stroke-width="2" stroke-linecap="round"/>
-              <!-- Festive Red Collar & Gold Bell -->
-              <path d="M42 24 L47 36" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="48" cy="36.5" r="3" fill="url(#goldMetalGrad)"/>
-              <!-- Eye & Nose -->
-              <circle cx="58.5" cy="16" r="1.6" fill="#0F172A"/>
-              <circle cx="59" cy="15.5" r="0.5" fill="#FFFFFF"/>
-              <circle cx="65" cy="18" r="2" fill="#451A03"/>
-            </g>
-
-            <!-- Reindeer 2 (Lead — Rudolph with Glowing Red Nose, Galloping!) -->
-            <g transform="translate(294, 16)">
-              <!-- Animated Back Legs (Offset phase for natural gallop) -->
-              <g class="shop-deer-legs-back is-lead">
-                <path d="M16 39 L5 54 L2 58" stroke="#854E26" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <path d="M24 41 L16 56 L14 60" stroke="#A56433" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              </g>
-              <!-- Animated Front Legs -->
-              <g class="shop-deer-legs-front is-lead">
-                <path d="M42 38 L55 51 L60 47" stroke="#854E26" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <path d="M48 36 L61 45 L66 40" stroke="#B5723F" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              </g>
-              <!-- Fluffy Tail -->
-              <path d="M11 32 Q5 28 8 24 Q14 26 15 32 Z" fill="#FEF3C7"/>
-              <!-- Muscular Body & Cream Belly -->
-              <ellipse cx="32" cy="34" rx="21" ry="11" fill="url(#deerLeadGrad)"/>
-              <ellipse cx="33" cy="39.5" rx="13.5" ry="4.8" fill="#FDE6C4" opacity="0.8"/>
-              <!-- Neck & Head -->
-              <path d="M45 30 L54 14 L62 17 L52 35 Z" fill="url(#deerLeadGrad)"/>
-              <ellipse cx="60" cy="18" rx="9" ry="5.8" transform="rotate(-8 60 18)" fill="url(#deerLeadGrad)"/>
-              <!-- Ear -->
-              <ellipse cx="53.5" cy="12" rx="3.8" ry="2.1" transform="rotate(-35 53.5 12)" fill="#B5723F"/>
-              <!-- Majestic Golden Antlers -->
-              <path d="M55 12 L51 1 M53 7 L46 4.5 M59 12 L63 1.5 M61 6.5 L67 4.5" stroke="#FEF08A" stroke-width="2.2" stroke-linecap="round"/>
-              <!-- Festive Red Harness & Gold Bell -->
-              <path d="M44 25 L49 38" stroke="#EF4444" stroke-width="4.4" stroke-linecap="round"/>
-              <circle cx="50" cy="38.5" r="3.4" fill="url(#goldMetalGrad)"/>
-              <!-- Joyful Eye -->
-              <circle cx="61.5" cy="16.5" r="1.7" fill="#0F172A"/>
-              <circle cx="62" cy="16" r="0.6" fill="#FFFFFF"/>
-              <!-- Rudolph's Iconic Glowing Red Nose + Halo -->
-              <circle class="shop-rudolph-halo" cx="69.5" cy="18.5" r="11" fill="url(#rudolphHalo)"/>
-              <circle class="shop-rudolph-nose" cx="69.5" cy="18.5" r="3.6" fill="#FF2D20"/>
-              <circle cx="68.5" cy="17.5" r="1.1" fill="#FECACA"/>
-            </g>
-          </svg>
-        </div>
-      </div>
-    </div>
-
     <div class="shop-ti-layout">
       <!-- LEFT COLUMN (55%): Editorial Copy, Dual CTAs & 3-Column Trust Bar -->
       <div class="shop-ti-left">
-        <div class="shop-ti-badge">
+        <div class="shop-ti-badge is-tet-pill">
           <span class="shop-ti-badge-dot" aria-hidden="true"></span>
-          <span>&#10052; Holiday Gift 2026 &middot; Đồng bộ kho realtime</span>
+          <span>Xuân Bính Ngọ 2026</span>
         </div>
-
-        <h1 class="shop-ti-title">
-          Chọn thiết bị Apple <span class="shop-ti-title-accent">chuẩn VN/A</span> &mdash; Đặt nhanh, xuất kho tự động
-        </h1>
-
-        <p class="shop-ti-desc">
-          Tồn kho thực tế từng phút, trả góp 0%, thanh toán COD / VietQR và bảo hành điện tử.
-        </p>
+        <h1 class="shop-ti-title">Tết lên đời,<br/><span class="shop-ti-title-accent">đón lộc Apple</span></h1>
+        <p class="shop-ti-desc">Chọn thiết bị Apple chính hãng VN/A, nhận ưu đãi đầu năm và thanh toán bằng COD hoặc VietQR.</p>
 
         <div class="shop-ti-actions">
           <a href="#catalogSection" class="shop-ti-btn-primary">
@@ -380,7 +183,7 @@
               <path d="m12 5 7 7-7 7"/>
             </svg>
           </a>
-          <a href="#flashDealsSection" class="shop-ti-btn-secondary">
+          <a href="#flashDealsSection" class="shop-ti-btn-secondary" th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}">
             <span>Săn Flash Sale</span>
           </a>
         </div>
@@ -397,7 +200,7 @@
             </span>
             <div class="min-w-0">
               <div class="shop-ti-trust-val shop-num"
-                   th:text="${totalCatalogSkuCount != null ? totalCatalogSkuCount : #lists.size(products)} + ' SKU'">25 SKU</div>
+                   th:text="${totalCatalogSkuCount != null ? totalCatalogSkuCount : #lists.size(products)} + ' mẫu'">25 SKU</div>
               <div class="shop-ti-trust-lbl">Chính hãng VN/A</div>
             </div>
           </div>
@@ -532,7 +335,7 @@
   </section>
 
   <!-- B2. Premium Perforated Voucher Tickets Strip -->
-  <section class="shop-voucher-section mb-4" th:if="${vouchers != null and !#lists.isEmpty(vouchers)}">
+  <section id="tetOffers" class="shop-voucher-section mb-4" th:if="${vouchers != null and !#lists.isEmpty(vouchers)}">
     <div class="shop-voucher-header">
       <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="shop-voucher-title-icon" aria-hidden="true">
@@ -544,31 +347,31 @@
             <path d="M13 11v2"/>
           </svg>
         </span>
-        <h2 class="h6 fw-bold mb-0">Ưu đãi Voucher độc quyền</h2>
+        <h2 class="h6 fw-bold mb-0">Voucher &amp; ưu đãi</h2>
         <span class="shop-badge shop-badge-info shop-num"
               th:text="${#lists.size(vouchers)} + ' mã đang mở'">3 mã đang mở</span>
       </div>
-      <span class="small text-muted">Sao chép 1 chạm &middot; Áp dụng tự động tại Giỏ hàng</span>
+      <span class="small text-muted">Chọn mã để xem điều kiện áp dụng</span>
     </div>
 
     <div class="shop-voucher-strip">
-      <article class="shop-voucher-banner-card" th:each="v : ${vouchers}">
-        <button type="button"
-                class="shop-voucher-banner-media border-0 p-0 text-start js-voucher-banner-open"
-                th:attr="data-banner=${v.resolvedBannerUrl}, data-code=${v.code}, data-name=${v.name}, data-cond=${v.minOrderShortLabel}, data-rem=${v.remainingCount}, data-end=${v.endDate != null ? #temporals.format(v.endDate, 'dd/MM/yyyy') : 'Không giới hạn'}"
-                title="Nhấn xem chi tiết &amp; áp dụng Voucher">
-          <img th:src="${v.resolvedBannerUrl}"
-               th:alt="'Banner ưu đãi ' + ${v.code}"
-               loading="lazy" decoding="async" />
-          <span class="shop-voucher-banner-hover">Xem chi tiết ưu đãi</span>
+      <article class="shop-voucher-banner-card" th:each="v : ${vouchers}" th:classappend="${v.bannerThemeCssClass}">
+        <button type="button" class="shop-voucher-banner-media border-0 p-0 js-voucher-banner-open" aria-haspopup="dialog" aria-controls="shopVoucherPreviewModal"
+                th:attr="data-banner=${v.resolvedBannerUrl}, data-code=${v.code}, data-name=${v.name},
+                         data-discount=${v.shortDiscountBadge}, data-cond=${v.offerConditions}, data-rem=${v.remainingLabel},
+                         data-end=${v.endDate != null ? #temporals.format(v.endDate, 'dd/MM/yyyy') : 'Không giới hạn'}"
+                th:title="|Xem ưu đãi ${v.code} · ${v.offerConditions}|">
+          <img th:src="${v.resolvedBannerUrl}" th:alt="|${v.code} giảm ${v.shortDiscountBadge} · ${v.offerConditions}|"
+               width="900" height="320" loading="lazy" decoding="async" />
+        </button>
         </button>
         <div class="shop-voucher-banner-foot">
           <div class="shop-ticket-quota">
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <div class="d-flex align-items-center justify-content-between gap-1 flex-wrap">
               <span class="shop-voucher-code-pill shop-mono" th:text="${v.code}">WELCOME500K</span>
-              <span class="shop-ticket-quota-txt shop-num" th:text="'Còn ' + ${v.remainingCount} + ' lượt'">Còn 99 lượt</span>
+              <span class="shop-ticket-quota-txt shop-num" th:text="${v.remainingLabel}">Còn 99 lượt</span>
             </div>
-            <div class="shop-ticket-bar">
+            <div class="shop-ticket-bar" th:if="${v.usageLimit != null and v.usageLimit > 0}">
               <div class="shop-ticket-bar-fill" th:style="'width:' + ${v.remainingPercent} + '%'"></div>
             </div>
           </div>
@@ -607,191 +410,108 @@
     </div>
   </section>
 
-  <!-- B2.55 Full-Width Neon Promo Ribbon Banner -->
-  <section class="shop-promo-ribbon-wrap mb-4" aria-label="Tuần lễ Apple Noel 2026">
-    <a href="#flashDealsSection" class="shop-promo-ribbon text-decoration-none">
-      <div class="shop-promo-ribbon-glow" aria-hidden="true"></div>
-
-      <div class="shop-promo-ribbon-left">
-        <div class="shop-promo-ribbon-kicker">
-          <span class="shop-promo-ribbon-brand">Tuần Lễ Apple Noel</span>
-          <span class="shop-promo-ribbon-date">Chỉ từ 10 - 25/12</span>
-        </div>
-        <div class="shop-promo-ribbon-headline">Săn Deal Bứt Phá &middot; Chốt Giá Cực Hời</div>
-        <div class="shop-promo-ribbon-sub">Thiết bị Apple VN/A chính hãng &middot; Giao hỏa tốc 2H &middot; Bảo hành điện tử</div>
-      </div>
-
-      <div class="shop-promo-ribbon-visual" aria-hidden="true">
-        <div class="shop-promo-device is-mac">
-          <img src="/assets/img/products/macbook-pro-m4-1.jpg" alt="" loading="lazy" decoding="async" />
-        </div>
-        <div class="shop-promo-device is-phone">
-          <img src="/assets/img/products/iphone-17-pro-max-1.jpg" alt="" loading="lazy" decoding="async" />
-        </div>
-      </div>
-
-      <div class="shop-promo-ribbon-perks">
-        <div class="shop-promo-perk-box">
-          <span class="shop-promo-perk-top">Tặng Voucher NOEL2026</span>
-          <span class="shop-promo-perk-val shop-num">Đến <strong>800K</strong></span>
-        </div>
-        <div class="shop-promo-perk-box">
-          <span class="shop-promo-perk-top">Trả góp cực nhẹ</span>
-          <span class="shop-promo-perk-val shop-num"><strong>0%</strong> <em>đến 12T</em></span>
-        </div>
-        <div class="shop-promo-perk-box">
-          <span class="shop-promo-perk-top">Thu cũ lên đời</span>
-          <span class="shop-promo-perk-val shop-num">Trợ giá <strong>2 Triệu</strong></span>
-        </div>
-      </div>
-
-      <div class="shop-promo-ribbon-cta">
-        <span>MUA NGAY</span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-        </svg>
-      </div>
-    </a>
-  </section>
-
-  <!-- B2.6 Hot Flash Deals Flagship Showcase with Live Countdown (Executive Dark Titanium & Gold v58) -->
-  <section id="flashDealsSection" class="shop-flash-panel shop-flash-v54 shop-flash-v55 shop-flash-v58 mb-4"
-           th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}"
-           th:attr="data-flash-end=${flashSaleEndEpochMs != null ? flashSaleEndEpochMs : 0}">
-    <div class="shop-flash-stage-grid" aria-hidden="true"></div>
-    <div class="shop-flash-gold-dust" aria-hidden="true"></div>
-
-    <div class="shop-flash-header">
-      <div class="shop-flash-title-group">
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <span class="shop-flash-badge">
-            <svg class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
-            </svg>
-            <span>FLASH SALE GIỜ VÀNG</span>
-          </span>
-          <span class="shop-flash-live-pill">
-            <span class="shop-flash-live-dot" aria-hidden="true"></span>
-            <span>Đang diễn ra</span>
-          </span>
-          <span class="shop-flash-meta-pill d-none d-md-inline-flex">Giữ suất 15 phút &middot; Giá giảm trực tiếp</span>
-        </div>
-        <h2 class="shop-flash-heading mb-0">Siêu Deal Apple &mdash; Số Lượng Giới Hạn Theo Khung Giờ</h2>
-      </div>
-
-      <div class="shop-flash-timer-box" aria-label="Thời gian còn lại của ưu đãi hôm nay">
-        <span class="shop-flash-timer-lbl">Kết thúc sau</span>
-        <div class="shop-flash-timer">
-          <div class="shop-flash-unit">
-            <span id="flashHours" class="shop-flash-digit shop-num">04</span>
-            <span class="shop-flash-unit-lbl">GIỜ</span>
-          </div>
-          <span class="shop-flash-sep">:</span>
-          <div class="shop-flash-unit">
-            <span id="flashMins" class="shop-flash-digit shop-num">59</span>
-            <span class="shop-flash-unit-lbl">PHÚT</span>
-          </div>
-          <span class="shop-flash-sep">:</span>
-          <div class="shop-flash-unit">
-            <span id="flashSecs" class="shop-flash-digit shop-num">59</span>
-            <span class="shop-flash-unit-lbl">GIÂY</span>
-          </div>
-        </div>
+  <!-- Seasonal Gift Showcase Banner (Apple x Xuân Bính Ngọ 2026 v2) -->
+  <section class="tet-collection mb-4" aria-labelledby="tetGiftTitle"
+           th:with="gift=${vouchers != null ? vouchers.^[bannerTheme != 'CHRISTMAS_RED'] : null}"
+           th:classappend="${gift == null ? 'is-gift-only' : ''}">
+    <div class="tet-col-copy">
+      <span class="tet-col-eyebrow">NovaApple &nbsp;&middot;&nbsp; Xuân Bính Ngọ 2026</span>
+      <h2 id="tetGiftTitle">Trao Quà Apple,<br/><span>Gửi Trọn Lộc Xuân</span></h2>
+      <p>iPhone, iPad và MacBook chính hãng VN/A.<br>Giao nhanh 2 giờ, trả góp 0%.</p>
+      <div class="tet-col-actions">
+        <a href="#catalogSection" class="tet-col-cta">
+          <span>Khám phá bộ quà</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <span class="tet-col-meta">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5Z M8 12l3 3 5-6"/>
+          </svg>
+          Bảo hành điện tử 12 tháng
+        </span>
       </div>
     </div>
 
-    <div class="shop-flash-grid">
-      <article class="shop-flash-card"
-               th:each="fd : ${flashDeals}"
-               th:with="isSold=${fd.flashSaleSoldOut or !fd.inStock},
-                        soldPct=${isSold ? 100 : (fd.flashSaleSoldPercent < 12 ? 12 : fd.flashSaleSoldPercent)}"
-               th:classappend="${isSold ? 'is-sold-out' : ''} + ${(!isSold and !#strings.isEmpty(fd.secondaryImgUrl)) ? ' has-flash-alt' : ''}"
-               th:attr="data-flash-pid=${fd.product.id}">
-        <a th:href="@{/shop/product/{id}(id=${fd.product.id})}" class="shop-flash-thumb text-decoration-none">
-          <div class="shop-flash-thumb-top">
-            <span class="shop-flash-discount shop-num" th:if="${!isSold and fd.flashDiscountPercent > 0}"
-                  th:text="'⚡ -' + ${fd.flashDiscountPercent} + '%'">⚡ -6%</span>
-            <span class="shop-flash-ended-chip" th:if="${isSold}">Đợt đã hết</span>
-            <span class="shop-flash-vna-chip is-likenew ms-auto" th:if="${fd.likeNewProduct}">&#9851; Like New 99%</span>
-            <span class="shop-flash-vna-chip is-new ms-auto" th:if="${!fd.likeNewProduct}">&#10003; Mới 100%</span>
-          </div>
+    <div class="tet-gifts" aria-hidden="true">
+      <span class="tet-gifts-halo"></span>
+      <img class="tet-gift-mac" width="1200" height="840" src="/assets/img/hero/hero-stage-mbp-m4.png" alt="" loading="lazy" />
+      <img class="tet-gift-phone" width="1200" height="840" src="/assets/img/hero/hero-stage-ip17pm.png" alt="" loading="lazy" />
+    </div>
 
-          <div class="shop-flash-img-frame">
-            <span class="shop-flash-floor-shadow" aria-hidden="true"></span>
-            <img th:src="${fd.transparentImgUrl}" th:alt="${fd.product.name}" loading="lazy" decoding="async" class="shop-flash-img-main" />
-            <img th:if="${!isSold and !#strings.isEmpty(fd.transparentSecondaryImgUrl)}"
-                 th:src="${fd.transparentSecondaryImgUrl}"
-                 th:alt="${fd.product.name} + ' - Góc 2'"
-                 loading="lazy" decoding="async" class="shop-flash-img-alt" />
-          </div>
+    <div th:if="${gift != null}" class="tet-coupon">
+      <span class="tet-coupon-tag">Lì xì đầu xuân</span>
+      <strong>Giảm <span class="shop-num" th:text="${gift.shortDiscountBadge}">500K</span></strong>
+      <span class="tet-coupon-cond" th:text="${gift.minOrderShortLabel}">Đơn từ 10 triệu</span>
+      <span class="tet-coupon-cond"
+            th:if="${gift.discountType == 'PERCENT' and gift.maxDiscount != null and gift.maxDiscount > 0}"
+            th:text="${gift.discountSubLabel}"></span>
+      <div class="tet-coupon-code shop-mono" th:text="${gift.code}">WELCOME500K</div>
+      <button class="js-copy-voucher" type="button" aria-live="polite" th:attr="data-voucher-code=${gift.code}">
+        Sao chép mã
+      </button>
+    </div>
+  </section>
 
-          <div class="shop-flash-soldout-overlay js-flash-overlay"
-               th:classappend="${isSold} ? '' : 'd-none'">
-            <span class="shop-flash-soldout-pill">HẾT SUẤT ĐỢT NÀY</span>
+  <section id="flashDealsSection" class="gold-sale mb-4" aria-labelledby="goldSaleTitle"
+           th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}"
+           th:with="yearWarranty=${flashDeals.?[warrantyMonths != 12].isEmpty()}">
+    <header class="gold-head">
+      <div>
+        <h2 id="goldSaleTitle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 1.5 3 14h7.4L8.8 22.5 21 9.7h-8.1Z"/></svg>
+          Flash Sale <span>Giờ Vàng</span>
+        </h2>
+        <p th:text="${yearWarranty ? 'Đón lộc đầu xuân · Bảo hành điện tử 12 tháng' : 'Đón lộc đầu xuân · Số lượng có hạn'}"></p>
+      </div>
+      <div class="gold-time">
+        <span class="gold-live" th:text="${#lists.size(flashDeals)} + ' sản phẩm'"></span>
+        <div class="gold-countdown" role="timer" hidden>
+          <span>Kết thúc sau</span>
+          <b id="flashHours">00</b> : <b id="flashMins">00</b> : <b id="flashSecs">00</b>
+        </div>
+      </div>
+      <a href="#catalogSection">Xem tất cả
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+    </header>
+    <div class="gold-grid">
+      <article class="gold-card" th:each="fd : ${flashDeals}"
+               th:with="sold=${fd.flashSaleSoldOut or !fd.inStock},parts=${fd.displayNameParts},offer=${fd.product.flashSalePrice},discount=${fd.sellPrice.subtract(offer)}"
+               th:classappend="${sold ? 'is-sold-out' : ''}"
+               th:attr="data-flash-pid=${fd.product.id},data-end=${fd.product.flashSaleEnd != null ? fd.product.flashSaleEnd.toEpochMilli() : 0}">
+        <a class="gold-picture" th:href="@{/shop/product/{id}(id=${fd.product.id})}">
+          <div class="gold-badges">
+            <span class="gold-discount gold-active">
+              <svg width="15" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.8 1.5 3 14h7.4L8.8 22.5 21 9.7h-8.1Z"/></svg>
+              <span th:text="${fd.flashOfferBadge}"></span>
+            </span>
+            <span class="gold-ended gold-inactive">Hết suất</span>
+            <span class="gold-condition" th:classappend="${fd.likeNewProduct ? 'like-new' : ''}"
+                  th:text="${fd.likeNewProduct ? 'Like New 99%' : 'Mới 100%'}"></span>
+          </div>
+          <div class="gold-device">
+            <img th:src="${fd.transparentImgUrl + (#strings.contains(fd.transparentImgUrl, '?') ? '&v=20261224.2' : '?v=20261224.2')}" th:alt="${fd.product.name}" loading="lazy" decoding="async">
           </div>
         </a>
-
-        <div class="shop-flash-info">
-          <div class="shop-flash-cat-row">
-            <span class="shop-flash-cat-tag" th:text="${fd.categoryName}">iPhone</span>
-            <span class="shop-flash-bh-tag shop-num" th:text="'BH ' + ${fd.warrantyMonths} + 'T'">BH 12T</span>
+        <div class="gold-info">
+          <a class="gold-name" th:href="@{/shop/product/{id}(id=${fd.product.id})}" th:title="${fd.product.name}">
+            <strong th:text="${parts[0]}"></strong>
+            <span th:if="${!#strings.isEmpty(parts[1])}" th:text="${parts[1]}"></span>
+          </a>
+          <div class="gold-price">
+            <strong class="gold-active" th:text="${#numbers.formatDecimal(offer, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></strong>
+            <span class="gold-base" th:text="${#numbers.formatDecimal(fd.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></span>
+            <small class="gold-inactive">Giá niêm yết</small>
           </div>
-
-          <a th:href="@{/shop/product/{id}(id=${fd.product.id})}"
-             class="shop-flash-name text-decoration-none"
-             th:text="${fd.product.name}">iPhone 16 Pro Max 256GB Titan Sa Mạc</a>
-
-          <div class="shop-flash-price-block">
-            <div class="d-flex flex-wrap align-items-baseline gap-2">
-              <span class="shop-flash-price shop-num mb-0"
-                    th:classappend="${isSold} ? 'is-muted-price' : ''"
-                    th:text="${#numbers.formatDecimal(fd.flashSaleDisplayPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">30.990.000 ₫</span>
-              <span class="shop-flash-orig shop-num" th:if="${!isSold and fd.hasFlashDiscount}"
-                    th:text="${#numbers.formatDecimal(fd.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">32.990.000 ₫</span>
-            </div>
-            <div class="shop-flash-save-line shop-num"
-                 th:if="${!isSold and fd.hasFlashDiscount}"
-                 th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(fd.sellPrice.subtract(fd.flashSaleDisplayPrice), 1, 'POINT', 0, 'COMMA')} + ' ₫'">
-              Tiết kiệm 2.000.000 ₫
-            </div>
-            <div class="shop-flash-regular-note" th:if="${isSold}">
-              Quay về giá niêm yết
-            </div>
+          <span class="gold-saving gold-active" th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(discount, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></span>
+          <span class="gold-warranty gold-inactive" th:text="${fd.warrantyMonths > 0 ? 'Bảo hành điện tử ' + fd.warrantyMonths + ' tháng' : fd.categoryName}"></span>
+          <div class="gold-stock">
+            <span>Còn <b th:text="${sold ? '0' : fd.flashSaleRemaining + '/' + fd.flashSaleQty}"></b> suất</span>
+            <div aria-hidden="true"><i th:style="|width:${sold ? 0 : 100.0 * fd.flashSaleRemaining / fd.flashSaleQty}%|"></i></div>
           </div>
-
-          <div class="shop-flash-progress-wrap">
-            <div class="shop-flash-quota-block">
-              <div class="shop-flash-quota-row">
-                <span class="shop-flash-quota-status js-flash-status shop-num">
-                  <svg th:if="${!isSold}" class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/></svg>
-                  <span th:if="${isSold}" class="shop-flash-soldout-txt">Suất đã bán hết</span>
-                  <span th:if="${!isSold}"
-                        th:text="'Còn ' + ${fd.flashSaleRemaining} + '/' + ${fd.flashSaleQty} + ' suất'">Còn 4/6 suất</span>
-                </span>
-                <span class="shop-flash-quota-pct shop-num"
-                      th:text="${isSold} ? '100%' : (${fd.flashSaleSoldPercent} + '% đã săn')">33% đã săn</span>
-              </div>
-              <div class="shop-flash-bar">
-                <div class="shop-flash-bar-fill js-flash-bar-fill"
-                     th:style="'width:' + ${soldPct} + '%'"></div>
-              </div>
-            </div>
-
-            <button th:if="${!isSold}"
-                    type="button"
-                    class="shop-flash-buy js-flash-buy"
-                    th:attr="data-product-id=${fd.product.id}">
-              <span>&#9889; Mua ngay</span>
-              <span class="shop-flash-buy-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <a th:if="${isSold}"
-               th:href="@{/shop/product/{id}(id=${fd.product.id})}"
-               class="shop-flash-soldout-cta text-decoration-none">
-              <span>Xem giá niêm yết</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
+          <button type="button" class="gold-cta gold-active js-flash-buy" th:disabled="${sold}"
+                  th:attr="data-product-id=${fd.product.id},aria-label=|Mua ngay ${fd.product.name}|">Mua ngay</button>
+          <a class="gold-cta gold-inactive" th:href="@{/shop/product/{id}(id=${fd.product.id})}">Xem giá gốc</a>
         </div>
       </article>
     </div>
@@ -799,8 +519,37 @@
 
   <!-- B3 & B4. Filter Toolbar + Equal-Height Product Grid -->
   <section id="catalogSection">
-    <div class="shop-filter-bar mb-4">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="catalog-head">
+      <h2><span th:text="${selectedCategoryId != null and !#lists.isEmpty(products) ? products[0].categoryName : 'Sản phẩm'}"></span>
+        <em th:if="${#strings.isEmpty(keyword) and sort == 'default'}">nổi bật</em>
+      </h2>
+      <div class="catalog-shortcuts" role="group" aria-label="Lọc nhanh" th:if="${!#lists.isEmpty(products)}">
+        <button type="button" data-catalog-filter="all" aria-pressed="true">Tất cả</button>
+        <button type="button" id="btnFilterFlashOnly" data-catalog-filter="flash" aria-pressed="false">
+          <svg width="14" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1 3 14h8L9 23 21 10h-8z"/></svg>
+          Flash Sale
+        </button>
+        <button type="button" data-catalog-filter="under" aria-pressed="false">Dưới 25 triệu</button>
+      </div>
+      <button type="button" class="catalog-expand" aria-controls="catalogOptions" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+        Bộ lọc
+      </button>
+        <form th:action="@{/shop}" method="get" class="catalog-sort">
+          <input type="hidden" name="keyword" th:value="${keyword}" />
+          <input type="hidden" name="categoryId" th:if="${selectedCategoryId != null}" th:value="${selectedCategoryId}" />
+          <input type="hidden" name="priceRange" th:value="${priceRange}" />
+          <input type="hidden" name="inStockOnly" th:value="${inStockOnly}" />
+          <label for="sortSelect" class="visually-hidden">Sắp xếp:</label>
+          <select id="sortSelect" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="default" th:selected="${sort == 'default'}">Nổi bật</option>
+            <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá thấp đến cao</option>
+            <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá cao đến thấp</option>
+            <option value="rating" th:selected="${sort == 'rating'}">Đánh giá cao nhất</option>
+          </select>
+        </form>
+    </div>
+    <div id="catalogOptions" th:attr="data-expanded=${!#strings.isEmpty(keyword) or selectedCategoryId != null or !#strings.isEmpty(priceRange) or inStockOnly}">
         <div class="shop-cat-pills">
           <a th:href="@{/shop(keyword=${keyword}, sort=${sort}, priceRange=${priceRange}, inStockOnly=${inStockOnly})}"
              class="shop-cat-pill"
@@ -815,22 +564,6 @@
             Danh mục
           </a>
         </div>
-
-        <form th:action="@{/shop}" method="get" class="d-flex align-items-center gap-2">
-          <input type="hidden" name="keyword" th:value="${keyword}" />
-          <input type="hidden" name="categoryId" th:if="${selectedCategoryId != null}" th:value="${selectedCategoryId}" />
-          <input type="hidden" name="priceRange" th:value="${priceRange}" />
-          <input type="hidden" name="inStockOnly" th:value="${inStockOnly}" />
-          <label for="sortSelect" class="small text-muted text-nowrap mb-0">Sắp xếp:</label>
-          <select id="sortSelect" name="sort" class="form-select form-select-sm shop-sort-select" onchange="this.form.submit()">
-            <option value="default" th:selected="${sort == 'default'}">Nổi bật &amp; Còn hàng</option>
-            <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá thấp đến cao</option>
-            <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá cao đến thấp</option>
-            <option value="rating" th:selected="${sort == 'rating'}">Đánh giá cao nhất</option>
-          </select>
-        </form>
-      </div>
-
       <!-- Price Range Filter Pills + In-Stock Only Toggle -->
       <div class="shop-filter-subrow">
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -864,25 +597,10 @@
           </label>
         </form>
       </div>
-    </div>
-
-    <!-- Result Counter, Layout Switcher & Active Filter Reset Bar -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-      <div class="small text-muted">
-        Đang hiển thị <strong id="shopVisibleCount" class="text-dark shop-num" th:text="${products != null ? #lists.size(products) : 0}">0</strong> sản phẩm chính hãng
-        <span th:if="${keyword != null and !#strings.isEmpty(keyword)}" th:text="' cho từ khóa “' + ${keyword} + '”'"></span>
-      </div>
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <button type="button" id="btnFilterFlashOnly" class="shop-flash-filter-pill"
-                th:if="${flashDeals != null and !#lists.isEmpty(flashDeals)}">
-          <span>&#9889; Chỉ xem Flash Sale</span>
-        </button>
-        <button type="button" id="shopFinderOpenBtn" class="shop-finder-trigger">
-          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
-          </svg>
-          <span>Chọn máy theo nhu cầu (15s)</span>
-        </button>
+      <div class="catalog-extra">
+        <span aria-live="polite"><b id="shopVisibleCount" th:text="${#lists.size(products)}"></b> sản phẩm
+          <span th:if="${!#strings.isEmpty(keyword)}" th:text="|cho “${keyword}”|"></span>
+        </span>
         <a th:if="${(keyword != null and !#strings.isEmpty(keyword)) or selectedCategoryId != null or (priceRange != null and !#strings.isEmpty(priceRange)) or inStockOnly}"
            th:href="@{/shop}"
            class="shop-price-pill">
@@ -899,11 +617,90 @@
       </div>
     </div>
 
-    <!-- Product Grid -->
-    <div id="shopProductGrid" class="row g-4" th:if="${products != null and !#lists.isEmpty(products)}">
-      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 js-grid-col" th:each="item, itemStat : ${products}">
+    <div id="shopProductGrid" th:if="${!#lists.isEmpty(products)}">
+      <div class="catalog-posters">
+        <th:block th:if="${featuredProducts != null}">
+          <aside class="shop-side-banner tet-poster" style="display:none"
+                 th:each="fp, pos : ${featuredProducts}" th:if="${pos.last or pos.index == pos.size - 2}"
+                 th:with="left=${!pos.last or pos.first}, price=${fp.inStock and fp.hasFlashDiscount ? fp.flashSaleDisplayPrice : fp.sellPrice}"
+                 th:id="${left ? 'shopSideBannerLeft' : 'shopSideBannerRight'}"
+                 th:classappend="${left ? 'is-left' : 'is-right'}"
+                 th:attr="data-poster-id=${fp.product.id},data-regular=${fp.sellPrice},
+                          data-promo=${fp.flashSaleEnabled ? fp.product.flashSalePrice : null},
+                          data-end=${fp.product.flashSaleEnd != null ? fp.product.flashSaleEnd.toEpochMilli() : 0},
+                          data-banner-scope=${session.SHOP_LOGIN_EPOCH != null ? session.SHOP_LOGIN_EPOCH : 'guest'}, aria-label=${fp.product.name}">
+            <button type="button" class="tet-dismiss js-side-banner-close" th:attr="data-side=${left ? 'left' : 'right'}"
+                    aria-label="Đóng quảng cáo">&times;</button>
+            <a th:href="@{/shop/product/{id}(id=${fp.product.id})}">
+              <small th:text="${left ? 'Quà đầu năm' : 'Lộc đầu xuân'}"></small>
+              <strong th:text="${#strings.substringBefore(fp.heroDisplayLabel + ' · ', ' · ')}"></strong>
+              <div class="poster-stage" th:with="packshot=${fp.categoryName == 'iPad'}"
+                   th:classappend="${packshot ? 'is-packshot' : ''}">
+                <img width="148" height="154" th:src="${packshot ? fp.product.imgUrl : fp.transparentImgUrl}"
+                     th:alt="${fp.product.name}" loading="lazy" />
+              </div>
+              <em th:text="${fp.inStock and fp.hasFlashDiscount ? 'Giá Flash Sale' : 'Chính hãng VN/A'}"></em>
+              <b th:text="${#numbers.formatDecimal(price, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></b>
+              <span>Khám phá &rarr;</span>
+            </a>
+          </aside>
+        </th:block>
+      </div>
+      <!-- Dual Editorial Spotlight Banners (Apple Porcelain Light x Obsidian Copper, Harmonized with Xuân Bính Ngọ 2026) -->
+      <div class="catalog-editorial-duo"
+           th:if="${featuredProducts != null and #lists.size(featuredProducts) >= 2}">
+        <th:block th:each="fp, pos : ${featuredProducts}" th:if="${pos.last or pos.index == pos.size - 2}"
+                  th:with="isIpad=${!pos.last or pos.first},
+                           hasSale=${fp.inStock and fp.hasFlashDiscount},
+                           displayPrice=${hasSale ? fp.flashSaleDisplayPrice : fp.sellPrice},
+                           shortName=${isIpad ? 'iPad Pro M4' : #strings.substringBefore(fp.heroDisplayLabel + ' · ', ' · ')}">
+          <aside class="editorial-duo-card"
+                 th:classappend="${isIpad ? 'is-porcelain' : 'is-obsidian'}"
+                 th:attr="data-editorial-key=${isIpad ? 'ipad_pro_m4' : 'iphone_17_pro_max'},
+                          data-poster-id=${fp.product.id},
+                          data-regular=${fp.sellPrice},
+                          data-promo=${fp.flashSaleEnabled ? fp.product.flashSalePrice : null},
+                          data-end=${fp.product.flashSaleEnd != null ? fp.product.flashSaleEnd.toEpochMilli() : 0},
+                          data-banner-scope=${session.SHOP_LOGIN_EPOCH != null ? session.SHOP_LOGIN_EPOCH : 'guest'},
+                          aria-label=${fp.product.name}">
+            <button type="button" class="editorial-duo-close js-editorial-banner-close"
+                    th:attr="data-editorial-key=${isIpad ? 'ipad_pro_m4' : 'iphone_17_pro_max'}"
+                    aria-label="Đóng banner">&times;</button>
+            <a class="editorial-duo-link" th:href="@{/shop/product/{id}(id=${fp.product.id})}">
+              <div class="editorial-duo-copy">
+                <em class="editorial-duo-kicker"
+                    th:text="${isIpad ? 'IPAD PRO · 13 INCH' : (hasSale ? 'FLASH SALE' : 'CHÍNH HÃNG VN/A')}">IPAD PRO · 13 INCH</em>
+                <strong class="editorial-duo-title" th:text="${shortName}">iPad Pro M4</strong>
+                <div class="editorial-duo-price-row">
+                  <b class="editorial-duo-price shop-num"
+                     th:text="${#numbers.formatDecimal(displayPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">39.990.000 ₫</b>
+                  <del class="editorial-duo-regular shop-num"
+                       th:if="${hasSale}"
+                       th:text="${#numbers.formatDecimal(fp.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></del>
+                </div>
+                <span class="editorial-duo-cta">
+                  <span>Khám phá</span>
+                  <span class="editorial-duo-arrow" aria-hidden="true">&rarr;</span>
+                </span>
+              </div>
+              <div class="editorial-duo-media" aria-hidden="true">
+                <img th:if="${isIpad}"
+                     src="/assets/img/catalog/ipad-pro-13-view-2.png"
+                     alt="" loading="lazy" decoding="async" />
+                <img th:unless="${isIpad}"
+                     src="/assets/img/catalog/iphone-17-pro-max-detail-2.webp"
+                     alt="" loading="lazy" decoding="async" />
+              </div>
+            </a>
+          </aside>
+        </th:block>
+      </div>
+      <div class="js-grid-col" th:each="item, itemStat : ${products}">
         <article class="shop-card shop-reveal"
-                 th:classappend="${!#strings.isEmpty(item.secondaryImgUrl)} ? ' has-secondary-img' : ''"
+                 th:with="parts=${item.displayNameParts},hasStorage=${!#strings.isEmpty(parts[1])},
+                          promo=${item.product.flashSalePrice},configured=${item.flashSaleEnabled and promo != null and promo.signum() > 0 and promo.compareTo(item.sellPrice) < 0},
+                          sale=${item.inStock and item.hasFlashDiscount}"
+                 th:classappend="${sale ? 'has-offer' : ''}"
                  th:attr="data-product-json-id=${item.product.id},
                           data-product-code=${item.product.code},
                           data-product-name=${item.product.name},
@@ -911,8 +708,8 @@
                           data-product-img=${item.product.imgUrl},
                           data-product-images=${item.allImagesJoined},
                           data-product-price=${item.sellPrice},
-                          data-product-flash-price=${item.hasFlashDiscount and !item.flashSaleSoldOut ? item.flashSaleDisplayPrice : 0},
-                          data-product-flash-pct=${item.hasFlashDiscount and !item.flashSaleSoldOut ? item.flashDiscountPercent : 0},
+                          data-product-flash-price=${sale ? promo : 0},
+                          data-product-flash-pct=${sale ? item.flashDiscountPercent : 0},
                           data-product-stock=${item.availableQty},
                           data-product-instock=${item.inStock},
                           data-product-status-code=${item.stockStatusCode},
@@ -921,20 +718,17 @@
                           data-product-rating=${item.avgRating},
                           data-product-reviews=${item.reviewCount},
                           data-product-likenew=${item.likeNewProduct},
-                          data-product-desc=${item.shortSummary}">
-          <div class="shop-card-media">
-            <span class="shop-stock-pill"
-                  th:if="${item.showCardStockBadge}"
-                  th:classappend="${item.stockStatusCode == 'OUT_OF_STOCK'} ? 'is-out' : 'is-low is-hot'">
-              <svg th:if="${item.lowStock}" class="shop-flame-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2c.5 2.5-1.5 4.2-1.5 6.5 0 1.3.9 2.2 2 2.2 1.5 0 2.5-1.4 2.5-3.2 2.5 1.8 4 4.4 4 7.3 0 4-3.1 7.2-7 7.2s-7-3.2-7-7.2c0-2.6 1.2-5 3.1-6.7-.1 1.1.4 2.1 1.2 2.6-.7-2.6.5-6.1 2.7-8.7z"/>
-              </svg>
-              <span th:if="${!item.lowStock}" class="shop-status-dot"></span>
-              <span th:text="${item.stockStatusLabel}">Sắp hết hàng (còn 5)</span>
+                          data-product-desc=${item.shortSummary},
+                          data-catalog-promo=${configured ? promo : null},
+                          data-catalog-end=${configured and item.product.flashSaleEnd != null ? item.product.flashSaleEnd.toEpochMilli() : null}">
+          <div class="catalog-photo">
+            <span class="catalog-sale" th:if="${configured}">
+              <svg width="13" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 1 3 14h8L9 23 21 10h-8z"/></svg>
+              <span th:text="${item.flashOfferBadge}"></span>
             </span>
-
-            <div class="shop-card-quickbar">
-              <button type="button" class="shop-card-icon-btn js-wishlist-toggle"
+            <span class="catalog-stock" th:if="${item.showCardStockBadge}" th:text="${item.stockStatusLabel}"></span>
+            <div class="catalog-tools">
+              <button type="button" class="catalog-tool js-wishlist-toggle"
                       th:attr="data-product-id=${item.product.id}"
                       title="Lưu vào Yêu thích" aria-label="Lưu vào Yêu thích">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
@@ -942,7 +736,7 @@
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
                 </svg>
               </button>
-              <button type="button" class="shop-card-icon-btn js-compare-toggle"
+              <button type="button" class="catalog-tool js-compare-toggle"
                       th:attr="data-product-id=${item.product.id}"
                       title="So sánh sản phẩm" aria-label="Thêm vào so sánh">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
@@ -955,138 +749,87 @@
               </button>
             </div>
 
-            <a th:href="@{/shop/product/{id}(id=${item.product.id})}" class="shop-card-img-wrap text-decoration-none">
+            <a th:href="@{/shop/product/{id}(id=${item.product.id})}" class="catalog-link" th:aria-label="${item.product.name}">
               <img th:if="${item.product.imgUrl != null and !#strings.isEmpty(item.product.imgUrl)}"
-                   th:src="${item.product.imgUrl}"
+                   th:with="cardImg=${#strings.contains(item.product.imgUrl, 'apple-charger-20w') ? '/assets/img/cutouts/apple-charger-20w-1.png' : item.product.imgUrl}"
+                   th:src="${cardImg + (#strings.contains(cardImg, '?') ? '&v=20261224.2' : '?v=20261224.2')}"
                    th:alt="${item.product.name}"
                    th:attr="loading=${itemStat.index >= 4} ? 'lazy' : 'eager'"
                    decoding="async"
                    class="shop-card-img-primary" />
-              <img th:if="${!#strings.isEmpty(item.secondaryImgUrl)}"
-                   th:src="${item.secondaryImgUrl}"
-                   th:alt="${item.product.name} + ' - Góc chụp 2'"
-                   loading="lazy"
-                   decoding="async"
-                   class="shop-card-img-secondary" />
               <span th:if="${item.product.imgUrl == null or #strings.isEmpty(item.product.imgUrl)}"
                     class="text-muted fw-semibold small">Chưa có ảnh</span>
             </a>
 
-            <span class="shop-card-photo-count shop-num" th:if="${#lists.size(item.allImages) > 1}"
-                  th:text="${#lists.size(item.allImages)} + ' ảnh'">3 ảnh</span>
-
-            <button type="button" class="shop-quickview-pill js-quick-view"
-                    th:attr="data-product-id=${item.product.id}"
-                    th:text="${item.installmentEligible} ? 'Xem nhanh & Trả góp 0%' : 'Xem nhanh sản phẩm'">
-              Xem nhanh &amp; Trả góp 0%
-            </button>
+            <button type="button" class="catalog-preview js-quick-view"
+                    th:attr="data-product-id=${item.product.id},aria-label=|Xem nhanh ${item.product.name}|">Xem nhanh</button>
           </div>
-
-          <div class="shop-card-body">
-            <!-- Mini Color Swatches (Click to Preview Color Image) + Storage Hint -->
-            <div class="shop-card-variant-bar mb-2">
-              <div class="shop-card-swatches" role="group" aria-label="Chọn nhanh màu sắc">
+          <div class="catalog-info">
+            <div class="catalog-meta">
+              <span class="catalog-condition" th:classappend="${!item.likeNewProduct} ? 'is-new'"
+                    th:text="${item.likeNewProduct ? 'Like New 99%' : 'Mới 100%'}"></span>
+              <span th:if="${item.reviewCount > 0}"><b>★</b> <span th:text="|${item.avgRating} (${item.reviewCount})|"></span></span>
+              <span th:if="${item.reviewCount == 0 and item.warrantyMonths > 0}" th:text="|BH ${item.warrantyMonths} tháng|"></span>
+            </div>
+            <a class="catalog-name" th:href="@{/shop/product/{id}(id=${item.product.id})}"
+               th:title="${item.product.name}" th:text="${parts[0]}"></a>
+            <div class="catalog-variant">
+              <span><span th:if="${hasStorage}" th:text="${#strings.substringBefore(parts[1] + ' · ', ' · ')} + ' · '"></span><span class="catalog-color" th:text="${item.defaultColorName}"></span></span>
+              <div class="catalog-colors" role="group" aria-label="Chọn màu">
                 <button type="button"
-                        class="shop-card-swatch js-card-color-swatch"
+                        class="js-card-color-swatch"
                         th:each="col : ${item.colorOptions}"
                         th:classappend="${col['isDefault']} ? 'is-active' : ''"
                         th:style="'--swatch-hex:' + ${col['hex']}"
                         th:title="${col['name']}"
-                        th:attr="data-color-name=${col['name']}, data-color-img=${col['imgUrl']}, aria-label=${col['name']}"></button>
+                        th:attr="data-default-color=${col['isDefault']}, aria-pressed=${col['isDefault']}, data-color-name=${col['name']}, data-color-img=${col['imgUrl'] != null and !#strings.isEmpty(col['imgUrl']) ? col['imgUrl'] + '?v=20261224.2' : ''}, aria-label=${col['name']}"></button>
               </div>
-              <span class="shop-card-variant-hint shop-num"
-                    th:if="${#lists.size(item.storageOptions) > 1}"
-                    th:text="${#lists.size(item.storageOptions)} + ' bản bộ nhớ'">3 bản bộ nhớ</span>
             </div>
-
-            <div class="shop-card-meta-row mb-1">
-              <span class="shop-card-cat-label" th:text="${item.categoryName}">iPhone</span>
-              <span class="shop-card-likenew-chip" th:if="${item.likeNewProduct}">&#9851; Like New 99%</span>
-              <span class="shop-card-new-chip" th:if="${!item.likeNewProduct}">&#10003; Mới 100%</span>
+            <div class="catalog-specs" th:if="${!#lists.isEmpty(item.quickSpecs)}">
+              <span th:each="sp : ${item.quickSpecs}" th:text="${#strings.replace(sp, 'Chip ', '')}"></span>
             </div>
-
-            <a th:href="@{/shop/product/{id}(id=${item.product.id})}"
-               class="shop-card-title"
-               th:text="${item.product.name}">
-              Tên sản phẩm
-            </a>
-
-            <div class="shop-card-specs" th:if="${!#lists.isEmpty(item.quickSpecs)}">
-              <span class="shop-card-spec-chip" th:each="sp : ${item.quickSpecs}" th:text="${sp}">6.9" 120Hz</span>
+            <div class="catalog-ticket shop-num">
+              <div class="catalog-price">
+                <strong class="catalog-special" th:if="${configured}" th:text="${#numbers.formatDecimal(promo,1,'POINT',0,'COMMA')} + ' ₫'"></strong>
+                <span class="catalog-regular" th:text="${#numbers.formatDecimal(item.sellPrice,1,'POINT',0,'COMMA')} + ' ₫'"></span>
+              </div>
+              <div class="catalog-benefit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13m0-13C2 8 5-3 12 8c7-11 10 0 0 0"/>
+                </svg>
+                <span class="catalog-special" th:if="${configured}"
+                      th:text="'Tiết kiệm ' + ${#numbers.formatDecimal(item.sellPrice.subtract(promo),1,'POINT',0,'COMMA')} + ' ₫'"></span>
+                <span class="catalog-standard" th:if="${item.installmentEligible}"><span class="catalog-long">Trả </span>góp 0% · <span th:text="${#numbers.formatDecimal(item.sellPrice / 12,1,'POINT',0,'COMMA')} + ' ₫/tháng'"></span></span>
+                <span class="catalog-standard" th:unless="${item.installmentEligible}">COD · VietQR</span>
+              </div>
             </div>
-
-            <p class="shop-card-spec-line" th:text="${item.shortSummary}">
-              Chính hãng VN/A nguyên seal, bảo hành điện tử.
-            </p>
-
-            <!-- Bottom-anchored rating + price + installment + action buttons -->
-            <div class="shop-card-footer-stack">
-              <div class="shop-card-trust-row small mb-2">
-                <div class="d-inline-flex align-items-center gap-1 min-w-0">
-                  <span class="shop-stars" th:if="${item.reviewCount > 0}">
-                    &#9733; <strong class="text-body shop-num" th:text="${item.avgRating}">5.0</strong>
-                    <span class="text-muted shop-num" th:text="'(' + ${item.reviewCount} + ')'">(1)</span>
-                  </span>
-                  <span class="shop-card-trust-note text-truncate" th:if="${item.reviewCount == 0 and item.likeNewProduct}">Pin &gt; 90% &middot; Zin 100%</span>
-                  <span class="shop-card-trust-note text-truncate" th:if="${item.reviewCount == 0 and !item.likeNewProduct}">Chính hãng VN/A</span>
-                </div>
-                <span class="shop-card-bh-pill shop-num" th:text="'BH ' + ${item.warrantyMonths} + 'T'">BH 12T</span>
-              </div>
-
-              <div class="shop-card-price-slot mb-2">
-                <div class="shop-card-flash-price-box" th:if="${item.hasFlashDiscount}">
-                  <div class="d-flex align-items-center justify-content-between gap-2">
-                    <span class="shop-price text-danger mb-0"
-                          th:text="${#numbers.formatDecimal(item.flashSaleDisplayPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</span>
-                    <span class="shop-card-flash-tag shop-num" th:text="'⚡ -' + ${item.flashDiscountPercent} + '%'">⚡ -6%</span>
-                  </div>
-                  <div class="small text-muted text-decoration-line-through shop-num"
-                       style="font-size: 0.74rem; line-height: 1.25;"
-                       th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
-                </div>
-                <div class="shop-price mb-0"
-                     th:if="${!item.hasFlashDiscount}"
-                     th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">
-                  0 ₫
-                </div>
-              </div>
-              <div class="shop-card-installment shop-num mb-3"
-                   th:if="${item.installmentEligible}"
-                   th:text="'Trả góp 0% · ' + ${#numbers.formatDecimal(item.flashSaleDisplayPrice / 12, 1, 'POINT', 0, 'COMMA')} + ' ₫/tháng'">
-                Trả góp 0% · 0 ₫/tháng
-              </div>
-              <div class="shop-card-installment mb-3"
-                   th:if="${!item.installmentEligible}"
-                   style="background:#f8fafc;color:#475569;border-color:#e2e8f0;">
-                COD / VietQR &middot; Đổi mới 30 ngày
-              </div>
-
-              <div class="d-flex align-items-center gap-2">
-                <a th:href="@{/shop/product/{id}(id=${item.product.id})}"
-                   class="btn-shop-ghost">
-                  Chi tiết
-                </a>
-                <button type="button"
-                        th:if="${item.inStock}"
-                        class="btn btn-sm btn-primary flex-grow-1 py-2 js-add-cart text-nowrap"
-                        th:attr="data-product-id=${item.product.id}">
-                  + Thêm giỏ
+            <div class="catalog-actions">
+                <a th:href="@{/shop/product/{id}(id=${item.product.id})}">Chi tiết</a>
+                <button type="button" th:if="${item.inStock}" class="js-add-cart"
+                        th:attr="data-product-id=${item.product.id},aria-label=|Thêm ${item.product.name} vào giỏ|">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 7h16l1 14H3L4 7zm4 2V6a4 4 0 0 1 8 0v3"/>
+                  </svg>
+                  <span>Thêm giỏ</span>
                 </button>
                 <button type="button"
                         th:if="${!item.inStock}"
-                        class="btn btn-sm shop-notify-btn flex-grow-1 py-2 js-open-stock-notify text-nowrap"
+                        class="js-open-stock-notify"
                         th:attr="data-product-id=${item.product.id},
                                  data-product-name=${item.product.name},
                                  data-product-img=${item.product.imgUrl}">
-                  &#128276; Báo khi có hàng
+                  Báo khi có hàng
                 </button>
-              </div>
             </div>
           </div>
         </article>
       </div>
     </div>
 
+    <div id="flashFilterEmptyState" class="shop-empty-state my-3" hidden>
+      <p>Không có sản phẩm phù hợp với bộ lọc nhanh.</p>
+      <button type="button" class="btn btn-primary rounded-pill" data-catalog-filter="all">Xóa bộ lọc nhanh</button>
+    </div>
     <!-- Empty State -->
     <div class="shop-empty-state" th:if="${products == null or #lists.isEmpty(products)}">
       <div class="shop-empty-icon" aria-hidden="true">
@@ -1261,7 +1004,7 @@
             <div class="accordion-item">
               <h3 class="accordion-header">
                 <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true">
-                  Sản phẩm tại Inventory Pro Store có phải chính hãng Apple VN/A không?
+                  Sản phẩm tại NovaApple có phải chính hãng Apple VN/A không?
                 </button>
               </h3>
               <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#shopFaqAccordion">
@@ -1313,12 +1056,12 @@
             <div class="accordion-item">
               <h3 class="accordion-header">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" aria-expanded="false">
-                  Chính sách giữ suất Flash Sale Giờ Vàng trong 15 phút hoạt động ra sao?
+                  Chương trình Flash Sale Giờ Vàng áp dụng như thế nào?
                 </button>
               </h3>
               <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#shopFaqAccordion">
                 <div class="accordion-body small text-secondary">
-                  Khi nhấn <strong>Giữ suất Flash Sale</strong>, hệ thống giữ riêng mức giá ưu đãi cho bạn trong <strong>tối đa 15 phút</strong> (hiển thị đồng hồ đếm ngược trong Giỏ hàng &amp; Thanh toán). Nếu đặt hàng hoàn tất trong 15 phút, giá ưu đãi sẽ được chốt vĩnh viễn; ngược lại, suất sẽ tự động hoàn lại cho khách hàng khác.
+                  Các sản phẩm trong mục <strong>Flash Sale Giờ Vàng</strong> được giảm giá trực tiếp với số lượng suất ưu đãi giới hạn theo từng đợt. Khi số suất ưu đãi đã bán hết, sản phẩm sẽ tự động quay về giá niêm yết thông thường.
                 </div>
               </div>
             </div>
@@ -1341,94 +1084,29 @@
       <div id="shopRecentGrid" class="shop-recent-grid"></div>
     </section>
 
-    <!-- 15-Second Smart Apple Product Finder Modal -->
-    <div id="shopFinderModal" class="shop-modal-backdrop" role="dialog" aria-modal="true" aria-label="Gợi ý chọn thiết bị Apple theo nhu cầu">
-      <div class="shop-modal-card shop-finder-card">
-        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
-          <div>
-            <span class="shop-badge shop-badge-info mb-1">Gợi ý nhanh 15 giây</span>
-            <h3 class="h5 fw-bold mb-1">Tìm thiết bị Apple hợp nhất với bạn</h3>
-            <p class="small text-muted mb-0">Chọn 3 tiêu chí bên dưới để lọc ngay danh sách máy chính hãng sẵn kho.</p>
-          </div>
-          <button type="button" class="btn-close js-close-modal" aria-label="Đóng"></button>
-        </div>
-
-        <div class="mb-3">
-          <div class="small fw-bold text-dark mb-2">1. Dòng sản phẩm bạn quan tâm</div>
-          <div class="shop-finder-grid">
-            <button type="button" class="shop-finder-opt is-active js-finder-cat" data-cat="">Tất cả dòng Apple</button>
-            <button type="button" class="shop-finder-opt js-finder-cat"
-                    th:each="c : ${categories}"
-                    th:attr="data-cat=${c.id}"
-                    th:text="${c.name}">iPhone</button>
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <div class="small fw-bold text-dark mb-2">2. Mức ngân sách dự kiến</div>
-          <div class="shop-finder-grid">
-            <button type="button" class="shop-finder-opt is-active js-finder-price" data-price="">Mọi mức giá</button>
-            <button type="button" class="shop-finder-opt js-finder-price" data-price="under_5m">Dưới 5 triệu</button>
-            <button type="button" class="shop-finder-opt js-finder-price" data-price="5m_20m">5 &ndash; 20 triệu</button>
-            <button type="button" class="shop-finder-opt js-finder-price" data-price="20m_30m">20 &ndash; 30 triệu</button>
-            <button type="button" class="shop-finder-opt js-finder-price" data-price="over_30m">Trên 30 triệu</button>
-          </div>
-        </div>
-
-        <div class="mb-4">
-          <div class="small fw-bold text-dark mb-2">3. Ưu tiên hàng đầu của bạn</div>
-          <div class="shop-finder-grid">
-            <button type="button" class="shop-finder-opt is-active js-finder-sort" data-sort="default">Nổi bật &amp; Cân bằng</button>
-            <button type="button" class="shop-finder-opt js-finder-sort" data-sort="price_desc">Cấu hình cao cấp nhất</button>
-            <button type="button" class="shop-finder-opt js-finder-sort" data-sort="price_asc">Giá tối ưu tiết kiệm</button>
-            <button type="button" class="shop-finder-opt js-finder-sort" data-sort="rating">Được đánh giá cao nhất</button>
-          </div>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top">
-          <label class="small d-inline-flex align-items-center gap-2 text-dark fw-medium mb-0">
-            <input type="checkbox" id="finderInStockOnly" class="form-check-input mt-0" checked />
-            <span>Chỉ gợi ý máy có sẵn giao ngay</span>
-          </label>
-          <button type="button" id="shopFinderSubmit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
-            Xem sản phẩm phù hợp &rarr;
+    <dialog id="shopVoucherPreviewModal" class="offer-dialog" aria-labelledby="svpTitle"
+            th:if="${vouchers != null and !#lists.isEmpty(vouchers)}">
+      <div class="offer-content">
+        <header>
+          <h2 id="svpTitle">Chi tiết ưu đãi</h2>
+          <button type="button" class="offer-close" aria-label="Đóng ưu đãi" autofocus>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
           </button>
+        </header>
+        <img id="svpBannerImg" alt="" width="900" height="320" hidden>
+        <strong id="svpDesc"></strong>
+        <dl>
+          <div><dt>Điều kiện</dt><dd id="svpCond"></dd></div>
+          <div><dt>Hạn sử dụng</dt><dd id="svpEnd"></dd></div>
+          <div><dt>Số lượt</dt><dd id="svpRem"></dd></div>
+        </dl>
+        <div class="offer-code">
+          <span id="svpCodeTitle" class="shop-mono"></span>
+          <button type="button" id="svpCopyBtn" class="js-copy-voucher" aria-live="polite">Sao chép mã</button>
         </div>
+        <a id="svpCartLink" th:href="@{/cart}" class="btn btn-primary">Mang mã đến giỏ hàng &rarr;</a>
       </div>
-    </div>
-
-    <!-- Storefront Voucher Banner Detail Lightbox Modal -->
-    <div id="shopVoucherPreviewModal" class="shop-modal-backdrop" role="dialog" aria-modal="true" aria-label="Chi tiết Banner Voucher">
-      <div class="shop-modal-card shop-finder-card">
-        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
-          <div>
-            <span class="shop-badge shop-badge-info mb-1">Ưu đãi độc quyền</span>
-            <h3 id="svpCodeTitle" class="h5 fw-bold shop-mono mb-0">WELCOME500K</h3>
-          </div>
-          <button type="button" class="btn-close js-close-modal" aria-label="Đóng"></button>
-        </div>
-
-        <div class="rounded-4 overflow-hidden mb-3 shadow-sm">
-          <img id="svpBannerImg" src="" alt="Banner Voucher" style="width:100%;height:auto;display:block;" />
-        </div>
-
-        <p id="svpDesc" class="small text-dark fw-medium mb-2">Mô tả ưu đãi</p>
-        <div class="d-flex flex-wrap gap-2 small text-muted mb-4">
-          <span id="svpCond" class="shop-badge shop-badge-neutral">Đơn từ 5 triệu</span>
-          <span id="svpRem" class="shop-badge shop-badge-info shop-num">Còn 100 lượt</span>
-          <span id="svpEnd" class="shop-badge shop-badge-neutral shop-num">HSD: 31/12/2026</span>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 pt-3 border-top">
-          <button type="button" id="svpCopyBtn" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold flex-grow-1 js-copy-voucher" data-voucher-code="">
-            Sao chép mã ưu đãi
-          </button>
-          <a th:href="@{/cart}" class="btn btn-shop-ghost py-2 px-3">
-            Đến Giỏ hàng áp mã &rarr;
-          </a>
-        </div>
-      </div>
-    </div>
+    </dialog>
   </section>
 </div>
 </body>

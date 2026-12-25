@@ -17,6 +17,8 @@ import javax.servlet.http.HttpSession;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class WarrantyController {
@@ -97,7 +99,7 @@ public class WarrantyController {
                                        @RequestParam String customerPhone,
                                        @RequestParam(required = false, defaultValue = "") String serialNumber,
                                        @RequestParam String issueDescription,
-                                       HttpSession session) {
+                                       HttpSession session, RedirectAttributes flash) {
         User currentUser = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
         if (currentUser == null) {
             return "redirect:/login?redirect=" + URLEncoder.encode("/shop/warranty", StandardCharsets.UTF_8);
@@ -116,10 +118,14 @@ public class WarrantyController {
             );
             session.setAttribute(constant.MSG_SUCCESS,
                     "Đã tiếp nhận yêu cầu dịch vụ mã " + created.getTicketCode() + ". Kỹ thuật viên sẽ phản hồi sớm nhất!");
+            return "redirect:/shop/warranty#ticket-" + created.getId();
         } catch (IllegalArgumentException ex) {
-            session.setAttribute(constant.MSG_ERROR, ex.getMessage());
+            flash.addFlashAttribute("ticketError", ex.getMessage());
+            flash.addFlashAttribute("ticketDraft", Map.of("orderCode", orderCode, "serviceType", serviceType,
+                    "customerName", customerName, "customerPhone", customerPhone, "serialNumber", serialNumber,
+                    "issueDescription", issueDescription, "productId", productId == null ? 0 : productId));
+            return "redirect:/shop/warranty#shopWarrantyTicketForm";
         }
-        return "redirect:/shop/warranty";
     }
 
     private void transferFlash(Model model, HttpSession session) {

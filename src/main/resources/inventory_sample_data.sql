@@ -809,7 +809,7 @@ CREATE TABLE service_ticket (
 INSERT INTO voucher (id, code, name, discount_type, discount_value, max_discount, min_order_amount, usage_limit, used_count, start_date, end_date, banner_theme, active_flag, CREATE_DATE, UPDATE_DATE) VALUES
 (1, 'APPLE10',     'Giảm 10% tối đa 2.000.000₫ cho đơn từ 5 triệu',           'PERCENT', 10.00,     2000000.00,  5000000.00, 200, 0, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 'APPLE_BLUE',    1, NOW(), NOW()),
 (2, 'WELCOME500K', 'Ưu đãi khách mới: Giảm 500.000₫ cho đơn từ 10 triệu',     'FIXED',   500000.00, NULL,       10000000.00, 100, 1, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 'MIDNIGHT_GOLD', 1, NOW(), NOW()),
-(3, 'FREESHIP100', 'Trợ giá 100.000₫ cho mọi đơn từ 1 triệu',                 'FIXED',   100000.00, NULL,        1000000.00, 300, 0, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 'EMERALD_TECH',  1, NOW(), NOW()),
+(3, 'FREESHIP100', 'Trợ giá 100.000₫ cho mọi đơn từ 1 triệu',                 'FIXED',   100000.00, NULL,        1000000.00, 300, 0, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 'TET_RED_GOLD',  1, NOW(), NOW()),
 (4, 'NOEL2026',    'Giáng Sinh An Lành: Giảm ngay 800.000₫ cho đơn từ 15 triệu','FIXED', 800000.00, NULL,       15000000.00,  80, 0, DATE_SUB(CURDATE(), INTERVAL 7 DAY), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), 'CHRISTMAS_RED', 1, NOW(), NOW());
 
 INSERT INTO sales_order (id, order_code, user_id, receiver_name, receiver_phone, shipping_address, note, subtotal, discount_amount, total_amount, voucher_code, payment_method, payment_status, status, stock_deducted, approved_by, approved_at, active_flag, CREATE_DATE, UPDATE_DATE) VALUES

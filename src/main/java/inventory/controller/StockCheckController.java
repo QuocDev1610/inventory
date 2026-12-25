@@ -108,7 +108,7 @@ public class StockCheckController {
     }
 
     private Map<String, String> buildProductMap() {
-        List<ProductInfo> products = productService.FindAllProduct(null, null);
+        List<ProductInfo> products = productService.listActiveProducts();
         Map<String, String> map = new LinkedHashMap<>();
         for (ProductInfo p : products) {
             map.put(String.valueOf(p.getId()), p.getName() + " (" + p.getCode() + ")");

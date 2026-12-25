@@ -6,130 +6,400 @@
   <title>Bảng điều khiển</title>
   <th:block th:fragment="pageStyles">
     <link rel="stylesheet" href="/assets/vendor/libs/apex-charts/apex-charts.css" />
+    <link rel="stylesheet" href="/assets/css/commerce-admin.css?v=20261225.4" />
+    <link rel="stylesheet" href="/assets/css/dashboard-overview.css?v=20261225.3" />
   </th:block>
 </head>
 <body>
-  <div th:fragment="pageContent">
-    <!-- Tiêu đề trang & Nút tác vụ chính -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div th:fragment="pageContent" class="nova-dashboard">
+    <header class="ui-page-header">
       <div>
-        <h1 class="h4 fw-bold mb-1" data-breadcrumb="Bảng điều khiển">
-          Xin chào, <span th:text="${session.userinf != null} ? ${session.userinf.name} : 'Quản trị viên'">Quản trị viên</span>
-        </h1>
-        <p class="text-muted small mb-0">
-          Số liệu tồn kho thực tế, luân chuyển nhập xuất 6 tháng và cảnh báo bổ sung hàng.
-        </p>
+        <h1 class="ui-page-title" data-breadcrumb="Tổng quan">Tổng quan kinh doanh</h1>
+        <div class="ui-page-subtitle" th:text="${currentDateLabel}"></div>
       </div>
-      <div class="d-flex flex-wrap gap-2">
-        <a th:href="@{/stock-check/add}" class="btn btn-outline-secondary">Kiểm kê tồn</a>
-        <a th:href="@{/goods-issue/add}" class="btn btn-outline-secondary">+ Phiếu xuất</a>
-        <a th:href="@{/goods-receipt/add}" class="btn btn-primary">+ Phiếu nhập</a>
+      <div class="ui-page-actions">
+        <a class="btn btn-ui-secondary" th:href="@{/stock-check/add}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg> Kiểm kê</a>
+        <a class="btn btn-primary" th:href="@{/goods-issue/add}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg> Tạo phiếu xuất</a>
       </div>
-    </div>
+    </header>
+    <nav class="dash-jumps mb-4" aria-label="Chuyển nhanh trên bảng điều khiển">
+      <a href="#stockFlow">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Tổng quan</span>
+      </a>
+      <a href="#stockAlerts">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <span>Cảnh báo</span>
+        <b th:if="${summary.outOfStockCount + summary.lowStockCount > 0}" th:text="${summary.outOfStockCount + summary.lowStockCount}"></b>
+      </a>
+      <a href="#shopOrders" th:if="${orderStats != null}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Đơn hàng</span>
+        <b th:if="${orderStats.pendingCount > 0}" th:text="${orderStats.pendingCount}"></b>
+      </a>
+      <a href="#flashSaleControl">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Flash Sale</span>
+        <b class="is-info" th:if="${flashOpenCount != null and flashOpenCount > 0}" th:text="${flashOpenCount}"></b>
+      </a>
+      <a href="#voucherBanners">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+        <span>Voucher</span>
+        <b class="is-info" th:if="${activeVoucherCount != null and activeVoucherCount > 0}" th:text="${activeVoucherCount}"></b>
+      </a>
+    </nav>
 
-    <!-- 4 Thẻ KPI chuẩn Bootstrap -->
-    <div class="row g-3 mb-4">
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card border shadow-none h-100 app-kpi-card">
-          <div class="card-body">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-              <span class="small fw-medium text-muted">Danh mục &amp; Sản phẩm</span>
-              <span class="app-kpi-icon bg-label-primary" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-                  <path d="m3.3 7 8.7 5 8.7-5"/>
-                  <path d="M12 22V12"/>
-                </svg>
-              </span>
-            </div>
-            <div class="h4 fw-bold mb-1 app-num" th:text="${summary.totalProducts}">0</div>
-            <div class="small text-muted app-num">
-              <span th:text="${summary.totalCategories}">0</span> danh mục &middot;
-              <span th:text="${summary.totalSuppliers}">0</span> nhà cung cấp
-            </div>
-          </div>
+    <section data-dash-section="stockFlow" aria-label="Tổng quan kho">
+      <div class="na-admin-hero">
+        <div class="na-spring"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 7 3h10l5 6-10 12zM2 9h20M12 3 8 9l4 12 4-12-4-6"/></svg> NOVAAPPLE &nbsp; · &nbsp; XUÂN BÍNH NGỌ</div>
+        <div class="na-rev-title">Doanh thu từ đơn hoàn thành</div>
+        <div class="na-revenue">
+          <strong th:text="${#numbers.formatDecimal(orderStats.completedRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></strong>
+          <span th:text="${orderStats.completedCount} + ' đơn'"></span>
+        </div>
+        <div class="na-admin-hero-tools">
+          <a th:href="@{/goods-receipt/add}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg> Tạo phiếu nhập</a>
+          <a th:href="@{/order/list}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 14H3L4 7zm4 2V6a4 4 0 0 1 8 0v3"/></svg> Xem đơn hàng</a>
+        </div>
+        <div class="na-devices" aria-hidden="true">
+          <img class="book" src="/assets/img/cutouts/macbook-pro-m4-1.png" alt="">
+          <img class="tab" src="/assets/img/cutouts/ipad-pro-m4-13-1.png" alt="">
+          <img class="phone" src="/assets/img/cutouts/iphone-17-pro-max-1.png" alt="">
         </div>
       </div>
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card border shadow-none h-100 app-kpi-card">
-          <div class="card-body">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-              <span class="small fw-medium text-muted">Tổng lượng tồn kho</span>
-              <span class="app-kpi-icon bg-label-success" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/>
-                  <path d="M6 18h12"/>
-                  <path d="M6 14h12"/>
-                </svg>
-              </span>
-            </div>
-            <div class="h4 fw-bold mb-1 app-num" th:text="${#numbers.formatInteger(summary.totalStockUnits, 1, 'COMMA')}">0</div>
-            <div class="small text-muted app-num">
-              30 ngày qua: <span class="text-success fw-medium" th:text="'+' + ${summary.receiptCount30d} + ' nhập'">+0 nhập</span>
-              &middot;
-              <span class="text-warning fw-medium" th:text="${summary.issueCount30d} + ' xuất'">0 xuất</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card border shadow-none h-100 app-kpi-card">
-          <div class="card-body">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-              <span class="small fw-medium text-muted">Giá trị hàng tồn</span>
-              <span class="app-kpi-icon bg-label-warning" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/>
-                  <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
-                  <path d="M12 18V6"/>
-                </svg>
-              </span>
-            </div>
-            <div class="h4 fw-bold mb-1 app-num"
-                 th:text="${#numbers.formatDecimal(summary.totalStockValue, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
-            <div class="small text-muted">Tổng giá trị ước tính theo đơn giá hiện tại</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-sm-6 col-xl-3">
-        <a th:href="@{/stock-alert/list}" class="text-decoration-none d-block h-100">
-          <div class="card border shadow-none h-100 app-kpi-card">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <span class="small fw-medium text-muted">Cảnh báo tồn kho</span>
-                <span class="app-kpi-icon bg-label-danger" aria-hidden="true">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                       stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-                    <path d="M12 9v4"/>
-                    <path d="M12 17h.01"/>
-                  </svg>
-                </span>
-              </div>
-              <div class="h4 fw-bold mb-1 app-num text-body" th:text="${summary.outOfStockCount + summary.lowStockCount}">0</div>
-              <div class="small text-muted app-num">
-                <span class="text-danger fw-medium" th:text="${summary.outOfStockCount} + ' hết hàng'">0 hết hàng</span>
-                &middot;
-                <span class="text-warning fw-medium" th:text="${summary.lowStockCount} + ' sắp hết'">0 sắp hết</span>
-              </div>
-            </div>
-          </div>
+      <div class="na-metrics">
+        <a href="/product-in-stock/list">
+          <span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8V5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h17V9H4q-2 0-2-2M21 13h-5v4h5"/></svg></span> Giá trị tồn kho
+          <strong th:text="${#numbers.formatDecimal(summary.totalStockValue, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></strong>
+          <small th:text="${#numbers.formatInteger(summary.totalStockUnits, 1, 'POINT')} + ' sản phẩm trong kho'"></small>
+        </a>
+        <a href="/order/list/1?status=PENDING">
+          <span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 14H3L4 7zm4 2V6a4 4 0 0 1 8 0v3"/></svg></span> Đơn chờ duyệt
+          <strong th:text="${orderStats.pendingCount}"></strong>
+          <small th:text="${orderStats.approvedOrShippingCount} + ' đơn đã xuất kho hoặc đang giao'"></small>
+        </a>
+        <a href="/product-info/list">
+          <span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg></span> Mặt hàng
+          <strong th:text="${summary.totalProducts}"></strong>
+          <small th:text="|${summary.totalCategories} danh mục · ${summary.totalSuppliers} nhà cung cấp|"></small>
+        </a>
+        <a href="#stockAlerts">
+          <span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4q1.5-2.6 3 0L22 19q1 2-2 2H4q-3 0-2-2zM12 9v5m0 3v.4"/></svg></span> Cần bổ sung
+          <strong th:text="${summary.lowStockCount + summary.outOfStockCount} + ' SKU'"></strong>
+          <small th:text="|${summary.outOfStockCount} hết hàng · ${summary.lowStockCount} sắp hết|"></small>
         </a>
       </div>
+    <!-- Biểu đồ Nhập/Xuất & Sức khỏe + Cơ cấu tồn kho -->
+    <div id="stockFlow" class="row g-3 mb-4">
+      <div class="col-12 col-xl-8">
+        <div class="card na-chart h-100">
+          <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h2 class="h6 fw-semibold mb-0">Biến động tồn kho</h2>
+              <span class="small text-muted">Số lượng nhập và xuất trong 6 tháng gần nhất</span>
+            </div>
+            <div class="dash-chart-switch" role="group" aria-label="Kiểu biểu đồ">
+              <button type="button" class="is-active js-dash-chart-type" data-chart-type="bar" aria-pressed="true">Biểu đồ cột</button>
+              <button type="button" class="js-dash-chart-type" data-chart-type="area" aria-pressed="false">Xu hướng</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="dash-chart-summary">
+              <span class="dash-stat-chip is-in app-num">
+                Tổng nhập 6T: <strong th:text="'+' + ${#numbers.formatInteger(summary.totalReceipt6m, 1, 'POINT')}">+0</strong>
+              </span>
+              <span class="dash-stat-chip is-out app-num">
+                Tổng xuất 6T: <strong th:text="'-' + ${#numbers.formatInteger(summary.totalIssue6m, 1, 'POINT')}">-0</strong>
+              </span>
+              <span class="dash-stat-chip app-num"
+                    th:classappend="${summary.netUnitFlow6m >= 0} ? 'is-net-pos' : 'is-net-neg'">
+                Chênh lệch ròng:
+                <strong th:text="(${summary.netUnitFlow6m >= 0} ? '+' : '') + ${#numbers.formatInteger(summary.netUnitFlow6m, 1, 'POINT')}">+0</strong>
+              </span>
+            </div>
+            <div id="inventoryFlowChart"
+                 th:attr="data-labels=${monthLabelsJson}, data-receipts=${monthlyReceiptJson}, data-issues=${monthlyIssueJson}"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <section class="card na-best h-100">
+          <div class="card-header">
+            <h2>Sản phẩm bán chạy</h2>
+            <a th:href="@{/product-info/list}">Tất cả <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          </div>
+          <div class="na-ranking">
+            <div th:each="seller, pos : ${bestSellers}">
+              <small th:text="${#numbers.formatInteger(pos.count, 2)}"></small>
+              <img th:if="${!#strings.isEmpty(seller.get('photo'))}" th:src="${seller.get('photo')}" alt="">
+              <span><b th:text="${seller.get('productName')}"></b><small th:text="${seller.get('sku')}"></small></span>
+              <span><b th:text="${seller.get('units')}"></b><small>đã bán</small></span>
+            </div>
+            <p class="text-muted p-3" th:if="${#lists.isEmpty(bestSellers)}">Chưa có sản phẩm trong đơn hoàn thành.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+    <!-- Dải chỉ số vận hành & bán lẻ trực tuyến ngay trên Tổng quan -->
+    <div class="dash-pulse-grid mb-4" th:if="${orderStats != null}">
+      <a href="#flashSaleControl" class="dash-pulse-tile is-fs">
+        <span class="dash-pulse-ico" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="dash-pulse-label">Flash Sale Giờ Vàng</div>
+          <div class="dash-pulse-val app-num">
+            <span th:text="${flashOpenCount != null ? flashOpenCount : 0}">0</span> sản phẩm mở
+          </div>
+          <div class="dash-pulse-sub app-num" th:text="(${flashSoldOutCount != null ? flashSoldOutCount : 0}) + ' hết suất / hết kho'">0 hết suất</div>
+        </div>
+      </a>
+      <a th:href="@{/service-ticket/list/1}" class="dash-pulse-tile is-srv">
+        <span class="dash-pulse-ico" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="dash-pulse-label">Bảo hành &amp; Ưu đãi</div>
+          <div class="dash-pulse-val app-num">
+            <span th:text="${openWarrantyTickets != null ? openWarrantyTickets : 0}">0</span> phiếu mở
+          </div>
+          <div class="dash-pulse-sub app-num" th:text="(${activeVoucherCount != null ? activeVoucherCount : 0}) + ' mã Voucher đang bật'">0 Voucher</div>
+        </div>
+      </a>
     </div>
 
+    <!-- Hàng Tác nghiệp nhanh ngay trên Tổng quan: Đơn hàng gần nhất + Cảnh báo / Biến động -->
+    <div class="row g-3">
+      <div class="col-12 col-xl-6" th:if="${orderStats != null}">
+        <div class="card border shadow-none h-100">
+          <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h2 class="h6 fw-semibold mb-0">Đơn hàng gần nhất</h2>
+              <span class="small text-muted">Theo dõi nhanh đơn mới đặt trên Gian hàng</span>
+            </div>
+            <a href="#shopOrders" class="btn btn-sm btn-outline-primary">Mở trung tâm đơn &rarr;</a>
+          </div>
+          <div class="table-responsive" th:if="${recentOrders != null and !#lists.isEmpty(recentOrders)}">
+            <table class="table table-hover align-middle mb-0 dash-overview-table">
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Khách hàng</th>
+                  <th class="text-end">Tổng tiền</th>
+                  <th>Trạng thái</th>
+                  <th class="text-end">Xử lý</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="ro : ${recentOrders}">
+                  <td class="font-monospace fw-semibold text-nowrap" th:text="${ro.orderCode}">DH-2026</td>
+                  <td class="text-truncate" style="max-width:155px;" th:text="${ro.receiverName}">Khách hàng</td>
+                  <td class="text-end fw-semibold app-num text-nowrap"
+                      th:text="${#numbers.formatDecimal(ro.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</td>
+                  <td class="text-nowrap">
+                    <span class="badge"
+                          th:classappend="${ro.status == 'COMPLETED'} ? 'bg-label-success' : (${ro.status == 'CANCELLED'} ? 'bg-label-danger' : (${ro.status == 'PENDING'} ? 'bg-label-warning' : 'bg-label-primary'))"
+                          th:text="${ro.statusLabel}">Chờ duyệt</span>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <a th:href="@{/order/view/{id}(id=${ro.id})}"
+                       class="btn btn-xs"
+                       th:classappend="${ro.status == 'PENDING'} ? 'btn-outline-primary' : 'btn-outline-secondary'"
+                       th:text="${ro.status == 'PENDING'} ? 'Duyệt →' : 'Chi tiết'">Chi tiết</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-body text-center text-muted small py-4" th:if="${recentOrders == null or #lists.isEmpty(recentOrders)}">
+            Chưa có đơn hàng trực tuyến nào được ghi nhận.
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12" th:classappend="${orderStats != null} ? 'col-xl-6' : ''">
+        <div class="card border shadow-none h-100">
+          <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h2 class="h6 fw-semibold mb-0">Cảnh báo tồn &amp; Nhật ký kho</h2>
+              <span class="small text-muted">Xử lý nhanh sản phẩm dưới định mức</span>
+            </div>
+            <div class="dash-mini-tabs" role="tablist" aria-label="Chế độ xem nhanh kho">
+              <button type="button" class="dash-mini-tab is-active js-overview-feed-tab" data-feed-target="ovAlertsPanel">
+                Cần nhập (<span th:text="${summary.outOfStockCount + summary.lowStockCount}">0</span>)
+              </button>
+              <button type="button" class="dash-mini-tab js-overview-feed-tab" data-feed-target="ovHistoryPanel">
+                Biến động mới
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 1: Urgent Alerts -->
+          <div id="ovAlertsPanel" class="table-responsive">
+            <table class="table table-hover align-middle mb-0 dash-overview-table">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th class="text-end">Tồn / Định mức</th>
+                  <th class="text-end">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="alert, iter : ${summary.alertItems}" th:if="${iter.index < 5}">
+                  <td>
+                    <div class="fw-semibold text-truncate" style="max-width:250px;" th:text="${alert.product.name}">Tên SP</div>
+                    <div class="text-muted font-monospace" style="font-size:11.5px;" th:text="${alert.product.code}">SKU</div>
+                  </td>
+                  <td class="text-end app-num text-nowrap">
+                    <span class="fw-bold"
+                          th:classappend="${alert.outOfStock} ? 'text-danger' : 'text-warning'"
+                          th:text="${alert.currentQty}">0</span>
+                    <span class="text-muted">/ <span th:text="${alert.minStock}">10</span></span>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <a th:href="@{/goods-receipt/add(productId=${alert.product.id})}" class="btn btn-xs btn-primary">+ Nhập bù</a>
+                  </td>
+                </tr>
+                <tr th:if="${summary.alertItems == null or #lists.isEmpty(summary.alertItems)}">
+                  <td colspan="3" class="text-center py-4 text-muted small">
+                    Toàn bộ mặt hàng đều đang ở mức tồn kho an toàn.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Panel 2: Recent Stock History -->
+          <div id="ovHistoryPanel" class="table-responsive d-none">
+            <table class="table table-hover align-middle mb-0 dash-overview-table">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>Loại</th>
+                  <th class="text-end">SL</th>
+                  <th class="text-end">Thời gian</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="h, hIter : ${summary.recentHistories}" th:if="${hIter.index < 5}"
+                    th:with="isPositive=${h.actionName == 'Delete' ? (h.type == 2) : (h.type == 1)},
+                             isAuditOrEdit=${h.actionName == 'Edit' or #strings.startsWith(h.actionName ?: '', 'Kiểm kê')}">
+                  <td class="fw-semibold text-truncate" style="max-width:200px;" th:text="${h.product != null} ? ${h.product.name} : '—'">SP</td>
+                  <td class="text-nowrap">
+                    <span th:if="${h.actionName == 'Delete'}" class="badge rounded-pill bg-label-danger">Hủy phiếu</span>
+                    <span th:if="${h.actionName != 'Delete' and isAuditOrEdit}" class="badge rounded-pill bg-label-info"
+                          th:text="${h.actionName == 'Edit'} ? 'Sửa phiếu' : 'Kiểm kê'">Kiểm kê</span>
+                    <span th:if="${h.actionName != 'Delete' and !isAuditOrEdit}" class="badge rounded-pill"
+                          th:classappend="${h.type == 1} ? 'bg-label-success' : 'bg-label-warning'"
+                          th:text="${h.type == 1} ? 'Nhập kho' : 'Xuất kho'">Nhập kho</span>
+                  </td>
+                  <td class="text-end app-num fw-semibold text-nowrap"
+                      th:classappend="${isPositive} ? 'text-success' : 'text-danger'"
+                      th:text="${isPositive ? '+' : '-'} + ${h.qty}">+0</td>
+                  <td class="text-end app-num small text-muted text-nowrap"
+                      th:text="${h.updateDate != null} ? ${#temporals.format(h.updateDate, 'dd/MM HH:mm')} : '—'">—</td>
+                </tr>
+                <tr th:if="${summary.recentHistories == null or #lists.isEmpty(summary.recentHistories)}">
+                  <td colspan="4" class="text-center py-4 text-muted small">
+                    Chưa có giao dịch kho nào gần đây.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-4 na-health">
+      <div class="col-12">
+        <div class="card border shadow-none h-100">
+          <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
+            <div>
+              <h2 class="h6 fw-semibold mb-0">Sức khỏe &amp; Cơ cấu tồn kho</h2>
+              <span class="small text-muted">Định mức an toàn và phân bổ danh mục</span>
+            </div>
+          </div>
+          <div class="card-body na-health-grid">
+            <!-- Thanh tóm tắt tỷ trọng sức khỏe tồn kho -->
+            <div class="dash-health"
+                 th:with="totalP=${summary.totalProducts > 0 ? summary.totalProducts : 1},
+                          alertTotal=${summary.outOfStockCount + summary.lowStockCount},
+                          healthyCount=${summary.totalProducts > alertTotal ? (summary.totalProducts - alertTotal) : 0},
+                          healthyPct=${#numbers.formatDecimal(healthyCount * 100.0 / totalP, 1, 'NONE', 1, 'COMMA')}">
+              <div class="d-flex justify-content-between align-items-center small mb-2">
+                <span class="fw-semibold text-body">Tỷ lệ đạt định mức an toàn</span>
+                <span class="fw-bold app-num text-success" th:text="${healthyPct} + '%'">100%</span>
+              </div>
+              <div class="progress app-stock-progress mb-2" aria-hidden="true">
+                <div class="progress-bar bg-success" th:style="|flex-grow: ${healthyCount};|"></div>
+                <div class="progress-bar bg-warning" th:style="|flex-grow: ${summary.lowStockCount};|"></div>
+                <div class="progress-bar bg-danger" th:style="|flex-grow: ${summary.outOfStockCount};|"></div>
+              </div>
+              <div class="d-flex justify-content-between small text-muted app-num">
+                <span>An toàn: <strong class="text-body" th:text="${healthyCount}">0</strong></span>
+                <span>Sắp hết: <strong class="text-warning" th:text="${summary.lowStockCount}">0</strong></span>
+                <span>Hết hàng: <strong class="text-danger" th:text="${summary.outOfStockCount}">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Cơ cấu tồn kho theo danh mục -->
+            <div th:if="${summary.categoryStats != null and !#lists.isEmpty(summary.categoryStats)}">
+              <div class="small fw-semibold text-muted mb-2">Phân bổ tồn theo danh mục</div>
+              <div class="dash-cat-list">
+                <div class="dash-cat-row" th:each="cat : ${summary.categoryStats}">
+                  <div class="dash-cat-top">
+                    <span class="dash-cat-name" th:text="${cat.categoryName}">iPhone</span>
+                    <span class="dash-cat-meta app-num">
+                      <strong class="text-body" th:text="${cat.stockUnits}">0</strong> máy
+                      (<span th:text="${cat.sharePercent} + '%'">0%</span>)
+                    </span>
+                  </div>
+                  <div class="dash-cat-track" aria-hidden="true">
+                    <div class="dash-cat-fill" th:style="|width: ${cat.sharePercent > 100 ? 100 : (cat.sharePercent < 3 and cat.stockUnits > 0 ? 3 : cat.sharePercent)}%;|"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lối tắt nghiệp vụ dạng lưới 2 cột gọn gàng -->
+            <div class="dash-quick-grid">
+              <a th:href="@{/product-in-stock/list}" class="dash-quick-btn">
+                <span>Tồn kho hiện tại</span>
+                <span>&rarr;</span>
+              </a>
+              <a th:href="@{/stock-alert/list}" class="dash-quick-btn">
+                <span>Dự báo ML</span>
+                <span class="badge rounded-pill bg-label-danger" th:if="${summary.outOfStockCount + summary.lowStockCount > 0}"
+                      th:text="${summary.outOfStockCount + summary.lowStockCount}">0</span>
+                <span th:if="${summary.outOfStockCount + summary.lowStockCount == 0}">&rarr;</span>
+              </a>
+              <a th:href="@{/stock-check/list}" class="dash-quick-btn">
+                <span>Kiểm kê tồn</span>
+                <span>&rarr;</span>
+              </a>
+              <a th:href="@{/supplier/list}" class="dash-quick-btn">
+                <span>Nhà cung cấp</span>
+                <span>&rarr;</span>
+              </a>
+              <a th:href="@{/history/list}" class="dash-quick-btn is-full">
+                <span>Lịch sử xuất nhập &amp; kiểm kê kho</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </section>
     <!-- Khu vực Liên thông Thương mại & Dịch vụ Trực tuyến -->
-    <div class="card border shadow-none mb-4" th:if="${orderStats != null}">
+    <div id="shopOrders" data-dash-section="shopOrders" class="card border shadow-none mb-4" th:if="${orderStats != null}">
       <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-          <h2 class="h6 fw-semibold mb-0">Liên thông Thương mại &amp; Dịch vụ Trực tuyến (Storefront)</h2>
-          <span class="small text-muted">Số liệu đơn đặt hàng, doanh thu bán lẻ &amp; bảo hành đồng bộ trực tiếp từ Gian hàng</span>
+          <h2 class="h6 fw-semibold mb-0">Đơn hàng &amp; doanh thu</h2>
+          <span class="small text-muted">Hoạt động bán hàng và bảo hành tại NovaApple</span>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <a th:href="@{/shop}" class="btn btn-sm btn-outline-secondary">Mở Gian hàng &rarr;</a>
@@ -153,7 +423,7 @@
             </a>
           </div>
           <div class="col-6 col-lg-3">
-            <a th:href="@{/order/list/1(status='APPROVED')}" class="text-decoration-none app-ecom-kpi">
+            <a th:href="@{/order/list/1(status='IN_TRANSIT')}" class="text-decoration-none app-ecom-kpi">
               <span class="app-kpi-icon bg-label-primary flex-shrink-0" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="13" x="1" y="3" rx="2"/><polygon points="17 8 21 8 23 11 23 16 17 16 17 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
               </span>
@@ -171,7 +441,7 @@
               <div class="min-w-0">
                 <div class="small text-muted">Doanh thu bán lẻ hoàn thành</div>
                 <div class="h5 fw-bold mb-0 app-num text-success text-truncate"
-                     th:text="${#numbers.formatDecimal(orderStats.completedRevenue, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+                     th:text="${#numbers.formatDecimal(orderStats.completedRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
               </div>
             </div>
           </div>
@@ -241,66 +511,69 @@
       </div>
     </div>
 
-    <!-- Khu vực Quản lý & Thiết lập Flash Sale Studio (Admin v54 — Apple x Linear SaaS) -->
-    <div id="flashSaleControl" class="card fs-studio-card mb-4">
-      <div class="fs-studio-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <div>
+    <!-- Khu vực Quản lý & Thiết lập Flash Sale Studio (Admin v56 — Apple x Linear SaaS) -->
+    <div id="flashSaleControl" data-dash-section="flashSaleControl" class="card fs-studio-card mb-4">
+      <div class="fs-studio-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="min-w-0">
           <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
             <span class="fs-live-pill">
               <span class="fs-live-dot" aria-hidden="true"></span>
-              <span>FLASH SALE STUDIO</span>
+              <span>FLASH SALE</span>
             </span>
-            <h2 class="h6 fw-bold mb-0">Điều phối Flash Sale Giờ Vàng (Storefront)</h2>
+            <h2 class="h6 fw-bold mb-0 fs-studio-title">Quản lý đợt Flash Sale Giờ Vàng</h2>
           </div>
-          <span class="small text-muted">Cấu hình giá giảm, giới hạn suất và khung giờ tự động. Suất giữ tối đa 15 phút, tự hoàn khi quá hạn.</span>
+          <p class="small text-muted mb-0">Thiết lập giá ưu đãi trực tiếp và giới hạn số suất mở bán trên Gian hàng.</p>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <form th:action="@{/dashboard/flash-sale/release-expired}" method="post" class="d-inline">
-            <button type="submit" class="btn btn-sm btn-outline-warning" title="Quét và hoàn trả ngay các suất giữ quá 15 phút">&#8635; Quét suất quá 15p</button>
-          </form>
-          <a th:href="@{/shop#flashDealsSection}" target="_blank" class="btn btn-sm btn-outline-primary">Xem trên Gian hàng &rarr;</a>
+          <a th:href="@{/shop#flashDealsSection}" target="_blank" class="btn btn-sm fs-btn-storefront d-inline-flex align-items-center gap-1">
+            <span>Xem trên Gian hàng</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
         </div>
       </div>
 
-      <div class="card-body">
-        <!-- 4 Bento KPI Strip -->
+      <div class="card-body fs-studio-body">
+        <!-- 3 Bento KPI Strip (Vector Icons + Semantic Accents) -->
         <div class="fs-kpi-grid mb-3">
           <div class="fs-kpi-tile is-open">
-            <div>
+            <div class="min-w-0">
               <div class="fs-kpi-label">Đang mở bán</div>
               <div class="fs-kpi-val app-num" th:text="${flashOpenCount != null ? flashOpenCount : 0}">0</div>
-              <div class="small text-muted">Thiết bị đang chạy live</div>
+              <div class="fs-kpi-sub">Sản phẩm đang chạy</div>
             </div>
-            <span class="fs-kpi-ico" aria-hidden="true">&#9889;</span>
-          </div>
-          <div class="fs-kpi-tile is-hold">
-            <div>
-              <div class="fs-kpi-label">Đang giữ suất 15p</div>
-              <div class="fs-kpi-val app-num" th:text="${flashHeldTotal != null ? flashHeldTotal : 0}">0</div>
-              <div class="small text-muted">Suất trong giỏ chờ chốt</div>
-            </div>
-            <span class="fs-kpi-ico" aria-hidden="true">&#9203;</span>
+            <span class="fs-kpi-ico" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
           </div>
           <div class="fs-kpi-tile is-out">
-            <div>
+            <div class="min-w-0">
               <div class="fs-kpi-label">Hết suất / Hết kho</div>
               <div class="fs-kpi-val app-num" th:text="${flashSoldOutCount != null ? flashSoldOutCount : 0}">0</div>
-              <div class="small text-muted">Cần làm mới SL hoặc nhập kho</div>
+              <div class="fs-kpi-sub">Cần làm mới SL / nhập bù</div>
             </div>
-            <span class="fs-kpi-ico" aria-hidden="true">&#128293;</span>
+            <span class="fs-kpi-ico" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            </span>
           </div>
           <div class="fs-kpi-tile is-total">
-            <div>
+            <div class="min-w-0">
               <div class="fs-kpi-label">Tổng thiết bị cấu hình</div>
               <div class="fs-kpi-val app-num" th:text="${flashSales != null ? #lists.size(flashSales) : 0}">0</div>
-              <div class="small text-muted">Bao gồm đang mở &amp; lên lịch</div>
+              <div class="fs-kpi-sub">Đang mở &amp; đã lên lịch</div>
             </div>
-            <span class="fs-kpi-ico" aria-hidden="true">&#128230;</span>
+            <span class="fs-kpi-ico" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </span>
           </div>
         </div>
 
         <!-- Smart Flash Sale Config Form -->
-        <div class="fs-form-panel mb-3">
+        <details class="fs-composer mb-3" id="flashComposer">
+          <summary>
+            <span class="fs-composer-title">Thiết lập / Thêm thiết bị Flash Sale</span>
+            <span class="fs-composer-hint">Chọn sản phẩm, mức giảm &amp; khung giờ chạy</span>
+          </summary>
+          <div class="fs-form-panel">
           <div id="fsEditBanner" class="fs-edit-banner d-none">
             <div>
               <strong>&#9998; Đang chỉnh sửa:</strong>
@@ -310,7 +583,7 @@
           </div>
 
           <form id="fsStudioForm" th:action="@{/dashboard/flash-sale/save}" method="post" class="row g-3 align-items-start">
-            <div class="col-12 col-lg-5">
+            <div class="col-12 col-lg-6">
               <label for="fsProductId" class="form-label small fw-semibold mb-1">Chọn thiết bị áp dụng Flash Sale</label>
               <select id="fsProductId" name="productId" class="form-select form-select-sm" required>
                 <option value="">-- Chọn sản phẩm --</option>
@@ -323,8 +596,8 @@
               </select>
               <div id="fsPriceHint" class="text-muted mt-1" style="font-size:0.72rem;">Chọn máy để xem tồn kho &amp; gợi ý giá giảm</div>
             </div>
-            <div class="col-6 col-lg-3">
-              <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+            <div class="col-12 col-md-6 col-lg-3">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
                 <label for="fsPrice" class="form-label small fw-semibold mb-0">Giá Flash Sale (₫)</label>
                 <span id="fsLiveSavings" class="fs-live-calc d-none app-num"></span>
               </div>
@@ -337,16 +610,15 @@
                 <button type="button" class="fs-preset-btn js-fs-discount-preset" data-pct="15">-15%</button>
               </div>
             </div>
-            <div class="col-6 col-lg-2">
+            <div class="col-12 col-md-6 col-lg-3">
               <label for="fsQty" class="form-label small fw-semibold mb-1">Số suất giới hạn</label>
               <input type="number" id="fsQty" name="quotaQty" class="form-control form-control-sm app-num" value="5" min="1" max="500" required />
               <label class="form-check small mt-2 mb-0 d-inline-flex align-items-center gap-1">
                 <input type="checkbox" id="fsResetSold" name="resetSold" value="true" class="form-check-input mt-0" checked />
-                <span>Reset đã bán = 0</span>
+                <span>Đặt lại số đã bán</span>
               </label>
             </div>
-            <div class="col-12 col-lg-2">
-              <label class="form-label small fw-semibold mb-1 d-none d-lg-block">&nbsp;</label>
+            <div class="fs-submit col-12 col-lg-3 order-last">
               <button type="submit" id="fsSubmitBtn" class="btn btn-sm btn-primary w-100 fw-semibold py-2">+ Lưu Flash Sale</button>
             </div>
             <div class="col-12 col-md-6 col-lg-4">
@@ -368,10 +640,12 @@
               </div>
             </div>
             <div class="col-12">
-              <div id="fsStockWarn" class="fs-stock-alert d-none"></div>
+              <div role="status" id="fsStockWarn" class="fs-stock-alert d-none"></div>
             </div>
           </form>
         </div>
+
+        </details>
 
         <!-- Toolbar lọc trạng thái & tìm nhanh Flash Sale -->
         <div class="fs-toolbar" th:if="${flashSales != null and !#lists.isEmpty(flashSales)}">
@@ -382,7 +656,7 @@
             <button type="button" class="fs-filter-tab js-fs-tab" data-filter="OTHER">Lịch khác</button>
           </div>
           <div style="min-width:220px;max-width:290px;flex:1;">
-            <input type="search" id="fsTableSearch" class="form-control form-control-sm" placeholder="Tìm nhanh theo tên máy hoặc mã SKU..." />
+            <input type="search" aria-label="Tìm tên hoặc mã thiết bị" id="fsTableSearch" class="form-control form-control-sm" placeholder="Tìm nhanh theo tên máy hoặc mã SKU..." />
           </div>
         </div>
 
@@ -394,7 +668,7 @@
                 <th>Thiết bị</th>
                 <th class="text-end">Giá niêm yết</th>
                 <th class="text-end">Giá Flash Sale</th>
-                <th style="min-width: 195px;">Tiến độ suất bán</th>
+                <th style="min-width: 158px;">Tiến độ suất bán</th>
                 <th>Khung giờ &amp; Trạng thái</th>
                 <th class="text-end">Thao tác</th>
               </tr>
@@ -447,10 +721,6 @@
                          role="progressbar"
                          th:style="'width:' + ${isStockOut ? 100 : fs.flashSaleSoldPercent} + '%'"></div>
                   </div>
-                  <div class="mt-1" th:if="${flashHeldCounts != null and flashHeldCounts[fs.product.id] != null and flashHeldCounts[fs.product.id] > 0}">
-                    <span class="badge bg-label-warning app-num" style="font-size:0.68rem;"
-                          th:text="'&#9203; Đang giữ 15p: ' + ${flashHeldCounts[fs.product.id]} + ' suất'">Đang giữ 15p: 1 suất</span>
-                  </div>
                 </td>
                 <td class="text-nowrap">
                   <span class="badge bg-label-danger fw-bold" th:if="${isStockOut}">Hết hàng kho</span>
@@ -470,7 +740,13 @@
                     <button type="submit" class="btn btn-xs btn-outline-primary me-1" title="Đặt lại số lượng đã bán về 0">Làm mới SL</button>
                   </form>
                   <form th:action="@{/dashboard/flash-sale/remove}" method="post" class="d-inline"
-                        onsubmit="return confirm('Gỡ thiết bị này khỏi chương trình Flash Sale Giờ Vàng?');">
+                        data-confirm="Bạn có chắc chắn muốn gỡ thiết bị này khỏi chương trình Flash Sale Giờ Vàng?"
+                        th:attr="data-confirm-title='Gỡ ' + ${fs.product.name} + ' khỏi Flash Sale'"
+                        data-confirm-badge="Flash Sale Giờ Vàng"
+                        data-confirm-tone="danger"
+                        data-confirm-note="Giá sản phẩm trên gian hàng sẽ quay về giá niêm yết thông thường ngay lập tức."
+                        data-confirm-ok="Gỡ khỏi Flash Sale"
+                        data-confirm-cancel="Giữ lại">
                     <input type="hidden" name="productId" th:value="${fs.product.id}" />
                     <button type="submit" class="btn btn-xs btn-outline-danger" title="Gỡ khỏi Flash Sale">Gỡ</button>
                   </form>
@@ -489,11 +765,11 @@
     </div>
 
     <!-- Khu vực Quản lý nhanh Voucher & Banner PNG tự động -->
-    <div class="card border shadow-none mb-4">
+    <div id="voucherBanners" data-dash-section="voucherBanners" class="card border shadow-none mb-4">
       <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-          <h2 class="h6 fw-semibold mb-0">Banner Voucher Khuyến mãi Tự động (Storefront)</h2>
-          <span class="small text-muted">Mỗi mã giảm giá khi tạo mới sẽ tự động sinh hình ảnh Banner PNG và hiển thị trực tiếp trên /shop</span>
+          <h2 class="h6 fw-semibold mb-0">Voucher đang áp dụng</h2>
+          <span class="small text-muted">Chọn banner để xem, chỉnh sửa hoặc tải ảnh PNG.</span>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <a th:href="@{/voucher/list/1}" class="btn btn-sm btn-outline-secondary">Danh sách Voucher</a>
@@ -502,19 +778,23 @@
       </div>
       <div class="card-body">
         <div class="row g-3" th:if="${activeVouchersList != null and !#lists.isEmpty(activeVouchersList)}">
-          <div class="col-12 col-md-6 col-xl-4" th:each="av : ${activeVouchersList}">
+          <div class="col-12 col-md-6 col-xxl-4" th:each="av : ${activeVouchersList}">
             <div class="border rounded-3 overflow-hidden h-100 d-flex flex-column bg-body">
               <button type="button"
-                      class="p-0 border-0 bg-transparent text-start js-dash-voucher-zoom"
+                      class="p-0 border-0 bg-transparent text-start js-admin-voucher-preview"
                       th:attr="data-banner=${av.resolvedBannerUrl}, data-code=${av.code}, data-name=${av.name}, data-download=@{/api/shop/voucher/banner/{id}.png(id=${av.id}, download=true)}, data-edit=@{/voucher/edit/{id}(id=${av.id})}"
                       title="Nhấn phóng to Banner PNG">
                 <img th:src="${av.resolvedBannerUrl}" th:alt="'Banner ' + ${av.code}"
-                     style="width:100%;aspect-ratio:900/320;object-fit:cover;display:block;cursor:zoom-in;" loading="lazy" />
+                     width="900" height="320" loading="lazy" />
               </button>
-              <div class="p-2 px-3 d-flex align-items-center justify-content-between gap-2 small mt-auto">
+              <div class="px-3 pt-3">
+                <div class="fw-semibold text-truncate" th:text="${av.name}" th:title="${av.name}"></div>
+                <span class="small text-muted" th:text="${av.endDate != null ? 'Hạn dùng ' + #temporals.format(av.endDate, 'dd/MM/yyyy') : 'Không giới hạn ngày'}"></span>
+              </div>
+              <div class="p-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 small mt-auto">
                 <span class="text-muted app-num">
                   <strong class="font-monospace text-body" th:text="${av.code}">APPLE10</strong>
-                  &middot; Còn <span th:text="${av.remainingCount}">100</span> lượt
+                  &middot; <span th:text="${av.remainingLabel}"></span>
                 </span>
                 <div class="d-inline-flex gap-1">
                   <button type="button" class="btn btn-xs btn-outline-secondary js-dash-copy-code"
@@ -532,83 +812,8 @@
       </div>
     </div>
 
-    <!-- Biểu đồ Nhập/Xuất & Lối tắt nghiệp vụ -->
-    <div class="row g-3 mb-4">
-      <div class="col-12 col-lg-8">
-        <div class="card border shadow-none h-100">
-          <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-              <h2 class="h6 fw-semibold mb-0">Lưu lượng Nhập &amp; Xuất kho (6 tháng)</h2>
-              <span class="small text-muted">Tổng hợp số lượng thực tế từ chứng từ nhập và xuất kho</span>
-            </div>
-            <span class="badge rounded-pill bg-label-success">Dữ liệu thực tế</span>
-          </div>
-          <div class="card-body">
-            <div id="inventoryFlowChart"
-                 th:attr="data-labels=${monthLabelsJson}, data-receipts=${monthlyReceiptJson}, data-issues=${monthlyIssueJson}"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-lg-4">
-        <div class="card border shadow-none h-100">
-          <div class="card-header bg-transparent">
-            <h2 class="h6 fw-semibold mb-0">Sức khỏe tồn kho &amp; Lối tắt</h2>
-          </div>
-          <div class="card-body d-flex flex-column gap-3">
-            <!-- Thanh tóm tắt tỷ trọng sức khỏe tồn kho -->
-            <div class="p-3 rounded-2 bg-light border"
-                 th:with="totalP=${summary.totalProducts > 0 ? summary.totalProducts : 1},
-                          alertTotal=${summary.outOfStockCount + summary.lowStockCount},
-                          healthyCount=${summary.totalProducts > alertTotal ? (summary.totalProducts - alertTotal) : 0},
-                          healthyPct=${summary.totalProducts > 0 ? (healthyCount * 100 / totalP) : 0},
-                          lowPct=${summary.totalProducts > 0 ? (summary.lowStockCount * 100 / totalP) : 0},
-                          outPct=${summary.totalProducts > 0 ? (summary.outOfStockCount * 100 / totalP) : 0}">
-              <div class="d-flex justify-content-between align-items-center small mb-2">
-                <span class="fw-medium text-body">Tỷ lệ đạt định mức</span>
-                <span class="fw-bold app-num text-success" th:text="${healthyPct} + '%'">100%</span>
-              </div>
-              <div class="progress app-stock-progress mb-2" aria-hidden="true">
-                <div class="progress-bar bg-success" th:style="|width: ${healthyPct}%;|"></div>
-                <div class="progress-bar bg-warning" th:style="|width: ${lowPct}%;|"></div>
-                <div class="progress-bar bg-danger" th:style="|width: ${outPct}%;|"></div>
-              </div>
-              <div class="d-flex justify-content-between small text-muted app-num">
-                <span>An toàn: <strong class="text-body" th:text="${healthyCount}">0</strong></span>
-                <span>Cần nhập: <strong class="text-danger" th:text="${alertTotal}">0</strong></span>
-              </div>
-            </div>
-
-            <div class="d-flex flex-column gap-2">
-              <a th:href="@{/product-in-stock/list}" class="btn btn-outline-secondary justify-content-between">
-                <span>Tồn kho hiện tại</span>
-                <span>&rarr;</span>
-              </a>
-              <a th:href="@{/stock-alert/list}" class="btn btn-outline-secondary justify-content-between">
-                <span>Cảnh báo hàng sắp hết</span>
-                <span class="badge rounded-pill bg-label-danger" th:if="${summary.outOfStockCount + summary.lowStockCount > 0}"
-                      th:text="${summary.outOfStockCount + summary.lowStockCount}">0</span>
-              </a>
-              <a th:href="@{/stock-check/list}" class="btn btn-outline-secondary justify-content-between">
-                <span>Kiểm kê &amp; điều chỉnh tồn</span>
-                <span>&rarr;</span>
-              </a>
-              <a th:href="@{/supplier/list}" class="btn btn-outline-secondary justify-content-between">
-                <span>Quản lý nhà cung cấp</span>
-                <span>&rarr;</span>
-              </a>
-              <a th:href="@{/history/list}" class="btn btn-outline-secondary justify-content-between">
-                <span>Lịch sử xuất nhập kho</span>
-                <span>&rarr;</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Cảnh báo tồn thấp & Biến động kho gần đây -->
-    <div class="row g-3">
+    <div id="stockAlerts" data-dash-section="stockAlerts" class="row g-3">
       <div class="col-12 col-xl-7">
         <div class="card border shadow-none h-100">
           <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
@@ -718,90 +923,141 @@
       </div>
     </div>
 
-    <!-- Modal Phóng To Banner Voucher trên Dashboard -->
-    <div class="modal fade" id="dashVoucherBannerModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg">
-          <div class="modal-header border-bottom">
-            <div>
-              <h5 class="modal-title fw-bold mb-0" id="dvmCode">Banner Voucher</h5>
-              <div class="small text-muted" id="dvmName"></div>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-          </div>
-          <div class="modal-body text-center p-4" style="background:#f8fafc;">
-            <img id="dvmImg" src="" alt="Banner Voucher phóng to"
-                 style="max-width:100%;height:auto;border-radius:16px;box-shadow:0 16px 36px -14px rgba(15,23,42,0.35);" />
-          </div>
-          <div class="modal-footer border-top">
-            <a id="dvmEdit" href="#" class="btn btn-outline-secondary btn-sm">Chỉnh sửa Voucher</a>
-            <a id="dvmDownload" href="#" download class="btn btn-primary btn-sm">Tải ảnh Banner (.PNG)</a>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div th:replace="~{fragments/voucher-preview :: preview}"></div>
   </div>
 
   <th:block th:fragment="pageScripts">
     <script src="/assets/vendor/libs/apex-charts/apexcharts.js"></script>
     <script>
       document.addEventListener('DOMContentLoaded', function () {
-        var el = document.getElementById('inventoryFlowChart');
-        if (!el || typeof window.ApexCharts === 'undefined') return;
+        var sections = Array.from(document.querySelectorAll('[data-dash-section]'));
+        var links = Array.from(document.querySelectorAll('.dash-jumps a'));
+        var chart;
+        var currentChartType = 'bar';
+        function showSection() {
+          var current = links.find(function (link) { return link.hash === location.hash; }) || links[0];
+          sections.forEach(function (panel) {
+            panel.hidden = '#' + panel.dataset.dashSection !== current.hash;
+          });
+          links.forEach(function (link) {
+            if (link === current) link.setAttribute('aria-current','page');
+            else link.removeAttribute('aria-current');
+          });
+          if (current.hash === '#stockFlow') {
+            if (!chart) renderChart(currentChartType);
+            else window.dispatchEvent(new Event('resize'));
+          }
+          if (location.hash) requestAnimationFrame(function () { window.scrollTo(0,0); });
+        }
+        window.addEventListener('hashchange', showSection);
+        showSection();
 
-        var labels = [], receipts = [], issues = [];
-        try {
-          labels = JSON.parse(el.getAttribute('data-labels') || '[]');
-          receipts = JSON.parse(el.getAttribute('data-receipts') || '[]');
-          issues = JSON.parse(el.getAttribute('data-issues') || '[]');
-        } catch (e) {
-          labels = [];
+        function renderChart(type) {
+          var el = document.getElementById('inventoryFlowChart');
+          if (!el || typeof window.ApexCharts === 'undefined') return;
+          if (chart) {
+            try { chart.destroy(); } catch (e) {}
+            chart = null;
+          }
+
+          var labels = [], receipts = [], issues = [];
+          try {
+            labels = JSON.parse(el.getAttribute('data-labels') || '[]');
+            receipts = JSON.parse(el.getAttribute('data-receipts') || '[]');
+            issues = JSON.parse(el.getAttribute('data-issues') || '[]');
+          } catch (e) {
+            labels = [];
+          }
+
+          var isArea = type === 'area';
+          chart = new window.ApexCharts(el, {
+            chart: {
+              type: isArea ? 'area' : 'bar',
+              height: 295,
+              animations: { enabled: !window.matchMedia("(prefers-reduced-motion: reduce)").matches },
+              toolbar: { show: false },
+              foreColor: '#ced7ea',
+              fontFamily: 'Plus Jakarta Sans, sans-serif'
+            },
+            colors: ['#47dec0', '#9687ff'],
+            plotOptions: {
+              bar: {
+                borderRadius: 6,
+                borderRadiusApplication: 'end',
+                columnWidth: '52%'
+              }
+            },
+            fill: isArea
+              ? { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.34, opacityTo: 0.04, stops: [0, 95, 100] } }
+              : { type: 'solid', opacity: 0.94 },
+            dataLabels: { enabled: false },
+            stroke: isArea
+              ? { curve: 'smooth', width: 2.5 }
+              : { show: true, width: 2, colors: ['transparent'] },
+            markers: isArea ? { size: 4, strokeWidth: 2, strokeColors: '#ffffff', hover: { size: 6 } } : { size: 0 },
+            series: [
+              { name: 'Nhập kho', data: receipts },
+              { name: 'Xuất kho', data: issues }
+            ],
+            xaxis: {
+              categories: labels,
+              axisBorder: { show: false },
+              axisTicks: { show: false },
+              labels: { style: { colors: '#adbad1', fontSize: '12px', fontWeight: 500 } }
+            },
+            yaxis: {
+              min: 0,
+              decimalsInFloat: 0,
+              labels: { style: { colors: '#adbad1', fontSize: '12px' } }
+            },
+            grid: {
+              borderColor: '#30394c',
+              strokeDashArray: 4,
+              padding: { left: 4, right: 8 }
+            },
+            legend: {
+              position: 'top',
+              horizontalAlign: 'right',
+              fontWeight: 600,
+              markers: { radius: 4 }
+            },
+            tooltip: {
+              theme: 'dark',
+              shared: true,
+              intersect: false,
+              y: {
+                formatter: function (val) { return Number(val || 0).toLocaleString('vi-VN') + ' đơn vị'; }
+              }
+            }
+          });
+          chart.render();
         }
 
-        var chart = new window.ApexCharts(el, {
-          chart: {
-            type: 'bar',
-            height: 300,
-            toolbar: { show: false },
-            fontFamily: 'Be Vietnam Pro, sans-serif'
-          },
-          colors: ['#0071E3', '#10B981'],
-          plotOptions: {
-            bar: {
-              borderRadius: 6,
-              columnWidth: '46%'
-            }
-          },
-          dataLabels: { enabled: false },
-          stroke: { show: true, width: 2, colors: ['transparent'] },
-          series: [
-            { name: 'Nhập kho', data: receipts },
-            { name: 'Xuất kho', data: issues }
-          ],
-          xaxis: {
-            categories: labels,
-            axisBorder: { show: false },
-            axisTicks: { show: false },
-            labels: { style: { colors: '#64748B', fontSize: '12px' } }
-          },
-          yaxis: {
-            labels: { style: { colors: '#64748B', fontSize: '12px' } }
-          },
-          grid: {
-            borderColor: '#E2E8F0',
-            strokeDashArray: 4
-          },
-          legend: {
-            position: 'top',
-            horizontalAlign: 'right'
-          },
-          tooltip: {
-            y: {
-              formatter: function (val) { return val + ' đơn vị'; }
-            }
-          }
+        document.querySelectorAll('.js-dash-chart-type').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var nextType = btn.getAttribute('data-chart-type') || 'bar';
+            if (nextType === currentChartType) return;
+            currentChartType = nextType;
+            document.querySelectorAll('.js-dash-chart-type').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+              b.setAttribute('aria-pressed', String(b === btn));
+            });
+            renderChart(currentChartType);
+          });
         });
-        chart.render();
+
+        document.querySelectorAll('.js-overview-feed-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var targetId = btn.getAttribute('data-feed-target');
+            document.querySelectorAll('.js-overview-feed-tab').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+            });
+            var alertsPanel = document.getElementById('ovAlertsPanel');
+            var histPanel = document.getElementById('ovHistoryPanel');
+            if (alertsPanel) alertsPanel.classList.toggle('d-none', targetId !== 'ovAlertsPanel');
+            if (histPanel) histPanel.classList.toggle('d-none', targetId !== 'ovHistoryPanel');
+          });
+        });
       });
 
       // Flash Sale Studio Interactive Controller (v54)
@@ -871,7 +1127,7 @@
           if (stockWarn) {
             var qVal = qtyIn ? Number(qtyIn.value || 0) : 0;
             stockWarn.classList.remove('is-danger', 'is-warn');
-            if (meta.stock === 0) {
+            if (sel.value && meta.stock === 0) {
               stockWarn.classList.remove('d-none');
               stockWarn.classList.add('is-danger');
               stockWarn.textContent = '⚠ Cảnh báo tồn kho: Sản phẩm đang có Kho: 0 (Hết hàng kho). Khách sẽ không thể mua cho đến khi nhập kho!';
@@ -951,9 +1207,10 @@
             if (editBanner) editBanner.classList.remove('d-none');
             if (submitBtn) submitBtn.textContent = '✓ Cập nhật Flash Sale';
             refreshStudioHints();
-            var sec = document.getElementById('flashSaleControl');
+            var sec = document.getElementById('flashComposer');
+            sec.open = true;
             if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            if (priceIn) priceIn.focus();
+            if (priceIn) priceIn.focus({preventScroll:true});
           });
         });
 
@@ -988,41 +1245,6 @@
           });
         });
         if (fsSearch) fsSearch.addEventListener('input', applyFsTableFilter);
-
-        document.querySelectorAll('.js-dash-copy-code').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var code = btn.getAttribute('data-code') || '';
-            if (!code) return;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(code).catch(function () {});
-            }
-            var old = btn.textContent;
-            btn.textContent = '✓';
-            btn.classList.add('btn-success', 'text-white');
-            btn.classList.remove('btn-outline-secondary');
-            setTimeout(function () {
-              btn.textContent = old;
-              btn.classList.remove('btn-success', 'text-white');
-              btn.classList.add('btn-outline-secondary');
-            }, 1500);
-          });
-        });
-
-        var dashModalEl = document.getElementById('dashVoucherBannerModal');
-        if (dashModalEl) {
-          document.querySelectorAll('.js-dash-voucher-zoom').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              document.getElementById('dvmCode').textContent = 'Banner Voucher · ' + (btn.getAttribute('data-code') || '');
-              document.getElementById('dvmName').textContent = btn.getAttribute('data-name') || '';
-              document.getElementById('dvmImg').src = btn.getAttribute('data-banner') || '';
-              document.getElementById('dvmDownload').href = btn.getAttribute('data-download') || '#';
-              document.getElementById('dvmEdit').href = btn.getAttribute('data-edit') || '#';
-              if (window.bootstrap && bootstrap.Modal) {
-                bootstrap.Modal.getOrCreateInstance(dashModalEl).show();
-              }
-            });
-          });
-        }
       })();
     </script>
   </th:block>

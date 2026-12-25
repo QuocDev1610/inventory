@@ -1,0 +1,38 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="wallet(selectedCode)" class="shop-voucher-mini-list mt-2"
+     th:if="${vouchers != null and !#lists.isEmpty(vouchers)}"
+     th:with="subLong=${subtotal != null ? subtotal.longValue() : 0}">
+  <button type="button"
+          th:each="v : ${vouchers}"
+          th:with="minLong=${v.minOrderAmount != null ? v.minOrderAmount.longValue() : 0},
+                   eligible=${subLong >= minLong},
+                   isApplied=${selectedCode != null and selectedCode == v.code},
+                   isPct=${v.discountType == 'PERCENT'},
+                   theme=${v.bannerThemeCssClass}"
+          class="shop-voucher-mini-card shop-vticket js-copy-voucher"
+          th:classappend="${isApplied ? 'is-applied' : (!eligible ? 'is-locked' : '')} + ${' ' + theme}"
+          th:attr="data-voucher-code=${v.code}" th:disabled="${!eligible}">
+    <div class="shop-vticket-stub">
+      <span class="shop-vticket-off shop-num"
+            th:text="|-${v.shortDiscountBadge}|">-10%</span>
+      <span class="shop-vticket-tag" th:text="${isPct ? 'GIẢM %' : 'VOUCHER'}">VOUCHER</span>
+    </div>
+    <div class="shop-vticket-body">
+      <div class="shop-vticket-top">
+        <span class="shop-vticket-code shop-mono" th:text="${v.code}">APPLE10</span>
+        <span class="shop-vticket-cap shop-num"
+              th:if="${isPct and v.maxDiscount != null and v.maxDiscount.signum() > 0}"
+              th:text="${v.discountSubLabel}">Tối đa 2Tr</span>
+      </div>
+      <div class="shop-vticket-desc" th:text="${v.name != null and !#strings.isEmpty(v.name) ? v.name : 'Ưu đãi chính hãng Apple VN/A'}">
+        Giảm giá trực tiếp trên đơn hàng
+      </div>
+      <div class="shop-vticket-foot">
+        <span class="shop-vticket-min shop-num"
+              th:text="${v.minOrderShortLabel}">Đơn từ 5 triệu</span>
+        <span class="shop-vticket-action js-vmini-status"
+              th:classappend="${isApplied} ? 'is-used' : (${eligible} ? 'is-ready' : 'is-lock')"
+              th:text="${isApplied} ? '✓ Đang dùng' : (${eligible} ? 'Dùng mã' : 'Thêm ' + ${#numbers.formatInteger(minLong - subLong, 1, 'POINT')} + '₫')">Dùng mã</span>
+      </div>
+    </div>
+  </button>
+</div>

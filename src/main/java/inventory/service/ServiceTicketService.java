@@ -227,8 +227,15 @@ public class ServiceTicketService {
         if (customerName == null || customerName.isBlank()) {
             throw new IllegalArgumentException("Vui lòng nhập họ tên khách hàng.");
         }
-        if (customerPhone == null || !customerPhone.trim().matches("^[0-9+\\-\\s().]{8,20}$")) {
-            throw new IllegalArgumentException("Số điện thoại liên hệ không hợp lệ.");
+        String phone = normalizeDigits(customerPhone);
+        if (phone.startsWith("84") && phone.length() == 11) phone = "0" + phone.substring(2);
+        if (customerPhone == null || !customerPhone.trim().matches("[+]?[0-9() .-]{8,30}")
+                || !phone.matches("0[35789][0-9]{8}")) {
+            throw new IllegalArgumentException("Vui lòng nhập số di động Việt Nam hợp lệ.");
+        }
+        if (customerName.trim().length() > 120 || (orderCode != null && orderCode.trim().length() > 50)
+                || (serialNumber != null && serialNumber.trim().length() > 80)) {
+            throw new IllegalArgumentException("Tên liên hệ, mã đơn hoặc số serial vượt quá độ dài cho phép.");
         }
         if (issueDescription == null || issueDescription.trim().length() < 10) {
             throw new IllegalArgumentException("Vui lòng mô tả chi tiết tình trạng sản phẩm / yêu cầu (tối thiểu 10 ký tự).");
@@ -242,7 +249,8 @@ public class ServiceTicketService {
         }
         if (productId != null && productId > 0) {
             ProductInfo p = productInfoDAO.findById(ProductInfo.class, productId);
-            if (p != null) ticket.setProduct(p);
+            if (p == null) throw new IllegalArgumentException("Không tìm thấy sản phẩm. Vui lòng chọn lại.");
+            ticket.setProduct(p);
         }
 
         String normalizedType = Set.of(
@@ -258,7 +266,7 @@ public class ServiceTicketService {
         ticket.setOrderCode(orderCode != null ? orderCode.trim().toUpperCase() : "");
         ticket.setServiceType(normalizedType);
         ticket.setCustomerName(customerName.trim());
-        ticket.setCustomerPhone(customerPhone.trim());
+        ticket.setCustomerPhone(phone);
         ticket.setSerialNumber(serialNumber != null ? serialNumber.trim().toUpperCase() : "");
         ticket.setIssueDescription(issueDescription.trim());
         ticket.setStatus(constant.TICKET_OPEN);
@@ -267,8 +275,7 @@ public class ServiceTicketService {
         ticket.setUpdateDate(now);
 
         ticketDAO.save(ticket);
-        log.info("Submitted service ticket code={} type={} phone={}",
-                ticket.getTicketCode(), ticket.getServiceType(), ticket.getCustomerPhone());
+        log.info("Submitted service ticket code={} type={}", ticket.getTicketCode(), ticket.getServiceType());
         return ticket;
     }
 
@@ -278,11 +285,18 @@ public class ServiceTicketService {
     }
 
     @Transactional(readOnly = true)
+    public List<ServiceTicket> recentUpdates(int userId) {
+        return ticketDAO.findRecentUpdates(userId, 5);
+    }
+
+    @Transactional(readOnly = true)
     public List<ServiceTicket> findAllAdmin(String keyword, String status, paging paging) {
         StringBuilder q = new StringBuilder();
         Map<String, Object> params = new HashMap<>();
         if (keyword != null && !keyword.isBlank()) {
-            q.append(" and (upper(model.ticketCode) like :kwUpper or upper(model.orderCode) like :kwUpper or lower(model.customerName) like :kwLower or model.customerPhone like :kwRaw)");
+            q.append(" and (upper(model.ticketCode) like :kwUpper or upper(model.orderCode) like :kwUpper")
+                    .append(" or upper(model.serialNumber) like :kwUpper or lower(model.customerName) like :kwLower")
+                    .append(" or model.customerPhone like :kwRaw)");
             params.put("kwUpper", "%" + keyword.trim().toUpperCase() + "%");
             params.put("kwLower", "%" + keyword.trim().toLowerCase() + "%");
             params.put("kwRaw", "%" + keyword.trim() + "%");
@@ -291,7 +305,7 @@ public class ServiceTicketService {
             q.append(" and model.status = :status");
             params.put("status", status.trim().toUpperCase());
         }
-        q.append(" order by model.createDate desc");
+        q.append(" order by model.createDate desc, model.id desc");
         List<ServiceTicket> list = ticketDAO.findAll(q.toString(), params, paging);
         if (list != null) {
             for (ServiceTicket t : list) {
@@ -318,17 +332,18 @@ public class ServiceTicketService {
         if (ticket == null || !Integer.valueOf(1).equals(ticket.getActiveFlag())) {
             throw new IllegalArgumentException("Không tìm thấy phiếu dịch vụ.");
         }
-        String normalizedStatus = Set.of(
-                constant.TICKET_OPEN,
-                constant.TICKET_IN_PROGRESS,
-                constant.TICKET_RESOLVED,
-                constant.TICKET_REJECTED
-        ).contains(status != null ? status.toUpperCase() : "")
-                ? status.toUpperCase()
-                : ticket.getStatus();
-
+        String normalizedStatus = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        if (!Set.of(constant.TICKET_OPEN, constant.TICKET_IN_PROGRESS,
+                constant.TICKET_RESOLVED, constant.TICKET_REJECTED).contains(normalizedStatus)) {
+            throw new IllegalArgumentException("Trạng thái phiếu dịch vụ không hợp lệ.");
+        }
+        String response = adminResponse == null ? "" : adminResponse.trim();
+        if (normalizedStatus.equals(ticket.getStatus())
+                && response.equals(Objects.toString(ticket.getAdminResponse(), ""))) {
+            return ticket;
+        }
         ticket.setStatus(normalizedStatus);
-        ticket.setAdminResponse(adminResponse != null ? adminResponse.trim() : "");
+        ticket.setAdminResponse(response);
         ticket.setHandledBy(handledBy != null ? handledBy : "admin");
         ticket.setUpdateDate(Instant.now());
         ticketDAO.update(ticket);

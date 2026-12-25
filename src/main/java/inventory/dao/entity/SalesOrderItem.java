@@ -35,6 +35,12 @@ public class SalesOrderItem {
     @Column(name = "unit_price", nullable = false, precision = 15, scale = 2)
     private BigDecimal unitPrice;
 
+    @Column(name = "flash_sale_applied")
+    private Boolean flashSaleApplied;
+
+    public Boolean getFlashSaleApplied() { return flashSaleApplied; }
+    public void setFlashSaleApplied(Boolean applied) { this.flashSaleApplied = applied; }
+
     @Column(name = "line_total", nullable = false, precision = 15, scale = 2)
     private BigDecimal lineTotal;
 

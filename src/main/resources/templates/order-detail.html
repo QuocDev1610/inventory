@@ -37,7 +37,7 @@
          class="btn btn-success fw-semibold">
         Xuất Hóa đơn GTGT
       </a>
-      <a th:href="@{/order/list/1}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
+      <a th:href="@{/order/list/{p}(p=${page},keyword=${keyword},status=${status},payment=${payment})}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
     </div>
   </div>
 
@@ -60,7 +60,7 @@
       <div class="d-flex flex-wrap align-items-center gap-2 d-print-none">
         <!-- Confirm Payment (VietQR/Installment anytime before cancel; COD strictly only when COMPLETED) -->
         <form th:if="${order.paymentStatus != 'PAID' and order.status != 'CANCELLED' and (order.paymentMethod != 'COD' or order.status == 'COMPLETED')}"
-              th:action="@{/order/confirm-payment/{id}(id=${order.id})}" method="post">
+              th:action="@{/order/confirm-payment/{id}(id=${order.id},page=${page},keyword=${keyword},status=${status},payment=${payment})}" method="post">
           <button type="submit" class="btn btn-sm btn-outline-success"
                   th:text="${order.paymentMethod == 'VIETQR'} ? 'Xác nhận đã nhận tiền QR' : (${order.paymentMethod == 'INSTALLMENT'} ? 'Xác nhận đã duyệt trả góp' : 'Xác nhận đã thanh toán')">
             Xác nhận đã nhận tiền QR
@@ -74,14 +74,20 @@
 
         <!-- Approve & Dispatch (ACID Stock Deduction) -->
         <form th:if="${order.status == 'PENDING' and !(order.paymentMethod == 'VIETQR' and order.paymentStatus != 'PAID')}"
-              th:action="@{/order/approve/{id}(id=${order.id})}" method="post">
+              th:action="@{/order/approve/{id}(id=${order.id},page=${page},keyword=${keyword},status=${status},payment=${payment})}" method="post">
           <button type="submit" class="btn btn-sm btn-primary fw-semibold">
             &#10003; Duyệt &amp; Xuất kho tự động
           </button>
         </form>
         <form th:if="${order.status == 'PENDING' and order.paymentMethod == 'VIETQR' and order.paymentStatus != 'PAID'}"
-              th:action="@{/order/approve/{id}(id=${order.id})}" method="post"
-              onsubmit="return confirm('CẢNH BÁO: Đơn VietQR này CHƯA xác nhận đã nhận tiền chuyển khoản!\n\nKhuyến nghị bấm «Xác nhận đã nhận tiền QR» sau khi kiểm tra sao kê ngân hàng.\nBạn vẫn chắc chắn muốn duyệt xuất kho ngay?');">
+              th:action="@{/order/approve/{id}(id=${order.id},page=${page},keyword=${keyword},status=${status},payment=${payment})}" method="post"
+              data-confirm="Đơn VietQR này CHƯA xác nhận đã nhận tiền chuyển khoản. Bạn vẫn chắc chắn muốn duyệt xuất kho ngay?"
+              data-confirm-title="Chưa xác nhận nhận tiền VietQR"
+              data-confirm-badge="Cảnh báo thanh toán QR"
+              data-confirm-tone="warning"
+              data-confirm-note="Khuyến nghị kiểm tra sao kê ngân hàng và bấm «Xác nhận đã nhận tiền QR» ở thanh tác vụ trước khi xuất kho."
+              data-confirm-ok="Vẫn duyệt xuất kho"
+              data-confirm-cancel="Đóng lại">
           <button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold"
                   title="Đơn VietQR chưa xác nhận nhận tiền — cần kiểm tra sao kê trước khi duyệt">
             &#9888; Duyệt &amp; Xuất kho (Chưa TT QR)
@@ -90,21 +96,27 @@
 
         <!-- Shipping -->
         <form th:if="${order.status == 'APPROVED'}"
-              th:action="@{/order/shipping/{id}(id=${order.id})}" method="post">
+              th:action="@{/order/shipping/{id}(id=${order.id},page=${page},keyword=${keyword},status=${status},payment=${payment})}" method="post">
           <button type="submit" class="btn btn-sm btn-outline-primary">Chuyển Đang giao hàng</button>
         </form>
 
         <!-- Complete -->
         <form th:if="${order.status == 'APPROVED' or order.status == 'SHIPPING'}"
-              th:action="@{/order/complete/{id}(id=${order.id})}" method="post">
+              th:action="@{/order/complete/{id}(id=${order.id},page=${page},keyword=${keyword},status=${status},payment=${payment})}" method="post">
           <button type="submit" class="btn btn-sm btn-success">Hoàn thành đơn</button>
         </form>
 
         <!-- Cancel -->
         <form th:if="${order.status != 'COMPLETED' and order.status != 'CANCELLED'}"
-              th:action="@{/order/cancel/{id}(id=${order.id})}" method="post">
-          <button type="submit" class="btn btn-sm btn-outline-danger"
-                  onclick="return confirm('Xác nhận hủy đơn hàng này? Nếu đơn đã xuất kho, hệ thống sẽ tự động hoàn trả tồn kho.');">
+              th:action="@{/order/cancel/{id}(id=${order.id},page=${page},keyword=${keyword},status=${status},payment=${payment})}" method="post"
+              data-confirm="Bạn có chắc chắn muốn hủy đơn hàng này không? Thao tác này không thể hoàn tác."
+              data-confirm-title="Xác nhận hủy đơn hàng"
+              data-confirm-badge="Thao tác quan trọng"
+              data-confirm-tone="danger"
+              data-confirm-note="Nếu đơn hàng đã được duyệt xuất kho, hệ thống sẽ tự động hoàn trả toàn bộ số lượng sản phẩm về kho hàng."
+              data-confirm-ok="Xác nhận hủy đơn"
+              data-confirm-cancel="Giữ lại đơn">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
             Hủy đơn
           </button>
         </form>
@@ -112,6 +124,13 @@
     </div>
   </div>
 
+  <ol class="na-flow" th:unless="${order.status == 'CANCELLED'}" aria-label="Tiến độ đơn hàng"
+      th:with="step=${order.status == 'COMPLETED' ? 4 : (order.status == 'SHIPPING' ? 3 : (order.status == 'APPROVED' ? 2 : 1))}">
+    <li th:classappend="${step >= 1} ? 'is-done'" th:attr="aria-current=${step == 1 ? 'step' : null}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2"/></svg> Chờ duyệt</li>
+    <li th:classappend="${step >= 2} ? 'is-done'" th:attr="aria-current=${step == 2 ? 'step' : null}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg> Đã xuất kho</li>
+    <li th:classappend="${step >= 3} ? 'is-done'" th:attr="aria-current=${step == 3 ? 'step' : null}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V5h13v12H8m-4 0H2m13-8h4l3 4v4h-2m-4 0h-1M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg> Đang giao</li>
+    <li th:classappend="${step >= 4} ? 'is-done'" th:attr="aria-current=${step == 4 ? 'step' : null}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 0 1 20 0M7 12l3 3 7-7"/></svg> Hoàn thành</li>
+  </ol>
   <div class="row g-4">
     <!-- Left: Items -->
     <div class="col-12 col-lg-8">
@@ -231,28 +250,6 @@
 </div>
 
 <th:block th:fragment="pageScripts">
-<script>
-(function () {
-  document.querySelectorAll('.js-admin-copy').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var val = btn.getAttribute('data-copy') || '';
-      if (!val) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(val).catch(function () {});
-      }
-      var old = btn.textContent;
-      btn.textContent = '✓';
-      btn.classList.add('btn-success', 'text-white');
-      btn.classList.remove('btn-outline-secondary');
-      setTimeout(function () {
-        btn.textContent = old;
-        btn.classList.remove('btn-success', 'text-white');
-        btn.classList.add('btn-outline-secondary');
-      }, 1500);
-    });
-  });
-})();
-</script>
 </th:block>
 </body>
 </html>

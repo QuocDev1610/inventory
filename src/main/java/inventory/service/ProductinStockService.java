@@ -3,7 +3,6 @@ package inventory.service;
 import inventory.dao.ProductinStockDAO;
 import inventory.dao.entity.ProductInStock;
 import inventory.dao.entity.ProductInfo;
-import inventory.model.paging;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,9 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @Transactional
@@ -36,29 +33,6 @@ public class ProductinStockService {
         if (catalogService != null) {
             catalogService.evictCache();
         }
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductInStock> findAllProduct(ProductInStock searchForm, paging paging) {
-        StringBuilder query = new StringBuilder();
-        Map<String, Object> params = new HashMap<>();
-
-        if (searchForm != null && searchForm.getProduct() != null) {
-            ProductInfo product = searchForm.getProduct();
-            if (product.getCate() != null && product.getCate().getName() != null && !product.getCate().getName().isBlank()) {
-                query.append(" and model.product.cate.name like :namecate");
-                params.put("namecate", "%" + product.getCate().getName().trim() + "%");
-            }
-            if (product.getCode() != null && !product.getCode().isBlank()) {
-                query.append(" and model.product.code like :code");
-                params.put("code", "%" + product.getCode().trim() + "%");
-            }
-            if (product.getName() != null && !product.getName().isBlank()) {
-                query.append(" and model.product.name like :name");
-                params.put("name", "%" + product.getName().trim() + "%");
-            }
-        }
-        return productInStockDAO.findAll(query.toString(), params, paging);
     }
 
     /**

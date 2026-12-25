@@ -1,66 +1,73 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{::pageScripts})}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{::pageStyles}, ~{::pageContent}, ~{::pageScripts})}">
 <head>
   <title th:text="${titleForm}">Mã giảm giá</title>
+  <link th:fragment="pageStyles" rel="stylesheet" href="/assets/css/commerce-admin.css?v=20261225.4"/>
 </head>
 <body>
-<div th:fragment="pageContent">
+<div th:fragment="pageContent" class="voucher-studio">
   <div class="ui-page-header app-form-header">
     <div>
+      <span class="desk-kicker">NovaApple / Khuyến mãi</span>
       <h1 class="ui-page-title" th:text="${titleForm}">Mã giảm giá (Voucher)</h1>
-      <p class="ui-page-subtitle">Thiết lập ưu đãi và tự động tạo ảnh Banner Voucher PNG độ phân giải cao đồng bộ lên gian hàng /shop.</p>
+      <p class="ui-page-subtitle">Chọn mẫu hoặc nhập ưu đãi của bạn. Banner sẽ cập nhật khi bạn thay đổi thông tin.</p>
     </div>
     <div class="ui-page-actions">
       <a th:href="@{/voucher/list/1}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
     </div>
   </div>
 
-  <!-- Live Auto-Generated Voucher Banner Studio Preview -->
-  <div class="card ui-card mb-4">
+  <div class="studio-grid">
+  <div class="card ui-card studio-preview">
     <div class="card-header bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div>
-        <h2 class="h6 fw-semibold mb-0">Xem trước Banner Voucher tự động (PNG 900 &times; 320px)</h2>
-        <span class="small text-muted">Hình ảnh được máy chủ tự động vẽ theo mã, mức giảm, hạn dùng và chủ đề màu bạn chọn.</span>
+        <h2 class="h6 fw-semibold mb-0">Xem trước banner</h2>
+        <span class="small text-muted">Ảnh PNG · 900 × 320 px</span>
       </div>
-      <div class="d-flex flex-wrap gap-2">
+      <div class="studio-presets">
+        <button type="button" class="btn btn-sm btn-outline-danger js-voucher-preset" th:if="${!viewOnly}"
+                data-code="TET500K" data-name="Lì xì đầu năm cho đơn Apple từ 10 triệu"
+                data-type="FIXED" data-val="500000" data-max="" data-min="10000000" data-limit="100" data-theme="TET_RED_GOLD">
+          ✿ Tết −500K
+        </button>
         <button type="button" class="btn btn-sm btn-outline-danger js-voucher-preset" th:if="${!viewOnly}"
                 data-code="NOEL2026"
                 data-name="Giáng Sinh An Lành: Giảm ngay 800.000₫ cho thiết bị Apple VN/A"
                 data-type="FIXED" data-val="800000" data-max="" data-min="10000000" data-limit="50" data-theme="CHRISTMAS_RED">
-          &#10052; Mẫu Giáng Sinh (-800K)
+          &#10052; Giáng sinh −800K
         </button>
         <button type="button" class="btn btn-sm btn-outline-primary js-voucher-preset" th:if="${!viewOnly}"
                 data-code="APPLE10"
                 data-name="Giảm 10% tối đa 2.000.000₫ cho toàn bộ đơn hàng Apple từ 5 triệu"
                 data-type="PERCENT" data-val="10" data-max="2000000" data-min="5000000" data-limit="200" data-theme="APPLE_BLUE">
-          &#9889; Mẫu Flash (-10%)
+          &#9889; Flash −10%
         </button>
         <button type="button" class="btn btn-sm btn-outline-dark js-voucher-preset" th:if="${!viewOnly}"
                 data-code="VIP500K"
                 data-name="Ưu đãi khách hàng VIP: Trừ trực tiếp 500.000₫ cho đơn từ 10 triệu"
                 data-type="FIXED" data-val="500000" data-max="" data-min="10000000" data-limit="100" data-theme="MIDNIGHT_GOLD">
-          &#10024; Mẫu VIP (-500K)
+          &#10024; VIP −500K
         </button>
         <a id="btnDownloadVoucherBanner"
            th:href="${model.id != null} ? @{/api/shop/voucher/banner/{id}.png(id=${model.id}, download=true)} : '#'"
            download="voucher-banner.png"
            class="btn btn-sm btn-primary">
-          Tải ảnh Banner (.PNG)
+          Tải ảnh PNG
         </a>
       </div>
     </div>
     <div class="card-body">
-      <div class="p-3 rounded-3 border text-center" style="background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);">
+      <div class="studio-art">
         <img id="voucherBannerPreviewImg"
-             th:src="${model.id != null} ? ${model.resolvedBannerUrl} : @{/api/shop/voucher/banner-preview.png(code='NOEL2026', name='Ưu đãi Giáng Sinh giảm sâu cho thiết bị Apple VN/A', discountType='PERCENT', discountValue='10', maxDiscount='2000000', minOrderAmount='5000000', bannerTheme=${model.bannerTheme})}"
+             th:src="${model.id != null} ? ${model.resolvedBannerUrl} : @{/api/shop/voucher/banner-preview.png(code='XUANVUI', name='Đón Tết cùng Apple VN/A', discountType='PERCENT', discountValue='10', maxDiscount='2000000', minOrderAmount='5000000', bannerTheme=${model.bannerTheme})}"
              alt="Banner Voucher tự động"
              style="max-width: 100%; width: 640px; height: auto; border-radius: 16px; box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.32); transition: opacity 0.2s ease;" />
       </div>
       <div id="voucherLiveSummary" class="mt-3 px-3 py-2 rounded-3 bg-light border d-flex flex-wrap align-items-center justify-content-between gap-2 small">
         <span class="fw-medium text-dark" id="voucherLiveSummaryText">Đang đồng bộ xem trước điều kiện áp dụng Voucher...</span>
-        <span class="badge bg-label-success">&#10003; Tự động hiển thị trên /shop &amp; Giỏ hàng khi lưu</span>
+        <span class="small text-muted" id="studioStatus" role="status"></span>
       </div>
     </div>
   </div>
@@ -75,28 +82,18 @@
         <div class="row g-3">
           <!-- Theme Picker -->
           <div class="col-12">
-            <label class="form-label fw-semibold">Chủ đề thiết kế ảnh Banner tự động</label>
+            <label class="form-label fw-semibold">Phong cách banner</label>
             <div class="d-flex flex-wrap gap-2" id="voucherThemePicker">
-              <button type="button" class="btn btn-sm js-vtheme-btn" data-theme="APPLE_BLUE" th:disabled="${viewOnly}"
-                      th:classappend="${model.bannerTheme == 'APPLE_BLUE'} ? 'btn-primary' : 'btn-outline-secondary'">
-                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0071e3;margin-right:6px;"></span>Apple Blue
-              </button>
+              <button type="button" class="btn btn-sm js-vtheme-btn" data-theme="TET_RED_GOLD" th:disabled="${viewOnly}"
+                      th:attr="aria-pressed=${model.bannerTheme == 'TET_RED_GOLD'}"><span aria-hidden="true"></span>Lì xì Tết</button>
               <button type="button" class="btn btn-sm js-vtheme-btn" data-theme="CHRISTMAS_RED" th:disabled="${viewOnly}"
-                      th:classappend="${model.bannerTheme == 'CHRISTMAS_RED'} ? 'btn-danger' : 'btn-outline-secondary'">
-                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc2626;margin-right:6px;"></span>Đỏ Giáng Sinh &#10052;
-              </button>
+                      th:attr="aria-pressed=${model.bannerTheme == 'CHRISTMAS_RED'}"><span aria-hidden="true"></span>Giáng sinh</button>
+              <button type="button" class="btn btn-sm js-vtheme-btn" data-theme="APPLE_BLUE" th:disabled="${viewOnly}"
+                      th:attr="aria-pressed=${model.bannerTheme == 'APPLE_BLUE'}"><span aria-hidden="true"></span>Apple Blue</button>
               <button type="button" class="btn btn-sm js-vtheme-btn" data-theme="MIDNIGHT_GOLD" th:disabled="${viewOnly}"
-                      th:classappend="${model.bannerTheme == 'MIDNIGHT_GOLD'} ? 'btn-dark' : 'btn-outline-secondary'">
-                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin-right:6px;"></span>Đêm Vàng Sang Trọng
-              </button>
-              <button type="button" class="btn btn-sm js-vtheme-btn" data-theme="EMERALD_TECH" th:disabled="${viewOnly}"
-                      th:classappend="${model.bannerTheme == 'EMERALD_TECH'} ? 'btn-success' : 'btn-outline-secondary'">
-                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0d9488;margin-right:6px;"></span>Ngọc Lục Bảo
-              </button>
+                      th:attr="aria-pressed=${model.bannerTheme == 'MIDNIGHT_GOLD'}"><span aria-hidden="true"></span>Vàng đêm</button>
               <button type="button" class="btn btn-sm js-vtheme-btn" data-theme="TITANIUM_DARK" th:disabled="${viewOnly}"
-                      th:classappend="${model.bannerTheme == 'TITANIUM_DARK'} ? 'btn-secondary' : 'btn-outline-secondary'">
-                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#52525b;margin-right:6px;"></span>Titan Đen Cao Cấp
-              </button>
+                      th:attr="aria-pressed=${model.bannerTheme == 'TITANIUM_DARK'}"><span aria-hidden="true"></span>Titan đen</button>
             </div>
           </div>
 
@@ -104,7 +101,7 @@
             <label for="voucherCode" class="form-label">Mã Voucher <span class="text-danger">*</span></label>
             <div class="input-group">
               <input type="text" id="voucherCode" class="form-control font-monospace text-uppercase"
-                     th:field="*{code}" th:readonly="${viewOnly}" placeholder="VD: NOEL2026" required />
+                     th:field="*{code}" th:readonly="${viewOnly}" placeholder="VD: TET500K" required />
               <button type="button" id="btnGenVoucherCode" class="btn btn-outline-secondary btn-sm text-nowrap"
                       th:if="${!viewOnly}" title="Tự sinh mã Voucher ngẫu nhiên">Tạo mã</button>
             </div>
@@ -113,7 +110,7 @@
           <div class="col-12 col-md-8">
             <label for="voucherName" class="form-label">Tên chương trình ưu đãi <span class="text-danger">*</span></label>
             <input type="text" id="voucherName" class="form-control"
-                   th:field="*{name}" th:readonly="${viewOnly}" placeholder="VD: Ưu đãi Giáng Sinh giảm 10% tối đa 2 triệu..." required />
+                   th:field="*{name}" th:readonly="${viewOnly}" placeholder="VD: Lì xì đầu năm cho đơn Apple từ 10 triệu" required />
           </div>
 
           <div class="col-12 col-md-4">
@@ -131,13 +128,13 @@
           </div>
 
           <div class="col-12 col-md-4">
-            <label for="maxDiscount" class="form-label">Giảm tối đa (VNĐ, nếu là %)</label>
+            <label for="maxDiscount" class="form-label">Giảm tối đa (₫)</label>
             <input type="number" id="maxDiscount" class="form-control ui-num" min="0" step="1000"
                    th:field="*{maxDiscount}" th:readonly="${viewOnly}" placeholder="VD: 2000000" />
           </div>
 
           <div class="col-12 col-md-4">
-            <label for="minOrderAmount" class="form-label">Đơn hàng tối thiểu (VNĐ)</label>
+            <label for="minOrderAmount" class="form-label">Đơn tối thiểu (₫)</label>
             <input type="number" id="minOrderAmount" class="form-control ui-num" min="0" step="1000"
                    th:field="*{minOrderAmount}" th:readonly="${viewOnly}" placeholder="VD: 5000000" />
           </div>
@@ -164,7 +161,7 @@
             <span class="small text-muted">Đặt hạn dùng nhanh:</span>
             <button type="button" class="btn btn-xs btn-outline-secondary js-voucher-date-preset" data-days="7">+7 ngày</button>
             <button type="button" class="btn btn-xs btn-outline-secondary js-voucher-date-preset" data-days="30">+30 ngày</button>
-            <button type="button" class="btn btn-xs btn-outline-secondary js-voucher-date-preset" data-end="2026-12-31">Hết năm 2026</button>
+            <button type="button" class="btn btn-xs btn-outline-secondary js-voucher-date-preset" data-end="year">Hết năm</button>
           </div>
         </div>
 
@@ -172,10 +169,11 @@
 
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top" th:if="${!viewOnly}">
           <a th:href="@{/voucher/list/1}" class="btn btn-ui-secondary">Hủy</a>
-          <button type="submit" id="btnSaveVoucher" class="btn btn-primary px-4">Lưu &amp; Tự động tạo Banner Voucher</button>
+          <button type="submit" id="btnSaveVoucher" class="btn btn-primary px-4">Lưu voucher và banner</button>
         </div>
       </form>
     </div>
+  </div>
   </div>
 </div>
 
@@ -221,16 +219,15 @@
   var timer = null;
   function buildPreviewUrl() {
     var params = new URLSearchParams();
-    params.set('code', (codeEl && codeEl.value.trim()) ? codeEl.value.trim().toUpperCase() : 'NOEL2026');
+    params.set('code', (codeEl && codeEl.value.trim()) ? codeEl.value.trim().toUpperCase() : 'XUANVUI');
     params.set('name', (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : 'Ưu đãi Apple chính hãng VN/A');
     params.set('discountType', (typeEl && typeEl.value) ? typeEl.value : 'PERCENT');
-    params.set('discountValue', (valEl && valEl.value) ? valEl.value : '10');
-    params.set('maxDiscount', (maxEl && maxEl.value) ? maxEl.value : '0');
+    params.set('discountValue', Number(valEl.value) > 0 ? valEl.value : (typeEl.value === 'PERCENT' ? '10' : '500000'));
+    params.set('maxDiscount', (typeEl.value === 'PERCENT' && maxEl && maxEl.value) ? maxEl.value : '0');
     params.set('minOrderAmount', (minEl && minEl.value) ? minEl.value : '0');
     params.set('usageLimit', (limitEl && limitEl.value) ? limitEl.value : '100');
     if (endEl && endEl.value) params.set('endDate', endEl.value);
     params.set('bannerTheme', themeInput.value || 'APPLE_BLUE');
-    params.set('_t', String(Date.now()));
     return '/api/shop/voucher/banner-preview.png?' + params.toString();
   }
 
@@ -239,7 +236,6 @@
     if (maxEl && !maxEl.readOnly) {
       maxEl.disabled = !isPercent;
       if (!isPercent) {
-        maxEl.value = '';
         maxEl.placeholder = 'Chỉ áp dụng cho giảm %';
       } else {
         maxEl.placeholder = 'VD: 2000000';
@@ -247,51 +243,57 @@
     }
     var sumEl = document.getElementById('voucherLiveSummaryText');
     if (!sumEl) return;
-    var c = (codeEl && codeEl.value.trim()) ? codeEl.value.replace(/\s+/g, '').toUpperCase() : 'NOEL2026';
+    var c = (codeEl && codeEl.value.trim()) ? codeEl.value.replace(/\s+/g, '').toUpperCase() : 'XUANVUI';
     var v = Number((valEl && valEl.value) || 0);
     var mx = Number((maxEl && maxEl.value) || 0);
     var mn = Number((minEl && minEl.value) || 0);
-    var lim = Number((limitEl && limitEl.value) || 0);
+    var lim = Number((limitEl && limitEl.value) || 100);
     var discStr = isPercent
-      ? ('Giảm ' + (v || 10) + '%' + (mx > 0 ? ' (tối đa ' + Math.round(mx).toLocaleString('vi-VN') + '₫)' : ''))
+      ? ('Giảm ' + (v || 10).toLocaleString('vi-VN') + '%' + (mx > 0 ? ' (tối đa ' + Math.round(mx).toLocaleString('vi-VN') + '₫)' : ''))
       : ('Giảm thẳng ' + Math.round(v || 500000).toLocaleString('vi-VN') + '₫');
     var minStr = mn > 0 ? ('Đơn tối thiểu ' + Math.round(mn).toLocaleString('vi-VN') + '₫') : 'Áp dụng mọi đơn hàng';
     var limStr = lim > 0 ? ('Giới hạn ' + lim + ' lượt') : 'Không giới hạn lượt';
     sumEl.textContent = 'Mã ' + c + ': ' + discStr + ' · ' + minStr + ' · ' + limStr;
   }
 
+  var studioStatus = document.getElementById('studioStatus');
+  var revision = 0;
+  var lastPreviewUrl = '';
   function refreshPreview() {
     showFormError('');
     updateLiveSummaryAndFields();
+    var previewUrl = buildPreviewUrl();
+    if (previewUrl === lastPreviewUrl) return;
+    lastPreviewUrl = previewUrl;
     clearTimeout(timer);
+    var request = ++revision;
+    dlBtn.removeAttribute('href');
+    dlBtn.setAttribute('aria-disabled','true');
+    studioStatus.textContent = 'Đang cập nhật ảnh…';
     timer = setTimeout(function () {
-      var url = buildPreviewUrl();
-      previewImg.style.opacity = '0.55';
-      previewImg.onload = function () { previewImg.style.opacity = '1'; };
-      previewImg.onerror = function () { previewImg.style.opacity = '1'; };
-      previewImg.src = url;
-      if (dlBtn) {
-        dlBtn.href = url;
-        var c = (codeEl && codeEl.value.trim()) ? codeEl.value.replace(/\s+/g, '').toUpperCase() : 'VOUCHER';
-        dlBtn.setAttribute('download', 'banner-' + c + '.png');
-      }
+      var image = new Image();
+      image.onload = function () {
+        if (revision !== request) return;
+        previewImg.src = image.src;
+        dlBtn.href = image.src;
+        dlBtn.removeAttribute('aria-disabled');
+        var code = (codeEl.value || 'VOUCHER').replace(/[^A-Za-z0-9_-]/g,'').toUpperCase();
+        dlBtn.download = 'banner-' + code + '.png';
+        studioStatus.textContent = Number(valEl.value) > 0 && codeEl.value.trim() && nameEl.value.trim() ? 'Đã cập nhật bản xem trước' : 'Ảnh minh họa · Điền mã, tên và mức giảm để hoàn tất.';
+      };
+      image.onerror = function () {
+        if (revision !== request) return;
+        lastPreviewUrl = '';
+        studioStatus.textContent = 'Không tải được banner. Hãy thử lại.';
+      };
+      image.src = previewUrl;
     }, 240);
   }
 
   function syncThemeButtons(theme) {
     themeInput.value = theme;
-    var activeClassMap = {
-      APPLE_BLUE: 'btn-primary',
-      CHRISTMAS_RED: 'btn-danger',
-      MIDNIGHT_GOLD: 'btn-dark',
-      EMERALD_TECH: 'btn-success',
-      TITANIUM_DARK: 'btn-secondary'
-    };
     document.querySelectorAll('.js-vtheme-btn').forEach(function (btn) {
-      var t = btn.getAttribute('data-theme');
-      btn.classList.remove('btn-primary', 'btn-danger', 'btn-dark', 'btn-success', 'btn-secondary', 'btn-outline-secondary');
-      if (t === theme) btn.classList.add(activeClassMap[t] || 'btn-primary');
-      else btn.classList.add('btn-outline-secondary');
+      btn.setAttribute('aria-pressed', String(btn.dataset.theme === theme));
     });
   }
 
@@ -324,12 +326,13 @@
     btn.addEventListener('click', function () {
       var today = new Date();
       if (startEl && !startEl.value) startEl.value = fmtDateIso(today);
+      var anchor = startEl && startEl.value ? new Date(startEl.value + 'T00:00:00') : today;
       var explicitEnd = btn.getAttribute('data-end');
       if (explicitEnd && endEl) {
-        endEl.value = explicitEnd;
+        endEl.value = explicitEnd === 'year' ? anchor.getFullYear() + '-12-31' : explicitEnd;
       } else {
         var days = parseInt(btn.getAttribute('data-days') || '30', 10);
-        var target = new Date(today.getTime());
+        var target = new Date(anchor.getTime());
         target.setDate(target.getDate() + days);
         if (endEl) endEl.value = fmtDateIso(target);
       }
@@ -402,6 +405,8 @@
   });
 
   updateLiveSummaryAndFields();
+  syncThemeButtons(themeInput.value);
+  if (dlBtn && dlBtn.getAttribute('href') === '#') refreshPreview();
 })();
 </script>
 </th:block>

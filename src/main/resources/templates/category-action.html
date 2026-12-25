@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{::pageScripts})}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{})}">
 <head>
   <title th:text="${titleForm != null} ? ${titleForm} : 'Danh mục sản phẩm'">Danh mục sản phẩm</title>
 </head>
@@ -44,13 +44,13 @@
                        required />
                 <button th:if="${!Viewonly}"
                         type="button"
-                        id="btnSearch"
+                        id="btnSearch" data-code-endpoint="/api/category/check" data-edit-path="/category/edit/"
                         class="btn btn-ui-secondary">
                   Kiểm tra mã
                 </button>
               </div>
               <div class="text-danger small mt-1" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
-              <div id="codeCheckFeedback"></div>
+              <div id="codeCheckFeedback" role="status" aria-live="polite"></div>
             </div>
 
             <div class="col-12 col-md-6">
@@ -87,30 +87,5 @@
       </div>
     </div>
   </div>
-
-  <th:block th:fragment="pageScripts">
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        if (!window.InventoryUI) return;
-        window.InventoryUI.bindCodeLookup({
-          buttonSelector: '#btnSearch',
-          inputSelector: '#code',
-          feedbackSelector: '#codeCheckFeedback',
-          endpoint: '/api/category/check',
-          foundMessage: 'Đã tìm thấy danh mục hiện có và tự động điền thông tin.',
-          onFound: function (data) {
-            var idEl = document.getElementById('id');
-            var codeEl = document.getElementById('code');
-            var nameEl = document.getElementById('name');
-            var descEl = document.getElementById('description');
-            if (idEl && data.id != null) idEl.value = data.id;
-            if (codeEl && data.code != null) codeEl.value = data.code;
-            if (nameEl && data.name != null) nameEl.value = data.name;
-            if (descEl) descEl.value = data.description || '';
-          }
-        });
-      });
-    </script>
-  </th:block>
 </body>
 </html>

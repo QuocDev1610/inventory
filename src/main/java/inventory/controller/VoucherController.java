@@ -1,6 +1,9 @@
 package inventory.controller;
 
+import inventory.dao.NewsletterRepository;
 import inventory.dao.entity.Voucher;
+import inventory.model.ApiResponse;
+import java.util.Locale;
 import inventory.model.paging;
 import inventory.service.VoucherBannerGeneratorService;
 import inventory.service.VoucherService;
@@ -24,6 +27,8 @@ import java.util.concurrent.TimeUnit;
 @Controller
 public class VoucherController {
     private final VoucherService voucherService;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NewsletterRepository newsletter;
     private final VoucherBannerGeneratorService bannerGenerator;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -35,6 +40,30 @@ public class VoucherController {
 
     public VoucherController(VoucherService voucherService) {
         this(voucherService, new VoucherBannerGeneratorService());
+    }
+
+    @PostMapping("/api/shop/newsletter")
+    @ResponseBody
+    public ResponseEntity<ApiResponse<Map<String, String>>> subscribe(@RequestBody(required = false) Map<String, String> body) {
+        String email = body == null ? null : body.get("email");
+        email = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        if (email.length() > 254 || !email.matches("^[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+$")) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Vui lòng nhập địa chỉ email hợp lệ."));
+        }
+        if (newsletter == null) {
+            return ResponseEntity.status(503).body(ApiResponse.error("Dịch vụ đăng ký nhận ưu đãi tạm thời chưa sẵn sàng."));
+        }
+        newsletter.subscribe(email);
+        Map<String, String> offer = new LinkedHashMap<>();
+        voucherService.findActivePublicVouchers().stream()
+                .filter(v -> !voucherService.isSingleUseNewCustomerVoucher(v))
+                .min(java.util.Comparator.comparing(v -> v.getMinOrderAmount() == null
+                        ? BigDecimal.ZERO : v.getMinOrderAmount()))
+                .ifPresent(v -> {
+                    offer.put("code", v.getCode());
+                    offer.put("conditions", v.getMinOrderShortLabel());
+                });
+        return ResponseEntity.ok(ApiResponse.ok("Đã ghi nhận đăng ký nhận ưu đãi.", offer));
     }
 
     @GetMapping({"/voucher/list", "/voucher/list/"})
@@ -51,14 +80,17 @@ public class VoucherController {
         paging.setCurrentPage(Math.max(1, page));
         java.util.List<Voucher> pageVouchers = voucherService.findAllAdmin(keyword, paging);
         java.util.List<Voucher> allVouchers = voucherService.findAllAdmin("", null);
+        LocalDate today = LocalDate.now();
+        model.addAttribute("today", today);
         long activeCount = 0;
         long totalUsedCount = 0;
         if (allVouchers != null) {
             for (Voucher v : allVouchers) {
-                if (Integer.valueOf(1).equals(v.getActiveFlag())) activeCount++;
+                if (v.isCurrentlyValid(today)) activeCount++;
                 if (v.getUsedCount() != null) totalUsedCount += v.getUsedCount();
             }
         }
+        model.addAttribute("subscriberCount", newsletter != null ? newsletter.count() : 0L);
         model.addAttribute("vouchers", pageVouchers);
         model.addAttribute("totalVoucherCount", allVouchers != null ? allVouchers.size() : 0);
         model.addAttribute("activeVoucherCount", activeCount);
@@ -72,6 +104,7 @@ public class VoucherController {
     @GetMapping("/voucher/add")
     public String addVoucher(Model model) {
         Voucher v = new Voucher();
+        v.setBannerTheme("TET_RED_GOLD");
         v.setStartDate(LocalDate.now());
         v.setEndDate(LocalDate.now().plusMonths(3));
         model.addAttribute("model", v);
@@ -132,13 +165,6 @@ public class VoucherController {
         return "redirect:/voucher/list/1";
     }
 
-    @GetMapping("/voucher/delete/{id}")
-    public String deleteVoucher(@PathVariable int id, HttpSession session) {
-        voucherService.deleteSoft(id);
-        session.setAttribute(constant.MSG_SUCCESS, "Đã vô hiệu hóa mã giảm giá.");
-        return "redirect:/voucher/list/1";
-    }
-
     @PostMapping("/voucher/regenerate-banners")
     public String regenerateAllBanners(HttpSession session) {
         int updated = voucherService.regenerateAllBanners(false);
@@ -163,22 +189,22 @@ public class VoucherController {
         }
         return ResponseEntity.ok()
                 .headers(headers)
-                .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS).cachePublic())
+                .cacheControl(download ? CacheControl.noStore() : CacheControl.maxAge(1, TimeUnit.HOURS).cachePublic())
                 .body(png);
     }
 
     @GetMapping(value = "/api/shop/voucher/banner-preview.png", produces = MediaType.IMAGE_PNG_VALUE)
     @ResponseBody
     public ResponseEntity<byte[]> previewVoucherBannerPng(
-            @RequestParam(required = false, defaultValue = "NOEL2026") String code,
-            @RequestParam(required = false, defaultValue = "Ưu đãi Giáng Sinh giảm sâu cho thiết bị Apple VN/A") String name,
+            @RequestParam(required = false, defaultValue = "XUANVUI") String code,
+            @RequestParam(required = false, defaultValue = "Đón Tết cùng Apple VN/A") String name,
             @RequestParam(required = false, defaultValue = "PERCENT") String discountType,
             @RequestParam(required = false, defaultValue = "10") String discountValue,
             @RequestParam(required = false, defaultValue = "2000000") String maxDiscount,
             @RequestParam(required = false, defaultValue = "5000000") String minOrderAmount,
             @RequestParam(required = false, defaultValue = "100") int usageLimit,
             @RequestParam(required = false, defaultValue = "") String endDate,
-            @RequestParam(required = false, defaultValue = "APPLE_BLUE") String bannerTheme) {
+            @RequestParam(required = false, defaultValue = "TET_RED_GOLD") String bannerTheme) {
         Voucher draft = new Voucher();
         draft.setCode(code != null && !code.isBlank() ? code.trim().toUpperCase() : "APPLE10");
         draft.setName(name != null && !name.isBlank() ? name.trim() : "Chương trình ưu đãi chính hãng VN/A");
@@ -186,7 +212,7 @@ public class VoucherController {
         draft.setDiscountValue(parseDecimal(discountValue, new BigDecimal("10")));
         draft.setMaxDiscount(parseDecimal(maxDiscount, BigDecimal.ZERO));
         draft.setMinOrderAmount(parseDecimal(minOrderAmount, BigDecimal.ZERO));
-        draft.setUsageLimit(Math.max(1, usageLimit));
+        draft.setUsageLimit(Math.max(0, usageLimit));
         draft.setUsedCount(0);
         draft.setBannerTheme(bannerTheme);
         if (endDate != null && !endDate.isBlank()) {

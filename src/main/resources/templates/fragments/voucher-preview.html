@@ -1,0 +1,21 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="preview" class="modal fade" aria-labelledby="avmCode" id="adminVoucherBannerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header border-bottom">
+        <div>
+          <h5 class="modal-title fw-bold mb-0" id="avmCode">Banner Voucher</h5>
+          <div class="small text-muted" id="avmName"></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body text-center p-4" >
+        <img id="avmImg" alt="Banner Voucher phóng to"
+             class="img-fluid rounded-3" />
+      </div>
+      <div class="modal-footer border-top">
+        <a id="avmEdit" href="#" class="btn btn-outline-secondary btn-sm">Chỉnh sửa Voucher</a>
+        <a id="avmDownload" href="#" download class="btn btn-primary btn-sm">Tải ảnh Banner (.PNG)</a>
+      </div>
+    </div>
+  </div>
+</div>

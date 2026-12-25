@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -55,8 +57,10 @@ public class FlashSaleService {
         private final int productId;
         private final int qty;
         private final long expiresAtEpochMs;
+        private final BigDecimal unitPrice;
 
-        public FlashHoldRecord(String token, int productId, int qty, long expiresAtEpochMs) {
+        public FlashHoldRecord(String token, int productId, int qty, long expiresAtEpochMs, BigDecimal unitPrice) {
+            this.unitPrice = unitPrice;
             this.token = token;
             this.productId = productId;
             this.qty = qty;
@@ -145,6 +149,7 @@ public class FlashSaleService {
             FlashHoldRecord rec = entry.getValue();
             if (rec != null && nowEpochMs >= rec.getExpiresAtEpochMs()) {
                 if (activeHolds.remove(entry.getKey(), rec)) {
+                    onRollback(() -> activeHolds.putIfAbsent(rec.token, rec));
                     ProductInfo p = productInfoDAO.findById(ProductInfo.class, rec.getProductId());
                     if (p != null) {
                         releaseFlashSaleUnits(p, rec.getQty());
@@ -176,12 +181,46 @@ public class FlashSaleService {
         return counts;
     }
 
-    public void confirmHold(String token) {
-        if (token == null || token.isBlank()) return;
-        FlashHoldRecord removed = activeHolds.remove(token);
-        if (removed != null) {
-            log.info("Confirmed flash sale hold into paid/placed order token={} productId={} qty={}",
-                    token, removed.getProductId(), removed.getQty());
+    private void onRollback(Runnable action) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) return;
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) action.run();
+            }
+        });
+    }
+
+    // A hold covers exactly one product, one price and the quantity actually reserved.
+    private List<FlashHoldRecord> checkedHolds(List<String> tokens, int productId, int qty) {
+        List<FlashHoldRecord> holds = new ArrayList<>();
+        long now = System.currentTimeMillis();
+        long covered = 0;
+        for (String token : new java.util.LinkedHashSet<>(tokens)) {
+            FlashHoldRecord held = activeHolds.get(token);
+            if (held == null || held.productId != productId || held.expiresAtEpochMs <= now
+                    || (!holds.isEmpty() && held.unitPrice.compareTo(holds.get(0).unitPrice) != 0)) {
+                return List.of();
+            }
+            holds.add(held);
+            covered += held.qty;
+        }
+        return covered == qty ? holds : List.of();
+    }
+
+    public BigDecimal heldPrice(List<String> tokens, int productId, int qty) {
+        List<FlashHoldRecord> holds = checkedHolds(tokens, productId, qty);
+        return holds.isEmpty() ? null : holds.get(0).unitPrice;
+    }
+
+    public void confirmHolds(List<String> tokens, int productId, int qty) {
+        List<FlashHoldRecord> holds = checkedHolds(tokens, productId, qty);
+        if (holds.isEmpty()) throw new IllegalStateException("Suất Flash Sale đã thay đổi. Vui lòng kiểm tra lại giỏ hàng.");
+        for (FlashHoldRecord held : holds) {
+            if (!activeHolds.remove(held.token, held)) {
+                throw new IllegalStateException("Suất Flash Sale đã hết hạn hoặc đã được sử dụng.");
+            }
+            onRollback(() -> activeHolds.putIfAbsent(held.token, held));
         }
     }
 
@@ -190,6 +229,7 @@ public class FlashSaleService {
         if (token == null || token.isBlank()) return;
         FlashHoldRecord removed = activeHolds.remove(token);
         if (removed != null) {
+            onRollback(() -> activeHolds.putIfAbsent(token, removed));
             ProductInfo p = productInfoDAO.findById(ProductInfo.class, removed.getProductId());
             if (p != null) {
                 releaseFlashSaleUnits(p, removed.getQty());
@@ -224,7 +264,7 @@ public class FlashSaleService {
                 }
             } else {
                 int newQty = rec.getQty() - remainingToRelease;
-                FlashHoldRecord updated = new FlashHoldRecord(rec.getToken(), rec.getProductId(), newQty, rec.getExpiresAtEpochMs());
+                FlashHoldRecord updated = new FlashHoldRecord(rec.getToken(), rec.getProductId(), newQty, rec.getExpiresAtEpochMs(), rec.unitPrice);
                 if (activeHolds.replace(tok, rec, updated)) {
                     ProductInfo p = productInfoDAO.findById(ProductInfo.class, rec.getProductId());
                     if (p != null) {
@@ -432,6 +472,7 @@ public class FlashSaleService {
             if (product == null || !Integer.valueOf(1).equals(product.getActiveFlag())) {
                 throw new IllegalArgumentException("Sản phẩm không tồn tại.");
             }
+            productInfoDAO.lockForSale(product);
             if (!product.isFlashSaleEnabled()) {
                 throw new IllegalStateException("Sản phẩm này hiện không còn trong chương trình Flash Sale.");
             }
@@ -460,7 +501,9 @@ public class FlashSaleService {
 
             String token = UUID.randomUUID().toString();
             long expiresAtMs = nowMs + HOLD_DURATION_MS;
-            activeHolds.put(token, new FlashHoldRecord(token, productId, qty, expiresAtMs));
+            FlashHoldRecord hold = new FlashHoldRecord(token, productId, qty, expiresAtMs, effectivePrice);
+            activeHolds.put(token, hold);
+            onRollback(() -> activeHolds.remove(token, hold));
 
             int nextRemaining = Math.max(0, product.getEffectiveFlashSaleQty() - newSold);
             log.info("Claimed flash sale productId={} qty={} token={} expiresIn={}m remaining={}/{}",
@@ -472,7 +515,9 @@ public class FlashSaleService {
 
     @Transactional
     public void releaseFlashSaleUnits(ProductInfo product, int qty) {
-        if (product == null || qty <= 0 || !product.isFlashSaleConfigured()) return;
+        if (product == null || qty <= 0) return;
+        productInfoDAO.lockForSale(product);
+        if (!product.isFlashSaleConfigured()) return;
         int sold = product.getEffectiveFlashSaleSold();
         if (sold <= 0) return;
         product.setFlashSaleSold(Math.max(0, sold - qty));

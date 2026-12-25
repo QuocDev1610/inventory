@@ -1,0 +1,106 @@
+{
+  "IP16PM-256-DT": [
+    {"label": "Camera", "title": "Tele 5×", "image": "/assets/img/products/iphone-16-pro-max-3.jpg", "crop": "rear"},
+    {"label": "Khung máy", "title": "Titan", "image": "/assets/img/products/iphone-16-pro-max-4.jpg", "crop": "edge"}
+  ],
+  "IP16P-128-NT": [
+    {"label": "Camera", "title": "Fusion 48 MP", "image": "/assets/img/products/iphone-16-pro-1.jpg", "crop": "lens"},
+    {"label": "Thiết kế", "title": "Khung titan", "image": "/assets/img/catalog/iphone-16-pro-titanium.webp", "crop": "photo"}
+  ],
+  "IP16-128-UL": [
+    {"label": "Màn hình", "title": "OLED", "image": "/assets/img/catalog/iphone-16-display.png", "crop": "full"},
+    {"label": "Cạnh máy", "title": "Khung nhôm", "image": "/assets/img/catalog/iphone-16-side.jpg", "crop": "photo"}
+  ],
+  "IP15PM-256-BT": [
+    {"label": "Camera", "title": "Tele 5×", "image": "/assets/img/catalog/iphone-15-pro-max-detail-8.jpg", "crop": "full"},
+    {"label": "Khung máy", "title": "Titan", "image": "/assets/img/catalog/iphone-15-pro-max-side.jpg", "crop": "side"}
+  ],
+  "IP15-128-PK": [
+    {"label": "Thiết kế", "title": "Cụm camera", "image": "/assets/img/catalog/iphone-15-camera.jpg", "crop": "full"},
+    {"label": "Kết nối", "title": "Cổng USB-C", "image": "/assets/img/catalog/iphone-15-detail-6.jpg", "crop": "photo"}
+  ],
+  "IPAD-PRO-M4": [
+    {"label": "Thiết kế", "title": "Mặt lưng", "image": "/assets/img/products/ipad-pro-m4-4.jpg", "crop": "full"},
+    {"label": "Cạnh máy", "title": "Khung mỏng", "image": "/assets/img/products/ipad-pro-m4-3.jpg", "crop": "side"}
+  ],
+  "IPAD-AIR-M2": [
+    {"label": "Màn hình", "title": "Liquid Retina", "image": "/assets/img/products/ipad-air-m2-3.jpg", "crop": "full"},
+    {"label": "Thiết kế", "title": "Cạnh máy", "image": "/assets/img/products/ipad-air-m2-4.jpg", "crop": "full"}
+  ],
+  "MBA-M3-13": [
+    {"label": "Nhập liệu", "title": "Bàn phím", "image": "/assets/img/products/macbook-air-m3-2.jpg", "crop": "board"},
+    {"label": "Kết nối", "title": "Các cổng máy", "image": "/assets/img/products/macbook-air-m3-4.jpg", "crop": "full"}
+  ],
+  "CHG-20W-USBC": [
+    {"label": "Đầu ra", "title": "Cổng USB-C", "image": "/assets/img/products/apple-charger-20w-3.jpg", "crop": "full"},
+    {"label": "Thiết kế", "title": "Chân cắm", "image": "/assets/img/products/apple-charger-20w-2.jpg", "crop": "full"}
+  ],
+  "CASE-MS-16PM": [
+    {"label": "Bảo vệ", "title": "Viền camera", "image": "/assets/img/products/magsafe-case-16pm-1.jpg", "crop": "rear"},
+    {"label": "Chất liệu", "title": "Silicone", "image": "/assets/img/catalog/silicone-detail-0.webp", "crop": "photo"}
+  ],
+  "IP08-64-GD": [
+    {"label": "Camera sau", "title": "12 MP", "image": "/assets/img/products/iphone-8-2.jpg", "crop": "rear"},
+    {"label": "Mở khóa", "title": "Touch ID", "image": "/assets/img/products/iphone-8-3.jpg", "crop": "bottom"}
+  ],
+  "IP11-128-PR": [
+    {"label": "Camera", "title": "Hai ống kính", "image": "/assets/img/catalog/iphone-11-color-3.png", "crop": "lens"},
+    {"label": "Thiết kế", "title": "Cạnh máy", "image": "/assets/img/products/iphone-11-2.jpg", "crop": "full"}
+  ],
+  "IP12-128-BL": [
+    {"label": "Camera", "title": "Góc siêu rộng", "image": "/assets/img/products/iphone-12-2.jpg", "crop": "full"},
+    {"label": "Khung nhôm", "title": "Cạnh phẳng", "image": "/assets/img/products/iphone-12-3.jpg", "crop": "full"}
+  ],
+  "IP13-128-MN": [
+    {"label": "Camera", "title": "Ống kính chéo", "image": "/assets/img/products/iphone-13-4.jpg", "crop": "full"},
+    {"label": "Màn hình", "title": "OLED", "image": "/assets/img/catalog/iphone-13-display.png", "crop": "full"}
+  ],
+  "IP14-128-SL": [
+    {"label": "Camera", "title": "Hai ống kính", "image": "/assets/img/catalog/iphone-14-camera.png", "crop": "full"},
+    {"label": "Thiết kế", "title": "Mặt lưng kính", "image": "/assets/img/catalog/iphone-14-finishes.png", "crop": "full"}
+  ],
+  "IP16PM-512-DT": [
+    {"label": "Camera", "title": "Tele 5×", "image": "/assets/img/products/iphone-16-pro-max-3.jpg", "crop": "rear"},
+    {"label": "Khung máy", "title": "Titan", "image": "/assets/img/products/iphone-16-pro-max-4.jpg", "crop": "edge"}
+  ],
+  "IP17-AIR-256": [
+    {"label": "Camera", "title": "Fusion 48 MP", "image": "/assets/img/products/iphone-17-air-3.jpg", "crop": "full"},
+    {"label": "Thiết kế", "title": "Cạnh siêu mỏng", "image": "/assets/img/catalog/iphone-air-detail-1.jpg", "crop": "photo"}
+  ],
+  "IP17P-256-TS": [
+    {"label": "Camera Fusion", "title": "3 × 48 MP", "image": "/assets/img/catalog/iphone-17-pro-detail-5.webp", "crop": "camera"},
+    {"label": "Khung máy", "title": "Nhôm nguyên khối", "image": "/assets/img/catalog/iphone-17-pro-detail-2.jpg", "crop": "side"}
+  ],
+  "IP17PM-256-TS": [
+    {"label": "Camera Fusion", "title": "3 × 48 MP", "image": "/assets/img/products/iphone-17-pro-max-5.jpg", "crop": "full"},
+    {"label": "Thiết kế", "title": "Cụm camera", "image": "/assets/img/catalog/iphone-17-pro-max-detail-2.webp", "crop": "photo"}
+  ],
+  "IP18PM-512-CB": [
+    {"label": "Minh họa", "title": "Cụm camera", "image": "/assets/img/products/iphone-18-pro-max-3.jpg", "crop": "full"},
+    {"label": "Minh họa", "title": "Mặt lưng", "image": "/assets/img/products/iphone-18-pro-max-2.jpg", "crop": "full"}
+  ],
+  "IPDUO-512-SW": [
+    {"label": "Minh họa", "title": "Màn hình gập", "image": "/assets/img/products/iphone-duo-2.jpg", "crop": "full"},
+    {"label": "Minh họa", "title": "Mặt lưng", "image": "/assets/img/products/iphone-duo-3.jpg", "crop": "full"}
+  ],
+  "IPAD-PRO-M4-13": [
+    {"label": "Thiết kế", "title": "Mặt lưng", "image": "/assets/img/catalog/ipad-pro-13-view-2.png", "crop": "full"},
+    {"label": "Cạnh máy", "title": "Khung mỏng", "image": "/assets/img/catalog/ipad-pro-13-view-1.png", "crop": "side"}
+  ],
+  "IPAD-AIR-M2-13": [
+    {"label": "Thiết kế", "title": "Cạnh máy", "image": "/assets/img/catalog/ipad-air-13-view-3.jpg", "crop": "full"},
+    {"label": "Trải nghiệm", "title": "Apple Pencil", "image": "/assets/img/catalog/ipad-air-13-view-5.jpg", "crop": "photo"}
+  ],
+  "MBA-M3-15": [
+    {"label": "Nhập liệu", "title": "Bàn phím", "image": "/assets/img/products/macbook-air-m3-15-2.jpg", "crop": "board"},
+    {"label": "Kết nối", "title": "Các cổng máy", "image": "/assets/img/products/macbook-air-m3-15-4.jpg", "crop": "full"}
+  ],
+  "MBP-M4-14": [
+    {"label": "Nhập liệu", "title": "Bàn phím", "image": "/assets/img/products/macbook-pro-m4-3.jpg", "crop": "board"},
+    {"label": "Kết nối", "title": "Các cổng máy", "image": "/assets/img/products/macbook-pro-m4-4.jpg", "crop": "full"}
+  ],
+  "COMBO-CHG-CASE": [
+    {"label": "Củ sạc", "title": "USB-C 20W", "image": "/assets/img/products/combo-charger-case-2.jpg", "crop": "full"},
+    {"label": "Ốp lưng", "title": "MagSafe", "image": "/assets/img/products/combo-charger-case-3.jpg", "crop": "full"}
+  ]
+}

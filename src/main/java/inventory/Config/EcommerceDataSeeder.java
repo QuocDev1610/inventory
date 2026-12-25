@@ -174,81 +174,81 @@ public class EcommerceDataSeeder implements ApplicationRunner {
         // 1..10: 10 Core SKUs (giữ nguyên mã chuẩn khớp 100% chuỗi dữ liệu ML 6 tháng)
         list.add(new SeedSku("CAT-IPHONE", "IP16PM-256-DT", "iPhone 16 Pro Max 256GB Titan Sa Mạc",
                 "/assets/img/products/iphone-16-pro-max-1.jpg",
-                "/assets/img/products/iphone-16-pro-max-2.jpg\n/assets/img/products/iphone-16-pro-max-3.jpg\n/assets/img/products/iphone-16-pro-max-4.jpg\n/assets/img/products/iphone-16-pro-max-5.jpg",
+                "/assets/img/products/iphone-16-pro-max-2.jpg\n/assets/img/products/iphone-16-pro-max-3.jpg\n/assets/img/products/iphone-16-pro-max-4.jpg\n/assets/img/products/iphone-16-pro-max-5.jpg\n/assets/img/catalog/iphone-16-pro-max-detail-1.jpg\n/assets/img/catalog/iphone-16-pro-max-detail-5.jpg",
                 10, "32990000", "29500000", 18, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP16P-128-NT", "iPhone 16 Pro 128GB Titan Tự Nhiên",
                 "/assets/img/products/iphone-16-pro-1.jpg",
-                "/assets/img/products/iphone-16-pro-2.jpg\n/assets/img/products/iphone-16-pro-3.jpg\n/assets/img/products/iphone-16-pro-4.jpg",
+                "/assets/img/catalog/iphone-16-pro-detail-1.webp\n/assets/img/catalog/iphone-16-pro-detail-3.webp",
                 10, "26990000", "24200000", 6, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP16-128-UL", "iPhone 16 128GB Xanh Lưu Ly",
                 "/assets/img/products/iphone-16-blue-1.jpg",
-                "/assets/img/products/iphone-16-blue-2.jpg\n/assets/img/products/iphone-16-blue-3.jpg\n/assets/img/products/iphone-16-blue-4.jpg",
+                "/assets/img/products/iphone-16-blue-2.jpg\n/assets/img/products/iphone-16-blue-3.jpg\n/assets/img/products/iphone-16-blue-4.jpg\n/assets/img/catalog/iphone-16-detail-7.jpg\n/assets/img/catalog/iphone-16-detail-10.jpg",
                 10, "21490000", "19200000", 22, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP15PM-256-BT", "iPhone 15 Pro Max 256GB Titan Xanh",
                 "/assets/img/products/iphone-15-pro-max-1.jpg",
-                "/assets/img/products/iphone-15-pro-max-2.jpg\n/assets/img/products/iphone-15-pro-max-3.jpg\n/assets/img/products/iphone-15-pro-max-4.jpg",
+                "/assets/img/catalog/iphone-15-pro-max-detail-1.jpg\n/assets/img/catalog/iphone-15-pro-max-detail-8.jpg\n/assets/img/catalog/iphone-15-pro-max-detail-3.jpg",
                 8, "27990000", "25200000", 9, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP15-128-PK", "iPhone 15 128GB Hồng Pastel",
                 "/assets/img/products/iphone-15-pink-1.jpg",
-                "/assets/img/products/iphone-15-pink-2.jpg\n/assets/img/products/iphone-15-pink-3.jpg\n/assets/img/products/iphone-15-pink-4.jpg\n/assets/img/products/iphone-15-pink-5.jpg",
+                "/assets/img/products/iphone-15-pink-2.jpg\n/assets/img/catalog/iphone-15-detail-2.webp\n/assets/img/catalog/iphone-15-detail-6.jpg",
                 8, "18990000", "16900000", 14, 12));
         list.add(new SeedSku("CAT-IPAD", "IPAD-PRO-M4", "iPad Pro M4 11 inch Wi-Fi 256GB Đen Không Gian",
                 "/assets/img/products/ipad-pro-m4-1.jpg",
-                "/assets/img/products/ipad-pro-m4-2.jpg\n/assets/img/products/ipad-pro-m4-3.jpg\n/assets/img/products/ipad-pro-m4-4.jpg",
+                "/assets/img/products/ipad-pro-m4-2.jpg\n/assets/img/products/ipad-pro-m4-3.jpg\n/assets/img/products/ipad-pro-m4-4.jpg\n/assets/img/catalog/ipad-pro-11-detail-0.webp\n/assets/img/catalog/ipad-pro-11-detail-2.webp",
                 6, "28490000", "25600000", 7, 12));
         list.add(new SeedSku("CAT-IPAD", "IPAD-AIR-M2", "iPad Air M2 11 inch Wi-Fi 128GB Ánh Sao",
                 "/assets/img/products/ipad-air-m2-1.jpg",
-                "/assets/img/products/ipad-air-m2-2.jpg\n/assets/img/products/ipad-air-m2-3.jpg\n/assets/img/products/ipad-air-m2-4.jpg",
+                "/assets/img/products/ipad-air-m2-2.jpg\n/assets/img/products/ipad-air-m2-3.jpg\n/assets/img/products/ipad-air-m2-4.jpg\n/assets/img/catalog/ipad-air-11-detail-0.webp\n/assets/img/catalog/ipad-air-11-detail-2.webp",
                 6, "16490000", "14800000", 12, 12));
         list.add(new SeedSku("CAT-MACBOOK", "MBA-M3-13", "MacBook Air M3 13 inch 16GB/256GB Đêm Xanh Thẳm",
                 "/assets/img/products/macbook-air-m3-1.jpg",
-                "/assets/img/products/macbook-air-m3-2.jpg\n/assets/img/products/macbook-air-m3-3.jpg\n/assets/img/products/macbook-air-m3-4.jpg",
+                "/assets/img/products/macbook-air-m3-2.jpg\n/assets/img/products/macbook-air-m3-3.jpg\n/assets/img/products/macbook-air-m3-4.jpg\n/assets/img/catalog/macbook-air-13-detail-2.webp\n/assets/img/catalog/macbook-air-13-detail-3.webp",
                 5, "27990000", "25200000", 9, 12));
         list.add(new SeedSku("CAT-ACC", "CHG-20W-USBC", "Củ sạc nhanh Apple USB-C 20W Chính Hãng",
                 "/assets/img/products/apple-charger-20w-1.jpg",
-                "/assets/img/products/apple-charger-20w-2.jpg\n/assets/img/products/apple-charger-20w-3.jpg\n/assets/img/products/apple-charger-20w-4.jpg",
+                "/assets/img/products/apple-charger-20w-2.jpg\n/assets/img/products/apple-charger-20w-3.jpg\n/assets/img/products/apple-charger-20w-4.jpg\n/assets/img/catalog/charger-detail-0.jpg\n/assets/img/catalog/charger-detail-1.webp",
                 20, "490000", "360000", 35, 6));
         list.add(new SeedSku("CAT-ACC", "CASE-MS-16PM", "Ốp lưng Silicone MagSafe Chính Hãng Apple",
                 "/assets/img/products/magsafe-case-16pm-1.jpg",
-                "/assets/img/products/magsafe-case-16pm-2.jpg\n/assets/img/products/magsafe-case-16pm-3.jpg\n/assets/img/products/magsafe-case-16pm-4.jpg",
+                "/assets/img/products/magsafe-case-16pm-2.jpg\n/assets/img/products/magsafe-case-16pm-3.jpg\n/assets/img/products/magsafe-case-16pm-4.jpg\n/assets/img/catalog/silicone-detail-0.webp\n/assets/img/catalog/silicone-detail-1.webp",
                 15, "1290000", "980000", 18, 6));
 
         // 11..25: Dải sản phẩm đầy đủ từ iPhone 8 Like New -> iPhone 18 Pro Max + iPad + MacBook + Combo (Tổng 25 SKU)
         list.add(new SeedSku("CAT-IPHONE", "IP08-64-GD", "iPhone 8 64GB Vàng Gold (Like New 99%)",
                 "/assets/img/products/iphone-8-1.jpg",
-                "/assets/img/products/iphone-8-2.jpg\n/assets/img/products/iphone-8-3.jpg\n/assets/img/products/iphone-8-4.jpg",
+                "/assets/img/products/iphone-8-2.jpg\n/assets/img/products/iphone-8-3.jpg\n/assets/img/products/iphone-8-4.jpg\n/assets/img/catalog/iphone-8-detail-0.webp",
                 6, "4290000", "3500000", 14, 6));
         list.add(new SeedSku("CAT-IPHONE", "IP11-128-PR", "iPhone 11 128GB Tím Pastel VN/A",
-                "/assets/img/products/iphone-11-1.jpg",
-                "/assets/img/products/iphone-11-2.jpg\n/assets/img/products/iphone-11-3.jpg\n/assets/img/products/iphone-11-4.jpg",
+                "/assets/img/catalog/iphone-11-color-3.png",
+                "/assets/img/products/iphone-11-2.jpg\n/assets/img/products/iphone-11-3.jpg\n/assets/img/catalog/iphone-11-view-6.jpg",
                 8, "8490000", "7300000", 16, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP12-128-BL", "iPhone 12 128GB Xanh Dương VN/A",
                 "/assets/img/products/iphone-12-1.jpg",
-                "/assets/img/products/iphone-12-2.jpg\n/assets/img/products/iphone-12-3.jpg\n/assets/img/products/iphone-12-4.jpg",
+                "/assets/img/products/iphone-12-2.jpg\n/assets/img/catalog/iphone-12-detail-11.webp\n/assets/img/products/iphone-12-3.jpg\n/assets/img/catalog/iphone-12-detail-1.jpg",
                 8, "10990000", "9500000", 15, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP13-128-MN", "iPhone 13 128GB Đêm Xanh Thẳm VN/A",
                 "/assets/img/products/iphone-13-1.jpg",
-                "/assets/img/products/iphone-13-2.jpg\n/assets/img/products/iphone-13-3.jpg\n/assets/img/products/iphone-13-4.jpg",
+                "/assets/img/products/iphone-13-2.jpg\n/assets/img/products/iphone-13-3.jpg\n/assets/img/products/iphone-13-4.jpg\n/assets/img/catalog/iphone-13-detail-1.webp\n/assets/img/catalog/iphone-13-detail-2.webp",
                 8, "13490000", "11800000", 19, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP14-128-SL", "iPhone 14 128GB Ánh Sao VN/A",
                 "/assets/img/products/iphone-14-1.jpg",
-                "/assets/img/products/iphone-14-2.jpg\n/assets/img/products/iphone-14-3.jpg\n/assets/img/products/iphone-14-4.jpg",
+                "/assets/img/catalog/iphone-14-color-0.jpg\n/assets/img/catalog/iphone-14-color-1.jpg\n/assets/img/catalog/iphone-14-color-3.jpg\n/assets/img/catalog/iphone-14-detail-12.jpg\n/assets/img/catalog/iphone-14-detail-1.jpg",
                 8, "15990000", "14100000", 13, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP16PM-512-DT", "iPhone 16 Pro Max 512GB Titan Sa Mạc",
-                "/assets/img/products/iphone-16-pro-max-2.jpg",
-                "/assets/img/products/iphone-16-pro-max-1.jpg\n/assets/img/products/iphone-16-pro-max-3.jpg\n/assets/img/products/iphone-16-pro-max-4.jpg\n/assets/img/products/iphone-16-pro-max-5.jpg",
+                "/assets/img/products/iphone-16-pro-max-1.jpg",
+                "/assets/img/products/iphone-16-pro-max-2.jpg\n/assets/img/products/iphone-16-pro-max-3.jpg\n/assets/img/products/iphone-16-pro-max-4.jpg\n/assets/img/products/iphone-16-pro-max-5.jpg\n/assets/img/catalog/iphone-16-pro-max-detail-1.jpg\n/assets/img/catalog/iphone-16-pro-max-detail-5.jpg",
                 6, "37990000", "34200000", 7, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP17-AIR-256", "iPhone 17 Air 256GB Titan Xanh Băng VN/A",
                 "/assets/img/products/iphone-17-air-1.jpg",
-                "/assets/img/products/iphone-17-air-2.jpg\n/assets/img/products/iphone-17-air-3.jpg\n/assets/img/products/iphone-17-air-4.jpg",
+                "/assets/img/products/iphone-17-air-2.jpg\n/assets/img/products/iphone-17-air-3.jpg\n/assets/img/products/iphone-17-air-4.jpg\n/assets/img/catalog/iphone-air-detail-1.jpg\n/assets/img/catalog/iphone-air-detail-5.jpg",
                 8, "25990000", "23200000", 11, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP17P-256-TS", "iPhone 17 Pro 256GB Titan Bạc VN/A",
-                "/assets/img/products/iphone-17-pro-max-4.jpg",
-                "/assets/img/products/iphone-17-pro-max-1.jpg\n/assets/img/products/iphone-17-pro-max-2.jpg\n/assets/img/products/iphone-17-pro-max-3.jpg\n/assets/img/products/iphone-17-pro-max-5.jpg",
+                "/assets/img/catalog/iphone-17-pro-color-0.jpg",
+                "/assets/img/catalog/iphone-17-pro-color-1.jpg\n/assets/img/catalog/iphone-17-pro-color-2.jpg\n/assets/img/catalog/iphone-17-pro-detail-5.webp\n/assets/img/catalog/iphone-17-pro-detail-2.jpg",
                 8, "31490000", "28200000", 10, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP17PM-256-TS", "iPhone 17 Pro Max 256GB Titan Bạc VN/A",
                 "/assets/img/products/iphone-17-pro-max-1.jpg",
-                "/assets/img/products/iphone-17-pro-max-2.jpg\n/assets/img/products/iphone-17-pro-max-3.jpg\n/assets/img/products/iphone-17-pro-max-4.jpg\n/assets/img/products/iphone-17-pro-max-5.jpg",
+                "/assets/img/products/iphone-17-pro-max-2.jpg\n/assets/img/products/iphone-17-pro-max-3.jpg\n/assets/img/products/iphone-17-pro-max-4.jpg\n/assets/img/products/iphone-17-pro-max-5.jpg\n/assets/img/catalog/iphone-17-pro-max-detail-2.webp\n/assets/img/catalog/iphone-17-pro-max-detail-6.webp",
                 6, "35990000", "32400000", 8, 12));
         list.add(new SeedSku("CAT-IPHONE", "IP18PM-512-CB", "iPhone 18 Pro Max 512GB Titan Đen Vũ Trụ VN/A",
                 "/assets/img/products/iphone-18-pro-max-1.jpg",
@@ -260,25 +260,29 @@ public class EcommerceDataSeeder implements ApplicationRunner {
                 4, "46990000", "42200000", 6, 12));
         list.add(new SeedSku("CAT-IPAD", "IPAD-PRO-M4-13", "iPad Pro M4 13 inch Wi-Fi 512GB Bạc Silver",
                 "/assets/img/products/ipad-pro-m4-13-1.jpg",
-                "/assets/img/products/ipad-pro-m4-13-2.jpg\n/assets/img/products/ipad-pro-m4-13-3.jpg\n/assets/img/products/ipad-pro-m4-13-4.jpg",
+                "/assets/img/products/ipad-pro-m4-13-2.jpg\n/assets/img/catalog/ipad-pro-13-view-1.png\n/assets/img/catalog/ipad-pro-13-view-2.png",
                 5, "39990000", "35800000", 5, 12));
         list.add(new SeedSku("CAT-IPAD", "IPAD-AIR-M2-13", "iPad Air M2 13 inch Wi-Fi 256GB Ánh Sao",
-                "/assets/img/products/ipad-air-m2-2.jpg",
-                "/assets/img/products/ipad-air-m2-1.jpg\n/assets/img/products/ipad-air-m2-3.jpg\n/assets/img/products/ipad-air-m2-4.jpg",
+                "/assets/img/catalog/ipad-air-13-color-2.png",
+                "/assets/img/catalog/ipad-air-13-view-3.jpg\n/assets/img/catalog/ipad-air-13-view-5.jpg\n/assets/img/catalog/ipad-air-13-color-0.png\n/assets/img/catalog/ipad-air-13-color-1.png",
                 6, "22990000", "20400000", 8, 12));
         list.add(new SeedSku("CAT-MACBOOK", "MBA-M3-15", "MacBook Air M3 15 inch 16GB/512GB Ánh Sao",
                 "/assets/img/products/macbook-air-m3-15-1.jpg",
-                "/assets/img/products/macbook-air-m3-15-2.jpg\n/assets/img/products/macbook-air-m3-15-3.jpg\n/assets/img/products/macbook-air-m3-15-4.jpg",
+                "/assets/img/products/macbook-air-m3-15-2.jpg\n/assets/img/products/macbook-air-m3-15-3.jpg\n/assets/img/products/macbook-air-m3-15-4.jpg\n/assets/img/catalog/macbook-air-15-detail-2.webp\n/assets/img/catalog/macbook-air-15-detail-3.webp",
                 4, "34990000", "31400000", 6, 12));
         list.add(new SeedSku("CAT-MACBOOK", "MBP-M4-14", "MacBook Pro M4 14 inch 16GB/512GB Đen Không Gian",
                 "/assets/img/products/macbook-pro-m4-1.jpg",
-                "/assets/img/products/macbook-pro-m4-2.jpg\n/assets/img/products/macbook-pro-m4-3.jpg\n/assets/img/products/macbook-pro-m4-4.jpg",
+                "/assets/img/products/macbook-pro-m4-2.jpg\n/assets/img/products/macbook-pro-m4-3.jpg\n/assets/img/products/macbook-pro-m4-4.jpg\n/assets/img/catalog/macbook-pro-14-detail-1.jpg\n/assets/img/catalog/macbook-pro-14-detail-0.jpg",
                 4, "42990000", "38800000", 5, 12));
         list.add(new SeedSku("CAT-ACC", "COMBO-CHG-CASE", "Combo Sạc nhanh Apple 20W + Ốp MagSafe Chính Hãng",
                 "/assets/img/products/combo-charger-case-1.jpg",
-                "/assets/img/products/combo-charger-case-2.jpg\n/assets/img/products/combo-charger-case-3.jpg\n/assets/img/products/combo-charger-case-4.jpg",
+                "/assets/img/products/combo-charger-case-2.jpg\n/assets/img/products/combo-charger-case-3.jpg\n/assets/img/catalog/charger-detail-1.webp\n/assets/img/catalog/silicone-detail-0.webp",
                 10, "1650000", "1280000", 20, 6));
         return list;
+    }
+
+    private boolean isBundledPhoto(String path) {
+        return path == null || path.isBlank() || path.startsWith("/assets/img/products/") || path.startsWith("/assets/img/catalog/");
     }
 
     private void ensureExtendedAppleCatalog() {
@@ -312,11 +316,11 @@ public class EcommerceDataSeeder implements ApplicationRunner {
 
                 SeedSku spec = masterByCode.get(codeKey);
                 if (spec != null) {
-                    if (!spec.imgUrl.equals(p.getImgUrl())) {
+                    if (isBundledPhoto(p.getImgUrl()) && !spec.imgUrl.equals(p.getImgUrl())) {
                         p.setImgUrl(spec.imgUrl);
                         dirty = true;
                     }
-                    if (!spec.galleryUrls.equals(p.getGalleryUrls())) {
+                    if (p.getGalleryImageList().stream().allMatch(this::isBundledPhoto) && !spec.galleryUrls.equals(p.getGalleryUrls())) {
                         p.setGalleryUrls(spec.galleryUrls);
                         dirty = true;
                     }
@@ -339,7 +343,7 @@ public class EcommerceDataSeeder implements ApplicationRunner {
                         dirty = true;
                     }
                     String repairedGallery = resolveDefaultGalleryUrls(p.getImgUrl());
-                    if (repairedGallery != null && (p.getGalleryUrls() == null || !p.getGalleryUrls().contains("-4.jpg"))) {
+                    if (repairedGallery != null && p.getGalleryImageList().stream().allMatch(this::isBundledPhoto) && (p.getGalleryUrls() == null || !p.getGalleryUrls().contains("-4.jpg"))) {
                         p.setGalleryUrls(repairedGallery);
                         dirty = true;
                     }
@@ -578,7 +582,7 @@ public class EcommerceDataSeeder implements ApplicationRunner {
                 + "Trong hộp gồm: iPhone 11 128GB Tím Pastel, cáp sạc chính hãng và tài liệu hướng dẫn sử dụng.");
 
         map.put("IP12-128-BL",
-                "Bước ngoặt thiết kế viền vuông vức hiện đại, màn hình OLED Super Retina XDR sắc nét vượt trội, kết nối 5G tốc độ cao và hệ sinh thái hít nam châm MagSafe.\n"
+                "Màn hình OLED 6,1 inch, chip A14 Bionic và kết nối 5G trong thiết kế cạnh phẳng, hỗ trợ sạc không dây MagSafe.\n"
                 + "Nhẹ hơn và mỏng hơn đáng kể so với iPhone 11 (chỉ 164g), nâng cấp kính Ceramic Shield chống va đập cùng khả năng quay phim Dolby Vision HDR giúp trải nghiệm hiển thị lẫn cầm nắm đều cao cấp hơn hẳn.\n"
                 + "- Thiết kế & Chất liệu: Khung nhôm vát phẳng vuông vức màu Xanh Dương nổi bật, kính trước Ceramic Shield siêu bền\n"
                 + "- Màn hình: 6.1 inch Super Retina XDR OLED (2532 × 1170), độ tương phản 2.000.000:1, độ sáng đỉnh 1200 nit\n"
@@ -623,45 +627,45 @@ public class EcommerceDataSeeder implements ApplicationRunner {
                 + "Trong hộp gồm: iPhone 14 128GB Ánh Sao nguyên seal và cáp sạc chính hãng Apple.");
 
         map.put("IP17-AIR-256",
-                "Chiếc iPhone siêu mỏng đột phá nhất lịch sử Apple với khung hợp kim Titan siêu nhẹ màu Xanh Băng, màn hình OLED 120Hz ProMotion và chip Apple A19 thế hệ mới.\n"
-                + "Độ mỏng ấn tượng khoảng 5.6mm kết hợp màn hình rộng 6.6 inch viền siêu mảnh mang lại cảm giác cầm nắm nhẹ bẫng, thanh thoát như một món phụ kiện thời trang công nghệ cao cấp.\n"
-                + "- Thiết kế & Chất liệu: Thân máy siêu mỏng ~5.6mm, khung Titanium Grade 5 màu Xanh Băng (Sky Blue) siêu nhẹ ~165g\n"
-                + "- Màn hình: 6.6 inch Super Retina XDR OLED ProMotion 120Hz, Always-On Display, độ sáng đỉnh 3000 nit chống chói\n"
-                + "- Chip xử lý & AI: Apple A19 / A19 Pro 3nm tối ưu toàn diện Apple Intelligence thế hệ mới\n"
+                "Thân titan mỏng 5,64 mm, màn hình OLED 6,5 inch và chip A19 Pro cho trải nghiệm xem rộng mà vẫn gọn tay.\n"
+                + "Độ mỏng ấn tượng khoảng 5,64 mm kết hợp màn hình rộng 6,5 inch viền siêu mảnh mang lại cảm giác cầm nắm nhẹ bẫng, thanh thoát như một món phụ kiện thời trang công nghệ cao cấp.\n"
+                + "- Thiết kế & Chất liệu: Thân máy siêu mỏng ~5,64 mm, khung Titanium Grade 5 màu Xanh Băng (Sky Blue) \n"
+                + "- Màn hình: 6,5 inch Super Retina XDR OLED ProMotion 120Hz, Always-On Display, độ sáng đỉnh 3000 nit chống chói\n"
+                + "- Chip xử lý & AI: Apple A19 Pro tối ưu toàn diện Apple Intelligence thế hệ mới\n"
                 + "- RAM & Bộ nhớ: RAM 12GB đa nhiệm cực mượt · Bộ nhớ trong 256GB NVMe tốc độ cao\n"
                 + "- Camera sau: 48MP Fusion thiết kế thanh ngang tinh giản, hỗ trợ Telephoto 2x chuẩn quang học và chụp đêm sắc nét\n"
-                + "- Camera trước: 24MP Center Stage thế hệ mới sắc nét gấp đôi, tự căn khung hình khi gọi video\n"
-                + "- Pin & Sạc: Tối ưu năng lượng cả ngày, cổng USB-C, sạc nhanh và sạc không dây MagSafe 25W\n"
+                + "- Camera trước: 18 MP Center Stage, tự căn khung hình khi gọi video\n"
+                + "- Pin & Sạc: Tối ưu năng lượng cả ngày, cổng USB-C, sạc nhanh và sạc không dây MagSafe 20W\n"
                 + "- Kết nối & Tính năng: Wi-Fi 7, 5G tốc độ cao, nút Action & Camera Control, eSIM tiện lợi\n"
                 + "- Kháng nước & Bảo hành: Chuẩn IP68 · Hàng chính hãng Apple VN/A nguyên seal, bảo hành điện tử 12 tháng\n"
                 + "Đối tượng phù hợp: Người dùng yêu cái đẹp, thích màn hình lớn 120Hz nhưng ghét cảm giác nặng nề của máy Pro Max và muốn trải nghiệm thiết kế siêu mỏng tiên phong của Apple.\n"
                 + "Trong hộp gồm: iPhone 17 Air 256GB Titan Xanh Băng nguyên seal, cáp USB-C bện dù 1m chính hãng và tài liệu hướng dẫn.");
 
         map.put("IP17P-256-TS",
-                "Thiết kế khung nguyên khối Titan Bạc hoàn toàn mới với cụm camera ngang ấn tượng, tản nhiệt buồng hơi Vapor Chamber và hệ thống 3 camera đều 48MP.\n"
+                "Thiết kế nhôm nguyên khối màu bạc hoàn toàn mới với cụm camera ngang ấn tượng, tản nhiệt buồng hơi Vapor Chamber và hệ thống 3 camera đều 48MP.\n"
                 + "Sức mạnh từ chip Apple A19 Pro kết hợp RAM 12GB giúp xử lý trơn tru tác vụ AI cục bộ, chỉnh sửa video 4K ProRes và chiến game khung hình cao liên tục mà vẫn mát mẻ trong thân máy 6.3 inch gọn tay.\n"
-                + "- Thiết kế & Chất liệu: Khung nguyên khối hoàn thiện Titan Bạc (Silver), cụm camera ngang nổi bật, kính chống trầy thế hệ mới\n"
+                + "- Thiết kế & Chất liệu: Khung nhôm nguyên khối màu bạc (Silver), cụm camera ngang nổi bật, kính chống trầy thế hệ mới\n"
                 + "- Màn hình: 6.3 inch Super Retina XDR OLED ProMotion 1–120Hz, lớp phủ chống phản chiếu, độ sáng đỉnh 2600–3000 nit\n"
                 + "- Chip xử lý & AI: Apple A19 Pro 3nm tích hợp hệ thống tản nhiệt buồng hơi Vapor Chamber duy trì hiệu năng đỉnh lâu dài\n"
                 + "- RAM & Bộ nhớ: RAM 12GB chuẩn AI Pro · Bộ nhớ trong 256GB tốc độ cao\n"
                 + "- Camera sau: Bộ 3 camera 48MP đồng bộ (48MP Fusion + 48MP Ultra Wide + 48MP Telephoto zoom quang học sắc nét)\n"
-                + "- Camera trước: 24MP TrueDepth nâng cấp độ chi tiết vượt trội cho selfie và livestream\n"
-                + "- Pin & Sạc: Thời lượng pin cải thiện mạnh cả ngày dài, sạc nhanh USB-C 35W+ & MagSafe 25W\n"
+                + "- Camera trước: 18 MP Center Stage cho selfie và livestream\n"
+                + "- Pin & Sạc: Thời lượng pin cải thiện mạnh cả ngày dài, sạc nhanh USB-C & MagSafe 25W\n"
                 + "- Kết nối & Tính năng: USB-C 10Gb/s, Wi-Fi 7, 5G, nút Action & Camera Control, quay Dual Capture\n"
                 + "- Kháng nước & Bảo hành: Chuẩn IP68 · Chính hãng Apple VN/A nguyên seal, bảo hành điện tử 12 tháng\n"
                 + "Đối tượng phù hợp: Người dùng chuyên nghiệp cần bộ 3 camera 48MP toàn diện, tản nhiệt buồng hơi mạnh mẽ và RAM 12GB trong kích thước 6.3 inch dễ bỏ túi.\n"
                 + "Trong hộp gồm: iPhone 17 Pro 256GB Titan Bạc nguyên seal, cáp sạc USB-C bện dù 1m chính hãng và hướng dẫn sử dụng.");
 
         map.put("IP17PM-256-TS",
-                "Đỉnh cao nhiếp ảnh và hiệu năng dòng 17 Series với màn hình cực đại 6.9 inch, cụm 3 camera 48MP toàn dải tiêu cự, khung Titan Bạc và viên pin bền bỉ hàng đầu.\n"
+                "Đỉnh cao nhiếp ảnh và hiệu năng dòng 17 Series với màn hình cực đại 6.9 inch, cụm 3 camera 48MP toàn dải tiêu cự, khung nhôm màu bạc và viên pin bền bỉ hàng đầu.\n"
                 + "Sự kết hợp giữa chip A19 Pro, RAM 12GB và hệ thống tản nhiệt buồng hơi giúp mọi tác vụ từ quay dựng phim 4K ProRes, chơi game AAA đến xử lý Apple Intelligence đều diễn ra mượt mà tuyệt đối.\n"
-                + "- Thiết kế & Chất liệu: Khung nguyên khối cao cấp màu Titan Bạc (Silver), cụm camera ngang biểu tượng thế hệ 17 Pro\n"
+                + "- Thiết kế & Chất liệu: Khung nhôm nguyên khối màu bạc (Silver), cụm camera ngang biểu tượng thế hệ 17 Pro\n"
                 + "- Màn hình: 6.9 inch Super Retina XDR OLED ProMotion 1–120Hz, chống chói nâng cấp, độ sáng đỉnh tới 3000 nit\n"
                 + "- Chip xử lý & AI: Apple A19 Pro 3nm + tản nhiệt buồng hơi Vapor Chamber giữ hiệu năng ổn định không tụt xung\n"
                 + "- RAM & Bộ nhớ: RAM 12GB · Bộ nhớ trong 256GB NVMe tốc độ cao\n"
                 + "- Camera sau: 48MP Fusion + 48MP Ultra Wide + 48MP Telephoto zoom quang học cực nét, hỗ trợ quay video ProRes & Log\n"
-                + "- Camera trước: 24MP TrueDepth ống kính 6 thành phần cho chất lượng ảnh selfie & họp trực tuyến sắc nét\n"
-                + "- Pin & Sạc: Thời lượng xem video lên đến 36 giờ, sạc nhanh USB-C 35W+ và sạc không dây MagSafe 25W+\n"
+                + "- Camera trước: 18 MP Center Stage cho chất lượng ảnh selfie & họp trực tuyến sắc nét\n"
+                + "- Pin & Sạc: Thời lượng xem video lên đến 36 giờ, sạc nhanh USB-C và sạc không dây MagSafe 25W\n"
                 + "- Kết nối & Tính năng: USB-C chuẩn USB 3 (10Gb/s), Wi-Fi 7, 5G, nút Camera Control & Action Button\n"
                 + "- Kháng nước & Bảo hành: Chuẩn IP68 · Hàng chính hãng Apple VN/A nguyên seal, bảo hành điện tử 12 tháng\n"
                 + "Đối tượng phù hợp: Tín đồ công nghệ, nhà sáng tạo nội dung và doanh nhân muốn chiếc iPhone 17 toàn diện nhất về màn hình 6.9 inch, camera zoom 48MP và thời lượng pin dài.\n"
@@ -940,7 +944,7 @@ public class EcommerceDataSeeder implements ApplicationRunner {
         if (!codes.contains("FREESHIP100")) {
             createVoucher("FREESHIP100", "Trợ giá 100.000₫ cho mọi đơn từ 1 triệu",
                     Voucher.TYPE_FIXED, new BigDecimal("100000"), null,
-                    new BigDecimal("1000000"), 300, "EMERALD_TECH", start, end, now);
+                    new BigDecimal("1000000"), 300, "TET_RED_GOLD", start, end, now);
         }
         if (!codes.contains("NOEL2026")) {
             createVoucher("NOEL2026", "Giáng Sinh An Lành: Giảm ngay 800.000₫ cho đơn từ 15 triệu",

@@ -1,5 +1,6 @@
 package inventory.controller;
 
+import inventory.dao.StockNotifyRequestDAO;
 import inventory.dao.entity.Role;
 import inventory.dao.entity.SalesOrder;
 import inventory.dao.entity.User;
@@ -9,6 +10,7 @@ import inventory.service.InvoiceEmailService;
 import inventory.service.MemberLoyaltyService;
 import inventory.service.OrderDocumentService;
 import inventory.service.OrderService;
+import inventory.service.ServiceTicketService;
 import inventory.service.VoucherService;
 import inventory.utils.constant;
 import org.slf4j.Logger;
@@ -48,6 +50,10 @@ public class CustomerOrderController {
     private final InvoiceEmailService invoiceEmailService;
     private final SpringTemplateEngine templateEngine;
     private MemberLoyaltyService memberLoyaltyService;
+    @Autowired
+    private StockNotifyRequestDAO stockNotifyRequestDAO;
+    @Autowired
+    private ServiceTicketService serviceTickets;
 
     @Value("${app.demo.enabled:true}")
     private boolean demoMode = true;
@@ -148,6 +154,7 @@ public class CustomerOrderController {
 
     @PostMapping("/checkout")
     public String submitCheckout(@RequestParam String receiverName,
+                                 @RequestParam(required = false) BigDecimal displayedSubtotal,
                                  @RequestParam String receiverPhone,
                                  @RequestParam String shippingAddress,
                                  @RequestParam(required = false, defaultValue = "") String note,
@@ -167,6 +174,9 @@ public class CustomerOrderController {
         }
 
         try {
+            if (displayedSubtotal == null || cartController.computeSubtotal(items).compareTo(displayedSubtotal) != 0) {
+                throw new IllegalStateException("Giá hoặc số lượng trong giỏ đã thay đổi. Vui lòng xem lại tổng tiền và xác nhận lại.");
+            }
             SalesOrder created = orderService.placeOrder(
                     currentUser.getId(),
                     items,
@@ -440,7 +450,34 @@ public class CustomerOrderController {
 
         List<SalesOrder> orders = orderService.findByCustomerId(currentUser.getId());
         List<Map<String, Object>> notifItems = new java.util.ArrayList<>();
+        if (stockNotifyRequestDAO != null && currentUser.getId() != null) {
+            for (var request : stockNotifyRequestDAO.findReady(currentUser.getId(), 5)) {
+                notifItems.add(Map.of("id", "stock-" + request.getId(), "type", "shipping",
+                        "badge", "Hàng đã về", "title", request.getProductName() + " đã có hàng",
+                        "subtitle", "Xem sản phẩm và chọn phiên bản bạn muốn mua.",
+                        "time", "Đang còn hàng", "url", "/shop/product/" + request.getProductId()));
+            }
+        }
         ZoneId vnZone = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        int stockCount = notifItems.size();
+        if (serviceTickets != null && currentUser.getId() != null) {
+            for (var ticket : serviceTickets.recentUpdates(currentUser.getId())) {
+                java.time.Instant updated = ticket.getUpdateDate();
+                if (updated == null) continue;
+                String response = ticket.getAdminResponse();
+                notifItems.add(Map.of(
+                        "id", "ticket-" + ticket.getId() + "-" + updated.toEpochMilli(),
+                        "type", "service",
+                        "badge", ticket.getStatusLabel(),
+                        "title", "Phiếu " + ticket.getTicketCode() + " · " + ticket.getServiceTypeLabel(),
+                        "subtitle", response == null || response.isBlank()
+                                ? "Trạng thái phiếu dịch vụ đã thay đổi." : "Kỹ thuật viên đã phản hồi. Xem nội dung trên phiếu.",
+                        "time", updated.atZone(vnZone).format(SENT_FMT),
+                        "updatedAt", updated.toEpochMilli(),
+                        "url", "/shop/warranty#ticket-" + ticket.getId()));
+            }
+        }
 
         if (orders != null) {
             int maxOrders = Math.min(orders.size(), 10);
@@ -450,6 +487,7 @@ public class CustomerOrderController {
                 java.time.Instant ts = o.getUpdateDate() != null ? o.getUpdateDate() : o.getCreateDate();
                 String timeText = ts != null ? ZonedDateTime.ofInstant(ts, vnZone).format(SENT_FMT) : "";
 
+                long updatedAt = ts == null ? 0L : ts.toEpochMilli();
                 // Ưu tiên thông báo Hóa đơn GTGT khi Admin đã xác nhận thanh toán
                 if (constant.PAY_PAID.equals(o.getPaymentStatus()) && !constant.ORDER_CANCELLED.equals(o.getStatus())) {
                     Map<String, Object> inv = new LinkedHashMap<>();
@@ -461,6 +499,7 @@ public class CustomerOrderController {
                     inv.put("title", "Đơn " + o.getOrderCode() + " đã xuất Hóa đơn GTGT");
                     inv.put("subtitle", "Thanh toán đã xác nhận — Xem, tải Hóa đơn & Phiếu đơn chuẩn doanh nghiệp ngay.");
                     inv.put("time", timeText);
+                    inv.put("updatedAt", updatedAt);
                     inv.put("url", "/my-orders/" + o.getOrderCode() + "/invoice");
                     notifItems.add(inv);
                 }
@@ -469,6 +508,7 @@ public class CustomerOrderController {
                 ord.put("id", "ord-" + o.getOrderCode() + "-" + o.getStatus() + "-" + o.getPaymentStatus());
                 ord.put("orderCode", o.getOrderCode());
                 ord.put("time", timeText);
+                ord.put("updatedAt", updatedAt);
                 ord.put("url", "/my-orders/" + o.getOrderCode());
 
                 if (constant.ORDER_COMPLETED.equals(o.getStatus())) {
@@ -510,12 +550,14 @@ public class CustomerOrderController {
                     ord.put("subtitle", "Hệ thống đang kiểm tra đơn và chuẩn bị xuất kho Apple VN/A.");
                 }
                 notifItems.add(ord);
-                if (notifItems.size() >= 15) break;
             }
         }
 
         payload.put("authenticated", true);
-        payload.put("items", notifItems);
+        // Stock reminders stay pinned. Merge service and order events by the latest update.
+        notifItems.subList(stockCount, notifItems.size()).sort(
+                java.util.Comparator.<Map<String, Object>>comparingLong(item -> (long) item.get("updatedAt")).reversed());
+        payload.put("items", notifItems.subList(0, Math.min(15, notifItems.size())));
         if (memberLoyaltyService != null) {
             MemberLoyaltyService.MemberLoyaltyProfile lp = memberLoyaltyService.buildProfile(currentUser.getId(), orders);
             Map<String, Object> tierInfo = new LinkedHashMap<>();
@@ -647,26 +689,24 @@ public class CustomerOrderController {
         int addedProducts = 0;
         int skippedProducts = 0;
         if (order.getItems() != null) {
-            for (inventory.dao.entity.SalesOrderItem it : order.getItems()) {
-                if (it.getProduct() != null && it.getProduct().getId() != null) {
-                    int added = cartController.addFromOrderItem(session, it.getProduct().getId(), it.getQty());
-                    if (added > 0) {
-                        addedProducts++;
-                    } else {
-                        skippedProducts++;
-                    }
-                }
+            for (inventory.dao.entity.SalesOrderItem item : order.getItems()) {
+                int requested = item.getQty() == null ? 0 : Math.max(0, item.getQty());
+                int added = item.getProduct() == null || item.getProduct().getId() == null ? 0
+                        : cartController.addFromOrderItem(session, item.getProduct().getId(), requested, item.getProductName());
+                addedProducts += added;
+                skippedProducts += requested - added;
             }
         }
 
         if (addedProducts == 0) {
-            session.setAttribute(constant.MSG_ERROR, "Các sản phẩm trong đơn " + order.getOrderCode() + " hiện đã hết hàng hoặc vượt giới hạn tồn kho.");
+            session.setAttribute(constant.MSG_ERROR, "Không thể mua lại đơn " + order.getOrderCode()
+                    + ". Vui lòng kiểm tra tồn kho và phiên bản đang có trong giỏ.");
             return "redirect:/my-orders";
         }
 
-        String msg = "Đã thêm lại " + addedProducts + " sản phẩm từ đơn " + order.getOrderCode() + " vào giỏ hàng!";
+        String msg = "Đã thêm " + addedProducts + " sản phẩm từ đơn " + order.getOrderCode() + " vào giỏ theo giá hiện tại.";
         if (skippedProducts > 0) {
-            msg += " (" + skippedProducts + " sản phẩm đã hết hàng nên được bỏ qua).";
+            msg += " Bỏ qua " + skippedProducts + " sản phẩm do không đủ hàng, hết suất hoặc khác phiên bản trong giỏ.";
         }
         session.setAttribute(constant.MSG_SUCCESS, msg);
         return "redirect:/cart";

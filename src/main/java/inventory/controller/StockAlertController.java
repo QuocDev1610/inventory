@@ -2,7 +2,10 @@ package inventory.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import inventory.dao.StockNotifyRequestDAO;
 import inventory.service.DashboardService;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import inventory.service.DemandForecastService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -18,13 +21,23 @@ public class StockAlertController {
     private final DashboardService dashboardService;
     private final DemandForecastService demandForecastService;
     private final ObjectMapper objectMapper;
+    private final StockNotifyRequestDAO stockNotifyRequestDAO;
 
     public StockAlertController(DashboardService dashboardService,
                                 DemandForecastService demandForecastService,
-                                ObjectMapper objectMapper) {
+                                ObjectMapper objectMapper,
+                                StockNotifyRequestDAO stockNotifyRequestDAO) {
+        this.stockNotifyRequestDAO = stockNotifyRequestDAO;
         this.dashboardService = dashboardService;
         this.demandForecastService = demandForecastService;
         this.objectMapper = objectMapper;
+    }
+
+    @PostMapping("/stock-alert/list/contacted")
+    public String markContacted(@RequestParam int id, RedirectAttributes flash) {
+        flash.addFlashAttribute("contactResult", stockNotifyRequestDAO.markContacted(id)
+                ? "Đã ghi nhận liên hệ với khách hàng." : "Yêu cầu đã được xử lý hoặc sản phẩm vừa hết hàng.");
+        return "redirect:/stock-alert/list";
     }
 
     @GetMapping({"/stock-alert/list", "/stock-alert/list/"})
@@ -45,6 +58,7 @@ public class StockAlertController {
 
         model.addAttribute("alerts", dashboardService.getStockAlerts(keyword, severity));
         model.addAttribute("forecast", forecast);
+        model.addAttribute("restockRequests", stockNotifyRequestDAO.findReady(null, 30));
         model.addAttribute("outOfStockCount", summary.outOfStockCount);
         model.addAttribute("lowStockCount", summary.lowStockCount);
         model.addAttribute("keyword", keyword);

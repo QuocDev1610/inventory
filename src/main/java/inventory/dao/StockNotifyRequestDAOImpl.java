@@ -22,4 +22,24 @@ public class StockNotifyRequestDAOImpl extends BaseDAOimpl<StockNotifyRequest> i
                 .setParameter("phone", phone.trim())
                 .list();
     }
+
+    private static final String AVAILABLE = "exists (select s.id from ProductInStock s "
+            + "where s.product.id = r.productId and s.product.activeFlag = 1 and s.activeFlag = 1 and s.qty > 0)";
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<StockNotifyRequest> findReady(Integer userId, int limit) {
+        String filter = userId == null ? "r.status = 'WAITING'" : "r.userId = :userId and r.status = 'WAITING'";
+        String hql = "from StockNotifyRequest r where " + filter + " and " + AVAILABLE + " order by r.createDate";
+        var query = getSession().createQuery(hql, StockNotifyRequest.class);
+        if (userId != null) query.setParameter("userId", userId);
+        return query.setMaxResults(limit).list();
+    }
+
+    @Override
+    public boolean markContacted(int id) {
+        return getSession().createQuery("update StockNotifyRequest r set r.status = 'CONTACTED' "
+                + "where r.id = :id and r.status = 'WAITING' and " + AVAILABLE)
+                .setParameter("id", id).executeUpdate() == 1;
+    }
 }

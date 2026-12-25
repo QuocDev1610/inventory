@@ -2,6 +2,9 @@ package inventory.dao.entity;
 
 import javax.persistence.*;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Entity
 @Table(name = "product_review")
@@ -25,6 +28,10 @@ public class ProductReview {
     @Lob
     @Column(name = "comment", nullable = false)
     private String comment;
+
+    @Lob
+    @Column(name = "image_urls")
+    private String imageUrls;
 
     @Column(name = "verified_purchase", nullable = false)
     private Boolean verifiedPurchase = Boolean.FALSE;
@@ -55,6 +62,26 @@ public class ProductReview {
 
     public String getComment() { return comment; }
     public void setComment(String comment) { this.comment = comment; }
+
+    public String getImageUrls() { return imageUrls; }
+    public void setImageUrls(String imageUrls) { this.imageUrls = imageUrls; }
+
+    @Transient
+    public List<String> getImageUrlList() {
+        if (imageUrls == null || imageUrls.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<String> list = new ArrayList<>();
+        for (String raw : imageUrls.split("\\|")) {
+            if (raw != null) {
+                String trimmed = raw.trim();
+                if (!trimmed.isEmpty() && (trimmed.startsWith("/upload/") || trimmed.startsWith("/assets/"))) {
+                    list.add(trimmed);
+                }
+            }
+        }
+        return list;
+    }
 
     public Boolean getVerifiedPurchase() { return verifiedPurchase; }
     public void setVerifiedPurchase(Boolean verifiedPurchase) { this.verifiedPurchase = verifiedPurchase; }

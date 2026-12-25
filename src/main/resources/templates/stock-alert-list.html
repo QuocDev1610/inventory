@@ -11,11 +11,11 @@
     <div class="ui-page-header">
       <div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-          <h1 class="ui-page-title mb-0" data-breadcrumb="Dự báo &amp; Cảnh báo tồn kho">Dự báo nhu cầu &amp; Gợi ý nhập bù (ML)</h1>
-          <span class="ui-badge ui-badge-primary">OLS Linear Regression + Holt Smoothing</span>
+          <h1 class="ui-page-title mb-0" data-breadcrumb="Dự báo &amp; Cảnh báo tồn kho">Dự báo nhu cầu và nhập hàng</h1>
+          <span class="ui-badge ui-badge-primary">Hồi quy OLS và làm mượt Holt</span>
         </div>
         <p class="ui-page-subtitle">
-          Tự động tính tốc độ xuất hàng, số ngày còn lại trước khi hết hàng (Days of Supply) và đề xuất số lượng nhập tối ưu theo dữ liệu 6 tháng.
+          Dựa trên lượng xuất trong 6 tháng để ước tính thời gian còn hàng và số lượng cần nhập.
         </p>
       </div>
       <div class="ui-page-actions">
@@ -23,11 +23,32 @@
            target="_blank"
            rel="noopener"
            class="btn btn-ui-secondary">
-          Xem JSON API
+          Xem dữ liệu JSON
         </a>
         <a th:href="@{/goods-receipt/add}" class="btn btn-primary">+ Tạo phiếu nhập</a>
       </div>
     </div>
+
+    <div class="alert alert-info" th:if="${contactResult != null}" th:text="${contactResult}"></div>
+    <details th:if="${not #lists.isEmpty(restockRequests)}" class="card p-3 mb-3">
+      <summary class="fw-semibold text-primary">Hàng đã về · Khách đang chờ liên hệ
+        <span class="badge bg-primary" th:text="${#lists.size(restockRequests) == 30 ? '30+' : #lists.size(restockRequests)}"></span>
+      </summary>
+      <div class="table-responsive mt-2">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Sản phẩm</th><th>Khách hàng</th><th>Điện thoại</th><th>Trạng thái</th></tr></thead>
+          <tbody><tr th:each="req : ${restockRequests}">
+            <td><a th:href="@{/shop/product/{id}(id=${req.productId})}" th:text="${req.productName}"></a></td>
+            <td th:text="${req.customerName}"></td>
+            <td><a th:href="|tel:${req.phone}|" th:text="${req.phone}"></a></td>
+            <td><form th:action="@{/stock-alert/list/contacted}" method="post">
+              <input type="hidden" name="id" th:value="${req.id}" />
+              <button class="btn btn-sm btn-outline-primary" type="submit">Đã liên hệ</button>
+            </form></td>
+          </tr></tbody>
+        </table>
+      </div>
+    </details>
 
     <!-- 4 ML Summary KPI Cards -->
     <div class="row g-3 mb-4">
@@ -191,13 +212,13 @@
 
       <!-- ML Demand vs Current Stock Comparison Chart -->
       <div class="col-12 col-xl-5">
-        <div class="card ui-card h-100 d-flex flex-column">
+        <div class="card ui-card na-chart h-100 d-flex flex-column">
           <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-              <h2 class="h6 fw-semibold mb-0">Tồn hiện tại vs Dự báo (<span th:text="${horizonDays}">30</span> ngày)</h2>
+              <h2 class="h6 fw-semibold mb-0">Tồn kho và nhu cầu dự báo (<span th:text="${horizonDays}">30</span> ngày)</h2>
               <span class="small text-muted">Top 8 SKU ưu tiên (40% OLS + 60% Holt)</span>
             </div>
-            <span class="ui-badge ui-badge-info">Lead time: <span th:text="${leadTimeDays}">5</span> ngày</span>
+            <span class="ui-badge ui-badge-info">Thời gian nhập hàng · <span th:text="${leadTimeDays}">5</span> ngày</span>
           </div>
           <div class="card-body d-flex flex-column justify-content-center flex-grow-1">
             <div id="mlForecastChart"
@@ -430,7 +451,7 @@
               height: 315,
               background: 'transparent',
               toolbar: { show: false },
-              fontFamily: "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
               animations: { enabled: true, speed: 420 }
             },
             theme: { mode: 'dark' },
@@ -608,7 +629,7 @@
           });
         }
 
-        // 2. Biểu đồ cột so sánh Top 8 SKU: Tồn hiện tại vs Dự báo nhu cầu vs Gợi ý nhập bù
+        // 2. Biểu đồ cột so sánh Top 8 SKU: Tồn kho và nhu cầu dự báo nhu cầu vs Gợi ý nhập bù
         var el = document.getElementById('mlForecastChart');
         if (!el) return;
 
@@ -628,15 +649,16 @@
           chart: {
             type: 'bar',
             height: 365,
+            foreColor: '#ced7ea',
             toolbar: { show: false },
-            fontFamily: "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+            fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
           },
           series: [
             { name: 'Tồn hiện tại', data: stock },
             { name: 'Dự báo nhu cầu (ML)', data: demand },
             { name: 'Gợi ý nhập bù', data: suggested }
           ],
-          colors: ['#94A3B8', '#4F46E5', '#F59E0B'],
+          colors: ['#47dec0', '#9687ff', '#ffc469'],
           plotOptions: {
             bar: {
               borderRadius: 5,
@@ -651,14 +673,14 @@
             axisTicks: { show: false },
             labels: {
               rotate: -28,
-              style: { colors: '#475569', fontSize: '11px', fontWeight: 500 }
+              style: { colors: '#b9c6de', fontSize: '11px', fontWeight: 500 }
             }
           },
           yaxis: {
-            labels: { style: { colors: '#64748B', fontSize: '12px' } }
+            labels: { style: { colors: '#b9c6de', fontSize: '12px' } }
           },
           grid: {
-            borderColor: '#E2E8F0',
+            borderColor: '#30394c',
             strokeDashArray: 4
           },
           legend: {
@@ -668,6 +690,7 @@
             markers: { radius: 4 }
           },
           tooltip: {
+            theme: 'dark',
             y: {
               formatter: function (val) {
                 return val + ' sản phẩm';

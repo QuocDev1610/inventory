@@ -107,59 +107,53 @@ public class Voucher {
     }
 
     @Transient
+    public String getRemainingLabel() {
+        return usageLimit == null || usageLimit <= 0 ? "Không giới hạn lượt" : "Còn " + getRemainingCount() + " lượt";
+    }
+
+    @Transient
     public int getRemainingCount() {
         int limit = usageLimit != null ? usageLimit : 0;
         int used = usedCount != null ? usedCount : 0;
         return Math.max(0, limit - used);
     }
 
+    private static String compactAmount(BigDecimal amount) {
+        if (amount == null) return "0đ";
+        if (amount.remainder(BigDecimal.valueOf(1_000_000)).signum() == 0 && amount.signum() > 0) {
+            return amount.movePointLeft(6).stripTrailingZeros().toPlainString() + "TR";
+        }
+        if (amount.signum() > 0 && amount.remainder(BigDecimal.valueOf(1000)).signum() == 0) {
+            return amount.movePointLeft(3).stripTrailingZeros().toPlainString() + "K";
+        }
+        return java.text.NumberFormat.getNumberInstance(java.util.Locale.forLanguageTag("vi-VN")).format(amount) + "đ";
+    }
+
     @Transient
     public String getShortDiscountBadge() {
-        if (discountValue == null) return "0đ";
-        if (TYPE_PERCENT.equalsIgnoreCase(discountType)) {
-            return discountValue.stripTrailingZeros().toPlainString() + "%";
+        if (TYPE_PERCENT.equalsIgnoreCase(discountType) && discountValue != null) {
+            return discountValue.stripTrailingZeros().toPlainString().replace('.', ',') + "%";
         }
-        long val = discountValue.longValue();
-        if (val >= 1_000_000L) {
-            if (val % 1_000_000L == 0) {
-                return (val / 1_000_000L) + "TR";
-            }
-            return String.format(java.util.Locale.US, "%.1fTR", val / 1_000_000.0);
-        }
-        if (val >= 1_000L) {
-            return (val / 1_000L) + "K";
-        }
-        return val + "đ";
+        return compactAmount(discountValue);
     }
 
     @Transient
     public String getDiscountSubLabel() {
-        if (TYPE_PERCENT.equalsIgnoreCase(discountType) && maxDiscount != null && maxDiscount.compareTo(BigDecimal.ZERO) > 0) {
-            long max = maxDiscount.longValue();
-            if (max >= 1_000_000L && max % 1_000_000L == 0) {
-                return "Tối đa " + (max / 1_000_000L) + "Tr";
-            }
-            if (max >= 1_000L) {
-                return "Tối đa " + (max / 1_000L) + "K";
-            }
-            return "Tối đa " + max + "đ";
-        }
-        return "Trừ trực tiếp";
+        return TYPE_PERCENT.equalsIgnoreCase(discountType) && maxDiscount != null && maxDiscount.signum() > 0
+                ? "Tối đa " + compactAmount(maxDiscount) : "Trừ trực tiếp";
     }
 
     @Transient
     public String getMinOrderShortLabel() {
-        if (minOrderAmount == null || minOrderAmount.compareTo(BigDecimal.ZERO) <= 0) {
-            return "Mọi đơn hàng";
-        }
-        long min = minOrderAmount.longValue();
-        if (min >= 1_000_000L && min % 1_000_000L == 0) {
-            return "Đơn từ " + (min / 1_000_000L) + " triệu";
-        }
-        if (min >= 1_000L) {
-            return "Đơn từ " + (min / 1_000L) + "K";
-        }
-        return "Đơn từ " + min + "đ";
+        return minOrderAmount == null || minOrderAmount.signum() <= 0
+                ? "Mọi đơn hàng" : "Đơn từ " + compactAmount(minOrderAmount).replace("TR", " triệu");
+    }
+
+    @Transient
+    public String getOfferConditions() {
+        String terms = getMinOrderShortLabel();
+        return TYPE_PERCENT.equalsIgnoreCase(discountType) && maxDiscount != null && maxDiscount.signum() > 0
+                ? terms + " · " + getDiscountSubLabel() : terms;
     }
 
     @Transient
@@ -167,7 +161,7 @@ public class Voucher {
         int limit = usageLimit != null ? usageLimit : 0;
         if (limit <= 0) return 100;
         int rem = getRemainingCount();
-        return Math.max(4, Math.min(100, (int) Math.round(rem * 100.0 / limit)));
+        return rem == 0 ? 0 : Math.max(1, Math.min(100, (int) Math.round(rem * 100.0 / limit)));
     }
 
     public Integer getId() { return id; }
@@ -213,6 +207,8 @@ public class Voucher {
     public void setUpdateDate(Instant updateDate) { this.updateDate = updateDate; }
 
     public String getBannerTheme() {
+        // Existing campaigns keep their codes, dates and quotas.
+        if (bannerTheme != null && "EMERALD_TECH".equalsIgnoreCase(bannerTheme.trim())) return "TET_RED_GOLD";
         return (bannerTheme != null && !bannerTheme.trim().isEmpty()) ? bannerTheme.trim() : "APPLE_BLUE";
     }
     public void setBannerTheme(String bannerTheme) { this.bannerTheme = bannerTheme; }
@@ -222,24 +218,19 @@ public class Voucher {
 
     @Transient
     public String getResolvedBannerUrl() {
-        String base = "";
-        if (bannerUrl != null && !bannerUrl.trim().isEmpty()) {
-            base = bannerUrl.trim();
-        } else if (id != null && id > 0) {
-            base = "/api/shop/voucher/banner/" + id + ".png";
-        }
-        if (base.isEmpty()) return "";
-        if (updateDate != null && !base.contains("?v=")) {
-            return base + "?v=" + updateDate.getEpochSecond();
-        }
-        return base;
+        String custom = bannerUrl == null ? "" : bannerUrl.trim();
+        if (id == null || id <= 0) return custom;
+        if (!custom.isEmpty() && !custom.startsWith("/api/shop/voucher/banner/")
+                && !custom.startsWith("/upload/voucher-banners/")) return custom;
+        String version = "TET_RED_GOLD".equalsIgnoreCase(getBannerTheme()) ? "tet2-" : "";
+        return "/api/shop/voucher/banner/" + id + ".png?v=" + version + (updateDate == null ? 0 : updateDate.getEpochSecond());
     }
 
     @Transient
     public String getBannerThemeCssClass() {
         String t = getBannerTheme().toUpperCase(java.util.Locale.ROOT);
         if ("CHRISTMAS_RED".equals(t)) return "is-holiday";
-        if ("EMERALD_TECH".equals(t)) return "is-emerald";
+        if ("TET_RED_GOLD".equals(t)) return "is-tet";
         if ("MIDNIGHT_GOLD".equals(t)) return "is-midnight";
         if ("TITANIUM_DARK".equals(t)) return "is-titanium";
         return "is-percent";

@@ -22,6 +22,17 @@ public class ServiceTicketDAOImpl extends BaseDAOimpl<ServiceTicket> implements 
     }
 
     @Override
+    public List<ServiceTicket> findRecentUpdates(int userId, int limit) {
+        String hql = "from " + ServiceTicket.class.getName() + " t "
+                + "where t.user.id = :userId and t.activeFlag = 1 and t.handledBy is not null "
+                + "order by t.updateDate desc, t.id desc";
+        return getSession().createQuery(hql, ServiceTicket.class)
+                .setParameter("userId", userId)
+                .setMaxResults(limit)
+                .list();
+    }
+
+    @Override
     public ServiceTicket findByTicketCode(String ticketCode) {
         if (ticketCode == null || ticketCode.isBlank()) {
             return null;

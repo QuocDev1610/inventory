@@ -7,6 +7,7 @@ import inventory.dao.UserDAO;
 import inventory.dao.entity.*;
 import inventory.dao.productInfoDA0;
 import inventory.model.ShopCartItem;
+import inventory.model.ShopProductView;
 import inventory.model.paging;
 import inventory.utils.constant;
 import org.hibernate.Hibernate;
@@ -153,11 +154,19 @@ public class OrderService {
         if (receiverName == null || receiverName.isBlank()) {
             throw new IllegalArgumentException("Vui lòng nhập họ tên người nhận hàng.");
         }
-        if (receiverPhone == null || !receiverPhone.trim().matches("^[0-9+\\-\\s().]{8,20}$")) {
+        if (receiverName.trim().length() < 2 || receiverName.trim().length() > 120) {
+            throw new IllegalArgumentException("Họ tên người nhận cần từ 2 đến 120 ký tự.");
+        }
+        receiverPhone = receiverPhone == null ? "" : receiverPhone.replaceAll("[\\s().-]", "");
+        if (receiverPhone.startsWith("+84")) receiverPhone = "0" + receiverPhone.substring(3);
+        if (!receiverPhone.matches("0[35789][0-9]{8}")) {
             throw new IllegalArgumentException("Số điện thoại người nhận không hợp lệ.");
         }
-        if (shippingAddress == null || shippingAddress.trim().length() < 8) {
-            throw new IllegalArgumentException("Vui lòng nhập địa chỉ giao hàng chi tiết (tối thiểu 8 ký tự).");
+        if (shippingAddress == null || shippingAddress.trim().length() < 8 || shippingAddress.trim().length() > 300) {
+            throw new IllegalArgumentException("Địa chỉ giao hàng cần từ 8 đến 300 ký tự.");
+        }
+        if (note != null && note.trim().length() > 500) {
+            throw new IllegalArgumentException("Ghi chú đơn hàng tối đa 500 ký tự.");
         }
 
         User customer = userDAO.findById(User.class, customerId);
@@ -197,7 +206,7 @@ public class OrderService {
         BigDecimal subtotal = BigDecimal.ZERO;
 
         // Tổng hợp số lượng theo productId để tránh trùng dòng vượt tồn, đồng thời giữ thông tin phiên bản/màu sắc
-        Map<Integer, Integer> mergedQty = new LinkedHashMap<>();
+        Map<Integer, Integer> mergedQty = new TreeMap<>();
         Map<Integer, ShopCartItem> sampleByProduct = new LinkedHashMap<>();
         for (ShopCartItem ci : cartItems) {
             if (ci.getProductId() == null || ci.getQty() <= 0) continue;
@@ -218,6 +227,7 @@ public class OrderService {
                 throw new IllegalArgumentException("Có sản phẩm trong giỏ đã ngừng kinh doanh.");
             }
 
+            productInfoDAO.lockForSale(product);
             List<ProductInStock> stocks = productInStockDAO.findByProperty("product.id", productId);
             ProductInStock stock = (stocks != null && !stocks.isEmpty()) ? stocks.get(0) : null;
             int available = (stock != null && stock.getQty() != null) ? stock.getQty() : 0;
@@ -228,57 +238,43 @@ public class OrderService {
 
             BigDecimal costFallback = (stock != null) ? stock.getPrice() : BigDecimal.ZERO;
             BigDecimal baseUnitPrice = product.resolveSellPrice(costFallback);
-            boolean activeFlashHold = (sample != null && sample.isFlashHoldActive())
-                    && (flashSaleService == null || sample.getFlashHoldTokens().stream().anyMatch(flashSaleService::isHoldValid));
-            if (sample != null && sample.isFlashClaimed() && !activeFlashHold) {
-                // Suất giữ 15 phút đã hết hạn trước khi bấm đặt đơn
-                sample.clearFlashHold();
-            }
-
-            BigDecimal rawDelta = (sample != null && sample.getVariantPriceDelta() != null)
-                    ? sample.getVariantPriceDelta() : BigDecimal.ZERO;
-            BigDecimal unitPrice;
-            boolean consumeNormalFlash = false;
-            if (activeFlashHold) {
-                // Dùng chính xác giá Flash Sale từ server (chống lệch giá hoặc giả mạo delta âm)
-                unitPrice = product.resolveEffectiveFlashPrice(baseUnitPrice).max(new BigDecimal("100000"));
-            } else {
-                // Luồng thường: chỉ cho phép phụ trội dương khi chọn phiên bản bộ nhớ cao hơn (không cho delta âm cũ)
-                BigDecimal safeUpgradeDelta = (rawDelta.signum() > 0 && rawDelta.compareTo(new BigDecimal("25000000")) <= 0)
-                        ? rawDelta : BigDecimal.ZERO;
-                if (safeUpgradeDelta.signum() == 0 && product.isFlashSaleEnabled() && !product.isFlashSaleSoldOut()) {
-                    unitPrice = product.resolveEffectiveFlashPrice(baseUnitPrice).max(new BigDecimal("100000"));
-                    consumeNormalFlash = true;
-                } else {
-                    unitPrice = baseUnitPrice.add(safeUpgradeDelta).max(new BigDecimal("100000"));
+            ShopProductView view = new ShopProductView(product,
+                    product.getCate() != null ? product.getCate().getName() : "", null,
+                    baseUnitPrice, available, product.getEffectiveWarrantyMonths(), 0, 0);
+            String selectedStorage = (sample != null && sample.getSelectedStorage() != null)
+                    ? sample.getSelectedStorage() : "";
+            BigDecimal unitPrice = view.priceForStorage(selectedStorage);
+            boolean defaultStorage = selectedStorage.isBlank()
+                    || selectedStorage.equalsIgnoreCase(view.getDefaultStorageLabel());
+            boolean flashApplied = false;
+            if (sample != null && sample.isFlashClaimed()) {
+                BigDecimal heldPrice = flashSaleService != null && sample.isFlashHoldActive() && defaultStorage
+                        ? flashSaleService.heldPrice(sample.getFlashHoldTokens(), productId, qty) : null;
+                if (heldPrice == null) {
+                    throw new IllegalStateException("Suất Flash Sale đã thay đổi. Hãy kiểm tra lại giỏ hàng trước khi đặt.");
                 }
+                unitPrice = heldPrice;
+                flashApplied = true;
+            } else if (defaultStorage && product.getFlashSaleRemaining() >= qty
+                    && product.resolveEffectiveFlashPrice(baseUnitPrice).compareTo(baseUnitPrice) < 0) {
+                unitPrice = product.resolveEffectiveFlashPrice(baseUnitPrice);
+                product.setFlashSaleSold(product.getEffectiveFlashSaleSold() + qty);
+                product.setUpdateDate(now);
+                productInfoDAO.update(product);
+                flashApplied = true;
             }
             BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(qty));
             subtotal = subtotal.add(lineTotal);
 
-            // Chốt vĩnh viễn suất giữ 15p khi hoàn tất đặt đơn, hoặc trừ suất nếu mua qua luồng thường
-            if (activeFlashHold && flashSaleService != null) {
-                for (String token : sample.getFlashHoldTokens()) {
-                    flashSaleService.confirmHold(token);
-                }
-            } else if (consumeNormalFlash) {
-                int rem = product.getFlashSaleRemaining();
-                int consume = Math.min(qty, rem);
-                if (consume > 0) {
-                    product.setFlashSaleSold(product.getEffectiveFlashSaleSold() + consume);
-                    product.setUpdateDate(now);
-                    productInfoDAO.update(product);
-                }
-            }
-
-            String displayName = buildCleanVariantDisplayName(product.getName(), sample);
+            String displayName = buildCleanVariantDisplayName(sample.hasVariant() ? view.cartModelName() : product.getName(), sample);
 
             SalesOrderItem item = new SalesOrderItem();
             item.setProduct(product);
             item.setProductCode(product.getCode());
-            item.setProductName(displayName);
+            item.setProductName(displayName.length() > 150 ? displayName.substring(0, 150) : displayName);
             item.setQty(qty);
             item.setUnitPrice(unitPrice);
+            item.setFlashSaleApplied(flashApplied);
             item.setLineTotal(lineTotal);
             item.setWarrantyMonths(product.getEffectiveWarrantyMonths());
             item.setActiveFlag(1);
@@ -357,6 +353,11 @@ public class OrderService {
         order.setTotalAmount(total);
 
         salesOrderDAO.save(order);
+        for (ShopCartItem line : sampleByProduct.values()) {
+            if (line.isFlashClaimed()) {
+                flashSaleService.confirmHolds(line.getFlashHoldTokens(), line.getProductId(), line.getQty());
+            }
+        }
         evictCatalogCache();
         initializeOrder(order);
         log.info("Placed sales order code={} customer={} items={} total={}",
@@ -544,8 +545,10 @@ public class OrderService {
             for (SalesOrderItem item : order.getItems()) {
                 ProductInfo prod = item.getProduct();
                 if (prod != null && prod.isFlashSaleEnabled() && prod.getEffectiveFlashSaleSold() > 0) {
-                    BigDecimal sellPrice = prod.resolveSellPrice(BigDecimal.ZERO);
-                    if (item.getUnitPrice() != null && sellPrice.signum() > 0 && item.getUnitPrice().compareTo(sellPrice) < 0) {
+                    // Older orders have no marker. Only infer a sale from an exact match.
+                    boolean legacyDeal = item.getFlashSaleApplied() == null && prod.getFlashSalePrice() != null
+                            && prod.getFlashSalePrice().compareTo(item.getUnitPrice()) == 0;
+                    if (Boolean.TRUE.equals(item.getFlashSaleApplied()) || legacyDeal) {
                         flashSaleService.releaseFlashSaleUnits(prod, item.getQty());
                     }
                 }
@@ -594,6 +597,11 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<SalesOrder> findAllAdmin(String keyword, String status, paging paging) {
+        return findAllAdmin(keyword, status, "ALL", paging);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SalesOrder> findAllAdmin(String keyword, String status, String payment, paging paging) {
         StringBuilder q = new StringBuilder();
         Map<String, Object> params = new HashMap<>();
         if (keyword != null && !keyword.isBlank()) {
@@ -602,11 +610,19 @@ public class OrderService {
             params.put("kwLower", "%" + keyword.trim().toLowerCase() + "%");
             params.put("kwRaw", "%" + keyword.trim() + "%");
         }
-        if (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status)) {
+        if ("IN_TRANSIT".equalsIgnoreCase(status)) {
+            q.append(" and model.status in (:approved, :shipping)");
+            params.put("approved", constant.ORDER_APPROVED);
+            params.put("shipping", constant.ORDER_SHIPPING);
+        } else if (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status)) {
             q.append(" and model.status = :status");
             params.put("status", status.trim().toUpperCase());
         }
-        q.append(" order by model.createDate desc");
+        if (payment != null && !payment.isBlank() && !"ALL".equalsIgnoreCase(payment)) {
+            q.append(" and model.paymentStatus = :payment");
+            params.put("payment", payment.trim().toUpperCase(Locale.ROOT));
+        }
+        q.append(" order by model.createDate desc, model.id desc");
         List<SalesOrder> list = salesOrderDAO.findAll(q.toString(), params, paging);
         if (list != null) {
             list.forEach(this::initializeOrder);

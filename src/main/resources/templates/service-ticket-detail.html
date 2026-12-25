@@ -9,7 +9,7 @@
 <div th:fragment="pageContent">
   <div class="ui-page-header app-form-header">
     <div>
-      <div class="d-flex align-items-center gap-2 mb-1">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
         <h1 class="ui-page-title mb-0 font-monospace" th:text="${ticket.ticketCode}">BH-2026</h1>
         <span class="ui-badge"
               th:classappend="${ticket.status == 'RESOLVED'} ? 'ui-badge-success' : (${ticket.status == 'REJECTED'} ? 'ui-badge-danger' : (${ticket.status == 'IN_PROGRESS'} ? 'ui-badge-info' : 'ui-badge-warning'))"
@@ -18,7 +18,7 @@
       <p class="ui-page-subtitle mb-0" th:text="${ticket.serviceTypeLabel}">Bảo hành chính hãng</p>
     </div>
     <div class="ui-page-actions">
-      <a th:href="@{/service-ticket/list/1}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
+      <a th:href="@{/service-ticket/list/{p}(p=${page},keyword=${keyword},status=${filter})}" class="btn btn-ui-secondary">&larr; Quay lại danh sách</a>
     </div>
   </div>
 
@@ -27,12 +27,13 @@
       <div class="row g-3 small mb-4 pb-3 border-bottom">
         <div class="col-12 col-md-6">
           <div class="text-muted">Khách hàng</div>
-          <div class="fw-semibold" th:text="${ticket.customerName} + ' — ' + ${ticket.customerPhone}">Khách</div>
+          <div class="fw-semibold text-break" th:text="${ticket.customerName}">Khách</div>
+          <a class="fw-semibold" th:href="|tel:${ticket.customerPhone}|" th:text="${ticket.customerPhone}"></a>
         </div>
         <div class="col-12 col-md-6">
           <div class="text-muted">Sản phẩm &amp; Mã đơn / Serial</div>
           <div class="fw-semibold" th:text="${ticket.product != null ? ticket.product.name : 'Hỗ trợ chung'}">SP</div>
-          <div class="font-monospace text-muted">
+          <div class="font-monospace text-muted text-break">
             <span th:if="${ticket.orderCode != null and !#strings.isEmpty(ticket.orderCode)}"
                   th:text="'Đơn: ' + ${ticket.orderCode}"></span>
             <span th:if="${ticket.serialNumber != null and !#strings.isEmpty(ticket.serialNumber)}"
@@ -41,11 +42,16 @@
         </div>
         <div class="col-12">
           <div class="text-muted mb-1">Mô tả sự cố / Yêu cầu từ khách hàng</div>
-          <div class="p-3 rounded bg-light border text-body" th:text="${ticket.issueDescription}">Mô tả</div>
+          <div class="na-issue" th:text="${ticket.issueDescription}">Mô tả</div>
         </div>
       </div>
 
-      <form th:action="@{/service-ticket/update/{id}(id=${ticket.id})}" method="post" class="row g-3">
+      <div class="na-service-meta">
+        <span th:text="|Tiếp nhận ${#temporals.format(ticket.createDate, 'HH:mm · dd/MM/yyyy')}|"></span>
+        <span th:if="${!#strings.isEmpty(ticket.handledBy)}"
+              th:text="|${ticket.handledBy} cập nhật lúc ${#temporals.format(ticket.updateDate, 'HH:mm · dd/MM/yyyy')}|"></span>
+      </div>
+      <form th:action="@{/service-ticket/update/{id}(id=${ticket.id},page=${page},keyword=${keyword},filter=${filter})}" method="post" class="row g-3">
         <div class="col-12 col-md-4">
           <label for="updateStatus" class="form-label fw-semibold">Cập nhật trạng thái</label>
           <select id="updateStatus" name="status" class="form-select">
@@ -79,7 +85,7 @@
                     placeholder="Nhập kết quả kiểm tra, lịch hẹn trả máy hoặc hướng dẫn cho khách hàng..."></textarea>
         </div>
         <div class="col-12 d-flex justify-content-end gap-2 pt-2">
-          <a th:href="@{/service-ticket/list/1}" class="btn btn-ui-secondary">Hủy</a>
+          <a th:href="@{/service-ticket/list/{p}(p=${page},keyword=${keyword},status=${filter})}" class="btn btn-ui-secondary">Hủy</a>
           <button type="submit" class="btn btn-primary px-4">Lưu cập nhật</button>
         </div>
       </form>

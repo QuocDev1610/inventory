@@ -3,28 +3,18 @@
       xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/shop-layout :: layout(~{::title}, ~{::#shopPageContent})}">
 <head>
-  <title>Bảo hành &amp; Dịch vụ hậu mãi | Inventory Pro Store</title>
+  <title>Bảo hành &amp; Dịch vụ hậu mãi | NovaApple</title>
 </head>
 <body>
 <div id="shopPageContent">
-  <!-- C1. Compact Warranty & Service Header Banner -->
-  <section class="shop-warranty-banner mb-4">
-    <div class="row align-items-center g-3">
-      <div class="col-12 col-lg-8">
-        <div class="shop-hero-eyebrow mb-2">
-          <span>Apple Care &amp; Trung tâm Dịch vụ Ủy quyền</span>
-        </div>
-        <h1 class="h3 fw-bold mb-2">Trung tâm Bảo hành Điện tử &amp; Hỗ trợ Kỹ thuật</h1>
-        <p class="small text-white-50 mb-0">
-          Mọi thiết bị mua tại Inventory Pro Store đều được kích hoạt bảo hành tự động theo mã đơn xuất kho. Tra cứu thời hạn 24/7 và gửi yêu cầu hỗ trợ kỹ thuật trực tuyến.
-        </p>
-      </div>
-      <div class="col-12 col-lg-4 text-lg-end">
-        <a th:href="@{/my-orders}" class="shop-hero-btn-light">
-          Xem đơn hàng đã mua &rarr;
-        </a>
-      </div>
+
+  <section class="na-hero na-support">
+    <div>
+      <div class="na-eyebrow">NovaApple · Dịch vụ sau mua</div>
+      <h1>Bảo hành <em>&amp; hỗ trợ</em></h1>
+      <p>Tra cứu thời hạn bảo hành và gửi yêu cầu hỗ trợ kỹ thuật.</p>
     </div>
+    <a th:href="@{/my-orders}">Đơn hàng của tôi &rarr;</a>
   </section>
 
   <!-- C2. Two Main Functional Cards -->
@@ -155,7 +145,7 @@
                   <td class="shop-num text-nowrap" th:text="${#temporals.format(wi.expiryDate, 'dd/MM/yyyy')}">01/12/2027</td>
                   <td class="text-end text-nowrap">
                     <span class="shop-badge shop-badge-success shop-num" th:if="${wi.inWarranty}"
-                          th:text="'Còn ' + ${wi.remainingDays} + ' ngày'">Còn hạn</span>
+                          th:text="${wi.remainingDays == 0 ? 'Hết hạn hôm nay' : 'Còn ' + wi.remainingDays + ' ngày'}">Còn hạn</span>
                     <span class="shop-badge shop-badge-danger" th:if="${!wi.inWarranty}">Hết hạn</span>
                     <div class="shop-warranty-meter mt-1" th:if="${wi.inWarranty}"
                          th:title="'Còn ' + ${wi.remainingPercent} + '% thời hạn bảo hành'">
@@ -340,20 +330,23 @@
         </div>
 
         <!-- Logged-in Ticket Form -->
-        <form id="shopWarrantyTicketForm" th:if="${session.userinf != null}" th:action="@{/shop/warranty/submit}" method="post" class="row g-3">
+        <form id="shopWarrantyTicketForm" th:if="${session.userinf != null}" th:action="@{/shop/warranty/submit}" method="post" class="row g-3" th:with="draft=${ticketDraft}">
+          <div class="col-12" th:if="${ticketError != null}">
+            <div class="alert alert-danger mb-0" role="alert" th:text="${ticketError}"></div>
+          </div>
           <div class="col-12 col-sm-6">
             <label for="serviceType" class="form-label small fw-semibold">Loại dịch vụ <span class="text-danger">*</span></label>
             <select id="serviceType" name="serviceType" class="form-select form-select-sm" required>
-              <option value="WARRANTY">Bảo hành chính hãng</option>
-              <option value="REPAIR">Sửa chữa kỹ thuật</option>
-              <option value="RETURN">Đổi trả sản phẩm</option>
-              <option value="CONSULT">Tư vấn &amp; Hỗ trợ cài đặt</option>
+              <option value="WARRANTY" th:selected="${draft != null and draft.serviceType == 'WARRANTY'}">Bảo hành chính hãng</option>
+              <option value="REPAIR" th:selected="${draft != null and draft.serviceType == 'REPAIR'}">Sửa chữa kỹ thuật</option>
+              <option value="RETURN" th:selected="${draft != null and draft.serviceType == 'RETURN'}">Đổi trả sản phẩm</option>
+              <option value="CONSULT" th:selected="${draft != null and draft.serviceType == 'CONSULT'}">Tư vấn &amp; Hỗ trợ cài đặt</option>
             </select>
           </div>
           <div class="col-12 col-sm-6">
             <label for="ticketOrderCode" class="form-label small fw-semibold">Mã đơn hàng (nếu có)</label>
             <input type="text" id="ticketOrderCode" name="orderCode" class="form-control form-control-sm shop-mono text-uppercase"
-                   th:value="${lookupOrderCode}" placeholder="VD: DH-20261120-1001" />
+                   maxlength="50" th:value="${draft != null ? draft.orderCode : lookupOrderCode}" placeholder="VD: DH-20261120-1001" />
           </div>
           <div class="col-12 col-sm-6">
             <label for="ticketProductId" class="form-label small fw-semibold">Sản phẩm liên quan</label>
@@ -362,23 +355,23 @@
               <option th:each="p : ${products}"
                       th:value="${p.product.id}"
                       th:text="${p.product.name}"
-                      th:selected="${prefillProductId != null and prefillProductId == p.product.id}"></option>
+                      th:selected="${(draft != null ? draft.productId : prefillProductId) == p.product.id}"></option>
             </select>
           </div>
           <div class="col-12 col-sm-6">
             <label for="serialNumber" class="form-label small fw-semibold">Số Serial / IMEI</label>
-            <input type="text" id="serialNumber" name="serialNumber" class="form-control form-control-sm shop-mono"
+            <input type="text" id="serialNumber" name="serialNumber" maxlength="80" th:value="${draft?.serialNumber}" class="form-control form-control-sm shop-mono"
                    placeholder="VD: DN8X4K92APPLE" />
           </div>
           <div class="col-12 col-sm-6">
             <label for="customerName" class="form-label small fw-semibold">Họ tên liên hệ <span class="text-danger">*</span></label>
             <input type="text" id="customerName" name="customerName" class="form-control form-control-sm"
-                   th:value="${defaultCustomerName}" required />
+                   maxlength="120" th:value="${draft != null ? draft.customerName : defaultCustomerName}" required />
           </div>
           <div class="col-12 col-sm-6">
             <label for="customerPhone" class="form-label small fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
             <input type="tel" id="customerPhone" name="customerPhone" class="form-control form-control-sm shop-mono"
-                   th:value="${lookupPhone}" placeholder="0909123456" required />
+                   maxlength="30" autocomplete="tel" th:value="${draft != null ? draft.customerPhone : lookupPhone}" placeholder="0909123456" required />
             <div id="warrantyPhoneFeedback" class="small mt-1"></div>
           </div>
           <div class="col-12">
@@ -397,8 +390,8 @@
                 + Hỗ trợ chuyển iCloud
               </button>
             </div>
-            <textarea id="issueDescription" name="issueDescription" rows="3" class="form-control form-control-sm"
-                      placeholder="Mô tả chi tiết lỗi hoặc dịch vụ cần hỗ trợ..." required></textarea>
+            <textarea id="issueDescription" name="issueDescription" rows="3" class="form-control form-control-sm" minlength="10" th:text="${draft?.issueDescription}"
+                      placeholder="Mô tả chi tiết lỗi hoặc dịch vụ cần hỗ trợ (ít nhất 10 ký tự)..." required></textarea>
           </div>
           <div class="col-12">
             <button type="submit" id="btnWarrantySubmit" class="btn btn-primary w-100 py-2">Gửi phiếu yêu cầu dịch vụ</button>
@@ -408,51 +401,58 @@
     </div>
   </div>
 
-  <!-- Customer's Submitted Service Tickets (when logged in) -->
-  <section class="shop-panel overflow-hidden mb-4" th:if="${session.userinf != null}">
-    <div class="px-4 py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <h2 class="h6 fw-bold mb-0">Lịch sử phiếu bảo hành &amp; dịch vụ của tôi</h2>
-      <span class="shop-badge shop-badge-info shop-num" th:if="${myTickets != null}"
-            th:text="${#lists.size(myTickets)} + ' phiếu'">0 phiếu</span>
-    </div>
-    <div class="table-responsive" th:if="${myTickets != null and !#lists.isEmpty(myTickets)}">
-      <table class="table shop-order-table align-middle small mb-0">
-        <thead>
-          <tr>
-            <th>Mã phiếu</th>
-            <th>Loại dịch vụ</th>
-            <th>Sản phẩm / Đơn</th>
-            <th>Nội dung &amp; Phản hồi kỹ thuật</th>
-            <th class="text-end">Trạng thái</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:each="t : ${myTickets}">
-            <td class="text-nowrap">
-              <div class="fw-bold shop-mono text-dark" th:text="${t.ticketCode}">BH-2026</div>
-              <div class="text-muted shop-num mt-1" th:text="${#temporals.format(t.createDate, 'dd/MM/yyyy')}">01/12/2026</div>
-            </td>
-            <td class="text-nowrap fw-medium" th:text="${t.serviceTypeLabel}">Bảo hành</td>
-            <td>
-              <div class="fw-semibold text-dark" th:text="${t.product != null ? t.product.name : 'Chung'}">SP</div>
-              <div class="text-muted shop-mono mt-1" th:if="${t.orderCode != null and !#strings.isEmpty(t.orderCode)}"
-                   th:text="${t.orderCode}">DH</div>
-            </td>
-            <td>
-              <div class="text-dark" th:text="${t.issueDescription}">Mô tả</div>
-              <div class="shop-tech-reply mt-2"
-                   th:if="${t.adminResponse != null and !#strings.isEmpty(t.adminResponse)}">
-                <strong>&#10003; Phản hồi kỹ thuật:</strong> <span th:text="${t.adminResponse}">Phản hồi</span>
-              </div>
-            </td>
-            <td class="text-end text-nowrap">
-              <span class="shop-badge"
-                    th:classappend="${t.status == 'RESOLVED'} ? 'shop-badge-success' : (${t.status == 'REJECTED'} ? 'shop-badge-danger' : (${t.status == 'IN_PROGRESS'} ? 'shop-badge-info' : 'shop-badge-pending'))"
-                    th:text="${t.statusLabel}">Mới tiếp nhận</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+  <section class="shop-panel mb-4 service-history" id="serviceHistory" th:if="${session.userinf != null}">
+    <header class="service-history-head">
+      <div>
+        <h2 class="h5 fw-bold mb-1">Phiếu dịch vụ của tôi</h2>
+        <span class="small text-muted" id="ticketResultCount" role="status" th:text="|${#lists.size(myTickets)} phiếu|"></span>
+      </div>
+      <div class="service-history-tools" hidden th:if="${!#lists.isEmpty(myTickets)}">
+        <input type="search" class="form-control form-control-sm" id="ticketQuery" placeholder="Mã phiếu, đơn, sản phẩm" aria-label="Tìm phiếu dịch vụ">
+        <select class="form-select form-select-sm" id="ticketFilter" aria-label="Lọc theo trạng thái">
+          <option value="">Tất cả trạng thái</option>
+          <option value="OPEN">Mới tiếp nhận</option>
+          <option value="IN_PROGRESS">Đang xử lý</option>
+          <option value="RESOLVED">Đã hoàn tất</option>
+          <option value="REJECTED">Từ chối</option>
+        </select>
+      </div>
+    </header>
+    <div class="service-history-list" th:if="${!#lists.isEmpty(myTickets)}">
+      <details th:each="t : ${myTickets}" class="service-case" th:id="|ticket-${t.id}|"
+               th:attr="data-state=${t.status}" th:classappend="|state-${t.status}|">
+        <summary>
+          <span class="service-case-info">
+            <span class="service-case-meta">
+              <b class="shop-mono" th:text="${t.ticketCode}"></b>
+              <span th:text="${#temporals.format(t.createDate, 'dd/MM/yyyy')}"></span>
+              <span th:if="${!#strings.isEmpty(t.orderCode)}" th:text="${t.orderCode}"></span>
+            </span>
+            <strong th:text="${t.product != null ? t.product.name : t.serviceTypeLabel}"></strong>
+            <span class="service-case-meta">
+              <span th:if="${t.product != null}" th:text="${t.serviceTypeLabel}"></span>
+              <b th:if="${!#strings.isEmpty(t.adminResponse)}">Đã có phản hồi</b>
+            </span>
+          </span>
+          <span class="service-case-status" th:text="${t.statusLabel}"></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="service-case-body">
+          <div>
+            <strong>Yêu cầu của bạn</strong>
+            <p th:text="${t.issueDescription}"></p>
+            <small th:if="${!#strings.isEmpty(t.serialNumber)}" th:text="|Serial / IMEI · ${t.serialNumber}|"></small>
+          </div>
+          <div class="service-case-reply">
+            <strong>Phản hồi kỹ thuật</strong>
+            <p th:text="${!#strings.isEmpty(t.adminResponse) ? t.adminResponse : 'Chưa có phản hồi từ kỹ thuật viên.'}"></p>
+            <small th:if="${t.updateDate != null}" th:text="|Cập nhật ${#temporals.format(t.updateDate, 'HH:mm · dd/MM/yyyy')}|"></small>
+          </div>
+        </div>
+      </details>
+      <div class="text-center p-3 small" id="ticketNoMatch" hidden>
+        Không có phiếu phù hợp. <button type="button" class="btn btn-sm btn-link">Xóa bộ lọc</button>
+      </div>
     </div>
     <div class="p-5 text-center" th:if="${myTickets == null or #lists.isEmpty(myTickets)}">
       <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"

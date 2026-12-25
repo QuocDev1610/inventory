@@ -1,53 +1,11 @@
 /**
  * Inventory Pro - Unified Client UI Controller
- * Handles active sidebar highlight, topbar breadcrumb sync, custom confirm modal,
+ * Handles topbar breadcrumb sync, custom confirm modal,
  * toast notifications, low-stock alert badge, AJAX code checks, image previews,
  * interactive menu permission toggles, and AI Chat drawer.
  */
 (function (window, document) {
   'use strict';
-
-  function initSidebarActiveState() {
-    var currentPath = window.location.pathname;
-    var menuItems = document.querySelectorAll('#layout-menu .menu-item');
-    if (!menuItems.length) return;
-
-    menuItems.forEach(function (item) {
-      item.classList.remove('active', 'open');
-    });
-
-    var links = document.querySelectorAll('#layout-menu a.menu-link');
-    var bestMatch = null;
-    var bestLength = -1;
-
-    links.forEach(function (link) {
-      var href = link.getAttribute('href');
-      if (!href || href === 'javascript:void(0);' || href === '#') return;
-
-      var cleanHref = href.split('?')[0].replace(/\/+$/, '');
-      var cleanPath = currentPath.replace(/\/+$/, '');
-
-      var matched = cleanPath === cleanHref ||
-        (cleanHref && cleanPath.startsWith(cleanHref + '/')) ||
-        (cleanHref.endsWith('/list') && cleanPath.startsWith(cleanHref.slice(0, -5) + '/'));
-
-      if (matched && cleanHref.length > bestLength) {
-        bestMatch = link;
-        bestLength = cleanHref.length;
-      }
-    });
-
-    if (bestMatch) {
-      var item = bestMatch.closest('.menu-item');
-      while (item) {
-        item.classList.add('active');
-        if (item.querySelector('.menu-sub')) {
-          item.classList.add('open');
-        }
-        item = item.parentElement ? item.parentElement.closest('.menu-item') : null;
-      }
-    }
-  }
 
   function syncTopbarBreadcrumb() {
     var target = document.getElementById('uiBreadcrumbCurrent');
@@ -65,28 +23,41 @@
     var container = document.getElementById('uiToastContainer');
     if (!container || !message) return;
 
+    var tone = type === 'danger' ? 'is-danger' : (type === 'warning' ? 'is-warning' : 'is-success');
     var toastEl = document.createElement('div');
-    toastEl.className = 'ui-toast ' + (type === 'danger' ? 'is-danger' : 'is-success');
+    toastEl.className = 'ui-toast ' + tone;
     toastEl.setAttribute('role', 'status');
 
+    var iconWrap = document.createElement('span');
+    iconWrap.className = 'ui-toast-icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    iconWrap.innerHTML = tone === 'is-danger'
+      ? '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+      : (tone === 'is-warning'
+        ? '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        : '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>');
+
     var textSpan = document.createElement('span');
+    textSpan.className = 'flex-grow-1';
     textSpan.textContent = message;
 
     var closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'btn-close btn-sm';
     closeBtn.setAttribute('aria-label', 'Đóng thông báo');
-    closeBtn.addEventListener('click', function () {
-      toastEl.remove();
-    });
+    function dismissToast() {
+      if (!toastEl.parentNode) return;
+      toastEl.classList.add('is-leaving');
+      window.setTimeout(function () { toastEl.remove(); }, 200);
+    }
+    closeBtn.addEventListener('click', dismissToast);
 
+    toastEl.appendChild(iconWrap);
     toastEl.appendChild(textSpan);
     toastEl.appendChild(closeBtn);
     container.appendChild(toastEl);
 
-    window.setTimeout(function () {
-      toastEl.remove();
-    }, 4500);
+    window.setTimeout(dismissToast, 4600);
   }
 
   function initFlashToastsAndAlerts() {
@@ -114,34 +85,157 @@
 
   function initConfirmModal() {
     var modalEl = document.getElementById('uiConfirmModal');
+    var cardEl = document.getElementById('uiConfirmModalCard');
     var msgEl = document.getElementById('uiConfirmModalBody');
     var titleEl = document.getElementById('uiConfirmModalTitle');
+    var badgeEl = document.getElementById('uiConfirmModalBadge');
+    var noteEl = document.getElementById('uiConfirmModalNote');
+    var altEl = document.getElementById('uiConfirmModalAlt');
+    var cancelBtn = document.getElementById('uiConfirmModalCancel');
     var confirmActionBtn = document.getElementById('uiConfirmModalSubmit');
     if (!modalEl || !msgEl || !confirmActionBtn) return;
 
-    var pendingHref = null;
+    var pendingAction = null;
+
+    function renderMultiline(container, rawText) {
+      container.textContent = '';
+      var lines = String(rawText || '').replace(/\\n/g, '\n').split(/\n+/).map(function (s) {
+        return s.trim();
+      }).filter(Boolean);
+      if (!lines.length) {
+        lines = ['Bạn có chắc chắn muốn thực hiện thao tác này?'];
+      }
+      lines.forEach(function (line) {
+        var p = document.createElement('p');
+        p.textContent = line;
+        container.appendChild(p);
+      });
+    }
+
+    function openConfirm(opts, onConfirm) {
+      pendingAction = onConfirm;
+      var tone = (opts.tone || 'danger').toLowerCase();
+      if (tone !== 'warning' && tone !== 'primary') tone = 'danger';
+
+      if (cardEl) {
+        cardEl.classList.remove('is-danger', 'is-warning', 'is-primary');
+        cardEl.classList.add('is-' + tone);
+      }
+
+      if (titleEl) {
+        titleEl.textContent = opts.title || 'Xác nhận thao tác';
+      }
+      renderMultiline(msgEl, opts.message);
+
+      if (badgeEl) {
+        if (opts.badge) {
+          badgeEl.textContent = opts.badge;
+          badgeEl.classList.remove('d-none');
+        } else {
+          badgeEl.classList.add('d-none');
+        }
+      }
+
+      if (noteEl) {
+        if (opts.note) {
+          noteEl.textContent = opts.note;
+          noteEl.classList.remove('d-none');
+        } else {
+          noteEl.classList.add('d-none');
+        }
+      }
+
+      if (altEl) {
+        if (opts.altHref) {
+          altEl.setAttribute('href', opts.altHref);
+          altEl.textContent = opts.altLabel || 'Xem chi tiết';
+          altEl.classList.remove('d-none');
+        } else {
+          altEl.classList.add('d-none');
+        }
+      }
+
+      if (cancelBtn) {
+        cancelBtn.textContent = opts.cancelLabel || 'Hủy bỏ';
+      }
+
+      confirmActionBtn.disabled = false;
+      confirmActionBtn.textContent = opts.okLabel || 'Xác nhận';
+      confirmActionBtn.classList.remove('btn-danger', 'btn-warning', 'btn-primary');
+      confirmActionBtn.classList.add(tone === 'warning' ? 'btn-warning' : (tone === 'primary' ? 'btn-primary' : 'btn-danger'));
+
+      if (window.bootstrap && window.bootstrap.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      } else if (typeof onConfirm === 'function') {
+        onConfirm();
+      }
+    }
+
+    function readOptions(el) {
+      return {
+        message: el.getAttribute('data-confirm') || 'Bạn có chắc chắn muốn thực hiện thao tác này?',
+        title: el.getAttribute('data-confirm-title') || 'Xác nhận thao tác',
+        badge: el.getAttribute('data-confirm-badge') || '',
+        note: el.getAttribute('data-confirm-note') || '',
+        tone: el.getAttribute('data-confirm-tone') || 'danger',
+        okLabel: el.getAttribute('data-confirm-ok') || 'Xác nhận',
+        cancelLabel: el.getAttribute('data-confirm-cancel') || 'Hủy bỏ',
+        altHref: el.getAttribute('data-confirm-alt-href') || '',
+        altLabel: el.getAttribute('data-confirm-alt-label') || ''
+      };
+    }
 
     document.addEventListener('click', function (e) {
       var trigger = e.target.closest('[data-confirm]');
-      if (!trigger) return;
+      if (!trigger || trigger.tagName === 'FORM') return;
 
       e.preventDefault();
-      pendingHref = trigger.getAttribute('href');
-      msgEl.textContent = trigger.getAttribute('data-confirm') || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
-      if (titleEl) {
-        titleEl.textContent = trigger.getAttribute('data-confirm-title') || 'Xác nhận thao tác';
-      }
+      var href = trigger.getAttribute('href');
+      var parentForm = trigger.closest('form');
+      var opts = readOptions(trigger);
 
-      var modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
-      modal.show();
+      if (href && href !== '#' && href !== 'javascript:void(0);') {
+        openConfirm(opts, function () {
+          window.location.href = href;
+        });
+      } else if (parentForm) {
+        openConfirm(opts, function () {
+          parentForm.dataset.confirmBypass = '1';
+          parentForm.submit();
+        });
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form || !form.matches || !form.matches('form[data-confirm]')) return;
+      if (form.dataset.confirmBypass === '1') {
+        delete form.dataset.confirmBypass;
+        return;
+      }
+      e.preventDefault();
+      openConfirm(readOptions(form), function () {
+        form.dataset.confirmBypass = '1';
+        form.submit();
+      });
     });
 
     confirmActionBtn.addEventListener('click', function () {
-      if (pendingHref) {
+      if (typeof pendingAction === 'function') {
+        var fn = pendingAction;
+        pendingAction = null;
         confirmActionBtn.disabled = true;
-        window.location.href = pendingHref;
+        fn();
       }
     });
+
+    modalEl.addEventListener('hidden.bs.modal', function () {
+      pendingAction = null;
+      confirmActionBtn.disabled = false;
+    });
+
+    window.InventoryUI = window.InventoryUI || {};
+    window.InventoryUI.confirm = openConfirm;
   }
 
   function loadLowStockBadge() {
@@ -195,6 +289,7 @@
           if (result.ok && result.data && result.data.success) {
             var granted = result.data.permission === 1;
             btn.className = 'ui-badge ui-perm-toggle ' + (granted ? 'ui-badge-success' : 'ui-badge-neutral');
+            btn.setAttribute('aria-pressed', String(granted));
             btn.textContent = granted ? 'Cho phép' : 'Không';
             showToast('success', result.data.message || 'Đã cập nhật quyền menu.');
           } else {
@@ -210,64 +305,77 @@
     });
   }
 
-  function showCodeFeedback(container, isSuccess, message) {
-    if (!container) return;
-    container.className = 'mt-2 small fw-medium ' + (isSuccess ? 'text-success' : 'text-danger');
-    container.textContent = message;
-  }
+  // A lookup must never change the record targeted by the form.
+  function initCodeCheck() {
+    const button = document.querySelector('[data-code-endpoint]');
+    if (!button) return;
+    const form = button.form;
+    const input = form.querySelector('#code, #userName');
+    const label = input.id === 'userName' ? 'Tên đăng nhập' : 'Mã';
+    const feedback = form.querySelector('#codeCheckFeedback');
+    const identity = form.querySelector('#id');
 
-  function bindCodeLookup(options) {
-    var btn = document.querySelector(options.buttonSelector);
-    var input = document.querySelector(options.inputSelector);
-    var feedback = options.feedbackSelector ? document.querySelector(options.feedbackSelector) : null;
-    if (!btn || !input) return;
+    function message(text, valid) {
+      feedback.className = 'mt-2 small fw-medium ' + (valid ? 'text-success' : 'text-danger');
+      feedback.textContent = text;
+    }
 
-    btn.addEventListener('click', function () {
-      var code = input.value ? input.value.trim() : '';
+    input.addEventListener('input', () => feedback.replaceChildren());
+    button.addEventListener('click', async () => {
+      const code = input.value.trim();
       if (!code) {
-        showCodeFeedback(feedback, false, options.emptyMessage || 'Vui lòng nhập mã cần kiểm tra.');
+        message('Nhập ' + label.toLowerCase() + ' cần kiểm tra.', false);
         input.focus();
         return;
       }
-
-      var originalHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang tìm';
-
-      fetch(options.endpoint + '?code=' + encodeURIComponent(code), {
-        method: 'GET',
-        headers: { 'Accept': 'application/json' }
-      })
-        .then(function (res) {
-          if (res.status === 401 || res.status === 403) {
-            throw new Error('Bạn không có quyền thực hiện thao tác kiểm tra này.');
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      try {
+        const url = new URL(button.dataset.codeEndpoint, location.origin);
+        url.searchParams.set('code', code);
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        const data = await response.json();
+        if (input.value.trim() !== code) return;
+        if (response.status === 404 && data.success === false) {
+          message(label + ' chưa được sử dụng.', true);
+        } else if (!response.ok || !(data.code || data.userName)) {
+          message('Không thể xác minh thông tin này.', false);
+        } else if (identity && data.id && identity.value === String(data.id)) {
+          message(label + ' đang dùng cho bản ghi này.', true);
+        } else {
+          message(label + ' đã được sử dụng. ', false);
+          if (Number.isInteger(data.id) && data.id > 0) {
+            const link = document.createElement('a');
+            link.href = button.dataset.editPath + data.id;
+            link.textContent = 'Mở bản ghi hiện có ↗';
+            link.target = '_blank';
+            link.rel = 'noopener';
+            feedback.append(link);
           }
-          return res.json().then(function (data) {
-            return { ok: res.ok, data: data };
-          });
-        })
-        .then(function (result) {
-          if (result.ok && result.data) {
-            if (typeof options.onFound === 'function') {
-              options.onFound(result.data);
-            }
-            var okMsg = options.foundMessage || 'Đã tìm thấy bản ghi hiện có và điền thông tin tương ứng.';
-            showCodeFeedback(feedback, true, okMsg);
-            showToast('success', okMsg);
-          } else {
-            var msg = (result.data && result.data.message) ? result.data.message : 'Mã chưa tồn tại, bạn có thể tạo mới.';
-            showCodeFeedback(feedback, false, msg);
-          }
-        })
-        .catch(function (err) {
-          showCodeFeedback(feedback, false, err.message || 'Không thể kiểm tra mã lúc này.');
-        })
-        .finally(function () {
-          btn.disabled = false;
-          btn.innerHTML = originalHtml;
-        });
+        }
+      } catch {
+        if (input.value.trim() === code) message('Không thể kiểm tra lúc này.', false);
+      } finally {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      }
     });
   }
+
+  function initInvoiceTotal() {
+    const total = document.getElementById('invoiceTotalPreview');
+    if (!total) return;
+    const qty = document.getElementById('qty');
+    const price = document.getElementById('price');
+    function update() {
+      const amount = (qty.valueAsNumber || 0) * (price.valueAsNumber || 0);
+      total.textContent = amount.toLocaleString('vi-VN') + ' ₫';
+    }
+    qty.addEventListener('input', update);
+    price.addEventListener('input', update);
+    update();
+  }
+
 
   function bindImagePreview(inputSelector, previewSelector) {
     var input = document.querySelector(inputSelector);
@@ -378,122 +486,44 @@
     });
   }
 
-  function initProductViewToggle() {
-    var gridEl = document.getElementById('uiProductGridView');
-    var tableEl = document.getElementById('uiProductTableView');
-    var buttons = document.querySelectorAll('[data-view-mode]');
-    if (!gridEl || !tableEl || !buttons.length) return;
-
-    var storageKey = gridEl.getAttribute('data-view-key') || 'inventory_product_view';
-
-    function applyMode(mode) {
-      var isTable = mode === 'table';
-      gridEl.classList.toggle('d-none', isTable);
-      tableEl.classList.toggle('d-none', !isTable);
-      buttons.forEach(function (btn) {
-        var active = btn.getAttribute('data-view-mode') === (isTable ? 'table' : 'grid');
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    }
-
-    var saved = 'grid';
-    try {
-      var stored = window.localStorage.getItem(storageKey);
-      if (stored === 'table' || stored === 'grid') saved = stored;
-    } catch (e) {}
-    applyMode(saved);
-
-    buttons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var mode = btn.getAttribute('data-view-mode') || 'grid';
-        applyMode(mode);
-        try { window.localStorage.setItem(storageKey, mode); } catch (e) {}
-      });
-    });
-  }
-
-  function initCategoryQuickFilter() {
-    var tabsHost = document.getElementById('uiCategoryTabs');
-    var gridItems = document.querySelectorAll('#uiProductGridView [data-product-category]');
-    var tableRows = document.querySelectorAll('#uiProductTableView tbody tr[data-product-category]');
-    if (!tabsHost || !gridItems.length) return;
-
-    var counts = {};
-    var order = [];
-    gridItems.forEach(function (el) {
-      var cate = (el.getAttribute('data-product-category') || 'Khác').trim();
-      if (!Object.prototype.hasOwnProperty.call(counts, cate)) {
-        counts[cate] = 0;
-        order.push(cate);
+  // Order details, dashboard and voucher list share the same feedback.
+  function initCopyButtons() {
+    document.addEventListener('click', function (event) {
+      var btn = event.target.closest('.js-admin-copy, .js-admin-copy-code, .js-dash-copy-code');
+      if (!btn || btn.disabled) return;
+      var value = btn.dataset.copy || btn.dataset.code;
+      if (!value) return;
+      function manualCopy() {
+        window.prompt('Chọn và sao chép nội dung', value);
       }
-      counts[cate] += 1;
-    });
-
-    if (order.length <= 1) return;
-
-    function createTab(label, value, count, isActive) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ui-cate-tab' + (isActive ? ' is-active' : '');
-      btn.setAttribute('data-cate-filter', value);
-      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-
-      var txt = document.createElement('span');
-      txt.textContent = label;
-      var num = document.createElement('span');
-      num.className = 'ui-cate-tab-count';
-      num.textContent = String(count);
-
-      btn.appendChild(txt);
-      btn.appendChild(num);
-      return btn;
-    }
-
-    tabsHost.innerHTML = '';
-    tabsHost.appendChild(createTab('Tất cả', '__ALL__', gridItems.length, true));
-    order.forEach(function (cate) {
-      tabsHost.appendChild(createTab(cate, cate, counts[cate], false));
-    });
-
-    tabsHost.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-cate-filter]');
-      if (!btn) return;
-      var selected = btn.getAttribute('data-cate-filter');
-
-      tabsHost.querySelectorAll('[data-cate-filter]').forEach(function (b) {
-        var active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-
-      gridItems.forEach(function (el) {
-        var cate = (el.getAttribute('data-product-category') || 'Khác').trim();
-        el.classList.toggle('d-none', selected !== '__ALL__' && cate !== selected);
-      });
-
-      tableRows.forEach(function (row) {
-        var cate = (row.getAttribute('data-product-category') || 'Khác').trim();
-        row.classList.toggle('d-none', selected !== '__ALL__' && cate !== selected);
-      });
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return manualCopy();
+      navigator.clipboard.writeText(value).then(function () {
+        if (!btn.dataset.originalLabel) btn.dataset.originalLabel = btn.textContent;
+        window.clearTimeout(btn.copyTimer);
+        btn.classList.add('is-copied');
+        btn.textContent = 'Đã chép';
+        btn.copyTimer = window.setTimeout(function () {
+          btn.textContent = btn.dataset.originalLabel;
+          btn.classList.remove('is-copied');
+        }, 1600);
+      }, manualCopy);
     });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    initSidebarActiveState();
+    initCodeCheck();
+    initInvoiceTotal();
+    bindImagePreview('#multipartFile', '#productPreview');
+    initCopyButtons();
     syncTopbarBreadcrumb();
     initFlashToastsAndAlerts();
     initConfirmModal();
     loadLowStockBadge();
     initPermissionToggles();
     initAiChatWidget();
-    initProductViewToggle();
-    initCategoryQuickFilter();
   });
 
   window.InventoryUI = {
-    bindCodeLookup: bindCodeLookup,
-    bindImagePreview: bindImagePreview,
     showToast: showToast
   };
 })(window, document);

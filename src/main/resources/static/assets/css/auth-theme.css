@@ -886,7 +886,136 @@ body.auth-page::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-card {
+  .auth-card,
+  .auth-stage-img {
     animation: none !important;
   }
 }
+
+/* Login only. Keep the shared registration layout unchanged. */
+.nova-login .auth-input::placeholder { color: #a4aec0; }
+.nova-login .auth-eye-btn { width: 42px; height: 42px; }
+.nova-login :is(a, button):focus-visible { outline: 2px solid #ffe292; outline-offset: 3px; }
+@media (max-width: 560px) {
+  .nova-login .auth-input { font-size: 16px; }
+  .nova-login .auth-brand-tag { display: none; }
+  .nova-login .auth-main { padding-inline: 14px; }
+  .nova-login .auth-demo-box { flex-wrap: wrap; gap: 8px; }
+}
+
+body.nova-login {
+  background: radial-gradient(ellipse 52% 75% at 23% 46%, #7917259c, transparent 88%),
+              radial-gradient(ellipse 54% 78% at 90% 12%, #60142299, transparent 85%), #0d0c14;
+}
+.nova-login .auth-stage-visual {
+  isolation: isolate;
+  margin: 0 auto 12px;
+}
+.nova-login .auth-stage-visual::before {
+  inset: 3% auto auto;
+  width: min(62%,310px);
+  aspect-ratio: 1;
+  background: linear-gradient(165deg,#ffc76544,#ffcc8220 32%,transparent 69%);
+  filter: none;
+  border: 1px solid #efca773d;
+  box-shadow: 0 0 0 12px #e9b35708,0 0 0 13px #ffe28725,0 0 78px #d68d2338;
+  mask-image: linear-gradient(black 40%,transparent 92%);
+}
+.nova-login .auth-stage-visual::after {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 21% 27%,#fffbd9 1px,#f7bc56aa 2px,transparent 5px),
+              radial-gradient(circle at 74% 10%,#fffbd9 1px,#ffdf9180 2px,transparent 5px),
+              radial-gradient(circle at 85% 51%,#ffd988 1px,transparent 3px);
+}
+.nova-login .auth-stage-img { height: clamp(233px,34vh,322px); }
+.login-product-picker {
+  display: inline-flex; padding: 4px; gap: 3px; border-radius: 32px;
+  position: relative; background: #080a1080; border: 1px solid #ffe7ac28;
+}
+.login-product-picker button {
+  cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; padding: 9px 14px;
+  background: transparent; color: #cad0db; border: none; border-radius: 24px;
+}
+.login-product-picker button:hover { color: #ffdf95; }
+.login-product-picker button[aria-pressed="true"] { background: #ffe198; color: #362209; }
+.nova-login .auth-card { border-color: #ffda9245; background: linear-gradient(150deg,#212736f7,#10141ef5 85%); }
+.nova-login .auth-submit-btn { background: linear-gradient(110deg,#ffedb6,#f4bf57); color: #241708; }
+.nova-login .auth-sub, .nova-login .auth-showcase-desc { color: #b9c1d0; }
+.nova-login .auth-input { background: #0d121c99; }
+.nova-login .auth-input:focus { border-color: #fed783; box-shadow: 0 0 0 3px #ffc55722; }
+.nova-login .auth-card .auth-title { letter-spacing: -.035em; }
+.nova-login .auth-security-note, .nova-login .auth-footer { color: #98a4b8; }
+@media (max-width: 560px) {
+  .nova-login .auth-main { padding-top: 24px; }
+  .nova-login .auth-card { padding: 24px 20px; }
+  .nova-login .auth-card-head { margin-bottom: 20px; }
+  .nova-login .auth-sub-actions { gap: 12px; }
+}
+
+/* The lanterns, branches and petals stay behind the existing sign-in controls. */
+.login-spring {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+  background: linear-gradient(0deg,#0d0c14d9,transparent 20%),url('../img/hero/waves.svg') bottom / 100% 14% no-repeat;
+}
+.login-spring::before, .login-spring::after {
+  content: ""; position: absolute; top: 0; width: clamp(120px,21vw,410px); aspect-ratio: 43/15;
+  background: url('../img/hero/mai.svg') 0 0 / contain no-repeat;
+}
+.login-spring::before { left: 0; }
+.login-spring::after { right: 0; transform: scaleX(-1); }
+.login-silk {
+  position: absolute; left: 3%; top: 0; width: clamp(45px,5.2vw,92px); aspect-ratio: 10/17;
+  background: url('../img/hero/lantern.svg') center / contain no-repeat;
+  filter: drop-shadow(0 10px 22px #fa49236b); transform-origin: top;
+  animation: login-sway 4s ease-in-out infinite alternate;
+}
+.login-silk + .login-silk { left: auto; right: 3%; animation-delay: -3s; }
+.login-petals i {
+  position: absolute; top: -20px; width: 7px; height: 11px; border-radius: 85% 15%;
+  background: linear-gradient(#fff3a8,#f6a333); animation: login-fall 13s linear infinite;
+}
+.login-petals i:nth-child(even) { background: linear-gradient(#ff9f9d,#da132c); width: 9px; }
+@keyframes login-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes login-fall {
+  0% { transform: rotate(0); opacity: 0; }
+  18%,72% { opacity: .61; }
+  48% { transform: translate(34px,54vh) rotate(240deg); }
+  100% { transform: translate(-18px,105vh) rotate(520deg); opacity: 0; }
+}
+.nova-login :is(.auth-topbar,.auth-main,.auth-footer) { position: relative; z-index: 1; }
+.nova-login .auth-footer { color: #d5c5c0; text-shadow: 0 1px 3px black; }
+.nova-login .auth-card { border-color: #fdcf7655; box-shadow: 0 24px 75px #03020aae,0 0 80px #b11c221c; }
+.nova-login .auth-stage-visual::before { background: linear-gradient(155deg,#ffa43c88,#de300c54 45%,transparent 79%); }
+.nova-login .auth-live-dot { background: #ffcd70; box-shadow: 0 0 9px #ffa720; }
+@media (max-width: 1570px) {
+  .login-spring::before, .login-spring::after { width: 11vw; }
+  .login-silk { left: 1%; top: -10px; width: 47px; }
+  .login-silk + .login-silk { right: 1%; }
+  .nova-login .auth-topbar { padding-inline: 80px; }
+}
+@media (max-width: 960px) {
+  .login-spring::before, .login-spring::after { width: 120px; }
+  .nova-login .auth-topbar { padding: 26px 18px 10px; }
+  .login-silk { left: 44%; top: -12px; width: 38px; }
+  .login-silk + .login-silk { display: none; }
+  .nova-login .auth-brand-tag { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-silk { animation: none; }
+  .login-petals { display: none; }
+}
+
+@media (min-width: 1900px) {
+  .nova-login :is(.auth-topbar,.auth-main) { max-width: 1440px; }
+  .nova-login .auth-card { max-width: 520px; padding: 42px; }
+  .nova-login .auth-showcase-title { font-size: 50px; }
+  .nova-login .auth-showcase-desc { font-size: 17px; }
+  .nova-login :is(.auth-stage-visual,.auth-trust-grid) { max-width: 620px; }
+  .nova-login .auth-stage-img { height: 360px; max-height: 360px; }
+  .nova-login .auth-sub { font-size: 15px; }
+}
+@media (min-width: 961px) and (max-width: 1210px) {
+  .nova-login .auth-topbar { padding-inline: 106px; }
+}
+@media (max-width: 380px) { .login-silk { display: none; } }

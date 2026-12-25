@@ -154,7 +154,23 @@ public class VoucherService {
         if (code == null || code.isBlank()) {
             return new VoucherValidationResult(false, "Vui lòng nhập mã giảm giá.", null, BigDecimal.ZERO);
         }
-        Voucher v = findByCode(code);
+        return validateVoucher(findByCode(code), subtotal, userId, receiverPhone);
+    }
+
+    @Transactional(readOnly = true)
+    public VoucherValidationResult bestForCart(BigDecimal subtotal, Integer userId, String phone) {
+        VoucherValidationResult best = new VoucherValidationResult(false,
+                "Chưa có mã ưu đãi phù hợp với giỏ hàng này.", null, BigDecimal.ZERO);
+        for (Voucher voucher : findActivePublicVouchers()) {
+            VoucherValidationResult candidate = validateVoucher(voucher, subtotal, userId, phone);
+            if (candidate.isValid() && candidate.getDiscountAmount().compareTo(best.getDiscountAmount()) > 0) {
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    private VoucherValidationResult validateVoucher(Voucher v, BigDecimal subtotal, Integer userId, String receiverPhone) {
         if (v == null || !Integer.valueOf(1).equals(v.getActiveFlag())) {
             return new VoucherValidationResult(false, "Mã giảm giá không tồn tại hoặc đã bị vô hiệu hóa.", null, BigDecimal.ZERO);
         }
@@ -304,7 +320,7 @@ public class VoucherService {
             if (v.getBannerTheme() == null || v.getBannerTheme().isBlank() || "APPLE_BLUE".equals(v.getBannerTheme())) {
                 String c = v.getCode() != null ? v.getCode().toUpperCase(Locale.ROOT) : "";
                 if (c.contains("NOEL") || c.contains("XMAS")) v.setBannerTheme("CHRISTMAS_RED");
-                else if (c.contains("FREE") || c.contains("SHIP")) v.setBannerTheme("EMERALD_TECH");
+                else if (c.contains("FREE") || c.contains("SHIP") || c.startsWith("TET")) v.setBannerTheme("TET_RED_GOLD");
                 else if (c.contains("WELCOME")) v.setBannerTheme("MIDNIGHT_GOLD");
                 else v.setBannerTheme(normalizeTheme(v.getBannerTheme(), v.getDiscountType()));
             }
@@ -323,7 +339,7 @@ public class VoucherService {
         if (theme != null && !theme.isBlank()) {
             String t = theme.trim().toUpperCase(Locale.ROOT);
             if ("APPLE_BLUE".equals(t) || "MIDNIGHT_GOLD".equals(t) || "CHRISTMAS_RED".equals(t)
-                    || "EMERALD_TECH".equals(t) || "TITANIUM_DARK".equals(t)) {
+                    || "TET_RED_GOLD".equals(t) || "TITANIUM_DARK".equals(t)) {
                 return t;
             }
         }
@@ -341,15 +357,6 @@ public class VoucherService {
         voucherDAO.update(v);
         evictCache();
         return next == 1;
-    }
-
-    public void deleteSoft(int id) {
-        Voucher v = voucherDAO.findById(Voucher.class, id);
-        if (v == null) return;
-        v.setActiveFlag(0);
-        v.setUpdateDate(Instant.now());
-        voucherDAO.update(v);
-        evictCache();
     }
 
     public void incrementUsage(Voucher voucher) {

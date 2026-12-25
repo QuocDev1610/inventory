@@ -17,20 +17,24 @@
 
   <div class="navbar-nav-right d-flex align-items-center justify-content-between flex-grow-1" id="navbar-collapse">
     <!-- Left Breadcrumb -->
-    <div class="d-flex align-items-center gap-2 small text-muted">
-      <a th:href="@{/dashboard}" class="text-muted text-decoration-none d-none d-sm-inline">Trang chủ</a>
+    <div class="d-none d-sm-flex align-items-center gap-2 small text-muted">
+      <a th:href="@{/dashboard}" class="text-muted text-decoration-none d-none d-sm-inline">Quản trị</a>
       <span class="text-muted d-none d-sm-inline">/</span>
       <span id="uiBreadcrumbCurrent" class="fw-semibold text-body">Bảng điều khiển</span>
     </div>
 
     <!-- Right Controls: AI Icon Toggle + Low-stock Bell + User Menu -->
     <ul class="navbar-nav flex-row align-items-center ms-auto gap-2">
-      <!-- Nút mở nhanh Flash Sale & Gian hàng thương mại -->
-      <li class="nav-item d-none d-md-block">
-        <a th:href="@{/dashboard#flashSaleControl}" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
-           title="Điều khiển thiết bị Flash Sale">
-          <span>&#128293; Flash Sale</span>
-        </a>
+      <li class="nav-item">
+        <button type="button" class="na-search" aria-label="Tìm chức năng quản trị" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0m-2 6 5 5"/></svg><span>Tìm chức năng…</span><kbd>Ctrl K</kbd>
+        </button>
+        <dialog class="na-finder" aria-label="Tìm chức năng quản trị">
+          <div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0m-2 6 5 5"/></svg><input type="search" placeholder="Tìm đơn hàng, sản phẩm, kho…" aria-label="Tên chức năng" autofocus>
+            <button type="button" aria-label="Đóng"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+          </div>
+          <nav aria-label="Kết quả tìm kiếm"></nav>
+        </dialog>
       </li>
       <li class="nav-item">
         <a th:href="@{/shop}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
@@ -57,12 +61,12 @@
             <path d="M15 13v2"/>
             <path d="M9 13v2"/>
           </svg>
-          <span>Trợ lý AI</span>
+          <span class="d-none d-sm-inline">Trợ lý AI</span>
         </button>
       </li>
 
       <!-- Chuông cảnh báo tồn kho thấp -->
-      <li class="nav-item">
+      <li class="nav-item" th:if="${session.roleName != null and !#strings.equalsIgnoreCase(session.roleName.roleName, 'CUSTOMER')}">
         <a th:href="@{/stock-alert/list}" class="ui-bell-btn" title="Cảnh báo tồn kho thấp" aria-label="Cảnh báo tồn kho thấp">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{::pageScripts})}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{})}">
 <head>
   <title th:text="${titleForm != null} ? ${titleForm} : 'Nhà cung cấp'">Nhà cung cấp</title>
 </head>
@@ -33,12 +33,12 @@
               <div class="input-group">
                 <input type="text" id="code" class="form-control font-monospace"
                        th:field="*{code}" th:readonly="${Viewonly}" placeholder="VD: NCC-001" required />
-                <button th:if="${!Viewonly}" type="button" id="btnSearch" class="btn btn-ui-secondary">
+                <button th:if="${!Viewonly}" type="button" id="btnSearch" data-code-endpoint="/api/supplier/check" data-edit-path="/supplier/edit/" class="btn btn-ui-secondary">
                   Kiểm tra mã
                 </button>
               </div>
               <div class="text-danger small mt-1" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
-              <div id="codeCheckFeedback"></div>
+              <div id="codeCheckFeedback" role="status" aria-live="polite"></div>
             </div>
 
             <div class="col-12 col-md-7">
@@ -94,28 +94,5 @@
       </div>
     </div>
   </div>
-
-  <th:block th:fragment="pageScripts">
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        if (!window.InventoryUI) return;
-        window.InventoryUI.bindCodeLookup({
-          buttonSelector: '#btnSearch',
-          inputSelector: '#code',
-          feedbackSelector: '#codeCheckFeedback',
-          endpoint: '/api/supplier/check',
-          foundMessage: 'Đã tìm thấy nhà cung cấp hiện có và nạp thông tin.',
-          onFound: function (data) {
-            ['id', 'code', 'name', 'phone', 'email', 'address', 'taxCode', 'contactPerson', 'notes'].forEach(function (field) {
-              var el = document.getElementById(field);
-              if (el && data[field] !== undefined && data[field] !== null) {
-                el.value = data[field];
-              }
-            });
-          }
-        });
-      });
-    </script>
-  </th:block>
 </body>
 </html>

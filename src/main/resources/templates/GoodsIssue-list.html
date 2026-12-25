@@ -14,7 +14,10 @@
         <p class="ui-page-subtitle">Quản lý chứng từ xuất hàng hóa khỏi kho và xuất báo cáo Excel.</p>
       </div>
       <div class="ui-page-actions">
-        <a th:href="@{/goods-issue/export}" class="btn btn-ui-secondary">
+        <a title="Xuất tất cả phiếu khớp bộ lọc hiện tại"
+           th:href="@{/goods-issue/export(code=${searchForm.code},
+             fromdate=${#dates.format(searchForm.fromdate, 'yyyy-MM-dd')},
+             todate=${#dates.format(searchForm.todate, 'yyyy-MM-dd')})}" class="btn btn-ui-secondary">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -123,19 +126,20 @@
                       <path d="m15 5 4 4"/>
                     </svg>
                   </a>
-                  <a th:href="@{/goods-issue/delete/{id}(id=${item.id})}"
-                     class="ui-icon-btn is-delete"
+                  <form method="post" class="d-inline-flex" th:action="@{/goods-issue/delete/{id}(id=${item.id})}"
                      title="Xóa phiếu xuất"
                      aria-label="Xóa phiếu xuất"
                      data-confirm="Bạn có chắc muốn xóa phiếu xuất kho này?"
                      data-confirm-title="Xóa phiếu xuất kho">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    <button type="submit" class="ui-icon-btn is-delete" aria-label="Xóa phiếu">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M3 6h18"/>
                       <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                       <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
                     </svg>
-                  </a>
+                    </button>
+                  </form>
                 </div>
               </td>
             </tr>

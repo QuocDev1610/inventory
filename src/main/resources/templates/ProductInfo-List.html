@@ -6,7 +6,7 @@
   <title>Danh sách sản phẩm</title>
 </head>
 <body>
-  <div th:fragment="pageContent">
+  <div th:fragment="pageContent" th:with="products=${catalog.items}, paging=${catalog.pagination}">
     <!-- Page Header -->
     <div class="ui-page-header">
       <div>
@@ -29,6 +29,7 @@
     <div class="card ui-card ui-filter-card mb-4">
       <div class="card-body">
         <form th:action="@{/product-info/list/1}" th:object="${searchForm}" method="get" class="row g-3 align-items-end">
+          <input type="hidden" name="categoryId" th:if="${catalog.categoryId != null}" th:value="${catalog.categoryId}">
           <div class="col-12 col-sm-6 col-lg-3">
             <label for="filterCode" class="form-label">Mã sản phẩm</label>
             <input type="text" id="filterCode" class="form-control" th:field="*{code}" placeholder="VD: IP16PM..." />
@@ -55,41 +56,7 @@
       </div>
     </div>
 
-    <!-- View Mode Toolbar + Quick Category Filter Pills -->
-    <div class="ui-view-toolbar" th:if="${products != null and !#lists.isEmpty(products)}">
-      <div class="d-flex flex-wrap align-items-center gap-3">
-        <div id="uiCategoryTabs" class="ui-cate-tabs" role="group" aria-label="Lọc nhanh theo danh mục">
-          <span class="small text-muted ui-num">
-            Hiển thị <span class="fw-semibold text-body" th:text="${#lists.size(products)}">0</span> /
-            <span class="fw-semibold text-body" th:text="${paging != null ? paging.totalRows : #lists.size(products)}">0</span> sản phẩm
-          </span>
-        </div>
-      </div>
-      <div class="ui-view-switch" role="group" aria-label="Chế độ hiển thị sản phẩm">
-        <button type="button" class="ui-view-switch-btn is-active" data-view-mode="grid" aria-pressed="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="7" height="7" x="3" y="3" rx="1"/>
-            <rect width="7" height="7" x="14" y="3" rx="1"/>
-            <rect width="7" height="7" x="14" y="14" rx="1"/>
-            <rect width="7" height="7" x="3" y="14" rx="1"/>
-          </svg>
-          Thẻ sản phẩm
-        </button>
-        <button type="button" class="ui-view-switch-btn" data-view-mode="table" aria-pressed="false">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" x2="21" y1="6" y2="6"/>
-            <line x1="8" x2="21" y1="12" y2="12"/>
-            <line x1="8" x2="21" y1="18" y2="18"/>
-            <line x1="3" x2="3.01" y1="6" y2="6"/>
-            <line x1="3" x2="3.01" y1="12" y2="12"/>
-            <line x1="3" x2="3.01" y1="18" y2="18"/>
-          </svg>
-          Bảng chi tiết
-        </button>
-      </div>
-    </div>
+    <div th:replace="~{fragments/catalog :: toolbar(false)}"></div>
 
     <!-- Empty State -->
     <div class="card ui-card" th:if="${products == null or #lists.isEmpty(products)}">
@@ -112,9 +79,8 @@
     <div id="uiProductGridView"
          data-view-key="inventory_catalog_view"
          th:if="${products != null and !#lists.isEmpty(products)}">
-      <div class="ui-prod-grid">
-        <div th:each="item : ${products}"
-             th:attr="data-product-category=${item.cate != null ? item.cate.name : 'Chưa phân loại'}">
+      <div class="ui-prod-grid na-catalog">
+        <div th:each="item : ${products}">
           <div class="ui-prod-card">
             <a th:href="@{/product-info/view/{id}(id=${item.id})}" class="ui-prod-media">
               <img th:if="${item.imgUrl != null and !#strings.isEmpty(item.imgUrl)}"
@@ -155,7 +121,7 @@
 
               <div class="small fw-bold text-primary ui-num mb-1"
                    th:if="${item.sellPrice != null and item.sellPrice.signum() > 0}"
-                   th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+                   th:text="${#numbers.formatDecimal(item.sellPrice, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
 
               <p class="ui-prod-desc"
                  th:text="${item.description != null and !#strings.isEmpty(item.description)} ? ${item.description} : 'Chưa có mô tả chi tiết cho sản phẩm này.'">Mô tả</p>
@@ -215,8 +181,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr th:each="item, iter : ${products}"
-                th:attr="data-product-category=${item.cate != null ? item.cate.name : 'Chưa phân loại'}">
+            <tr th:each="item, iter : ${products}">
               <td class="ui-num text-muted" th:text="${paging.offset + iter.index + 1}">1</td>
               <td>
                 <div class="ui-prod-cell">
@@ -290,42 +255,7 @@
       </div>
     </div>
 
-    <!-- Shared Pagination Bar -->
-    <div class="ui-prod-grid-pager" th:if="${paging != null and paging.totalRows > 0}">
-      <div class="small text-muted ui-num">
-        Trang <span class="fw-semibold text-body" th:text="${paging.currentPage}">1</span> /
-        <span th:text="${paging.totalPages}">1</span> &middot;
-        Tổng <span class="fw-semibold text-body" th:text="${paging.totalRows}">0</span> sản phẩm
-      </div>
-
-      <nav aria-label="Phân trang sản phẩm" th:if="${paging.totalPages > 1}">
-        <ul class="ui-pagination">
-          <li class="page-item" th:if="${paging.hasPrevJump}">
-              <a class="page-link ui-page-jump" th:href="@{/product-info/list/{page}(page=1, code=${searchForm?.code}, name=${searchForm?.name}, description=${searchForm?.description})}" aria-label="Trang đầu" title="Trang đầu">&laquo;</a>
-            </li>
-            <li class="page-item" th:classappend="${paging.currentPage <= 1} ? 'disabled'">
-            <a class="page-link"
-               th:href="@{/product-info/list/{page}(page=${paging.previousPage}, code=${searchForm?.code}, name=${searchForm?.name}, description=${searchForm?.description})}"
-               aria-label="Trang trước">&lsaquo;</a>
-          </li>
-          <li class="page-item"
-              th:each="p : ${paging.visiblePages}"
-              th:classappend="${p == paging.currentPage} ? 'active'">
-            <a class="page-link"
-               th:text="${p}"
-               th:href="@{/product-info/list/{page}(page=${p}, code=${searchForm?.code}, name=${searchForm?.name}, description=${searchForm?.description})}">1</a>
-          </li>
-          <li class="page-item" th:classappend="${paging.currentPage >= paging.totalPages} ? 'disabled'">
-            <a class="page-link"
-               th:href="@{/product-info/list/{page}(page=${paging.nextPage}, code=${searchForm?.code}, name=${searchForm?.name}, description=${searchForm?.description})}"
-               aria-label="Trang sau">&rsaquo;</a>
-          </li>
-            <li class="page-item" th:if="${paging.hasNextJump}">
-              <a class="page-link ui-page-jump" th:href="@{/product-info/list/{page}(page=${paging.totalPages}, code=${searchForm?.code}, name=${searchForm?.name}, description=${searchForm?.description})}" aria-label="Trang cuối" title="Trang cuối">&raquo;</a>
-            </li>
-        </ul>
-      </nav>
-    </div>
+    <div th:replace="~{fragments/catalog :: pager(false)}"></div>
   </div>
 </body>
 </html>

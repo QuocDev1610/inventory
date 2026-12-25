@@ -1,55 +1,56 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{})}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{::pageStyles}, ~{::pageContent}, ~{})}">
 <head>
   <title>Quản lý Đơn hàng bán lẻ</title>
+  <link th:fragment="pageStyles" rel="stylesheet" href="/assets/css/commerce-admin.css?v=1"/>
 </head>
 <body>
-<div th:fragment="pageContent">
+<div th:fragment="pageContent" class="sales-desk">
   <div class="ui-page-header">
     <div>
-      <h1 class="ui-page-title" data-breadcrumb="Đơn hàng bán lẻ">Đơn hàng bán lẻ (Storefront)</h1>
-      <p class="ui-page-subtitle">Duyệt đơn hàng khách đặt trên /shop — hệ thống tự động trừ tồn kho ACID và tạo phiếu xuất kho.</p>
+      <span class="desk-kicker">NovaApple / Bán hàng</span>
+      <h1 class="ui-page-title" data-breadcrumb="Đơn hàng bán lẻ">Đơn hàng bán lẻ</h1>
     </div>
     <div class="ui-page-actions">
-      <a th:href="@{/shop}" target="_blank" rel="noopener" class="btn btn-ui-secondary">Mở Gian hàng &rarr;</a>
+      <a th:href="@{/shop}" target="_blank" rel="noopener" class="btn btn-ui-secondary">Gian hàng &rarr;</a>
       <a th:href="@{/goods-issue/list}" class="btn btn-primary">Xem Phiếu xuất kho</a>
     </div>
   </div>
 
   <!-- 4 Order KPI Cards (Clickable Quick Filters) -->
-  <div class="row g-3 mb-4">
-    <div class="col-12 col-sm-6 col-xl-3">
-      <a th:href="@{/order/list/1(status='PENDING')}" class="card border shadow-none app-kpi-card h-100 text-decoration-none">
+  <div class="row g-3 mb-4 na-order-stats">
+    <div class="col-6 col-xl-3">
+      <a th:href="@{/order/list/1(status='PENDING',keyword=${keyword},payment=${payment})}" class="card border shadow-none app-kpi-card h-100 text-decoration-none">
         <div class="card-body">
           <div class="small fw-medium text-muted mb-1">Chờ duyệt xuất kho &rarr;</div>
           <div class="h3 fw-bold mb-0 app-num text-warning" th:text="${stats.pendingCount}">0</div>
         </div>
       </a>
     </div>
-    <div class="col-12 col-sm-6 col-xl-3">
-      <a th:href="@{/order/list/1(status='APPROVED')}" class="card border shadow-none app-kpi-card h-100 text-decoration-none">
+    <div class="col-6 col-xl-3">
+      <a th:href="@{/order/list/1(status='IN_TRANSIT',keyword=${keyword},payment=${payment})}" class="card border shadow-none app-kpi-card h-100 text-decoration-none">
         <div class="card-body">
           <div class="small fw-medium text-muted mb-1">Đã xuất kho / Đang giao &rarr;</div>
           <div class="h3 fw-bold mb-0 app-num text-primary" th:text="${stats.approvedOrShippingCount}">0</div>
         </div>
       </a>
     </div>
-    <div class="col-12 col-sm-6 col-xl-3">
-      <a th:href="@{/order/list/1(status='COMPLETED')}" class="card border shadow-none app-kpi-card h-100 text-decoration-none">
+    <div class="col-6 col-xl-3">
+      <a th:href="@{/order/list/1(status='COMPLETED',keyword=${keyword},payment=${payment})}" class="card border shadow-none app-kpi-card h-100 text-decoration-none">
         <div class="card-body">
           <div class="small fw-medium text-muted mb-1">Đơn hoàn thành &rarr;</div>
           <div class="h3 fw-bold mb-0 app-num text-success" th:text="${stats.completedCount}">0</div>
         </div>
       </a>
     </div>
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
       <a th:href="@{/order/list/1(status='ALL')}" class="card border shadow-none app-kpi-card h-100 text-decoration-none">
         <div class="card-body">
           <div class="small fw-medium text-muted mb-1">Doanh thu hoàn thành</div>
           <div class="h4 fw-bold mb-0 app-num text-body"
-               th:text="${#numbers.formatDecimal(stats.completedRevenue, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+               th:text="${#numbers.formatDecimal(stats.completedRevenue, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
         </div>
       </a>
     </div>
@@ -59,39 +60,80 @@
   <div class="card ui-card ui-filter-card mb-4">
     <div class="card-body">
       <form th:action="@{/order/list/1}" method="get" class="row g-3 align-items-end">
-        <div class="col-12 col-md-6 col-lg-5">
+        <div class="col-12 col-md-6 col-xl-4">
           <label for="orderKeyword" class="form-label">Mã đơn / Tên khách / Số điện thoại</label>
           <input type="text" id="orderKeyword" name="keyword" class="form-control"
                  th:value="${keyword}" placeholder="VD: DH-2026, 0909..." />
         </div>
-        <div class="col-12 col-md-4 col-lg-3">
+        <div class="col-12 col-md-6 col-xl-3">
           <label for="orderStatus" class="form-label">Trạng thái đơn</label>
           <select id="orderStatus" name="status" class="form-select">
             <option value="ALL" th:selected="${status == 'ALL'}">Tất cả trạng thái</option>
             <option value="PENDING" th:selected="${status == 'PENDING'}">Chờ duyệt</option>
+            <option value="IN_TRANSIT" th:selected="${status == 'IN_TRANSIT'}">Đã xuất kho hoặc đang giao</option>
             <option value="APPROVED" th:selected="${status == 'APPROVED'}">Đã duyệt &amp; xuất kho</option>
             <option value="SHIPPING" th:selected="${status == 'SHIPPING'}">Đang giao hàng</option>
             <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">Hoàn thành</option>
             <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Đã hủy</option>
           </select>
         </div>
-        <div class="col-12 col-md-2 col-lg-2 d-flex gap-2">
-          <button type="submit" class="btn btn-primary flex-grow-1">Lọc</button>
-          <a th:href="@{/order/list/1}" class="btn btn-ui-secondary" title="Xóa bộ lọc">&#8635;</a>
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="form-label" for="orderPayment">Thanh toán</label>
+          <select th:replace="~{fragments/order-payment :: filter(${payment})}"></select>
+        </div>
+        <div class="col-12 col-md-6 col-xl-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">Tìm đơn</button>
+          <a th:href="@{/order/list/1}" class="btn btn-ui-secondary" title="Xóa bộ lọc" aria-label="Xóa bộ lọc">&#8635;</a>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Orders Table -->
-  <div class="card ui-card ui-table-card">
+  <div class="card ui-card ui-table-card na-order-views">
+    <div class="na-switch" hidden>
+      <strong>Đơn hàng trên trang này <span th:text="${#lists.size(orders)}"></span></strong>
+      <div role="group" aria-label="Cách xem đơn hàng">
+        <button type="button" data-view-mode="board"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Theo trạng thái</button>
+        <button type="button" data-view-mode="table"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Dạng bảng</button>
+      </div>
+    </div>
+    <div class="na-board" hidden tabindex="0" role="region" aria-label="Đơn hàng theo trạng thái"
+         th:with="labels=${#strings.arraySplit('Chờ duyệt,Đã xuất kho,Đang giao,Hoàn thành,Đã hủy', ',')}">
+      <section th:each="lane, pos : ${#strings.arraySplit('PENDING,APPROVED,SHIPPING,COMPLETED,CANCELLED', ',')}"
+               th:if="${status == null or status == 'ALL' or status == '' or status == lane or (status == 'IN_TRANSIT' and (lane == 'APPROVED' or lane == 'SHIPPING'))}"
+               th:attr="data-lane=${lane}">
+        <h2>
+          <a title="Lọc tất cả đơn theo trạng thái này" th:href="@{/order/list/1(status=${lane},keyword=${keyword},payment=${payment})}" th:text="${labels[pos.index]}"></a>
+          <span class="na-count"></span>
+        </h2>
+        <div class="na-stack">
+          <a class="na-order" th:each="o : ${orders}" th:if="${o.status == lane}"
+             th:href="@{/order/view/{id}(id=${o.id},page=${paging.currentPage},keyword=${keyword},status=${status},payment=${payment})}"
+             th:with="first=${#lists.isEmpty(o.items) ? null : o.items[0]}">
+            <strong><span th:text="${o.orderCode}"></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></strong>
+            <small th:text="${o.receiverName}"></small>
+            <time th:if="${o.createDate != null}" th:datetime="${o.createDate}"
+                  th:text="${#temporals.format(o.createDate, 'dd/MM/yyyy · HH:mm')}"></time>
+            <img th:if="${first != null and first.product != null and !#strings.isEmpty(first.product.imgUrl)}"
+                 th:src="${first.product.imgUrl}" loading="lazy" alt="">
+            <b th:if="${first != null}" th:text="${first.productName}" th:title="${first.productName}"></b>
+            <small th:text="|${o.totalQty} SP · ${o.paymentMethodLabel}|"></small>
+            <span class="na-paid" th:attr="data-pay=${o.paymentStatus}" th:text="${o.paymentStatusLabel}"></span>
+            <strong th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'"></strong>
+          </a>
+          <p>Không có đơn trên trang này</p>
+        </div>
+      </section>
+    </div>
     <div class="table-responsive">
       <table class="table ui-table align-middle">
+        <caption class="visually-hidden">Danh sách đơn hàng theo bộ lọc</caption>
         <thead>
           <tr>
             <th>Mã đơn</th>
             <th>Khách hàng &amp; SĐT</th>
-            <th class="text-center">SL SP</th>
+            <th class="text-center">SL</th>
             <th class="text-end">Tổng tiền</th>
             <th>Thanh toán</th>
             <th>Trạng thái</th>
@@ -99,43 +141,51 @@
           </tr>
         </thead>
         <tbody>
-          <tr th:each="o : ${orders}">
-            <td>
-              <a th:href="@{/order/view/{id}(id=${o.id})}" class="ui-code-badge text-decoration-none fw-bold"
+          <tr th:each="o : ${orders}" th:attr="data-state=${o.status}">
+            <td data-label="Mã đơn">
+              <a th:href="@{/order/view/{id}(id=${o.id},page=${paging.currentPage},keyword=${keyword},status=${status},payment=${payment})}" class="ui-code-badge text-decoration-none fw-bold"
                  th:text="${o.orderCode}">DH-2026</a>
               <div class="small text-muted mt-1" th:text="${#temporals.format(o.createDate, 'dd/MM/yyyy HH:mm')}">04/12</div>
             </td>
-            <td>
+            <td data-label="Khách hàng">
               <div class="fw-semibold" th:text="${o.receiverName}">Khách</div>
               <div class="small text-muted font-monospace" th:text="${o.receiverPhone}">0909</div>
             </td>
-            <td class="text-center ui-num fw-semibold" th:text="${o.totalQty}">1</td>
-            <td class="text-end ui-num">
+            <td data-label="Sản phẩm" class="text-center ui-num fw-semibold" th:text="${o.totalQty}">1</td>
+            <td data-label="Tổng tiền" class="text-end ui-num">
               <div class="fw-bold text-nowrap" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'POINT', 0, 'COMMA')} + ' ₫'">0 ₫</div>
               <div class="small text-success" th:if="${o.voucherCode != null and !#strings.isEmpty(o.voucherCode)}"
                    th:text="'Mã: ' + ${o.voucherCode}"></div>
             </td>
-            <td>
+            <td data-label="Thanh toán">
               <div class="small fw-medium" th:text="${o.paymentMethodLabel}">COD</div>
               <span class="ui-badge mt-1"
                     th:classappend="${o.paymentStatus == 'PAID'} ? 'ui-badge-success' : (${o.paymentStatus == 'AWAITING_CONFIRM'} ? 'ui-badge-info' : 'ui-badge-neutral')"
                     th:text="${o.paymentStatusLabel}">Chưa TT</span>
             </td>
-            <td>
+            <td data-label="Trạng thái">
               <span class="ui-badge"
                     th:classappend="${o.status == 'COMPLETED'} ? 'ui-badge-success' : (${o.status == 'CANCELLED'} ? 'ui-badge-danger' : (${o.status == 'PENDING'} ? 'ui-badge-warning' : 'ui-badge-primary'))"
                     th:text="${o.statusLabel}">Chờ duyệt</span>
             </td>
-            <td class="text-end text-nowrap">
-              <div class="d-inline-flex gap-1">
+            <td data-label="Thao tác" class="text-end text-nowrap">
+              <div class="d-inline-flex flex-wrap justify-content-end gap-1">
                 <form th:if="${o.status == 'PENDING' and !(o.paymentMethod == 'VIETQR' and o.paymentStatus != 'PAID')}"
-                      th:action="@{/order/approve/{id}(id=${o.id})}" method="post" class="d-inline">
+                      th:action="@{/order/approve/{id}(id=${o.id},page=${paging.currentPage},keyword=${keyword},status=${status},payment=${payment})}" method="post" class="d-inline">
                   <button type="submit" class="btn btn-sm btn-primary"
                           title="Duyệt &amp; tự động xuất kho ACID">&#10003; Duyệt</button>
                 </form>
                 <form th:if="${o.status == 'PENDING' and o.paymentMethod == 'VIETQR' and o.paymentStatus != 'PAID'}"
-                      th:action="@{/order/approve/{id}(id=${o.id})}" method="post" class="d-inline"
-                      onsubmit="return confirm('CẢNH BÁO: Đơn VietQR này CHƯA xác nhận nhận tiền chuyển khoản!\n\nKhuyến nghị vào Chi tiết xác nhận đã nhận tiền QR trước khi xuất kho.\nBạn vẫn chắc chắn muốn duyệt xuất kho ngay?');">
+                      th:action="@{/order/approve/{id}(id=${o.id},page=${paging.currentPage},keyword=${keyword},status=${status},payment=${payment})}" method="post" class="d-inline"
+                      data-confirm="Đơn VietQR này hiện CHƯA xác nhận đã nhận tiền chuyển khoản từ khách hàng. Bạn vẫn chắc chắn muốn duyệt xuất kho ngay bây giờ?"
+                      data-confirm-title="Chưa xác nhận nhận tiền VietQR"
+                      data-confirm-badge="Cảnh báo thanh toán QR"
+                      data-confirm-tone="warning"
+                      data-confirm-note="Khuyến nghị mở Chi tiết đơn hàng, đối soát sao kê ngân hàng và bấm «Xác nhận đã nhận tiền QR» trước khi xuất kho."
+                      data-confirm-ok="Vẫn duyệt xuất kho"
+                      data-confirm-cancel="Đóng lại"
+                      th:attr="data-confirm-alt-href=@{/order/view/{id}(id=${o.id},page=${paging.currentPage},keyword=${keyword},status=${status},payment=${payment})}"
+                      data-confirm-alt-label="Mở chi tiết &amp; xác nhận QR →">
                   <button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold"
                           title="Đơn VietQR chưa xác nhận nhận tiền — cần kiểm tra sao kê trước khi duyệt">&#9888; Duyệt (Chưa TT)</button>
                 </form>
@@ -148,7 +198,7 @@
                    class="btn btn-sm btn-outline-success" title="Xem &amp; Xuất hóa đơn GTGT">
                   Hóa đơn
                 </a>
-                <a th:href="@{/order/view/{id}(id=${o.id})}" class="btn btn-sm btn-outline-primary">
+                <a th:href="@{/order/view/{id}(id=${o.id},page=${paging.currentPage},keyword=${keyword},status=${status},payment=${payment})}" class="btn btn-sm btn-outline-primary">
                   Chi tiết
                 </a>
               </div>
@@ -178,29 +228,29 @@
         <ul class="ui-pagination">
           <li class="page-item" th:if="${paging.hasPrevJump}">
             <a class="page-link ui-page-jump"
-               th:href="@{/order/list/{p}(p=1, keyword=${keyword}, status=${status})}"
+               th:href="@{/order/list/{p}(p=1, keyword=${keyword}, status=${status}, payment=${payment})}"
                aria-label="Trang đầu" title="Trang đầu">&laquo;</a>
           </li>
           <li class="page-item" th:classappend="${paging.currentPage <= 1} ? 'disabled'">
             <a class="page-link"
-               th:href="@{/order/list/{p}(p=${paging.previousPage}, keyword=${keyword}, status=${status})}"
+               th:href="@{/order/list/{p}(p=${paging.previousPage}, keyword=${keyword}, status=${status}, payment=${payment})}"
                aria-label="Trang trước">&lsaquo;</a>
           </li>
           <li class="page-item"
               th:each="p : ${paging.visiblePages}"
               th:classappend="${p == paging.currentPage} ? 'active'">
             <a class="page-link"
-               th:href="@{/order/list/{p}(p=${p}, keyword=${keyword}, status=${status})}"
+               th:href="@{/order/list/{p}(p=${p}, keyword=${keyword}, status=${status}, payment=${payment})}"
                th:text="${p}">1</a>
           </li>
           <li class="page-item" th:classappend="${paging.currentPage >= paging.totalPages} ? 'disabled'">
             <a class="page-link"
-               th:href="@{/order/list/{p}(p=${paging.nextPage}, keyword=${keyword}, status=${status})}"
+               th:href="@{/order/list/{p}(p=${paging.nextPage}, keyword=${keyword}, status=${status}, payment=${payment})}"
                aria-label="Trang sau">&rsaquo;</a>
           </li>
           <li class="page-item" th:if="${paging.hasNextJump}">
             <a class="page-link ui-page-jump"
-               th:href="@{/order/list/{p}(p=${paging.totalPages}, keyword=${keyword}, status=${status})}"
+               th:href="@{/order/list/{p}(p=${paging.totalPages}, keyword=${keyword}, status=${status}, payment=${payment})}"
                aria-label="Trang cuối" title="Trang cuối">&raquo;</a>
           </li>
         </ul>

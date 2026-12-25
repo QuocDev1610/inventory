@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{::pageScripts})}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{})}">
 <head>
   <title th:text="${titleForm != null} ? ${titleForm} : 'Phiếu nhập kho'">Phiếu nhập kho</title>
 </head>
@@ -21,10 +21,6 @@
       <div class="card-body p-4">
         <form th:action="@{/goods-receipt/save}" th:object="${model}" method="post" novalidate>
           <input type="hidden" id="id" th:field="*{id}" />
-          <input type="hidden" th:field="*{createDate}" />
-          <input type="hidden" th:field="*{updateDate}" />
-          <input type="hidden" th:field="*{activeFlag}" />
-          <input type="hidden" th:field="*{type}" />
 
           <div class="ui-form-section-title">Chi tiết chứng từ nhập</div>
 
@@ -39,19 +35,20 @@
                        th:readonly="${Viewonly}"
                        placeholder="VD: PN-2026-001"
                        required />
-                <button th:if="${!Viewonly}" type="button" id="btnSearch" class="btn btn-ui-secondary">
+                <button th:if="${!Viewonly}" type="button" id="btnSearch" data-code-endpoint="/api/goods-receipt/check" data-edit-path="/goods-receipt/edit/" class="btn btn-ui-secondary">
                   Kiểm tra mã
                 </button>
               </div>
               <div class="text-danger small mt-1" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
-              <div id="codeCheckFeedback"></div>
+              <div id="codeCheckFeedback" role="status" aria-live="polite"></div>
             </div>
 
             <div class="col-12 col-md-6">
               <label for="productId" class="form-label">Sản phẩm nhập <span class="text-danger">*</span></label>
               <select id="productId" class="form-select" th:field="*{product.id}" th:disabled="${Viewonly}" required>
                 <option value="">-- Chọn sản phẩm --</option>
-                <option th:each="entry : ${mapProduct}" th:value="${entry.key}" th:text="${entry.value}"></option>
+                <option th:each="product : ${products}" th:value="${product.id}"
+                        th:text="|${product.code} · ${product.name}|"></option>
               </select>
               <div class="text-danger small mt-1" th:if="${#fields.hasErrors('product.id')}" th:errors="*{product.id}"></div>
             </div>
@@ -112,48 +109,5 @@
       </div>
     </div>
   </div>
-
-  <th:block th:fragment="pageScripts">
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        var qtyEl = document.getElementById('qty');
-        var priceEl = document.getElementById('price');
-        var totalEl = document.getElementById('invoiceTotalPreview');
-
-        function updateTotal() {
-          if (!qtyEl || !priceEl || !totalEl) return;
-          var q = parseFloat(qtyEl.value) || 0;
-          var p = parseFloat(priceEl.value) || 0;
-          totalEl.textContent = (q * p).toLocaleString('vi-VN') + ' ₫';
-        }
-
-        if (qtyEl) qtyEl.addEventListener('input', updateTotal);
-        if (priceEl) priceEl.addEventListener('input', updateTotal);
-        updateTotal();
-
-        if (!window.InventoryUI) return;
-        window.InventoryUI.bindCodeLookup({
-          buttonSelector: '#btnSearch',
-          inputSelector: '#code',
-          feedbackSelector: '#codeCheckFeedback',
-          endpoint: '/api/goods-receipt/check',
-          foundMessage: 'Đã tìm thấy phiếu nhập hiện có và tự động điền thông tin.',
-          onFound: function (data) {
-            var idEl = document.getElementById('id');
-            var codeEl = document.getElementById('code');
-            var productEl = document.getElementById('productId');
-            var supplierEl = document.getElementById('supplierId');
-            if (idEl && data.id != null) idEl.value = data.id;
-            if (codeEl && data.code != null) codeEl.value = data.code;
-            if (qtyEl && data.qty != null) qtyEl.value = data.qty;
-            if (priceEl && data.price != null) priceEl.value = data.price;
-            if (productEl && data.productId != null) productEl.value = String(data.productId);
-            if (supplierEl && data.supplierId != null) supplierEl.value = String(data.supplierId);
-            updateTotal();
-          }
-        });
-      });
-    </script>
-  </th:block>
 </body>
 </html>

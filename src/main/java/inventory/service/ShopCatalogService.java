@@ -14,7 +14,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.util.*;
+import java.util.regex.Pattern;
 
 @Service
 public class ShopCatalogService {
@@ -171,6 +173,15 @@ public class ShopCatalogService {
         });
     }
 
+    private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
+    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+
+    private static String normalizeSearch(String text) {
+        String lower = text.toLowerCase(Locale.ROOT).replace('đ', 'd');
+        String folded = DIACRITICS.matcher(Normalizer.normalize(lower, Normalizer.Form.NFD)).replaceAll("");
+        return WHITESPACE.matcher(folded.trim()).replaceAll(" ");
+    }
+
     public List<ShopProductView> browseProducts(String keyword, Integer categoryId, String sort) {
         return browseProducts(keyword, categoryId, sort, "", false);
     }
@@ -185,9 +196,10 @@ public class ShopCatalogService {
             return List.of();
         }
 
-        String kw = (keyword != null) ? keyword.trim().toLowerCase(Locale.ROOT) : "";
+        String kw = (keyword != null) ? normalizeSearch(keyword) : "";
         String pr = (priceRange != null) ? priceRange.trim().toLowerCase(Locale.ROOT) : "";
         List<ShopProductView> views = new ArrayList<>(baseViews.size());
+        Set<Integer> directMatches = new HashSet<>();
 
         for (ShopProductView v : baseViews) {
             ProductInfo p = v.getProduct();
@@ -198,33 +210,34 @@ public class ShopCatalogService {
                 continue;
             }
             if (!kw.isEmpty()) {
-                String haystack = ((p.getName() != null ? p.getName() : "") + " "
-                        + (p.getCode() != null ? p.getCode() : "") + " "
-                        + catName + " "
-                        + (p.getDescription() != null ? p.getDescription() : "")).toLowerCase(Locale.ROOT);
-                if (!haystack.contains(kw)) {
+                String nameAndCode = normalizeSearch(Objects.toString(p.getName(), "") + " "
+                        + Objects.toString(p.getCode(), ""));
+                if (nameAndCode.contains(kw)) {
+                    directMatches.add(p.getId());
+                } else if (!normalizeSearch(catName + " " + Objects.toString(p.getDescription(), "")).contains(kw)) {
                     continue;
                 }
             }
             if (inStockOnly && v.getAvailableQty() <= 0) {
                 continue;
             }
-            if (!matchesPriceRange(v.getSellPrice(), pr)) {
+            if (!matchesPriceRange(v.getFlashSaleDisplayPrice(), pr)) {
                 continue;
             }
             views.add(v);
         }
 
         if ("price_asc".equalsIgnoreCase(sort)) {
-            views.sort(Comparator.comparing(ShopProductView::getSellPrice));
+            views.sort(Comparator.comparing(ShopProductView::getFlashSaleDisplayPrice));
         } else if ("price_desc".equalsIgnoreCase(sort)) {
-            views.sort(Comparator.comparing(ShopProductView::getSellPrice).reversed());
+            views.sort(Comparator.comparing(ShopProductView::getFlashSaleDisplayPrice).reversed());
         } else if ("rating".equalsIgnoreCase(sort)) {
             views.sort(Comparator.comparingDouble(ShopProductView::getAvgRating).reversed()
                     .thenComparing(Comparator.comparingInt(ShopProductView::getReviewCount).reversed()));
         } else {
-            // Mặc định: đưa hàng còn kho lên trước, sau đó theo ID
-            views.sort(Comparator.comparing((ShopProductView v) -> !v.isInStock())
+            // Ưu tiên tên và mã sản phẩm trước các kết quả chỉ khớp mô tả hoặc danh mục.
+            views.sort(Comparator.comparing((ShopProductView v) -> !directMatches.contains(v.getProduct().getId()))
+                    .thenComparing(v -> !v.isInStock())
                     .thenComparingInt(v -> v.getProduct().getId()));
         }
 

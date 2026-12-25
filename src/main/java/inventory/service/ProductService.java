@@ -236,28 +236,8 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductInfo> FindAllProduct(ProductInfo productInfo, paging paging) {
-        StringBuilder query = new StringBuilder();
-        Map<String, Object> params = new HashMap<>();
-        if (productInfo != null) {
-            if (productInfo.getId() != null && productInfo.getId() != 0) {
-                query.append(" and model.id = :id");
-                params.put("id", productInfo.getId());
-            }
-            if (productInfo.getCode() != null && !productInfo.getCode().isBlank()) {
-                query.append(" and model.code like :code");
-                params.put("code", "%" + productInfo.getCode().trim() + "%");
-            }
-            if (productInfo.getName() != null && !productInfo.getName().isBlank()) {
-                query.append(" and model.name like :name");
-                params.put("name", "%" + productInfo.getName().trim() + "%");
-            }
-            if (productInfo.getDescription() != null && !productInfo.getDescription().isBlank()) {
-                query.append(" and model.description like :description");
-                params.put("description", "%" + productInfo.getDescription().trim() + "%");
-            }
-        }
-        return productInfoDAO.findAll(query.toString(), params, paging);
+    public List<ProductInfo> listActiveProducts() {
+        return productInfoDAO.findAll(" order by model.id", Collections.emptyMap(), null);
     }
 
     @Transactional(readOnly = true)

@@ -8,8 +8,9 @@ import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.RoundRectangle2D;
+import java.awt.geom.CubicCurve2D;
+import java.io.InputStream;
+import java.io.IOException;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
@@ -18,10 +19,7 @@ import java.nio.file.Paths;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/**
- * Tự động tạo ảnh Banner Voucher PNG chuẩn độ phân giải cao (900x320)
- * bằng Java Graphics2D với 5 chủ đề giao diện Apple / Lễ hội Giáng Sinh.
- */
+/** Shared 900 × 320 artwork for storefront, admin preview and downloadable vouchers. */
 @Service
 public class VoucherBannerGeneratorService {
     private static final Logger log = LoggerFactory.getLogger(VoucherBannerGeneratorService.class);
@@ -30,196 +28,173 @@ public class VoucherBannerGeneratorService {
     @Value("${app.upload.dir:D:/upload}")
     private String uploadDir;
 
+    private static final int WIDTH = 900;
+    private static final int HEIGHT = 320;
+    private static final String FONT = Font.SANS_SERIF;
+
+    private enum Theme {
+        TET_RED_GOLD(0x72091F, 0xD51B2E, 0xFFE299, 0xFD9F31, "iphone-17-pro-max-2", "LÌ XÌ TẾT"),
+        CHRISTMAS_RED(0x610F36, 0xCA214B, 0xFFE3C4, 0xFF8CA2, "iphone-17-pro-max-1", "GIÁNG SINH"),
+        APPLE_BLUE(0x082059, 0x1257CF, 0xC7F8FF, 0x56D4FF, "ipad-air-m2-1", "ƯU ĐÃI"),
+        MIDNIGHT_GOLD(0x15111B, 0x4C2B25, 0xFFE2A4, 0xCF8633, "iphone-16-pro-max-1", "ĐẶC QUYỀN"),
+        TITANIUM_DARK(0x111526, 0x3D426C, 0xE2DCFF, 0xAEA3FF, "macbook-pro-m4-1", "ƯU ĐÃI");
+
+        final Color start, end, ink, glow;
+        final String label;
+        final BufferedImage device;
+
+        Theme(int start, int end, int ink, int glow, String asset, String label) {
+            this.start = new Color(start);
+            this.end = new Color(end);
+            this.ink = new Color(ink);
+            this.glow = new Color(glow);
+            this.label = label;
+            this.device = loadDevice(asset);
+        }
+
+        static Theme forVoucher(Voucher voucher) {
+            try {
+                return valueOf(voucher.getBannerTheme().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ex) {
+                return APPLE_BLUE;
+            }
+        }
+    }
+
+    private static BufferedImage loadDevice(String asset) {
+        String path = "/static/assets/img/cutouts/" + asset + ".png";
+        try (InputStream in = VoucherBannerGeneratorService.class.getResourceAsStream(path)) {
+            if (in != null) return ImageIO.read(in);
+        } catch (IOException ex) {
+            log.warn("Cannot read voucher image {}", asset, ex);
+        }
+        return null;
+    }
+
     public byte[] renderVoucherBannerPng(Voucher voucher) {
-        int w = 900;
-        int h = 320;
-        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = img.createGraphics();
+        Theme theme = Theme.forVoucher(voucher);
+        BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = image.createGraphics();
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
-            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-
-            String theme = voucher != null ? voucher.getBannerTheme().toUpperCase(Locale.ROOT) : "APPLE_BLUE";
-            Color[] palette = resolvePalette(theme);
-            Color bgStart = palette[0];
-            Color bgEnd = palette[1];
-            Color accent = palette[2];
-            Color accentSoft = palette[3];
-            Color badgeText = palette[4];
-
-            // Outer rounded card clip
-            RoundRectangle2D.Double cardShape = new RoundRectangle2D.Double(0, 0, w, h, 36, 36);
-            g.setClip(cardShape);
-
-            // Base rich diagonal gradient
-            g.setPaint(new GradientPaint(0, 0, bgStart, w, h, bgEnd));
-            g.fillRect(0, 0, w, h);
-
-            // Ambient glowing bokeh orbs
-            g.setPaint(new RadialGradientPaint(
-                    new Point(w - 110, 50), 260f,
-                    new float[]{0f, 1f},
-                    new Color[]{new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 110), new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 0)}
-            ));
-            g.fillRect(0, 0, w, h);
-
-            g.setPaint(new RadialGradientPaint(
-                    new Point(140, h - 20), 230f,
-                    new float[]{0f, 1f},
-                    new Color[]{new Color(accentSoft.getRed(), accentSoft.getGreen(), accentSoft.getBlue(), 85), new Color(accentSoft.getRed(), accentSoft.getGreen(), accentSoft.getBlue(), 0)}
-            ));
-            g.fillRect(0, 0, w, h);
-
-            // Subtle architectural grid lines
-            g.setColor(new Color(255, 255, 255, 13));
-            g.setStroke(new BasicStroke(1f));
-            for (int gx = 40; gx < w; gx += 44) {
-                g.drawLine(gx, 0, gx, h);
-            }
-            for (int gy = 40; gy < h; gy += 44) {
-                g.drawLine(0, gy, w, gy);
-            }
-
-            // Extra festive snowflakes for CHRISTMAS_RED theme
-            if ("CHRISTMAS_RED".equals(theme)) {
-                drawSnowflakeDecor(g, 795, 62, 18, new Color(255, 255, 255, 70));
-                drawSnowflakeDecor(g, 848, 128, 11, new Color(254, 240, 138, 90));
-                drawSnowflakeDecor(g, 245, 52, 12, new Color(255, 255, 255, 65));
-                drawSnowflakeDecor(g, 755, 255, 14, new Color(255, 255, 255, 55));
-            }
-
-            // Left Discount Stub Panel (x: 0..292)
-            int stubX = 292;
-            g.setColor(new Color(255, 255, 255, 18));
-            g.fillRect(0, 0, stubX, h);
-
-            // Dashed Perforation Line
-            g.setColor(new Color(255, 255, 255, 110));
-            float[] dash = {8f, 8f};
-            g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 0f, dash, 0f));
-            g.drawLine(stubX, 24, stubX, h - 24);
-            g.setStroke(new BasicStroke(1f));
-
-            // Top & Bottom Ticket Cutout Notches
-            g.setComposite(AlphaComposite.Clear);
-            g.fill(new Ellipse2D.Double(stubX - 18, -18, 36, 36));
-            g.fill(new Ellipse2D.Double(stubX - 18, h - 18, 36, 36));
-            g.setComposite(AlphaComposite.SrcOver);
-
-            // Subtle diagonal highlight shimmer across top-right corner
-            Polygon shimmer = new Polygon(
-                    new int[]{w - 230, w - 115, w - 20, w - 135},
-                    new int[]{0, 0, h, h},
-                    4
-            );
-            g.setColor(new Color(255, 255, 255, 16));
-            g.fillPolygon(shimmer);
-
-            // Subtle inner white highlight rim
-            g.setColor(new Color(255, 255, 255, 42));
-            g.setStroke(new BasicStroke(2f));
-            g.draw(new RoundRectangle2D.Double(1, 1, w - 2, h - 2, 34, 34));
-
-            // Pick clean Unicode Vietnamese font
-            String uiFont = pickFontName("Segoe UI", "Arial", "SansSerif");
-            String monoFont = pickFontName("Consolas", "Courier New", "Monospaced");
-
-            // === LEFT STUB TEXT ===
-            String kicker = Voucher.TYPE_PERCENT.equalsIgnoreCase(voucher.getDiscountType()) ? "GIẢM ĐẾN" : "GIẢM NGAY";
-            String amountText = voucher.getShortDiscountBadge();
-            String subLbl = voucher.getDiscountSubLabel();
-
-            g.setFont(new Font(uiFont, Font.BOLD, 16));
-            g.setColor(accentSoft);
-            drawCenteredString(g, kicker, 0, stubX, 96);
-
-            int amtSize = amountText.length() > 4 ? 64 : 78;
-            g.setFont(new Font(uiFont, Font.BOLD, amtSize));
-            g.setColor(Color.WHITE);
-            drawCenteredString(g, amountText, 0, stubX, 178);
-
-            // Sub-label pill
-            g.setFont(new Font(uiFont, Font.BOLD, 15));
-            FontMetrics fmSub = g.getFontMetrics();
-            int subW = fmSub.stringWidth(subLbl) + 32;
-            int subX = (stubX - subW) / 2;
-            g.setColor(new Color(255, 255, 255, 26));
-            g.fill(new RoundRectangle2D.Double(subX, 206, subW, 34, 34, 34));
-            g.setColor(new Color(255, 255, 255, 70));
-            g.setStroke(new BasicStroke(1f));
-            g.draw(new RoundRectangle2D.Double(subX, 206, subW, 34, 34, 34));
-            g.setColor(Color.WHITE);
-            drawCenteredString(g, subLbl, subX, subW, 229);
-
-            // === RIGHT CONTENT AREA (x: 332..860) ===
-            int rx = 332;
-            int maxW = w - rx - 38;
-
-            // Brand eyebrow pill
-            String brandTag = "CHRISTMAS_RED".equals(theme)
-                    ? "INVENTORY PRO STORE  ·  ƯU ĐÃI GIÁNG SINH VN/A"
-                    : "INVENTORY PRO STORE  ·  VOUCHER CHÍNH HÃNG VN/A";
-            g.setFont(new Font(uiFont, Font.BOLD, 13));
-            g.setColor(accentSoft);
-            g.drawString(brandTag, rx, 56);
-
-            // Voucher Program Name (wrapped up to 2 lines cleanly)
-            String title = voucher.getName() != null ? voucher.getName().trim() : "Ưu đãi Apple chính hãng";
-            g.setFont(new Font(uiFont, Font.BOLD, 28));
-            g.setColor(Color.WHITE);
-            drawWrappedText(g, title, rx, 102, maxW, 36, 2);
-
-            // Condition & Validity Row
-            String cond = voucher.getMinOrderShortLabel();
-            String validUntil = voucher.getEndDate() != null
-                    ? "HSD: " + voucher.getEndDate().format(DATE_FMT)
-                    : "Không giới hạn ngày";
-            String quotaTxt = "Còn " + voucher.getRemainingCount() + " lượt";
-
-            g.setFont(new Font(uiFont, Font.PLAIN, 16));
-            g.setColor(new Color(226, 232, 240, 235));
-            g.drawString(cond + "   •   " + validUntil + "   •   " + quotaTxt, rx, 186);
-
-            // Code Box + CTA Badge
-            String code = voucher.getCode() != null ? voucher.getCode().trim().toUpperCase(Locale.ROOT) : "APPLE";
-            g.setFont(new Font(monoFont, Font.BOLD, 24));
-            FontMetrics fmCode = g.getFontMetrics();
-            int codeBoxW = Math.max(210, fmCode.stringWidth(code) + 46);
-            int codeBoxH = 54;
-            int codeBoxY = 222;
-
-            // Frosted White Code Pill (centered code text)
-            g.setColor(new Color(255, 255, 255, 242));
-            g.fill(new RoundRectangle2D.Double(rx, codeBoxY, codeBoxW, codeBoxH, 16, 16));
-            g.setColor(badgeText);
-            drawCenteredString(g, code, rx, codeBoxW, codeBoxY + 35);
-
-            // "NHẬP MÃ TẠI GIỎ HÀNG" micro hint on the right
-            int hintX = rx + codeBoxW + 18;
-            if (hintX + 120 < w - 24) {
-                g.setFont(new Font(uiFont, Font.BOLD, 14));
-                g.setColor(Color.WHITE);
-                g.drawString("Áp dụng tại Giỏ hàng", hintX, codeBoxY + 24);
-                g.setFont(new Font(uiFont, Font.PLAIN, 13));
-                g.setColor(new Color(226, 232, 240, 210));
-                g.drawString("Thanh toán COD & VietQR", hintX, codeBoxY + 44);
-            }
-
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            ImageIO.write(img, "png", baos);
-            return baos.toByteArray();
-        } catch (Exception ex) {
-            throw new IllegalStateException("Không thể tạo ảnh banner voucher: " + ex.getMessage(), ex);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            drawArtwork(g, theme);
+            drawOffer(g, theme, voucher);
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ImageIO.write(image, "png", bytes);
+            return bytes.toByteArray();
+        } catch (IOException ex) {
+            throw new IllegalStateException("Không thể tạo ảnh voucher", ex);
         } finally {
             g.dispose();
         }
     }
 
-    /**
-     * Generates and persists the Voucher Banner PNG file under uploadDir/voucher-banners/
-     * and returns the cache-busted public banner URL.
-     */
+    private static void drawOffer(Graphics2D g, Theme theme, Voucher voucher) {
+        String name = voucher.getName() == null ? "" : voucher.getName().trim();
+        String title = name.isEmpty() || name.length() > 26 ? theme.label : name.toUpperCase(Locale.ROOT);
+        g.setColor(theme.ink);
+        text(g, "NOVAAPPLE   /   " + title, 40, 50, 505, 23);
+        g.setColor(Color.WHITE);
+        text(g, "Giảm", 38, 148, 164, 60);
+        g.setColor(theme.ink);
+        text(g, voucher.getShortDiscountBadge(), 214, 150, 335, 105);
+
+        String terms = voucher.getOfferConditions();
+        g.setColor(Color.WHITE);
+        text(g, terms, 41, 200, 507, 31);
+
+        String code = voucher.getCode() == null ? "" : voucher.getCode().trim();
+        String expiry = voucher.getEndDate() == null ? "" : "HSD  " + DATE_FMT.format(voucher.getEndDate());
+        g.setFont(new Font(FONT, Font.BOLD, 31));
+        int width = Math.min(expiry.isEmpty() ? 505 : 295, Math.max(155, g.getFontMetrics().stringWidth(code) + 45));
+        g.setColor(theme.ink);
+        g.fillRoundRect(40, 231, width, 58, 18, 18);
+        g.setColor(theme.start);
+        text(g, code, 61, 270, width - 42, 31);
+        g.setColor(Color.WHITE);
+        text(g, expiry, 59 + width, 268, 490 - width, 22);
+    }
+
+    private static void text(Graphics2D g, String value, int x, int y, int width, int size) {
+        if (value.isEmpty()) return;
+        Font font = new Font(FONT, Font.BOLD, size);
+        int measured = g.getFontMetrics(font).stringWidth(value);
+        if (measured > width) font = font.deriveFont((float) size * width / measured);
+        g.setFont(font);
+        g.drawString(value, x, y);
+    }
+
+    private static void drawArtwork(Graphics2D g, Theme theme) {
+        g.setPaint(new GradientPaint(0, 0, theme.start, WIDTH, HEIGHT, theme.end));
+        g.fillRect(0, 0, WIDTH, HEIGHT);
+        g.setPaint(new RadialGradientPaint(727, 164, 310, new float[]{0, 1},
+                new Color[]{theme.glow, new Color(theme.glow.getRGB() & 0xffffff, true)}));
+        g.fillRect(395, 0, 505, HEIGHT);
+        g.setColor(new Color(255, 255, 255, 34));
+        g.fillOval(573, 13, 294, 294);
+        g.setColor(new Color(255, 255, 255, 98));
+        g.drawOval(573, 13, 294, 294);
+        g.drawOval(559, -1, 322, 322);
+        g.setColor(new Color(255, 255, 255, 46));
+        for (int i = 0; i < 14; i++) {
+            g.draw(new CubicCurve2D.Double(283, 358 + i, 485, 148 + i * 8,
+                    625, 469 - i * 4, 958, 153 + i * 8));
+        }
+        g.setColor(new Color(8, 4, 25, 60));
+        g.fillOval(601, 279, 237, 20);
+        if (theme.device != null) {
+            int height = theme == Theme.TITANIUM_DARK ? 248 : 284;
+            int width = Math.round(height * (float) theme.device.getWidth() / theme.device.getHeight());
+            Graphics2D layer = (Graphics2D) g.create();
+            try {
+                layer.rotate(Math.toRadians(theme == Theme.TITANIUM_DARK ? -6 : 9), 721, 160);
+                layer.drawImage(theme.device, 721 - width / 2, 160 - height / 2, width, height, null);
+            } finally {
+                layer.dispose();
+            }
+        } else {
+            g.setColor(theme.ink);
+            text(g, "%", 650, 209, 170, 128);
+        }
+        ornament(g, theme, 581, 86, 19);
+        ornament(g, theme, 853, 231, 28);
+        ornament(g, theme, 880, 192, 10);
+        ornament(g, theme, 864, 46, 14);
+        ornament(g, theme, 565, 247, 11);
+    }
+
+    private static void ornament(Graphics2D g, Theme theme, int x, int y, int r) {
+        Graphics2D shape = (Graphics2D) g.create();
+        try {
+            shape.translate(x, y);
+            shape.setColor(theme.ink);
+            if (theme == Theme.TET_RED_GOLD) {
+                for (int i = 0; i < 5; i++) {
+                    shape.fillOval(-r / 2, -r, r, r);
+                    shape.rotate(Math.PI * 2 / 5);
+                }
+                shape.setColor(theme.end);
+                shape.fillOval(-r / 5, -r / 5, r * 2 / 5, r * 2 / 5);
+            } else if (theme == Theme.CHRISTMAS_RED) {
+                shape.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                for (int i = 0; i < 6; i++) {
+                    shape.drawLine(0, 0, 0, -r);
+                    shape.drawLine(0, -r / 2, r / 4, -r * 3 / 4);
+                    shape.drawLine(0, -r / 2, -r / 4, -r * 3 / 4);
+                    shape.rotate(Math.PI / 3);
+                }
+            } else {
+                int k = r / 4;
+                shape.fillPolygon(new int[]{0,k,r,k,0,-k,-r,-k}, new int[]{-r,-k,0,k,r,k,0,-k}, 8);
+            }
+        } finally {
+            shape.dispose();
+        }
+    }
+
+
     public String generateAndStoreBanner(Voucher voucher) {
         if (voucher == null) return "";
         byte[] png = renderVoucherBannerPng(voucher);
@@ -244,105 +219,4 @@ public class VoucherBannerGeneratorService {
         return "/upload/voucher-banners/voucher-" + safeCode + ".png?v=" + ts;
     }
 
-    private Color[] resolvePalette(String theme) {
-        switch (theme) {
-            case "CHRISTMAS_RED":
-                return new Color[]{
-                        new Color(127, 29, 29),   // deep crimson
-                        new Color(185, 28, 28),   // festive red
-                        new Color(251, 191, 36),  // warm gold glow
-                        new Color(254, 240, 138), // soft gold text
-                        new Color(153, 27, 27)    // code text
-                };
-            case "EMERALD_TECH":
-                return new Color[]{
-                        new Color(6, 78, 59),     // deep pine emerald
-                        new Color(13, 148, 136),  // vibrant teal
-                        new Color(52, 211, 153),  // mint glow
-                        new Color(167, 243, 208), // soft mint text
-                        new Color(4, 120, 87)     // code text
-                };
-            case "MIDNIGHT_GOLD":
-                return new Color[]{
-                        new Color(11, 18, 34),    // obsidian navy
-                        new Color(30, 41, 59),    // slate midnight
-                        new Color(245, 158, 11),  // luxury amber gold
-                        new Color(253, 230, 138), // champagne text
-                        new Color(15, 23, 42)     // code text
-                };
-            case "TITANIUM_DARK":
-                return new Color[]{
-                        new Color(24, 24, 27),    // space black
-                        new Color(63, 63, 70),    // titanium grey
-                        new Color(212, 191, 165), // desert titanium glow
-                        new Color(231, 229, 228), // stone light text
-                        new Color(24, 24, 27)     // code text
-                };
-            case "APPLE_BLUE":
-            default:
-                return new Color[]{
-                        new Color(7, 20, 44),     // deep keynote blue
-                        new Color(0, 113, 227),   // Apple Blue
-                        new Color(56, 189, 248),  // sky glow
-                        new Color(186, 230, 253), // sky light text
-                        new Color(0, 113, 227)    // code text
-                };
-        }
-    }
-
-    private void drawSnowflakeDecor(Graphics2D g, int cx, int cy, int r, Color color) {
-        g.setColor(color);
-        g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.drawLine(cx - r, cy, cx + r, cy);
-        g.drawLine(cx, cy - r, cx, cy + r);
-        int d = (int) Math.round(r * 0.7);
-        g.drawLine(cx - d, cy - d, cx + d, cy + d);
-        g.drawLine(cx - d, cy + d, cx + d, cy - d);
-    }
-
-    private void drawCenteredString(Graphics2D g, String text, int x, int boxWidth, int baselineY) {
-        FontMetrics fm = g.getFontMetrics();
-        int tx = x + (boxWidth - fm.stringWidth(text)) / 2;
-        g.drawString(text, tx, baselineY);
-    }
-
-    private void drawWrappedText(Graphics2D g, String text, int x, int y, int maxW, int lineH, int maxLines) {
-        FontMetrics fm = g.getFontMetrics();
-        String[] words = text.split("\\s+");
-        StringBuilder line = new StringBuilder();
-        int lineCount = 0;
-        for (int i = 0; i < words.length; i++) {
-            String candidate = line.length() == 0 ? words[i] : line + " " + words[i];
-            if (fm.stringWidth(candidate) <= maxW) {
-                line.setLength(0);
-                line.append(candidate);
-            } else {
-                lineCount++;
-                if (lineCount >= maxLines) {
-                    String clipped = line.toString();
-                    while (clipped.length() > 3 && fm.stringWidth(clipped + "…") > maxW) {
-                        clipped = clipped.substring(0, clipped.length() - 1);
-                    }
-                    g.drawString(clipped + "…", x, y + (lineCount - 1) * lineH);
-                    return;
-                }
-                g.drawString(line.toString(), x, y + (lineCount - 1) * lineH);
-                line.setLength(0);
-                line.append(words[i]);
-            }
-        }
-        if (line.length() > 0 && lineCount < maxLines) {
-            g.drawString(line.toString(), x, y + lineCount * lineH);
-        }
-    }
-
-    private String pickFontName(String... preferred) {
-        String[] available = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
-        for (String pref : preferred) {
-            for (String av : available) {
-                if (av.equalsIgnoreCase(pref)) return av;
-            }
-        }
-        return Font.SANS_SERIF;
-    }
 }

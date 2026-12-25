@@ -47,9 +47,10 @@ public class WebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         String uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize().toUri().toString();
         if (!uploadPath.endsWith("/")) uploadPath += "/";
-        CacheControl weekCache = CacheControl.maxAge(7, TimeUnit.DAYS).cachePublic();
-        registry.addResourceHandler("/upload/**").addResourceLocations(uploadPath).setCacheControl(weekCache);
-        registry.addResourceHandler("/assets/**").addResourceLocations("classpath:/static/assets/").setCacheControl(weekCache);
+        CacheControl revalCache = CacheControl.noCache().mustRevalidate().cachePublic();
+        registry.addResourceHandler("/upload/**").addResourceLocations(uploadPath).setCacheControl(revalCache);
+        registry.addResourceHandler("/assets/img/**").addResourceLocations("classpath:/static/assets/img/").setCacheControl(revalCache);
+        registry.addResourceHandler("/assets/**").addResourceLocations("classpath:/static/assets/").setCacheControl(revalCache);
     }
 
     @Override

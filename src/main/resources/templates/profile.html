@@ -50,9 +50,8 @@
       </div>
     </div>
 
-    <!-- Luxury Obsidian-Metallic VIP Membership Card -->
-    <div th:if="${loyaltyProfile != null}" class="card ui-card mb-4 overflow-hidden border-0"
-         style="background: radial-gradient(circle at 86% 12%, rgba(234, 179, 8, 0.22), transparent 44%), linear-gradient(135deg, #0b0f19 0%, #141c2f 55%, #0d1322 100%); color: #f8fafc; border-radius: 20px; box-shadow: 0 18px 40px rgba(11, 15, 25, 0.22); border: 1px solid rgba(248, 225, 160, 0.24) !important;">
+    <div th:if="${loyaltyProfile != null}" class="card ui-card mb-4 overflow-hidden na-member"
+         th:attr="data-tier=${loyaltyProfile.tierKey}">
       <div class="card-body p-4">
         <div class="row align-items-center g-4">
           <div class="col-12 col-lg-7">
@@ -77,7 +76,7 @@
                    style="background: linear-gradient(90deg, #e5b853 0%, #fef08a 100%); border-radius: 999px; box-shadow: 0 0 12px rgba(248, 225, 160, 0.55);"
                    th:styleappend="'width:' + ${loyaltyProfile.progressPercent} + '%'"></div>
             </div>
-            <div class="d-flex justify-content-between align-items-center small" style="color: #cbd5e1;">
+            <div class="d-flex justify-content-between align-items-center small" style="color: #fff7ef;">
               <span th:if="${!loyaltyProfile.highestTier}">
                 Mua thêm <strong class="text-white" th:text="${#numbers.formatDecimal(loyaltyProfile.amountToNextTier, 1, 'POINT', 0, 'COMMA')} + ' ₫'">15.000.000 ₫</strong>
                 để mở khóa <strong style="color: #f8e1a0;" th:text="${loyaltyProfile.nextTierName}">Hạng Kim Cương</strong>

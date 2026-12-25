@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{::pageScripts})}">
+      th:replace="~{layout/main-layout :: layout(~{::title}, ~{}, ~{::pageContent}, ~{})}">
 <head>
   <title th:text="${titleForm != null} ? ${titleForm} : 'Thông tin sản phẩm'">Thông tin sản phẩm</title>
 </head>
@@ -28,7 +28,7 @@
         <span class="badge bg-danger me-1">&#128293; ĐANG CHẠY FLASH SALE</span>
         Giá ưu đãi: <strong class="ui-num text-danger" th:text="${#numbers.formatDecimal(model.flashSalePrice, 1, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
         &middot;
-        <span class="ui-num" th:text="${model.flashSaleSoldOut} ? 'Đã bán hết suất' : ('Còn ' + ${model.flashSaleRemaining} + '/' + ${model.flashSaleQty} + ' suất (giữ tối đa 15 phút)')">Còn suất</span>
+        <span class="ui-num" th:text="${model.flashSaleSoldOut} ? 'Đã bán hết suất' : ('Còn ' + ${model.flashSaleRemaining} + '/' + ${model.flashSaleQty} + ' suất ưu đãi')">Còn suất</span>
       </div>
       <a th:href="@{/dashboard#flashSaleControl}" class="btn btn-sm btn-outline-danger">Điều chỉnh Flash Sale &rarr;</a>
     </div>
@@ -66,13 +66,13 @@
                        required />
                 <button th:if="${!viewOnly}"
                         type="button"
-                        id="btnSearch"
+                        id="btnSearch" data-code-endpoint="/api/check-code" data-edit-path="/product-info/edit/"
                         class="btn btn-ui-secondary">
                   Kiểm tra mã
                 </button>
               </div>
               <div class="text-danger small mt-1" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
-              <div id="codeCheckFeedback"></div>
+              <div id="codeCheckFeedback" role="status" aria-live="polite"></div>
             </div>
 
             <div class="col-12 col-md-8">
@@ -197,45 +197,5 @@
       </div>
     </div>
   </div>
-
-  <th:block th:fragment="pageScripts">
-    <script>
-      document.addEventListener('DOMContentLoaded', function () {
-        if (!window.InventoryUI) return;
-
-        window.InventoryUI.bindImagePreview('#multipartFile', '#productPreview');
-
-        window.InventoryUI.bindCodeLookup({
-          buttonSelector: '#btnSearch',
-          inputSelector: '#code',
-          feedbackSelector: '#codeCheckFeedback',
-          endpoint: '/api/check-code',
-          foundMessage: 'Đã tìm thấy sản phẩm tương ứng và nạp dữ liệu vào biểu mẫu.',
-          onFound: function (data) {
-            var idEl = document.getElementById('id');
-            var codeEl = document.getElementById('code');
-            var nameEl = document.getElementById('name');
-            var descEl = document.getElementById('description');
-            var cateEl = document.getElementById('cateId');
-            var minStockEl = document.getElementById('minStock');
-            var imgHidden = document.getElementById('imgUrlHidden');
-            var previewEl = document.getElementById('productPreview');
-
-            if (idEl && data.id != null) idEl.value = data.id;
-            if (codeEl && data.code != null) codeEl.value = data.code;
-            if (nameEl && data.name != null) nameEl.value = data.name;
-            if (descEl) descEl.value = data.description || '';
-            if (cateEl && data.cateId != null) cateEl.value = String(data.cateId);
-            if (minStockEl && data.minStock != null) minStockEl.value = data.minStock;
-            if (imgHidden && data.imgUrl) imgHidden.value = data.imgUrl;
-            if (previewEl && data.imgUrl) {
-              previewEl.src = data.imgUrl;
-              previewEl.classList.remove('d-none');
-            }
-          }
-        });
-      });
-    </script>
-  </th:block>
 </body>
 </html>

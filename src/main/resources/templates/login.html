@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đăng nhập | Inventory Pro — Apple Chính Hãng &amp; Quản trị Kho</title>
+  <title>Đăng nhập | NovaApple — Apple Chính Hãng &amp; Quản trị Kho</title>
 
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="/assets/img/favicon/favicon.ico" />
@@ -11,10 +11,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/assets/css/auth-theme.css?v=71" />
+  <link rel="stylesheet" href="/assets/css/auth-theme.css?v=20261224.6" />
+  <link rel="stylesheet" href="/assets/css/nova-theme.css?v=1" />
 </head>
-<body class="auth-page">
-  <!-- Unified Executive Topbar -->
+<body class="auth-page nova-login">
+  <div class="login-spring" aria-hidden="true">
+    <i class="login-silk"></i><i class="login-silk"></i>
+    <span class="login-petals"></span>
+  </div>
   <header class="auth-topbar">
     <a th:href="@{/shop}" class="auth-brand">
       <span class="auth-brand-mark" aria-hidden="true">
@@ -26,15 +30,15 @@
         </svg>
       </span>
       <div>
-        <div class="auth-brand-name">Inventory Pro</div>
-        <div class="auth-brand-tag">Apple VN/A Store &amp; Warehouse Suite</div>
+        <div class="auth-brand-name">NovaApple</div>
+        <div class="auth-brand-tag">Apple chính hãng VN/A</div>
       </div>
     </a>
 
     <div class="auth-topbar-right">
       <span class="auth-live-pill">
         <span class="auth-live-dot" aria-hidden="true"></span>
-        <span>APPLE STORE &middot; ONLINE</span>
+        <span>XUÂN BÍNH NGỌ</span>
       </span>
       <a th:href="@{/shop}" class="auth-back-link">&larr; Về Gian hàng</a>
     </div>
@@ -43,17 +47,17 @@
   <!-- Centered Unified Executive Stage -->
   <main class="auth-main">
     <!-- Left Editorial Showcase -->
-    <section class="auth-showcase" aria-label="Giới thiệu hệ thống Inventory Pro">
+    <section class="auth-showcase" aria-label="Giới thiệu hệ thống NovaApple">
       <div class="auth-eyebrow">
         <span class="auth-eyebrow-dot" aria-hidden="true"></span>
-        <span>Cổng truy cập thống nhất &middot; Đồng bộ kho realtime</span>
+        <span>Xuân Bính Ngọ 2026</span>
       </div>
 
       <h1 class="auth-showcase-title">
-        Thiết bị Apple <span>chuẩn VN/A</span> &amp; vận hành kho tự động.
+        Thiết bị Apple <span>chuẩn VN/A</span><br/>trong tầm tay bạn.
       </h1>
       <p class="auth-showcase-desc">
-        Theo dõi đơn hàng, xuất Hóa đơn GTGT chuẩn doanh nghiệp, tra cứu bảo hành điện tử hoặc điều phối xuất nhập kho ACID chỉ trên một nền tảng duy nhất.
+        Theo dõi đơn hàng, tra cứu bảo hành điện tử và quản lý nhập xuất kho bằng tài khoản NovaApple.
       </p>
 
       <div class="auth-stage-visual">
@@ -61,24 +65,25 @@
              alt="iPhone Duo Fold 512GB Star White VN/A"
              class="auth-stage-img"
              draggable="false" />
-        <div class="auth-stage-caption">
-          <span>Trưng bày nổi bật:</span>
-          <strong>iPhone Duo Fold 512GB Star White VN/A</strong>
+        <div class="login-product-picker" role="group" aria-label="Chọn thiết bị trưng bày">
+          <button type="button" aria-pressed="true" data-image="iphone-duo">iPhone Duo Fold</button>
+          <button type="button" aria-pressed="false" data-image="mbp-m4">MacBook Pro</button>
+          <button type="button" aria-pressed="false" data-image="ipad-pro-m4">iPad Pro</button>
         </div>
       </div>
 
       <div class="auth-trust-grid">
         <div class="auth-trust-cell">
-          <div class="auth-trust-val">26+ SKU</div>
+          <div class="auth-trust-val">Apple</div>
           <div class="auth-trust-lbl">Chính hãng VN/A</div>
         </div>
         <div class="auth-trust-cell">
-          <div class="auth-trust-val">12 Tháng</div>
+          <div class="auth-trust-val">12 tháng</div>
           <div class="auth-trust-lbl">Bảo hành điện tử</div>
         </div>
         <div class="auth-trust-cell">
-          <div class="auth-trust-val">BCrypt &middot; ACID</div>
-          <div class="auth-trust-lbl">An toàn &amp; chuẩn xác</div>
+          <div class="auth-trust-val">VietQR</div>
+          <div class="auth-trust-lbl">Thanh toán nhanh</div>
         </div>
       </div>
     </section>
@@ -87,10 +92,10 @@
     <div class="auth-form-col">
       <section class="auth-card" aria-label="Đăng nhập tài khoản">
         <div class="auth-card-head">
-          <span class="auth-portal-chip">STORE &amp; WAREHOUSE PORTAL</span>
+          <span class="auth-portal-chip">NOVAAPPLE</span>
           <h2 class="auth-title">Đăng nhập tài khoản</h2>
           <p class="auth-sub">
-            Dành cho Khách hàng mua sắm &amp; Nhân viên quản trị hệ thống kho Apple.
+            Dùng tài khoản khách hàng hoặc nhân viên NovaApple.
           </p>
         </div>
 
@@ -145,8 +150,8 @@
                      class="auth-input"
                      id="userName"
                      th:field="*{userName}"
-                     placeholder="Nhập tài khoản khách hàng hoặc nhân viên"
-                     autocomplete="username"
+                     placeholder="Nhập tên đăng nhập"
+                     autocomplete="username" autocapitalize="none" spellcheck="false"
                      autofocus
                      required />
             </div>
@@ -170,7 +175,7 @@
                      id="password"
                      class="auth-input has-toggle"
                      th:field="*{password}"
-                     placeholder="Nhập mật khẩu của bạn"
+                     placeholder="Nhập mật khẩu"
                      autocomplete="current-password"
                      required />
               <button class="auth-eye-btn"
@@ -196,7 +201,7 @@
           </div>
 
           <button id="btnSubmitLogin" class="auth-submit-btn" type="submit">
-            <span>Đăng nhập hệ thống</span>
+            <span>Đăng nhập</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14"/>
@@ -212,9 +217,9 @@
 
         <!-- Demo Quick-Fill (Automatically hidden when app.demo.enabled=false in production) -->
         <div class="auth-demo-box" th:if="${demoMode == null or demoMode}">
-          <span class="auth-demo-label">Tài khoản thử nhanh:</span>
+          <span class="auth-demo-label">Dùng thử</span>
           <button type="button" class="auth-demo-chip js-demo-login"
-                  data-u="customer" data-p="123456">Khách hàng (customer)</button>
+                  data-u="customer" data-p="123456">Tài khoản khách hàng</button>
         </div>
 
         <div class="auth-security-note">
@@ -223,18 +228,45 @@
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
             <path d="m9 12 2 2 4-4"/>
           </svg>
-          <span>Bảo mật chuẩn <strong>BCrypt</strong> &amp; phân quyền theo vai trò.</span>
+          <span>Tài khoản được bảo vệ theo từng quyền truy cập.</span>
         </div>
       </section>
     </div>
   </main>
 
   <footer class="auth-footer">
-    &copy; 2026 Inventory Pro &middot; Cần hỗ trợ tài khoản? Liên hệ Quản trị viên hệ thống.
+    &copy; 2026 NovaApple &middot; Cần hỗ trợ tài khoản? Liên hệ Quản trị viên hệ thống.
   </footer>
 
   <script>
     (function () {
+      var petals = document.querySelector('.login-petals');
+      if (petals) {
+        for (var n = 0; n < 18; n++) {
+          var petal = document.createElement('i');
+          petal.style.left = ((n * 41 + 5) % 100) + '%';
+          petal.style.animationDelay = (-n * 2.7) + 's';
+          petal.style.animationDuration = (10 + n % 7) + 's';
+          petals.appendChild(petal);
+        }
+      }
+      var productImage = document.querySelector('.auth-stage-img');
+      var options = document.querySelectorAll('.login-product-picker button');
+      options.forEach(function (option) {
+        option.addEventListener('click', function () {
+          if (option.getAttribute('aria-pressed') === 'true') return;
+          options.forEach(function (item) { item.setAttribute('aria-pressed', String(item === option)); });
+          if (productImage) {
+            productImage.src = '/assets/img/hero/hero-stage-' + option.dataset.image + '.png?v=70';
+            productImage.alt = option.textContent;
+            if (productImage.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              productImage.animate([{opacity: 0.2, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
+                                   {duration: 330, easing: 'ease-out'});
+            }
+          }
+        });
+      });
+
       var toggleBtn = document.getElementById('togglePassword');
       var userInput = document.getElementById('userName');
       var passwordInput = document.getElementById('password');

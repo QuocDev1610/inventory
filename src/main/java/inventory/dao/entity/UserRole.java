@@ -25,11 +25,11 @@ public class UserRole {
     @Column(name = "ACTIVE_FLAG", nullable = false)
     private Integer activeFlag;
 
-    @ColumnDefault("CURRENT_TIMESTAMP")
+    @ColumnDefault("CURRENT_TIMESTAMP(6)")
     @Column(name = "CREATE_DATE", nullable = false)
     private Instant createDate;
 
-    @ColumnDefault("CURRENT_TIMESTAMP")
+    @ColumnDefault("CURRENT_TIMESTAMP(6)")
     @Column(name = "UPDATE_DATE", nullable = false)
     private Instant updateDate;
 

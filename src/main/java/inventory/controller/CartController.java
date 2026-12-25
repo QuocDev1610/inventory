@@ -252,7 +252,7 @@ public class CartController {
                 } else {
                     int combinedQty = Math.min(existing.getQty() + gItem.getQty(), view.getAvailableQty());
                     if (gItem.isFlashHoldActive()) {
-                        gItem.setQty(combinedQty);
+                        // A saved regular cart must not increase the quantity of a guest reservation.
                         merged.put(pid, gItem);
                     } else {
                         existing.setQty(combinedQty);
@@ -331,45 +331,65 @@ public class CartController {
             return ResponseEntity.badRequest().body(ApiResponse.error("Dịch vụ Flash Sale chưa sẵn sàng."));
         }
         try {
-            FlashSaleService.FlashClaimResult claim = flashSaleService.claimFlashSaleStrict(productId, qty);
             ShopProductView view = catalogService.getProductView(productId);
-            if (view != null) {
-                String normColor = normalizeSelectedColor(view, requestedColor);
-                String effectiveImg = resolveEffectiveColorImage(view, normColor);
-                Map<Integer, ShopCartItem> cart = getCartMap(session);
-                ShopCartItem existing = cart.get(productId);
-                int nextQty = (existing != null ? existing.getQty() : 0) + claim.getClaimedQty();
-                if (existing == null) {
-                    ShopCartItem item = new ShopCartItem(
-                            productId,
-                            view.getProduct().getCode(),
-                            view.getProduct().getName(),
-                            effectiveImg,
-                            claim.getEffectivePrice(),
-                            nextQty,
-                            view.getAvailableQty(),
-                            view.getWarrantyMonths()
-                    );
-                    item.setSelectedStorage(view.getDefaultStorageLabel());
-                    item.setSelectedColor(normColor);
-                    item.setVariantPriceDelta(claim.getEffectivePrice().subtract(view.getSellPrice()));
-                    item.setFlashClaimed(true);
-                    item.setFlashHoldExpiresAtEpochMs(claim.getHoldExpiresAtEpochMs());
-                    item.addFlashHoldToken(claim.getHoldToken());
-                    cart.put(productId, item);
-                } else {
-                    existing.setQty(Math.min(nextQty, Math.max(1, view.getAvailableQty())));
-                    if (!requestedColor.isEmpty()) {
-                        existing.setSelectedColor(normColor);
-                        existing.setImgUrl(effectiveImg);
-                    }
-                    existing.setUnitPrice(claim.getEffectivePrice());
-                    existing.setVariantPriceDelta(claim.getEffectivePrice().subtract(view.getSellPrice()));
-                    existing.setFlashClaimed(true);
-                    existing.setFlashHoldExpiresAtEpochMs(claim.getHoldExpiresAtEpochMs());
-                    existing.addFlashHoldToken(claim.getHoldToken());
-                    existing.setAvailableStock(view.getAvailableQty());
+            if (view == null) throw new IllegalArgumentException("Sản phẩm không tồn tại.");
+            String storage = Objects.toString(body.get("selectedStorage"), "").trim();
+            if (!storage.isEmpty() && !storage.equalsIgnoreCase(view.getDefaultStorageLabel())) {
+                throw new IllegalArgumentException("Flash Sale chỉ áp dụng cho dung lượng mặc định của sản phẩm.");
+            }
+            refreshCartItems(session);
+            Map<Integer, ShopCartItem> cart = getCartMap(session);
+            ShopCartItem existing = cart.get(productId);
+            int oldQty = existing == null ? 0 : existing.getQty();
+            boolean addingToHold = existing != null && existing.isFlashHoldActive();
+            int nextQty = addingToHold ? oldQty + qty : Math.max(oldQty, qty);
+            if (nextQty < qty || nextQty > view.getAvailableQty()) {
+                throw new IllegalStateException("Số lượng trong giỏ và số lượng mới vượt tồn kho.");
+            }
+            String existingStorage = (existing != null && existing.getSelectedStorage() != null)
+                    ? existing.getSelectedStorage() : "";
+            if (existing != null && !existingStorage.isBlank()
+                    && !existingStorage.equalsIgnoreCase(view.getDefaultStorageLabel())) {
+                throw new IllegalArgumentException("Giỏ hàng đã có dung lượng khác. Vui lòng kiểm tra giỏ trước khi giữ suất.");
+            }
+            String normColor = normalizeSelectedColor(view, requestedColor);
+            if (existing != null && !requestedColor.isEmpty() && !normColor.equals(existing.getSelectedColor())) {
+                throw new IllegalArgumentException("Giỏ hàng đã có màu khác của sản phẩm này. Vui lòng kiểm tra lại.");
+            }
+            String effectiveImg = resolveEffectiveColorImage(view, normColor);
+            // Reclaim an expired deal on the existing line without adding the same item twice.
+            int toReserve = addingToHold ? qty : nextQty;
+            FlashSaleService.FlashClaimResult claim = flashSaleService.claimFlashSaleStrict(productId, toReserve);
+            if (existing == null) {
+                ShopCartItem item = new ShopCartItem(
+                        productId,
+                        view.getProduct().getCode(),
+                        view.getProduct().getName(),
+                        effectiveImg,
+                        claim.getEffectivePrice(),
+                        nextQty,
+                        view.getAvailableQty(),
+                        view.getWarrantyMonths()
+                );
+                item.setSelectedStorage(view.getDefaultStorageLabel());
+                item.setSelectedColor(normColor);
+                item.setVariantPriceDelta(claim.getEffectivePrice().subtract(view.getSellPrice()));
+                item.setFlashClaimed(true);
+                item.setFlashHoldExpiresAtEpochMs(claim.getHoldExpiresAtEpochMs());
+                item.addFlashHoldToken(claim.getHoldToken());
+                cart.put(productId, item);
+            } else {
+                existing.setQty(nextQty);
+                if (!requestedColor.isEmpty()) {
+                    existing.setSelectedColor(normColor);
+                    existing.setImgUrl(effectiveImg);
                 }
+                existing.setUnitPrice(claim.getEffectivePrice());
+                existing.setVariantPriceDelta(claim.getEffectivePrice().subtract(view.getSellPrice()));
+                existing.setFlashClaimed(true);
+                updateHoldDeadline(existing, claim);
+                existing.addFlashHoldToken(claim.getHoldToken());
+                existing.setAvailableStock(view.getAvailableQty());
             }
 
             persistSessionCartIfLoggedIn(session);
@@ -455,7 +475,8 @@ public class CartController {
             session.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
             return ResponseEntity.badRequest().body(ApiResponse.error("Giỏ hàng đang trống."));
         }
-        if (code.isEmpty()) {
+        boolean chooseBest = Boolean.TRUE.equals(body.get("best"));
+        if (code.isEmpty() && !chooseBest) {
             session.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
             persistSessionCartIfLoggedIn(session);
             Map<String, Object> reset = new LinkedHashMap<>();
@@ -469,12 +490,16 @@ public class CartController {
         User loggedIn = getLoggedInUser(session);
         Integer userId = loggedIn != null ? loggedIn.getId() : null;
         String phone = body.get("phone") != null ? String.valueOf(body.get("phone")).trim() : null;
+        if (chooseBest) {
+            VoucherService.VoucherValidationResult best = voucherService.bestForCart(subtotal, userId, phone);
+            if (!best.isValid()) return ResponseEntity.badRequest().body(ApiResponse.error(best.getMessage()));
+            code = best.getVoucher().getCode();
+        }
         VoucherService.VoucherValidationResult vr = voucherService.validateForOrder(code, subtotal, userId, phone);
         if (vr == null) {
             vr = voucherService.validateForOrder(code, subtotal);
         }
         if (!vr.isValid()) {
-            session.removeAttribute(constant.APPLIED_VOUCHER_SESSION);
             return ResponseEntity.badRequest().body(ApiResponse.error(vr.getMessage()));
         }
 
@@ -526,14 +551,14 @@ public class CartController {
             }
             ShopCartItem ci = entry.getValue();
             ci.setProductCode(view.getProduct().getCode());
-            ci.setProductName(view.getProduct().getName());
+            ci.setProductName(ci.hasVariant() ? view.cartModelName() : view.getProduct().getName());
 
             // Kiểm tra giới hạn giữ suất Flash Sale tối đa 15 phút
             boolean holdStillValid = false;
             if (ci.isFlashClaimed()) {
                 boolean timeValid = ci.isFlashHoldActive();
                 boolean serverValid = (flashSaleService == null)
-                        || ci.getFlashHoldTokens().stream().anyMatch(flashSaleService::isHoldValid);
+                        || flashSaleService.heldPrice(ci.getFlashHoldTokens(), ci.getProductId(), ci.getQty()) != null;
                 if (timeValid && serverValid) {
                     holdStillValid = true;
                 } else {
@@ -552,7 +577,13 @@ public class CartController {
             if (holdStillValid && ci.getUnitPrice().compareTo(BigDecimal.ZERO) > 0) {
                 effectivePrice = ci.getUnitPrice();
             } else {
-                effectivePrice = resolveEffectiveUnitPrice(view, ci.getSelectedStorage());
+                try {
+                    effectivePrice = resolveEffectiveUnitPrice(view, ci.getSelectedStorage());
+                } catch (IllegalArgumentException unavailable) {
+                    it.remove();
+                    session.setAttribute(constant.MSG_ERROR, unavailable.getMessage());
+                    continue;
+                }
             }
             String effectiveImg = resolveEffectiveColorImage(view, ci.getSelectedColor());
             ci.setImgUrl(effectiveImg);
@@ -561,11 +592,20 @@ public class CartController {
             ci.setAvailableStock(view.getAvailableQty());
             ci.setWarrantyMonths(view.getWarrantyMonths());
             if (view.getAvailableQty() > 0 && ci.getQty() > view.getAvailableQty()) {
+                if (holdStillValid && flashSaleService != null) {
+                    flashSaleService.reduceHoldQty(ci.getFlashHoldTokens(), ci.getQty() - view.getAvailableQty());
+                }
                 ci.setQty(view.getAvailableQty());
             }
             refreshed.add(ci);
         }
         return refreshed;
+    }
+
+    private void updateHoldDeadline(ShopCartItem item, FlashSaleService.FlashClaimResult claim) {
+        long previous = item.getFlashHoldExpiresAtEpochMs();
+        long deadline = claim.getHoldExpiresAtEpochMs();
+        item.setFlashHoldExpiresAtEpochMs(previous > 0 ? Math.min(previous, deadline) : deadline);
     }
 
     private void releaseCartItemFlashHolds(ShopCartItem item) {
@@ -577,7 +617,11 @@ public class CartController {
 
     private void addOrIncreaseItem(HttpSession session, int productId, int addQty,
                                    String selectedStorage, String selectedColor) {
-        ShopProductView view = catalogService.getProductView(productId);
+        addOrIncreaseItem(session, productId, addQty, selectedStorage, selectedColor, catalogService.getProductView(productId));
+    }
+
+    private void addOrIncreaseItem(HttpSession session, int productId, int addQty,
+                                   String selectedStorage, String selectedColor, ShopProductView view) {
         if (view == null) {
             throw new IllegalArgumentException("Sản phẩm không tồn tại.");
         }
@@ -593,8 +637,17 @@ public class CartController {
 
         Map<Integer, ShopCartItem> cart = getCartMap(session);
         ShopCartItem existing = cart.get(productId);
-        int targetQty = (existing != null ? existing.getQty() : 0) + addQty;
-        if (targetQty > view.getAvailableQty()) {
+        int previousQty = existing == null ? 0 : existing.getQty();
+        if (existing != null) {
+            if ((selectedStorage != null && !selectedStorage.isBlank() && !normStorage.equals(existing.getSelectedStorage()))
+                    || (selectedColor != null && !selectedColor.isBlank() && !normColor.equals(existing.getSelectedColor()))) {
+                throw new IllegalArgumentException("Giỏ hàng đã có phiên bản khác. Hãy xóa phiên bản cũ trước khi đổi.");
+            }
+            normStorage = existing.getSelectedStorage();
+            normColor = existing.getSelectedColor();
+        }
+        int targetQty = previousQty + addQty;
+        if (addQty > view.getAvailableQty() - previousQty) {
             throw new IllegalStateException("Chỉ còn " + view.getAvailableQty() + " sản phẩm trong kho.");
         }
 
@@ -618,7 +671,7 @@ public class CartController {
                 FlashSaleService.FlashClaimResult extraClaim = flashSaleService.claimFlashSaleStrict(productId, addQty);
                 existing.setQty(targetQty);
                 existing.addFlashHoldToken(extraClaim.getHoldToken());
-                existing.setFlashHoldExpiresAtEpochMs(extraClaim.getHoldExpiresAtEpochMs());
+                updateHoldDeadline(existing, extraClaim);
                 existing.setUnitPrice(extraClaim.getEffectivePrice());
                 existing.setVariantPriceDelta(extraClaim.getEffectivePrice().subtract(view.getSellPrice()));
                 if (!normColor.isEmpty()) {
@@ -665,15 +718,7 @@ public class CartController {
     }
 
     private BigDecimal resolveEffectiveUnitPrice(ShopProductView view, String storageLabel) {
-        if (storageLabel != null && !storageLabel.trim().isEmpty()) {
-            for (Map<String, Object> opt : view.getStorageOptions()) {
-                if (String.valueOf(opt.get("label")).equalsIgnoreCase(storageLabel.trim())) {
-                    Object priceObj = opt.get("price");
-                    if (priceObj instanceof BigDecimal) return (BigDecimal) priceObj;
-                }
-            }
-        }
-        return view.getSellPrice();
+        return view.priceForStorage(storageLabel);
     }
 
     private String resolveEffectiveColorImage(ShopProductView view, String colorName) {
@@ -714,7 +759,7 @@ public class CartController {
                     int delta = qty - oldQty;
                     FlashSaleService.FlashClaimResult extraClaim = flashSaleService.claimFlashSaleStrict(productId, delta);
                     item.addFlashHoldToken(extraClaim.getHoldToken());
-                    item.setFlashHoldExpiresAtEpochMs(extraClaim.getHoldExpiresAtEpochMs());
+                    updateHoldDeadline(item, extraClaim);
                     item.setUnitPrice(extraClaim.getEffectivePrice());
                     item.setVariantPriceDelta(extraClaim.getEffectivePrice().subtract(view.getSellPrice()));
                 } else {
@@ -745,37 +790,45 @@ public class CartController {
     }
 
     public int addFromOrderItem(HttpSession session, int productId, int desiredQty) {
+        return addFromOrderItem(session, productId, desiredQty, null);
+    }
+
+    public int addFromOrderItem(HttpSession session, int productId, int desiredQty, String orderedName) {
         if (desiredQty <= 0) return 0;
         ShopProductView view = catalogService.getProductView(productId);
-        if (view == null || view.getAvailableQty() <= 0) {
+        if (view == null || view.getAvailableQty() <= 0) return 0;
+        ShopCartItem current = getCartMap(session).get(productId);
+        int available = view.getAvailableQty() - (current == null ? 0 : current.getQty());
+        int quantity = Math.min(desiredQty, available);
+        if (quantity <= 0) return 0;
+
+        // Orders snapshot variants in the suffix written by OrderService.buildCleanVariantDisplayName.
+        String storage = null;
+        String color = null;
+        if (orderedName != null && !orderedName.equalsIgnoreCase(view.getProduct().getName())
+                && !orderedName.equalsIgnoreCase(view.cartModelName())) {
+            int suffix = orderedName.lastIndexOf(" (");
+            if (suffix < 0 || !orderedName.endsWith(")")) return 0;
+            for (String value : orderedName.substring(suffix + 2, orderedName.length() - 1).split(" · ", -1)) {
+                if (value.isBlank()) return 0;
+                if (storage == null && value.equalsIgnoreCase(normalizeSelectedStorage(view, value))) {
+                    storage = value;
+                } else if (color == null && value.equalsIgnoreCase(normalizeSelectedColor(view, value))) {
+                    color = value;
+                } else {
+                    return 0; // Never substitute a different option for a discontinued variant.
+                }
+            }
+        }
+        try {
+            addOrIncreaseItem(session, productId, quantity,
+                    storage == null ? view.getDefaultStorageLabel() : storage,
+                    color == null ? view.getDefaultColorName() : color, view);
+            return quantity;
+        } catch (IllegalArgumentException | IllegalStateException unavailable) {
+            // A conflicting cart variant or an unavailable flash allocation only skips this line.
             return 0;
         }
-        Map<Integer, ShopCartItem> cart = getCartMap(session);
-        ShopCartItem existing = cart.get(productId);
-        int currentQty = (existing != null) ? existing.getQty() : 0;
-        int canAdd = Math.max(0, Math.min(desiredQty, view.getAvailableQty() - currentQty));
-        if (canAdd <= 0) {
-            return 0;
-        }
-        int targetQty = currentQty + canAdd;
-        if (existing == null) {
-            cart.put(productId, new ShopCartItem(
-                    productId,
-                    view.getProduct().getCode(),
-                    view.getProduct().getName(),
-                    view.getProduct().getImgUrl(),
-                    view.getSellPrice(),
-                    targetQty,
-                    view.getAvailableQty(),
-                    view.getWarrantyMonths()
-            ));
-        } else {
-            existing.setQty(targetQty);
-            existing.setUnitPrice(view.getSellPrice());
-            existing.setAvailableStock(view.getAvailableQty());
-        }
-        persistSessionCartIfLoggedIn(session);
-        return canAdd;
     }
 
     private Map<String, Object> buildCartSummaryPayload(List<ShopCartItem> items) {

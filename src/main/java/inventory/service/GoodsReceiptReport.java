@@ -11,25 +11,26 @@ import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
+import inventory.utils.DateUtils;
+import java.util.Date;
 import java.util.List;
+import java.time.ZoneId;
+import org.apache.poi.ss.util.CellRangeAddress;
 
 @Service
 public class GoodsReceiptReport {
 
-    public void exportInvoicesToExcel(List<Invoice> invoiceList, HttpServletResponse response) throws IOException {
-        boolean isIssue = invoiceList != null && !invoiceList.isEmpty()
-                && Integer.valueOf(constant.MSG_GOODS_ISSUES).equals(invoiceList.get(0).getType());
-        exportInvoicesToExcel(invoiceList, response, isIssue);
-    }
-
     public void exportInvoicesToExcel(List<Invoice> invoiceList, HttpServletResponse response, boolean isIssue) throws IOException {
+        String prefix = isIssue ? "PhieuXuatKho_" : "PhieuNhapKho_";
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=" + prefix + DateUtils.DateToString(new Date()) + ".xlsx");
         String sheetTitle = isIssue ? "Danh Sách Xuất Kho" : "Danh Sách Nhập Kho";
 
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet(sheetTitle);
 
             CellStyle headerStyle = workbook.createCellStyle();
-            headerStyle.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
+            headerStyle.setFillForegroundColor(IndexedColors.DARK_RED.getIndex());
             headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
             headerStyle.setAlignment(HorizontalAlignment.CENTER);
             headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
@@ -54,12 +55,17 @@ public class GoodsReceiptReport {
             DataFormat format = workbook.createDataFormat();
             currencyStyle.setDataFormat(format.getFormat("#,##0"));
 
+            CellStyle dateStyle = workbook.createCellStyle();
+            dateStyle.cloneStyleFrom(centerDataStyle);
+            dateStyle.setDataFormat(format.getFormat("dd/mm/yyyy hh:mm"));
+            sheet.createFreezePane(0, 1);
+
             Row headerRow = sheet.createRow(0);
             headerRow.setHeightInPoints(25);
 
             String[] headers = {
                 "ID", "Mã Phiếu", "Loại Phiếu", "Sản Phẩm", "Nhà Cung Cấp",
-                "Số Lượng", "Đơn Giá (VNĐ)", "Thành Tiền (VNĐ)", "Trạng Thái"
+                "Số Lượng", "Đơn Giá (VNĐ)", "Thành Tiền (VNĐ)", "Trạng Thái", "SKU", "Cập nhật lúc"
             };
             for (int i = 0; i < headers.length; i++) {
                 Cell cell = headerRow.createCell(i);
@@ -71,7 +77,7 @@ public class GoodsReceiptReport {
             if (invoiceList != null) {
                 for (Invoice invoice : invoiceList) {
                     Row row = sheet.createRow(rowCount++);
-                    
+
 
                     Cell cell0 = row.createCell(0);
                     cell0.setCellValue(invoice.getId() != null ? invoice.getId() : 0);
@@ -118,14 +124,24 @@ public class GoodsReceiptReport {
                     Cell cell8 = row.createCell(8);
                     cell8.setCellValue(Integer.valueOf(1).equals(invoice.getActiveFlag()) ? "Hoàn Thành" : "Đã Hủy");
                     cell8.setCellStyle(centerDataStyle);
+
+                    Cell sku = row.createCell(9);
+                    sku.setCellValue(invoice.getProduct() == null ? "" : invoice.getProduct().getCode());
+                    sku.setCellStyle(dataStyle);
+                    Cell updated = row.createCell(10);
+                    if (invoice.getUpdateDate() != null) {
+                        updated.setCellValue(invoice.getUpdateDate().atZone(ZoneId.systemDefault()).toLocalDateTime());
+                    }
+                    updated.setCellStyle(dateStyle);
                 }
             }
 
             for (int i = 0; i < headers.length; i++) {
                 sheet.autoSizeColumn(i);
-                sheet.setColumnWidth(i, sheet.getColumnWidth(i) + 1000);
+                sheet.setColumnWidth(i, Math.min(255 * 256, sheet.getColumnWidth(i) + 1000));
             }
 
+            sheet.setAutoFilter(new CellRangeAddress(0, rowCount - 1, 0, headers.length - 1));
             ServletOutputStream outputStream = response.getOutputStream();
             workbook.write(outputStream);
             outputStream.flush();

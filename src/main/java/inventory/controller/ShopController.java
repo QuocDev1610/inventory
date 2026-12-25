@@ -3,26 +3,37 @@ package inventory.controller;
 import inventory.dao.StockNotifyRequestDAO;
 import inventory.dao.entity.StockNotifyRequest;
 import inventory.dao.entity.User;
+import inventory.dao.entity.Voucher;
 import inventory.model.ApiResponse;
 import inventory.model.ShopCartItem;
 import inventory.model.ShopProductView;
 import inventory.service.FlashSaleService;
+import inventory.service.ProductEditorialService;
 import inventory.service.ReviewService;
 import inventory.service.ShopCatalogService;
 import inventory.service.VoucherService;
 import inventory.utils.constant;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpSession;
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 @Controller
 public class ShopController {
@@ -31,10 +42,19 @@ public class ShopController {
     private final ReviewService reviewService;
     private final FlashSaleService flashSaleService;
     private StockNotifyRequestDAO stockNotifyRequestDAO;
+    private ProductEditorialService productEditorialService;
+
+    @Value("${app.upload.dir:D:/upload}")
+    private String uploadDir;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setStockNotifyRequestDAO(StockNotifyRequestDAO stockNotifyRequestDAO) {
         this.stockNotifyRequestDAO = stockNotifyRequestDAO;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setProductEditorialService(ProductEditorialService productEditorialService) {
+        this.productEditorialService = productEditorialService;
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -72,7 +92,7 @@ public class ShopController {
         List<ShopProductView> featuredProducts = pickHeroSpotlightProducts(catalogForHero);
         List<ShopProductView> flashDeals = (flashSaleService != null)
                 ? flashSaleService.extractFlashSalesFrom(catalogForHero)
-                : pickFlashDealProducts(catalogForHero);
+                : List.of();
         long inStockSkuCount = catalogForHero.stream().filter(ShopProductView::isInStock).count();
         List<inventory.dao.entity.Category> categories = catalogService.findAllCategories();
         List<Map<String, Object>> categoryCards = buildCategoryShowcaseCards(categories, catalogForHero);
@@ -95,7 +115,9 @@ public class ShopController {
         model.addAttribute("totalCatalogSkuCount", catalogForHero.size());
         model.addAttribute("inStockSkuCount", inStockSkuCount);
         model.addAttribute("categories", categories);
-        model.addAttribute("vouchers", voucherService.findActivePublicVouchers());
+        List<Voucher> offers = new ArrayList<>(voucherService.findActivePublicVouchers());
+        offers.sort(Comparator.comparing(v -> !"TET_RED_GOLD".equals(v.getBannerTheme())));
+        model.addAttribute("vouchers", offers);
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedCategoryId", categoryId);
         model.addAttribute("sort", sort);
@@ -214,6 +236,8 @@ public class ShopController {
         List<ShopProductView> allCatalog = catalogService.browseProducts("", null, "default", "", false);
 
         model.addAttribute("item", view);
+        model.addAttribute("editorial", productEditorialService != null ? productEditorialService.resolveFor(view) : null);
+        model.addAttribute("closeups", productEditorialService != null ? productEditorialService.closeupsFor(view) : List.of());
         model.addAttribute("reviews", reviews);
         model.addAttribute("verifiedReviewIds", verifiedReviewIds);
         model.addAttribute("verifiedReviewCount", verifiedReviewIds.size());
@@ -232,6 +256,7 @@ public class ShopController {
     public String submitReview(@PathVariable int id,
                                @RequestParam int rating,
                                @RequestParam String comment,
+                               @RequestParam(value = "images", required = false) MultipartFile[] images,
                                HttpSession session) {
         User currentUser = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
         if (currentUser == null) {
@@ -240,13 +265,61 @@ public class ShopController {
         }
 
         try {
-            reviewService.submitReview(id, currentUser.getId(), rating, comment);
+            List<String> savedImages = saveReviewImages(images);
+            reviewService.submitReview(id, currentUser.getId(), rating, comment, savedImages);
             catalogService.evictCache();
             session.setAttribute(constant.MSG_SUCCESS, "Cảm ơn bạn đã gửi đánh giá sản phẩm!");
         } catch (IllegalArgumentException ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
         }
         return "redirect:/shop/product/" + id + "#reviews";
+    }
+
+    private List<String> saveReviewImages(MultipartFile[] images) {
+        List<String> urls = new ArrayList<>();
+        if (images == null || images.length == 0) {
+            return urls;
+        }
+        String baseDir = (uploadDir != null && !uploadDir.isBlank()) ? uploadDir : "D:/upload";
+        Path reviewDir = Paths.get(baseDir, "reviews").toAbsolutePath().normalize();
+        try {
+            Files.createDirectories(reviewDir);
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Không thể lưu hình ảnh đánh giá. Vui lòng thử lại sau.");
+        }
+        for (MultipartFile file : images) {
+            if (file == null || file.isEmpty()) continue;
+            if (urls.size() >= 4) break;
+            if (file.getSize() > 5L * 1024 * 1024) {
+                throw new IllegalArgumentException("Mỗi ảnh đánh giá tối đa 5MB.");
+            }
+            String contentType = file.getContentType() != null ? file.getContentType().toLowerCase(Locale.ROOT) : "";
+            String origName = file.getOriginalFilename() != null ? file.getOriginalFilename().toLowerCase(Locale.ROOT) : "";
+            String ext;
+            if (contentType.contains("png") || origName.endsWith(".png")) {
+                ext = ".png";
+            } else if (contentType.contains("webp") || origName.endsWith(".webp")) {
+                ext = ".webp";
+            } else if (contentType.contains("gif") || origName.endsWith(".gif")) {
+                ext = ".gif";
+            } else if (contentType.contains("jpeg") || contentType.contains("jpg") || origName.endsWith(".jpg") || origName.endsWith(".jpeg")) {
+                ext = ".jpg";
+            } else {
+                throw new IllegalArgumentException("Chỉ hỗ trợ ảnh định dạng JPG, PNG, WEBP hoặc GIF.");
+            }
+            String filename = "rev-" + UUID.randomUUID().toString().replace("-", "") + ext;
+            Path dest = reviewDir.resolve(filename).normalize();
+            if (!dest.startsWith(reviewDir)) {
+                continue;
+            }
+            try {
+                file.transferTo(dest.toFile());
+                urls.add("/upload/reviews/" + filename);
+            } catch (IOException e) {
+                throw new IllegalArgumentException("Tải ảnh lên thất bại. Vui lòng thử lại.");
+            }
+        }
+        return urls;
     }
 
     @PostMapping("/api/shop/reviews/{reviewId}/helpful")
@@ -277,12 +350,19 @@ public class ShopController {
         if (view == null || view.getProduct() == null) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Sản phẩm không tồn tại hoặc đã ngừng kinh doanh."));
         }
-        String cleanPhone = phone != null ? phone.trim() : "";
-        if (!cleanPhone.matches("^[0-9+\\-\\s().]{8,20}$")) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Vui lòng nhập số điện thoại hợp lệ (8-20 số)."));
+        if (view.isInStock()) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Sản phẩm đã có hàng. Hãy tải lại trang để đặt mua."));
         }
+        if (stockNotifyRequestDAO == null) {
+            return ResponseEntity.status(503).body(ApiResponse.error("Tạm thời chưa thể tiếp nhận yêu cầu."));
+        }
+        String cleanPhone = phone == null ? "" : phone.replaceAll("[\\s().-]", "");
+        if (!cleanPhone.matches("\\+?[0-9]{8,15}")) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Số điện thoại cần từ 8 đến 15 chữ số."));
+        }
+        if (cleanPhone.startsWith("+84")) cleanPhone = "0" + cleanPhone.substring(3);
         String cleanEmail = email != null ? email.trim() : "";
-        if (!cleanEmail.isEmpty() && !cleanEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+        if (cleanEmail.length() > 150 || !cleanEmail.isEmpty() && !cleanEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Địa chỉ email không đúng định dạng."));
         }
 
@@ -291,24 +371,22 @@ public class ShopController {
                 ? customerName.trim()
                 : (currentUser != null && currentUser.getName() != null ? currentUser.getName() : "Khách hàng");
 
-        boolean alreadyRegistered = false;
-        if (stockNotifyRequestDAO != null) {
-            List<StockNotifyRequest> existing = stockNotifyRequestDAO.findWaitingByProductAndPhone(productId, cleanPhone);
-            if (existing != null && !existing.isEmpty()) {
-                alreadyRegistered = true;
-            } else {
-                StockNotifyRequest req = new StockNotifyRequest();
-                req.setProductId(productId);
-                req.setProductCode(view.getProduct().getCode());
-                req.setProductName(view.getProduct().getName());
-                req.setUserId(currentUser != null ? currentUser.getId() : null);
-                req.setCustomerName(finalName);
-                req.setPhone(cleanPhone);
-                req.setEmail(cleanEmail.isEmpty() ? (currentUser != null ? currentUser.getEmail() : "") : cleanEmail);
-                req.setStatus("WAITING");
-                req.setCreateDate(java.time.Instant.now());
-                stockNotifyRequestDAO.save(req);
-            }
+        if (finalName.length() > 120) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Họ tên tối đa 120 ký tự."));
+        }
+        boolean alreadyRegistered = !stockNotifyRequestDAO.findWaitingByProductAndPhone(productId, cleanPhone).isEmpty();
+        if (!alreadyRegistered) {
+            StockNotifyRequest req = new StockNotifyRequest();
+            req.setProductId(productId);
+            req.setProductCode(view.getProduct().getCode());
+            req.setProductName(view.getProduct().getName());
+            req.setUserId(currentUser != null ? currentUser.getId() : null);
+            req.setCustomerName(finalName);
+            req.setPhone(cleanPhone);
+            req.setEmail(cleanEmail.isEmpty() ? (currentUser != null ? currentUser.getEmail() : "") : cleanEmail);
+            req.setStatus("WAITING");
+            req.setCreateDate(java.time.Instant.now());
+            stockNotifyRequestDAO.save(req);
         }
 
         Map<String, Object> data = new LinkedHashMap<>();
@@ -316,31 +394,9 @@ public class ShopController {
         data.put("productName", view.getProduct().getName());
         data.put("phone", cleanPhone);
         data.put("alreadyRegistered", alreadyRegistered);
-        String msg = alreadyRegistered
-                ? "Số " + cleanPhone + " đã đăng ký nhận tin cho \"" + view.getProduct().getName() + "\". Chúng tôi sẽ ưu tiên báo ngay khi hàng về!"
-                : "Đã đăng ký thành công! Chúng tôi sẽ thông báo qua " + cleanPhone + " ngay khi \"" + view.getProduct().getName() + "\" có hàng lại.";
+        String msg = alreadyRegistered ? "Số điện thoại này đã có trong danh sách chờ."
+                : "Đã lưu yêu cầu. Cửa hàng sẽ liên hệ khi sản phẩm có hàng trở lại.";
         return ResponseEntity.ok(ApiResponse.ok(msg, data));
-    }
-
-    private List<ShopProductView> pickFlashDealProducts(List<ShopProductView> source) {
-        List<ShopProductView> candidates = new ArrayList<>();
-        if (source == null) return candidates;
-        for (ShopProductView item : source) {
-            if (item != null && item.isInStock()
-                    && item.getProduct() != null
-                    && item.getProduct().getImgUrl() != null
-                    && !item.getProduct().getImgUrl().trim().isEmpty()) {
-                candidates.add(item);
-            }
-        }
-        candidates.sort((a, b) -> {
-            int lowCmp = Boolean.compare(b.isLowStock(), a.isLowStock());
-            if (lowCmp != 0) return lowCmp;
-            int qtyCmp = Integer.compare(a.getAvailableQty(), b.getAvailableQty());
-            if (qtyCmp != 0) return qtyCmp;
-            return b.getSellPrice().compareTo(a.getSellPrice());
-        });
-        return candidates.size() > 4 ? new ArrayList<>(candidates.subList(0, 4)) : candidates;
     }
 
     private List<ShopProductView> pickBundleAccessoriesFrom(List<ShopProductView> all, int excludeProductId) {

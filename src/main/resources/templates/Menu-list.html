@@ -37,7 +37,7 @@
 
     <div class="card ui-card ui-table-card">
       <div class="table-responsive">
-        <table class="table ui-table align-middle">
+        <table class="table ui-table align-middle na-permissions">
           <thead>
             <tr>
               <th class="col-w-idx">#</th>
@@ -65,12 +65,15 @@
                   <span th:text="${item.activeFlag == 1} ? 'Đang bật' : 'Đã tắt'">Đang bật</span>
                 </a>
               </td>
-              <td class="text-center" th:each="role : ${roles}">
+              <td class="text-center" th:each="role : ${roles}" th:attr="data-role=${role.roleName}"
+                  th:with="granted=${item.childrenMap != null and item.childrenMap.get(role.id) == 1}">
                 <button type="button"
                         class="ui-badge ui-perm-toggle"
-                        th:classappend="${item.childrenMap != null and item.childrenMap.get(role.id) == 1} ? 'ui-badge-success' : 'ui-badge-neutral'"
-                        th:attr="data-role-id=${role.id}, data-menu-id=${item.id}"
-                        th:text="${item.childrenMap != null and item.childrenMap.get(role.id) == 1} ? 'Cho phép' : 'Không'">
+                        th:classappend="${granted} ? 'ui-badge-success' : 'ui-badge-neutral'"
+                        th:attr="data-role-id=${role.id}, data-menu-id=${item.id}, aria-pressed=${granted},
+                                 aria-label=|Quyền ${item.name} của ${role.roleName}|"
+                        th:title="|${role.roleName} · ${item.name}|"
+                        th:text="${granted} ? 'Cho phép' : 'Không'">
                   Không
                 </button>
               </td>

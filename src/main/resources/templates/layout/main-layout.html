@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"
-      class="layout-menu-fixed layout-compact layout-menu-expanded"
+      class="layout-menu-fixed layout-compact"
       data-assets-path="/assets/"
       xmlns:th="http://www.thymeleaf.org"
       th:fragment="layout(pageTitle, pageStyles, pageContent, pageScripts)">
@@ -15,23 +15,25 @@
   <!-- Vietnamese Enterprise Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <!-- Core Styles & Unified Theme -->
   <link rel="stylesheet" href="/assets/vendor/fonts/iconify-icons.css" />
   <link rel="stylesheet" href="/assets/vendor/css/core.css" />
   <link rel="stylesheet" href="/assets/css/demo.css" />
   <link rel="stylesheet" href="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
-  <link rel="stylesheet" href="/assets/css/custom-theme.css?v=8" />
-  <link rel="stylesheet" href="/assets/css/dashboard-clean.css?v=7" />
+  <link rel="stylesheet" href="/assets/css/custom-theme.css?v=20261224.12" />
+  <link rel="stylesheet" href="/assets/css/dashboard-clean.css?v=20261224.12" />
 
   <th:block th:replace="${pageStyles}"></th:block>
 
   <script src="/assets/vendor/js/helpers.js"></script>
   <script src="/assets/js/config.js"></script>
+  <link rel="stylesheet" href="/assets/css/nova-theme.css?v=2" />
+  <link rel="stylesheet" href="/assets/css/nova-admin.css?v=20261225.5" />
 </head>
 
-<body>
+<body class="na-office">
   <!-- Floating Toast Notification Stack -->
   <div id="uiToastContainer" class="ui-toast-container" aria-live="polite" aria-atomic="true"></div>
 
@@ -68,28 +70,42 @@
     <div class="layout-overlay layout-menu-toggle"></div>
   </div>
 
-  <!-- Shared Confirmation Modal -->
-  <div class="modal fade" id="uiConfirmModal" tabindex="-1" aria-labelledby="uiConfirmModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content border-0 shadow">
-        <div class="modal-body p-4">
-          <div class="d-flex align-items-start gap-3">
-            <span class="ui-confirm-icon" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-                <path d="M12 9v4"/>
-                <path d="M12 17h.01"/>
-              </svg>
-            </span>
-            <div>
-              <h5 class="h6 fw-semibold mb-1" id="uiConfirmModalTitle">Xác nhận thao tác</h5>
-              <p class="small text-muted mb-0" id="uiConfirmModalBody">Bạn có chắc muốn thực hiện thao tác này?</p>
-            </div>
+  <!-- Shared Confirmation Modal (Apple x Linear SaaS v4 — Layout-Hardened) -->
+  <div class="modal fade ui-confirm-modal" id="uiConfirmModal" tabindex="-1" aria-labelledby="uiConfirmModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered ui-confirm-dialog">
+      <div class="modal-content ui-confirm-card is-danger border-0 overflow-hidden" id="uiConfirmModalCard">
+        <div class="ui-confirm-accent" aria-hidden="true"></div>
+        <div class="ui-confirm-head d-flex align-items-start gap-3 px-4 pt-4 pb-3 border-bottom">
+          <span class="ui-confirm-icon flex-shrink-0" id="uiConfirmModalIcon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+              <path d="M12 9v4"/>
+              <path d="M12 17h.01"/>
+            </svg>
+          </span>
+          <div class="flex-grow-1 min-w-0">
+            <span class="ui-confirm-badge d-none" id="uiConfirmModalBadge">CẢNH BÁO</span>
+            <h5 class="ui-confirm-title mb-0" id="uiConfirmModalTitle">Xác nhận thao tác</h5>
           </div>
-          <div class="d-flex justify-content-end gap-2 mt-4">
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-            <button type="button" class="btn btn-sm btn-danger px-3" id="uiConfirmModalSubmit">Xác nhận</button>
+          <button type="button" class="ui-confirm-x ms-auto flex-shrink-0" data-bs-dismiss="modal" aria-label="Đóng"
+                  style="width:32px;height:32px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;color:#64748b;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/>
+              <path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="ui-confirm-main px-4 py-3">
+          <div class="ui-confirm-body" id="uiConfirmModalBody">Bạn có chắc muốn thực hiện thao tác này?</div>
+          <div class="ui-confirm-note d-none" id="uiConfirmModalNote"></div>
+        </div>
+        <div class="ui-confirm-footer d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 py-3 border-top bg-light">
+          <a href="#" class="btn btn-sm btn-outline-primary ui-confirm-alt d-none" id="uiConfirmModalAlt">Xem chi tiết</a>
+          <div class="d-flex align-items-center justify-content-end gap-2 ms-auto">
+            <button type="button" class="btn btn-sm btn-outline-secondary ui-confirm-cancel" id="uiConfirmModalCancel" data-bs-dismiss="modal">Hủy bỏ</button>
+            <button type="button" class="btn btn-sm btn-danger ui-confirm-submit" id="uiConfirmModalSubmit">Xác nhận</button>
           </div>
         </div>
       </div>
@@ -139,7 +155,8 @@
   <script src="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
   <script src="/assets/vendor/js/menu.js"></script>
   <script src="/assets/js/main.js"></script>
-  <script src="/assets/js/inventory-ui.js?v=3"></script>
+  <script src="/assets/js/inventory-ui.js?v=20261225.5"></script>
+  <script src="/assets/js/nova-admin.js?v=20261225.5"></script>
 
   <th:block th:replace="${pageScripts}"></th:block>
 </body>

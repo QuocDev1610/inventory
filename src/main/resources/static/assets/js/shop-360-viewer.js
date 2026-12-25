@@ -1738,6 +1738,23 @@
         ? createGlbModelViewerInstance(container, meta)
         : create360Instance(container, meta);
       if (active) active.mode = targetMode;
+      var viewport = container.querySelector('.shop-360-viewport');
+      var toolbar = container.querySelector('.shop-360-hud-top');
+      if (viewport && toolbar) {
+        var light = document.createElement('button');
+        light.type = 'button';
+        light.className = 'shop-360-tool-btn studio-light';
+        light.setAttribute('aria-label', 'Nền sáng');
+        light.setAttribute('aria-pressed', 'false');
+        light.title = 'Đổi ánh sáng phòng trưng bày';
+        light.textContent = '☀';
+        light.addEventListener('click', function () {
+          var isLight = viewport.classList.toggle('studio-day');
+          light.setAttribute('aria-pressed', String(isLight));
+          light.textContent = isLight ? '☾' : '☀';
+        });
+        toolbar.prepend(light);
+      }
     }
 
     mountMode(initialMeta || {});

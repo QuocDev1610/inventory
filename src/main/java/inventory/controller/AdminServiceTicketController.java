@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpSession;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AdminServiceTicketController {
@@ -40,8 +41,15 @@ public class AdminServiceTicketController {
         return "service-ticket-list";
     }
 
+    // Preserve list context through view, cancel and save without accepting a redirect URL.
     @GetMapping("/service-ticket/view/{id}")
-    public String viewTicket(@PathVariable int id, Model model, HttpSession session) {
+    public String viewTicket(@PathVariable int id, Model model, HttpSession session,
+                             @RequestParam(defaultValue = "1") int page,
+                             @RequestParam(defaultValue = "") String keyword,
+                             @RequestParam(defaultValue = "ALL") String filter) {
+        model.addAttribute("page", Math.max(1, page));
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("filter", filter);
         ServiceTicket ticket = ticketService.findById(id);
         if (ticket == null) {
             session.setAttribute(constant.MSG_ERROR, "Không tìm thấy phiếu dịch vụ.");
@@ -56,7 +64,10 @@ public class AdminServiceTicketController {
     public String updateTicket(@PathVariable int id,
                                @RequestParam String status,
                                @RequestParam(required = false, defaultValue = "") String adminResponse,
-                               HttpSession session) {
+                               @RequestParam(defaultValue = "1") int page,
+                               @RequestParam(defaultValue = "") String keyword,
+                               @RequestParam(defaultValue = "ALL") String filter,
+                               HttpSession session, RedirectAttributes redirect) {
         User currentUser = (session != null) ? (User) session.getAttribute(constant.userInf) : null;
         String handledBy = currentUser != null ? currentUser.getUserName() : "admin";
         try {
@@ -66,7 +77,9 @@ public class AdminServiceTicketController {
         } catch (IllegalArgumentException ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
         }
-        return "redirect:/service-ticket/list/1";
+        if (!keyword.isBlank()) redirect.addAttribute("keyword", keyword);
+        if (!"ALL".equals(filter)) redirect.addAttribute("status", filter);
+        return "redirect:/service-ticket/list/" + Math.max(1, page);
     }
 
     private void transferFlash(Model model, HttpSession session) {

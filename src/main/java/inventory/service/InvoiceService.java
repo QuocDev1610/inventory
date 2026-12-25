@@ -118,7 +118,7 @@ public class InvoiceService {
     }
 
     @Transactional(readOnly = true)
-    public List<Invoice> FindAllProduct(Invoice invoice, paging paging) {
+    public List<Invoice> findInvoices(Invoice invoice, paging paging) {
         StringBuilder query = new StringBuilder();
         Map<String, Object> params = new HashMap<>();
 
@@ -137,12 +137,12 @@ public class InvoiceService {
                 params.put("fromdate", invoice.getFromdate().toInstant());
             }
             if (invoice.getTodate() != null) {
-                Instant endOfDay = invoice.getTodate().toInstant().plus(1, ChronoUnit.DAYS).minusNanos(1);
-                query.append(" and model.updateDate <= :todate");
-                params.put("todate", endOfDay);
+                Instant nextDay = invoice.getTodate().toInstant().plus(1, ChronoUnit.DAYS);
+                query.append(" and model.updateDate < :todate");
+                params.put("todate", nextDay);
             }
         }
-        query.append(" order by model.updateDate desc");
+        query.append(" order by model.updateDate desc, model.id desc");
         return invoiceDAO.findAll(query.toString(), params, paging);
     }
 

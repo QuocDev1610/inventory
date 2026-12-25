@@ -2,7 +2,7 @@ package inventory.controller;
 
 import inventory.dao.entity.Category;
 import inventory.dao.entity.ProductInfo;
-import inventory.model.paging;
+import inventory.service.AdminCatalogService;
 import inventory.service.ProductService;
 import inventory.utils.constant;
 import inventory.validate.ProductInfoValidator;
@@ -25,8 +25,11 @@ public class ProductInfoController {
     private static final Logger log = LoggerFactory.getLogger(ProductInfoController.class);
     private final ProductService productService;
     private final ProductInfoValidator productInfoValidator;
+    private final AdminCatalogService catalog;
 
-    public ProductInfoController(ProductService productService, ProductInfoValidator productInfoValidator) {
+    public ProductInfoController(ProductService productService, ProductInfoValidator productInfoValidator,
+                                 AdminCatalogService catalog) {
+        this.catalog = catalog;
         this.productService = productService;
         this.productInfoValidator = productInfoValidator;
     }
@@ -46,12 +49,10 @@ public class ProductInfoController {
     @RequestMapping(value = "/product-info/list/{page}")
     public String productInfoList(Model model, HttpSession session,
                                   @ModelAttribute("searchForm") ProductInfo searchForm,
+                                  @RequestParam(required = false) Integer categoryId,
                                   @PathVariable("page") int page) {
-        paging paging = new paging(10);
-        paging.setCurrentPage(page);
-        model.addAttribute("products", productService.FindAllProduct(searchForm, paging));
+        model.addAttribute("catalog", catalog.products(searchForm, categoryId, page));
         transferFlashMessages(model, session);
-        model.addAttribute("paging", paging);
         return "ProductInfo-List";
     }
 

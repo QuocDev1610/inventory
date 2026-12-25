@@ -1,0 +1,7 @@
+<select xmlns:th="http://www.thymeleaf.org" th:fragment="filter(selected)"
+        name="payment" id="orderPayment" class="form-select" aria-label="Trạng thái thanh toán">
+  <option value="ALL">Thanh toán · Tất cả</option>
+  <option value="UNPAID" th:selected="${selected == 'UNPAID'}">Chưa thanh toán</option>
+  <option value="AWAITING_CONFIRM" th:selected="${selected == 'AWAITING_CONFIRM'}">Chờ xác nhận CK</option>
+  <option value="PAID" th:selected="${selected == 'PAID'}">Đã thanh toán</option>
+</select>

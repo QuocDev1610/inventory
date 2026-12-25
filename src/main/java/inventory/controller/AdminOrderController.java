@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.*;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring5.SpringTemplateEngine;
@@ -29,6 +30,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.List;
 
 @Controller
 public class AdminOrderController {
@@ -64,20 +66,30 @@ public class AdminOrderController {
                              HttpSession session,
                              @PathVariable int page,
                              @RequestParam(required = false, defaultValue = "") String keyword,
-                             @RequestParam(required = false, defaultValue = "ALL") String status) {
+                             @RequestParam(required = false, defaultValue = "ALL") String status,
+                             @RequestParam(defaultValue = "ALL") String payment) {
         paging paging = new paging(10);
         paging.setCurrentPage(Math.max(1, page));
-        model.addAttribute("orders", orderService.findAllAdmin(keyword, status, paging));
+        model.addAttribute("orders", orderService.findAllAdmin(keyword, status, payment, paging));
         model.addAttribute("stats", orderService.getOrderStats());
         model.addAttribute("paging", paging);
         model.addAttribute("keyword", keyword);
         model.addAttribute("status", status);
+        model.addAttribute("payment", payment);
         transferFlash(model, session);
         return "order-list";
     }
 
     @GetMapping("/order/view/{id}")
-    public String viewOrder(@PathVariable int id, Model model, HttpSession session) {
+    public String viewOrder(@PathVariable int id, Model model, HttpSession session,
+                            @RequestParam(defaultValue = "1") int page,
+                            @RequestParam(defaultValue = "") String keyword,
+                            @RequestParam(defaultValue = "ALL") String status,
+                            @RequestParam(defaultValue = "ALL") String payment) {
+        model.addAttribute("page", Math.max(1, page));
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("status", status);
+        model.addAttribute("payment", payment);
         SalesOrder order = orderService.findById(id);
         if (order == null) {
             session.setAttribute(constant.MSG_ERROR, "Không tìm thấy đơn hàng.");
@@ -191,7 +203,8 @@ public class AdminOrderController {
     }
 
     @PostMapping("/order/approve/{id}")
-    public String approveOrder(@PathVariable int id, HttpSession session) {
+    public String approveOrder(@PathVariable int id, HttpSession session,
+                               @RequestParam Map<String, String> filters, RedirectAttributes redirect) {
         String actor = currentUsername(session);
         try {
             SalesOrder order = orderService.approveOrder(id, actor);
@@ -201,11 +214,12 @@ public class AdminOrderController {
             log.warn("Approve order {} failed: {}", id, ex.getMessage());
             session.setAttribute(constant.MSG_ERROR, "Không thể duyệt & xuất kho: " + ex.getMessage());
         }
-        return "redirect:/order/view/" + id;
+        return returnToOrder(id, filters, redirect);
     }
 
     @PostMapping("/order/confirm-payment/{id}")
-    public String confirmPayment(@PathVariable int id, HttpSession session) {
+    public String confirmPayment(@PathVariable int id, HttpSession session,
+                               @RequestParam Map<String, String> filters, RedirectAttributes redirect) {
         try {
             SalesOrder order = orderService.confirmPayment(id, currentUsername(session));
             OrderDocumentService.OrderDocumentView doc = documentService.buildDocumentView(order);
@@ -222,41 +236,52 @@ public class AdminOrderController {
         } catch (Exception ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
         }
-        return "redirect:/order/view/" + id;
+        return returnToOrder(id, filters, redirect);
     }
 
     @PostMapping("/order/shipping/{id}")
-    public String markShipping(@PathVariable int id, HttpSession session) {
+    public String markShipping(@PathVariable int id, HttpSession session,
+                               @RequestParam Map<String, String> filters, RedirectAttributes redirect) {
         try {
             SalesOrder order = orderService.markShipping(id);
             session.setAttribute(constant.MSG_SUCCESS, "Đơn hàng " + order.getOrderCode() + " đã chuyển sang trạng thái Đang giao hàng.");
         } catch (Exception ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
         }
-        return "redirect:/order/view/" + id;
+        return returnToOrder(id, filters, redirect);
     }
 
     @PostMapping("/order/complete/{id}")
-    public String markCompleted(@PathVariable int id, HttpSession session) {
+    public String markCompleted(@PathVariable int id, HttpSession session,
+                               @RequestParam Map<String, String> filters, RedirectAttributes redirect) {
         try {
             SalesOrder order = orderService.markCompleted(id);
             session.setAttribute(constant.MSG_SUCCESS, "Đã hoàn thành đơn hàng " + order.getOrderCode() + ".");
         } catch (Exception ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
         }
-        return "redirect:/order/view/" + id;
+        return returnToOrder(id, filters, redirect);
     }
 
     @PostMapping("/order/cancel/{id}")
     public String cancelOrder(@PathVariable int id,
                               @RequestParam(required = false, defaultValue = "Hủy bởi quản trị viên") String reason,
-                              HttpSession session) {
+                              HttpSession session,
+                               @RequestParam Map<String, String> filters, RedirectAttributes redirect) {
         try {
             SalesOrder order = orderService.cancelOrder(id, reason, currentUsername(session), null);
             session.setAttribute(constant.MSG_SUCCESS,
                     "Đã hủy đơn hàng " + order.getOrderCode() + " (tồn kho & voucher đã được hoàn trả nếu trước đó đã trừ).");
         } catch (Exception ex) {
             session.setAttribute(constant.MSG_ERROR, ex.getMessage());
+        }
+        return returnToOrder(id, filters, redirect);
+    }
+
+    private String returnToOrder(int id, Map<String, String> filters, RedirectAttributes redirect) {
+        for (String key : List.of("page", "keyword", "status", "payment")) {
+            String value = filters.get(key);
+            if (value != null && !value.isBlank()) redirect.addAttribute(key, value);
         }
         return "redirect:/order/view/" + id;
     }

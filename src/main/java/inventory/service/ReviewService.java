@@ -122,11 +122,15 @@ public class ReviewService {
     }
 
     public ProductReview submitReview(int productId, int userId, int rating, String comment) {
+        return submitReview(productId, userId, rating, comment, null);
+    }
+
+    public ProductReview submitReview(int productId, int userId, int rating, String comment, List<String> imageUrls) {
         if (rating < 1 || rating > 5) {
             throw new IllegalArgumentException("Điểm đánh giá phải từ 1 đến 5 sao.");
         }
-        if (comment == null || comment.trim().length() < 5) {
-            throw new IllegalArgumentException("Nội dung bình luận phải có ít nhất 5 ký tự.");
+        if (comment == null || comment.trim().length() < 15) {
+            throw new IllegalArgumentException("Nội dung đánh giá phải có ít nhất 15 ký tự.");
         }
 
         ProductInfo product = productInfoDAO.findById(ProductInfo.class, productId);
@@ -138,6 +142,7 @@ public class ReviewService {
             throw new IllegalArgumentException("Tài khoản người dùng không hợp lệ.");
         }
 
+        String sanitizedImages = sanitizeImageUrls(imageUrls);
         boolean verified = salesOrderDAO.hasCustomerPurchasedProduct(userId, productId);
         List<ProductReview> existing = reviewDAO.findByProductAndUser(productId, userId);
         Instant now = Instant.now();
@@ -146,6 +151,9 @@ public class ReviewService {
             ProductReview review = existing.get(0);
             review.setRating(rating);
             review.setComment(comment.trim());
+            if (sanitizedImages != null) {
+                review.setImageUrls(sanitizedImages);
+            }
             review.setVerifiedPurchase(verified || Boolean.TRUE.equals(review.getVerifiedPurchase()));
             review.setUpdateDate(now);
             reviewDAO.update(review);
@@ -158,6 +166,7 @@ public class ReviewService {
         review.setUser(user);
         review.setRating(rating);
         review.setComment(comment.trim());
+        review.setImageUrls(sanitizedImages);
         review.setVerifiedPurchase(verified);
         review.setActiveFlag(1);
         review.setCreateDate(now);
@@ -165,6 +174,21 @@ public class ReviewService {
         reviewDAO.save(review);
         log.info("Created review productId={} userId={} rating={} verified={}", productId, userId, rating, verified);
         return review;
+    }
+
+    private String sanitizeImageUrls(List<String> imageUrls) {
+        if (imageUrls == null || imageUrls.isEmpty()) {
+            return null;
+        }
+        List<String> valid = new ArrayList<>();
+        for (String url : imageUrls) {
+            if (url == null) continue;
+            String trimmed = url.trim();
+            if ((trimmed.startsWith("/upload/") || trimmed.startsWith("/assets/")) && valid.size() < 4) {
+                valid.add(trimmed);
+            }
+        }
+        return valid.isEmpty() ? null : String.join("|", valid);
     }
 
     private RatingSummary buildSummary(List<ProductReview> reviews) {

@@ -53,6 +53,7 @@ public class HomeController {
     public String viewSneatDashboard(Model model, HttpSession session) {
         DashboardService.DashboardSummary summary = dashboardService.getSummary();
         model.addAttribute("summary", summary);
+        model.addAttribute("bestSellers", dashboardService.getBestSellers());
 
         OrderService.OrderStats orderStats = orderService.getOrderStats();
         paging recentPage = new paging(5);
@@ -88,6 +89,12 @@ public class HomeController {
             if (c != null && c > 0) flashHeldTotal += c;
         }
 
+        java.time.ZonedDateTime vnNow = java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        String currentDateLabel = vnNow.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy", new java.util.Locale("vi", "VN")));
+        if (!currentDateLabel.isEmpty()) {
+            currentDateLabel = Character.toUpperCase(currentDateLabel.charAt(0)) + currentDateLabel.substring(1);
+        }
+        model.addAttribute("currentDateLabel", currentDateLabel);
         model.addAttribute("orderStats", orderStats);
         model.addAttribute("recentOrders", recentOrders);
         model.addAttribute("openWarrantyTickets", openTickets);

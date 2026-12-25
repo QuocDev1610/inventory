@@ -5,73 +5,92 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Inventory Pro Store — Hệ thống Thương mại &amp; Dịch vụ Apple chính hãng VN/A: iPhone, iPad, MacBook, phụ kiện đồng bộ tồn kho realtime, thanh toán VietQR và bảo hành điện tử." />
-  <meta name="theme-color" content="#0071e3" />
+  <meta name="description" content="NovaApple Store — Hệ thống Thương mại &amp; Dịch vụ Apple chính hãng VN/A: iPhone, iPad, MacBook, phụ kiện đồng bộ tồn kho realtime, thanh toán VietQR và bảo hành điện tử." />
+  <meta name="theme-color" content="#b91c1c" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
-  <meta property="og:site_name" content="Inventory Pro Store" />
-  <meta property="og:title" content="Inventory Pro Store — Apple Chính Hãng &amp; Bảo Hành Điện Tử" />
-  <meta property="og:description" content="Mua sắm iPhone, iPad, MacBook chính hãng VN/A đồng bộ tồn kho thực tế, trả góp 0%, thanh toán VietQR và tra cứu bảo hành điện tử 24/7." />
-  <title th:replace="${pageTitle}">Inventory Pro Store</title>
+  <meta property="og:site_name" content="NovaApple Store" />
+  <meta property="og:title" content="NovaApple Store — Apple Chính Hãng VN/A &amp; Bảo Hành Điện Tử" />
+  <meta property="og:description" content="Mua sắm iPhone, iPad, MacBook chính hãng VN/A đồng bộ tồn kho thực tế, ưu đãi Xuân Bính Ngọ 2026, trả góp 0%, thanh toán VietQR và bảo hành điện tử 24/7." />
+  <title th:replace="${pageTitle}">NovaApple Store</title>
 
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="/assets/img/favicon/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/assets/vendor/css/core.css" />
-  <link rel="stylesheet" href="/assets/css/shop-theme.css?v=74" />
+  <style>
+    /* Protect the layout during a partial asset update. */
+    #shopSnowCanvas { position: absolute; inset: 0; pointer-events: none; }
+    #shopHeroShowcase { position: relative; overflow: hidden; }
+    #shopHeroShowcase img, #tetOffers img { max-width: 100%; }
+  </style>
+  <link rel="stylesheet" href="/assets/css/shop-theme.css?v=20261225.6" />
+  <link rel="stylesheet" href="/assets/css/tet-storefront.css?v=20261225.4" />
+  <link rel="stylesheet" href="/assets/css/purchase-and-viewer.css?v=1" />
+  <link rel="stylesheet" href="/assets/css/shop-showcase.css?v=20261224.9" />
+  <link rel="stylesheet" href="/assets/css/shop-catalog.css?v=20261224.4" />
+  <link th:if="${activeNav == 'orders'}" rel="stylesheet" th:href="@{/assets/css/shop-orders.css(v=3)}" />
+  <link rel="stylesheet" href="/assets/css/nova-theme.css?v=2" />
+  <link th:if="${activeNav == 'cart' or order != null}" rel="stylesheet" href="/assets/css/nova-purchase.css?v=20261225.4" />
 </head>
-<body class="shop-body">
-  <canvas id="shopSnowCanvas" class="shop-snow-canvas" aria-hidden="true"></canvas>
+<body class="shop-body is-tet-2026">
+
   <div id="shopScrollProgress" class="shop-scroll-progress" aria-hidden="true"></div>
   <div id="shopToastStack" class="shop-toast-stack" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Top Storefront Holiday Announcement Ribbon (Dismissible) -->
-  <div id="shopAnnounceBar" class="shop-announce-bar is-holiday">
+  <!-- Top Storefront Tết Bính Ngọ 2026 Announcement Ribbon (Dismissible) -->
+  <div id="shopAnnounceBar" class="shop-announce-bar is-holiday is-tet-2026">
     <div class="container">
       <div class="shop-announce-inner">
         <div class="shop-announce-items">
-          <span class="shop-announce-badge is-holiday">
-            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="m2 12 20 0"/><path d="m4.93 4.93 14.14 14.14"/><path d="m19.07 4.93-14.14 14.14"/></svg>
-            <span>MÙA LỄ HỘI GIÁNG SINH</span>
+          <span class="shop-announce-badge is-holiday is-tet-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2c.9 2.2 2.4 3.4 4.8 3.6-1.9 1.4-2.8 3.1-2.4 5.4-1.6-1.6-3.2-1.6-4.8 0 .4-2.3-.5-4-2.4-5.4C9.6 5.4 11.1 4.2 12 2zm0 11.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/>
+            </svg>
+            <span>XUÂN BÍNH NGỌ 2026</span>
           </span>
-          <span>Gói quà Apple miễn phí &middot; Giao hỏa tốc 2H &middot; Nhập mã</span>
-          <button type="button" class="shop-announce-code js-copy-voucher shop-mono" data-voucher-code="WELCOME500K" title="Nhấn sao chép mã">WELCOME500K</button>
-          <span class="d-none d-md-inline">giảm ngay 500.000₫</span>
+          <a class="tet-offers-link" th:href="${vouchers != null and #lists.isEmpty(vouchers)} ? @{/shop#catalogSection} : @{/shop#tetOffers}">Khám phá ưu đãi Tết tại NovaApple &rarr;</a>
         </div>
         <div class="shop-announce-controls">
-          <button type="button" id="shopSnowToggle" class="shop-snow-toggle is-on" title="Bật/Tắt hiệu ứng tuyết rơi">
-            <span aria-hidden="true">&#10052;</span>
-            <span id="shopSnowLabel" class="d-none d-sm-inline">Tuyết: Bật</span>
+          <button type="button" id="shopSnowToggle" hidden class="shop-snow-toggle is-on" title="Bật/Tắt hiệu ứng hoa đào rơi ngày Tết">
+            <span aria-hidden="true">&#127800;</span>
+            <span id="shopSnowLabel" class="d-none d-sm-inline">Hoa Xuân: Bật</span>
           </button>
           <button type="button" id="shopAnnounceClose" class="shop-announce-close" aria-label="Ẩn thông báo">&times;</button>
         </div>
       </div>
     </div>
-    <div class="shop-xmas-lights" aria-hidden="true">
+    <div class="shop-xmas-lights is-tet-lights" aria-hidden="true">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
   </div>
 
-  <!-- A. Sticky Frosted Single-Row Header -->
-  <header class="shop-header">
+  <!-- A. Sticky Frosted Single-Row Header (NovaApple Redesign) -->
+  <header class="shop-header is-nova-header">
     <div class="container">
       <div class="shop-header-bar">
         <!-- Brand -->
-        <a th:href="@{/shop}" class="shop-brand">
-          <span class="shop-brand-mark" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
-              <path d="M3 6h18"/>
-              <path d="M16 10a4 4 0 0 1-8 0"/>
+        <a th:href="@{/shop}" class="shop-brand shop-brand-nova" aria-label="NovaApple – Gian hàng">
+          <span class="shop-brand-mark is-nova-mark" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none">
+              <defs>
+                <linearGradient id="novaHeaderGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="52%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#dc2626"/>
+                </linearGradient>
+              </defs>
+              <path d="M16 2.5L28 9.4V22.6L16 29.5L4 22.6V9.4L16 2.5Z" stroke="url(#novaHeaderGrad)" stroke-width="2.1" fill="rgba(245,158,11,0.12)"/>
+              <path d="M11 21V11L21 21V11" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24.2" cy="8.2" r="2.1" fill="#fde047"/>
             </svg>
           </span>
           <span class="d-flex flex-column">
-            <span class="shop-brand-title">Inventory Pro Store</span>
-            <span class="shop-brand-sub">Apple Chính Hãng &amp; Dịch Vụ</span>
+            <span class="shop-brand-title">Nova<span>Apple</span></span>
+            <span class="shop-brand-sub">Apple Chính Hãng VN/A</span>
           </span>
         </a>
 
@@ -121,9 +140,9 @@
           </button>
 
           <!-- Customer Order & Invoice Notification Bell -->
-          <div id="shopNotifWrap" class="shop-notif-wrap" th:if="${session.userinf != null}">
-            <button type="button" id="shopNotifTrigger" class="shop-icon-pill-btn"
-                    title="Thông báo đơn hàng &amp; Hóa đơn GTGT" aria-label="Mở thông báo đơn hàng" aria-expanded="false">
+          <div id="shopNotifWrap" th:attr="data-account=${session.userinf.id}" class="shop-notif-wrap" th:if="${session.userinf != null}">
+            <button type="button" id="shopNotifTrigger" aria-controls="shopNotifDropdown" class="shop-icon-pill-btn"
+                    title="Thông báo mua hàng và dịch vụ" aria-label="Mở thông báo" aria-expanded="false">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
@@ -131,31 +150,32 @@
               </svg>
               <span id="shopNotifBadge" class="shop-notif-dot shop-num is-empty">0</span>
             </button>
-            <div id="shopNotifDropdown" class="shop-notif-dropdown" role="region" aria-label="Thông báo đơn hàng và hóa đơn">
+            <div id="shopNotifDropdown" class="shop-notif-dropdown" role="region" aria-label="Thông báo mua hàng và dịch vụ">
               <div class="shop-notif-head">
                 <div class="shop-notif-head-top">
                   <div class="d-flex align-items-center gap-2 min-w-0">
                     <span class="shop-notif-head-title">Thông báo</span>
                     <span id="shopNotifUnreadPill" class="shop-notif-unread-pill shop-num d-none">0 mới</span>
                   </div>
-                  <button type="button" id="shopNotifMarkAll" class="shop-notif-markall">
+                  <button type="button" id="shopNotifMarkAll" title="Đánh dấu tất cả là đã đọc" class="shop-notif-markall">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M18 6 7 17l-5-5"/>
                       <path d="m22 10-7.5 7.5L13 16"/>
                     </svg>
-                    <span>Đánh dấu đã đọc</span>
+                    <span>Đọc tất cả</span>
                   </button>
                 </div>
-                <div class="shop-notif-tabs" role="tablist" aria-label="Lọc thông báo">
-                  <button type="button" class="shop-notif-tab is-active js-notif-tab" data-notif-filter="all" role="tab" aria-selected="true">Tất cả</button>
-                  <button type="button" class="shop-notif-tab js-notif-tab" data-notif-filter="unread" role="tab" aria-selected="false">
+                <div class="shop-notif-tabs" role="group" aria-label="Lọc thông báo">
+                  <button type="button" class="shop-notif-tab is-active js-notif-tab" data-notif-filter="all" aria-pressed="true">Tất cả</button>
+                  <button type="button" class="shop-notif-tab js-notif-tab" data-notif-filter="unread" aria-pressed="false">
                     Chưa đọc <span id="shopNotifTabUnreadCount" class="shop-notif-tab-cnt shop-num d-none">0</span>
                   </button>
-                  <button type="button" class="shop-notif-tab js-notif-tab" data-notif-filter="invoice" role="tab" aria-selected="false">Hóa đơn GTGT</button>
+                  <button type="button" class="shop-notif-tab js-notif-tab" data-notif-filter="invoice" aria-pressed="false">Hóa đơn</button>
+                  <button type="button" class="shop-notif-tab js-notif-tab" data-notif-filter="service" aria-pressed="false">Dịch vụ</button>
                 </div>
               </div>
-              <div id="shopNotifList" class="shop-notif-list">
+              <div id="shopNotifList" class="shop-notif-list" aria-live="polite">
                 <div class="shop-notif-empty">
                   <span class="shop-notif-empty-ico" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -164,26 +184,20 @@
                 </div>
               </div>
               <div class="shop-notif-foot">
-                <a th:href="@{/my-orders}" class="shop-notif-foot-link">
-                  <span>Xem toàn bộ đơn hàng của tôi</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                       stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14"/>
-                    <path d="m12 5 7 7-7 7"/>
-                  </svg>
-                </a>
+                <a th:href="@{/my-orders}">Đơn hàng của tôi <span aria-hidden="true">→</span></a>
+                <a th:href="@{/shop/warranty#serviceHistory}">Phiếu dịch vụ <span aria-hidden="true">→</span></a>
               </div>
             </div>
           </div>
 
-          <a th:href="@{/cart}" id="shopCartTrigger" class="shop-cart-btn" title="Giỏ hàng">
+          <a th:href="@{/cart}" id="shopCartTrigger" aria-label="Mở giỏ hàng" class="shop-cart-btn" title="Giỏ hàng">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="8" cy="21" r="1"/>
               <circle cx="19" cy="21" r="1"/>
               <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
             </svg>
-            <span class="d-none d-sm-inline">Giỏ hàng</span>
+            <span class="d-none d-md-inline d-xl-none">Giỏ hàng</span>
             <span id="shopCartBadge" class="shop-cart-badge shop-num" th:text="${cartCount != null ? cartCount : 0}">0</span>
           </a>
 
@@ -196,8 +210,12 @@
           <!-- Logged-in Account Menu -->
           <div class="dropdown flex-shrink-0" th:if="${session.userinf != null}">
             <button class="btn btn-outline-secondary shop-auth-btn dropdown-toggle gap-2"
-                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span class="fw-semibold" th:text="${session.userinf.name}">Khách hàng</span>
+                    type="button" data-bs-toggle="dropdown" aria-label="Menu tài khoản" aria-expanded="false">
+              <svg class="d-sm-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21v-2a8 6 0 0 1 16 0v2"/>
+              </svg>
+              <span class="d-none d-sm-inline fw-semibold" th:text="${session.userinf.name}">Khách hàng</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
               <li class="px-3 py-2 border-bottom">
@@ -263,15 +281,14 @@
       <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
         <div class="col-12 col-lg-5">
           <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="shop-brand-mark" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
-                <path d="M3 6h18"/>
-                <path d="M16 10a4 4 0 0 1-8 0"/>
+            <span class="shop-brand-mark is-nova-mark" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 32 32" fill="none">
+                <path d="M16 2.5L28 9.4V22.6L16 29.5L4 22.6V9.4L16 2.5Z" stroke="#fde047" stroke-width="2.1" fill="rgba(245,158,11,0.14)"/>
+                <path d="M11 21V11L21 21V11" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="24.2" cy="8.2" r="2.1" fill="#fde047"/>
               </svg>
             </span>
-            <span class="fw-bold text-white fs-5">Inventory Pro Store</span>
+            <span class="fw-bold text-white fs-5">NovaApple Store</span>
           </div>
           <p class="small mb-3 pe-lg-4">
             Hệ thống thương mại &amp; dịch vụ thiết bị Apple chính hãng VN/A liên thông trực tiếp với kho hàng thời gian thực, xuất hóa đơn &amp; bảo hành điện tử minh bạch.
@@ -284,9 +301,10 @@
             <span class="shop-footer-pay-chip">COD</span>
           </div>
           <form id="shopNewsletterForm" class="shop-footer-newsletter">
-            <input type="email" id="shopNewsletterEmail" class="shop-footer-input" placeholder="Nhập email nhận ưu đãi &amp; mã giảm giá..." required />
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold text-nowrap">Nhận mã</button>
+            <input type="email" id="shopNewsletterEmail" maxlength="254" aria-label="Email đăng ký nhận ưu đãi" class="shop-footer-input" placeholder="Nhập email nhận ưu đãi &amp; mã giảm giá..." required />
+            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold text-nowrap">Đăng ký</button>
           </form>
+          <div id="shopNewsletterResult" class="small mt-2" role="status"></div>
         </div>
 
         <div class="col-6 col-lg-3">
@@ -335,21 +353,117 @@
         </div>
       </div>
 
+      <!-- Interactive Showroom Map Section -->
+      <div class="shop-footer-map-wrap py-4 border-bottom border-secondary border-opacity-25">
+        <div class="row g-3 align-items-stretch">
+          <div class="col-12 col-lg-5 d-flex flex-column justify-content-between gap-2">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="fw-semibold text-white small text-uppercase">Hệ thống Showroom &amp; Bản đồ chỉ đường</span>
+                <span class="shop-footer-hours-pill">08:30 – 21:30</span>
+              </div>
+              <div class="shop-footer-branches" role="tablist" aria-label="Chọn chi nhánh Showroom NovaApple">
+                <button type="button"
+                        class="shop-footer-branch-btn is-active js-footer-map-branch"
+                        aria-pressed="true"
+                        data-branch-name="Showroom Hà Nội — 141 Chiến Thắng"
+                        data-branch-query="141 Chiến Thắng, Tân Triều, Thanh Trì, Hà Nội"
+                        data-branch-hours="Mở cửa 08:30 – 21:30 · Có chỗ đỗ ô tô">
+                  <span class="shop-footer-branch-dot" aria-hidden="true"></span>
+                  <span class="min-w-0 text-start">
+                    <span class="d-block fw-semibold text-white">Hà Nội &middot; Flagship</span>
+                    <span class="d-block small text-truncate">141 Chiến Thắng, Thanh Trì, Hà Nội</span>
+                  </span>
+                </button>
+                <button type="button"
+                        class="shop-footer-branch-btn js-footer-map-branch"
+                        aria-pressed="false"
+                        data-branch-name="Showroom TP.HCM — 68 Nguyễn Huệ"
+                        data-branch-query="68 Nguyễn Huệ, Bến Nghé, Quận 1, Thành phố Hồ Chí Minh"
+                        data-branch-hours="Mở cửa 08:30 – 22:00 · Trung tâm Quận 1">
+                  <span class="shop-footer-branch-dot" aria-hidden="true"></span>
+                  <span class="min-w-0 text-start">
+                    <span class="d-block fw-semibold text-white">TP. Hồ Chí Minh &middot; Quận 1</span>
+                    <span class="d-block small text-truncate">68 Nguyễn Huệ, Bến Nghé, Quận 1, TP.HCM</span>
+                  </span>
+                </button>
+                <button type="button"
+                        class="shop-footer-branch-btn js-footer-map-branch"
+                        aria-pressed="false"
+                        data-branch-name="Showroom Đà Nẵng — 125 Nguyễn Văn Linh"
+                        data-branch-query="125 Nguyễn Văn Linh, Nam Dương, Hải Châu, Đà Nẵng"
+                        data-branch-hours="Mở cửa 08:30 – 21:30 · Hỗ trợ kỹ thuật 1-1">
+                  <span class="shop-footer-branch-dot" aria-hidden="true"></span>
+                  <span class="min-w-0 text-start">
+                    <span class="d-block fw-semibold text-white">Đà Nẵng &middot; Hải Châu</span>
+                    <span class="d-block small text-truncate">125 Nguyễn Văn Linh, Hải Châu, Đà Nẵng</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="shop-footer-map-meta">
+              <span id="shopFooterBranchHours" class="small">Mở cửa 08:30 – 21:30 &middot; Có chỗ đỗ ô tô</span>
+              <a id="shopFooterMapDirectLink"
+                 href="https://www.google.com/maps/search/?api=1&query=141+Chi%E1%BA%BFn+Th%E1%BA%AFng,+T%C3%A2n+Tri%E1%BB%81u,+Thanh+Tr%C3%AC,+H%C3%A0+N%E1%BB%99i"
+                 target="_blank" rel="noopener noreferrer"
+                 class="shop-footer-map-cta">
+                <span>Chỉ đường Google Maps</span>
+                <span aria-hidden="true">&nearr;</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-7">
+            <div class="shop-footer-map-frame">
+              <iframe id="shopFooterMapIframe"
+                      title="Bản đồ Showroom NovaApple — Hà Nội (141 Chiến Thắng)"
+                      src="https://maps.google.com/maps?q=141+Chi%E1%BA%BFn+Th%E1%BA%AFng,+T%C3%A2n+Tri%E1%BB%81u,+Thanh+Tr%C3%AC,+H%C3%A0+N%E1%BB%99i&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                      loading="lazy"
+                      referrerpolicy="no-referrer-when-downgrade"
+                      allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 small">
-        <span>&copy; 2026 Inventory Pro Store &mdash; Hệ thống Thương mại Dịch vụ &amp; Quản lý Kho ML/AI.</span>
+        <span>&copy; 2026 NovaApple Store &mdash; Hệ thống Apple Chính Hãng VN/A &amp; Quản lý Kho ML/AI.</span>
         <a th:href="@{/login}" class="shop-footer-admin-link">Cổng nhân viên &amp; quản trị &rarr;</a>
       </div>
     </div>
   </footer>
 
-  <!-- D. Upgraded Floating AI Shopping Advisor -->
-  <button type="button" id="shopAiFab" class="shop-ai-fab" aria-label="Mở Trợ lý AI tư vấn mua hàng">
-    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
-    </svg>
-    <span>AI Tư vấn mua hàng</span>
-  </button>
+  <!-- D. Floating Contact Dock (Zalo + Telegram) & AI Shopping Advisor -->
+  <div class="shop-floating-dock" th:classappend="${activeNav == 'cart'} ? 'is-order-flow' : ''" aria-label="Liên hệ nhanh &amp; Trợ lý AI">
+    <button type="button" class="tet-contact-toggle" hidden aria-expanded="false" aria-controls="storeContacts" aria-label="Liên hệ tư vấn">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M21 11a9 9 0 0 1-12 8.5L3 21l1.5-5A9 9 0 1 1 21 11Z"/><path d="M7 10h10M7 14h6"/>
+      </svg>
+    </button>
+    <div class="shop-contact-stack" id="storeContacts">
+      <a href="https://zalo.me/0909886868" target="_blank" rel="noopener noreferrer"
+         class="shop-contact-fab is-zalo" aria-label="Chat Zalo tư vấn ngay" title="Chat Zalo tư vấn nhanh">
+        <span class="shop-contact-pulse" aria-hidden="true"></span>
+        <span class="shop-contact-zalo-txt" aria-hidden="true">Zalo</span>
+        <span class="shop-contact-tooltip">Chat Zalo 24/7</span>
+      </a>
+      <a href="https://t.me/NovaAppleStoreVN" target="_blank" rel="noopener noreferrer"
+         class="shop-contact-fab is-telegram" aria-label="Liên hệ qua Telegram" title="Nhắn tin Telegram">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21.9 4.6c.2-.9-.6-1.6-1.5-1.3L2.8 10.1c-.9.3-.9 1.6.1 1.9l4.5 1.4 1.7 5.4c.3.9 1.4 1.1 2 .4l2.5-2.6 4.7 3.5c.8.6 1.9.1 2.1-.8l3.5-14.7zm-5.2 4.1-7.4 6.6-.4 2.7-1.2-3.9 9-5.4z"/>
+        </svg>
+        <span class="shop-contact-tooltip">Nhắn Telegram</span>
+      </a>
+    </div>
+
+    <button type="button" id="shopAiFab" class="shop-ai-fab" aria-label="Mở Trợ lý AI tư vấn mua hàng">
+      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+      </svg>
+      <span>AI Tư vấn mua hàng</span>
+    </button>
+  </div>
 
   <section id="shopAiDrawer" class="shop-ai-drawer" aria-label="Trợ lý AI tư vấn sản phẩm">
     <div class="shop-ai-header">
@@ -379,7 +493,7 @@
     </div>
 
     <div class="shop-ai-chips">
-      <button type="button" class="shop-ai-chip" data-shop-prompt="Hiện có những thiết bị Flash Sale Giờ Vàng nào và giữ suất được bao lâu?">&#9889; Deal Flash Sale</button>
+      <button type="button" class="shop-ai-chip" data-shop-prompt="Hiện có những thiết bị Flash Sale Giờ Vàng nào đang giảm giá?">&#9889; Deal Flash Sale</button>
       <button type="button" class="shop-ai-chip" data-shop-prompt="Gợi ý cho tôi các mẫu iPhone đang còn hàng">Mẫu iPhone</button>
       <button type="button" class="shop-ai-chip" data-shop-prompt="Hiện cửa hàng có mã giảm giá voucher nào?">Mã Voucher</button>
       <button type="button" class="shop-ai-chip" data-shop-prompt="Chính sách bảo hành và thanh toán VietQR như thế nào?">Bảo hành &amp; QR</button>
@@ -493,7 +607,7 @@
       <div class="d-flex align-items-center justify-content-between pb-3 border-bottom mb-3">
         <div>
           <h2 class="h6 fw-bold mb-0">&#128276; Nhận thông báo khi có hàng lại</h2>
-          <p class="small text-muted mb-0">Chúng tôi sẽ báo ngay qua điện thoại/email ngay khi kho nhập lô hàng mới.</p>
+          <p class="small text-muted mb-0">Cửa hàng sẽ liên hệ khi có hàng. Đăng nhập trước khi đăng ký để nhận tin tại biểu tượng chuông.</p>
         </div>
         <button type="button" class="btn-close js-close-modal" aria-label="Đóng"></button>
       </div>
@@ -528,6 +642,36 @@
           &#128276; Đăng ký nhận thông báo
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- Shared Storefront Confirmation Modal (NovaApple v79) -->
+  <div id="shopConfirmModal" class="shop-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shopConfirmTitle">
+    <div class="shop-modal-dialog shop-confirm-dialog is-danger" id="shopConfirmCard">
+      <div class="shop-confirm-accent" aria-hidden="true"></div>
+      <div class="p-4">
+        <div class="d-flex align-items-start gap-3">
+          <span class="shop-confirm-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+              <path d="M12 9v4"/>
+              <path d="M12 17h.01"/>
+            </svg>
+          </span>
+          <div class="flex-grow-1 min-w-0">
+            <span class="shop-confirm-badge d-none" id="shopConfirmBadge">XÁC NHẬN</span>
+            <h2 class="shop-confirm-title mb-1" id="shopConfirmTitle">Xác nhận thao tác</h2>
+            <div class="shop-confirm-body" id="shopConfirmBody">Bạn có chắc chắn muốn thực hiện thao tác này?</div>
+          </div>
+          <button type="button" class="btn-close js-shop-confirm-close" aria-label="Đóng"></button>
+        </div>
+        <div class="shop-confirm-note d-none" id="shopConfirmNote"></div>
+        <div class="shop-confirm-actions mt-4">
+          <button type="button" class="btn btn-sm btn-outline-secondary js-shop-confirm-close" id="shopConfirmCancel">Quay lại</button>
+          <button type="button" class="btn btn-sm btn-danger" id="shopConfirmOk">Xác nhận</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -567,7 +711,7 @@
   </nav>
 
   <script src="/assets/vendor/js/bootstrap.js" defer></script>
-  <script src="/assets/js/shop-360-viewer.js?v=72" defer></script>
-  <script src="/assets/js/shop-ui.js?v=74" defer></script>
+  <script src="/assets/js/shop-360-viewer.js?v=20261224.6" defer></script>
+  <script src="/assets/js/shop-ui.js?v=20261225.6" defer></script>
 </body>
 </html>
